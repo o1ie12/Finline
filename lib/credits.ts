@@ -25,14 +25,6 @@ export const CREDITS: Credit[] = [
     changes: "依學生選的膚色、髮色、上衣顏色重新上色；耳環可以不戴。角色是作者的自畫像，不是 Duolingo 的角色。",
   },
   {
-    name: "jf open 粉圓（Google Fonts: Huninn）",
-    what: "人生的遊戲文字字型",
-    author: "justfont",
-    source: "https://github.com/justfont/open-huninn-font",
-    license: "SIL Open Font License 1.1（漢字部分衍生自 Kosugi Maru，Apache-2.0）",
-    licenseUrl: "https://openfontlicense.org/open-font-license-official-text/",
-  },
-  {
     name: "Phosphor Icons",
     what: "人生的圖示",
     author: "Phosphor Icons",

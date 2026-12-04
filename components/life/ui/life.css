@@ -1,15 +1,16 @@
 /*
-  人生 game UI tokens (Phase 1). Scoped to .life so the course platform keeps
-  its own look. Built on app/tokens.css; the only raw colors are here and in
-  the art. Game text uses jf open 粉圓 (Huninn, loaded by LifeShell); course
-  reading keeps the site's fonts.
+  人生 game UI tokens. Scoped to .life so the course platform keeps its own
+  look. Built on app/tokens.css; the only raw colors are here and in the art.
+  2026-12-04 restyle: the calm look of a professional course site (flat
+  buttons with a hairline, one deep-blue main action, the site's own fonts),
+  not a game's chunky pressed buttons. Huninn read as childish (tokens.css).
 */
 .life {
-  --life-font: "Huninn", var(--font-text), "Noto Sans TC", system-ui, sans-serif;
-  --life-num: var(--font-text), "Huninn", system-ui, sans-serif;
+  --life-font: var(--font-voice);
+  --life-num: var(--font-ui);
 
-  --life-bg: #eef2f5;
-  --life-bg-2: #e3e9ee;
+  --life-bg: #f6f7f9;
+  --life-bg-2: #eceff2;
   --life-card: var(--surface);
   --life-ink: var(--ink);
   --life-ink-2: var(--ink-2);
@@ -17,17 +18,17 @@
   --life-line: var(--hairline);
   --life-line-strong: var(--hairline-strong);
 
-  /* Buttons stand on a darker edge; pressing sinks them onto it. */
-  --life-go: #0f8a5f;
-  --life-go-edge: #0a6345;
+  /* One main action per screen, deep blue; the rest are white with a hairline. */
+  --life-go: #1f5fb8;
+  --life-go-edge: #174a90; /* hover, and the text of a picked option */
+  --life-go-soft: #eaf1fb;
   --life-go-ink: #ffffff;
   --life-plain: #ffffff;
-  --life-plain-edge: #cfd8df;
+  --life-plain-edge: #d5dbe1;
   --life-plain-ink: var(--ink);
   --life-warn: #c2410c;
-  --life-warn-edge: #8f2f08;
+  --life-warn-edge: #9a3412;
   --life-warn-ink: #ffffff;
-  --life-press: 4px;
 
   --life-up: var(--good);
   --life-down: var(--bad);
@@ -36,22 +37,23 @@
 
   /* The phone's apps: one color each, used for the icon tile only. */
   --app-bank: #1f5fb8;
-  --app-chat: #0f8a5f;
+  --app-chat: #0e8259;
   --app-bill: #8f4b00;
   --app-alert: #b3261e;
   --app-school: #6b4fb8;
   --app-ink: #ffffff;
   --phone: rgba(255, 255, 255, 0.86);
 
-  --life-r-btn: 14px;
-  --life-r-card: 16px;
-  --life-r-sheet: 22px;
-  --life-shadow-float: 0 1px 2px rgba(20, 23, 26, 0.06), 0 12px 32px rgba(20, 23, 26, 0.14);
-  --life-scrim: rgba(14, 20, 27, 0.5);
+  --life-r-btn: 10px;
+  --life-r-card: 14px;
+  --life-r-sheet: 20px;
+  --life-shadow-card: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.04);
+  --life-shadow-float: 0 1px 2px rgba(20, 23, 26, 0.06), 0 16px 40px rgba(20, 23, 26, 0.14);
+  --life-scrim: rgba(14, 20, 27, 0.45);
 
-  --life-dur-tap: 150ms;
+  --life-dur-tap: 120ms;
   --life-dur-card: 240ms;
-  --life-dur-moment: 300ms;
+  --life-dur-moment: 280ms;
 
   font-family: var(--life-font);
   color: var(--life-ink);
