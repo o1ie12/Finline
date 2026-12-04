@@ -6,19 +6,51 @@
  * chapter: no tutorial screens.
  */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ACCESSORIES, HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, validateName, type Avatar } from "@/lib/avatar";
+import { useEffect, useRef, useState } from "react";
+import { GUEST_PENDING } from "@/components/player/GuestSync";
+import { ACCESSORIES, AvatarSchema, HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, validateName, type Avatar } from "@/lib/avatar";
 import { LifeCharacter } from "./LifeCharacter";
 import { Swatches } from "./Swatches";
 import { TapButton } from "./ui/TapButton";
 import { ArrowRightIcon, ShuffleIcon } from "./ui/icons";
 import s from "./home.module.css";
 
+/** A guest's character and school, kept until they sign up (Phase 4). */
+export const LIFE_GUEST = "finline:life:guest";
+
+type School = { track: "general" | "vocational"; dept: string | null };
+
+function readGuest(): { avatar: Avatar; school: School } | null {
+  try {
+    const raw = window.localStorage.getItem(LIFE_GUEST);
+    if (!raw) return null;
+    const d = JSON.parse(raw) as { avatar?: unknown; school?: School };
+    const avatar = AvatarSchema.safeParse(d.avatar);
+    if (!avatar.success || !d.school || (d.school.track !== "general" && d.school.track !== "vocational")) return null;
+    return { avatar: avatar.data, school: { track: d.school.track, dept: typeof d.school.dept === "string" ? d.school.dept : null } };
+  } catch {
+    return null;
+  }
+}
+
 function randomOf<T>(list: readonly T[]): T {
   return list[Math.floor(Math.random() * list.length)];
 }
 
-export function LifeStart({ initial, hasCharacter, depts, firstHref }: { initial: Avatar; hasCharacter: boolean; depts: string[]; firstHref: string }) {
+export function LifeStart({
+  initial,
+  hasCharacter,
+  depts,
+  firstHref,
+  guestStationHref,
+}: {
+  initial: Avatar;
+  hasCharacter: boolean;
+  depts: string[];
+  firstHref: string;
+  /** Set for a visitor without an account: finishing goes to the first chapter's station. */
+  guestStationHref?: string;
+}) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [a, setA] = useState<Avatar>(initial);
@@ -26,41 +58,96 @@ export function LifeStart({ initial, hasCharacter, depts, firstHref }: { initial
   const [dept, setDept] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [carrying, setCarrying] = useState(false);
   const nameCheck = validateName(a.name);
+  const carried = useRef(false);
 
   async function finish() {
     if (!track) return;
+    const school: School = { track, dept: track === "vocational" && dept ? dept : null };
+    if (guestStationHref) {
+      try {
+        window.localStorage.setItem(LIFE_GUEST, JSON.stringify({ avatar: a, school }));
+      } catch {
+        /* private mode: the life starts fresh after sign-up */
+      }
+      router.push(guestStationHref);
+      return;
+    }
+    await save(a, school);
+  }
+
+  async function save(avatar: Avatar, school: School): Promise<boolean> {
     setBusy(true);
     setError(null);
     try {
       const av = await fetch("/api/avatar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ avatar: a }),
+        body: JSON.stringify({ avatar }),
       });
       if (!av.ok) {
         const d = await av.json().catch(() => ({}));
         setError(d.message ?? "角色沒有存到，再試一次。");
         setStep(1);
-        return;
+        return false;
       }
       const res = await fetch("/api/life/action", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: { type: "onboard", school: { track, dept: track === "vocational" && dept ? dept : null } } }),
+        body: JSON.stringify({ action: { type: "onboard", school } }),
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        if (d.error === "already_onboarded") return router.replace("/life");
+        if (d.error === "already_onboarded") {
+          router.replace("/life");
+          return true;
+        }
         setError("沒有存到，再試一次。");
-        return;
+        return false;
       }
       router.replace(firstHref);
+      return true;
     } catch {
       setError("連不上，檢查網路再試一次。");
+      return false;
     } finally {
       setBusy(false);
     }
+  }
+
+  // After sign-up: the guest's station result, character and school carry over, then on to the chapter.
+  useEffect(() => {
+    if (guestStationHref || carried.current) return;
+    const g = readGuest();
+    if (!g) return;
+    carried.current = true;
+    void (async () => {
+      setCarrying(true);
+      try {
+        const pending = window.localStorage.getItem(GUEST_PENDING);
+        if (pending) {
+          const r = await fetch("/api/task", { method: "POST", headers: { "content-type": "application/json" }, body: pending });
+          if (r.status < 500) window.localStorage.removeItem(GUEST_PENDING);
+        }
+      } catch {
+        /* the station can be played again */
+      }
+      const ok = await save(g.avatar, g.school);
+      if (ok) window.localStorage.removeItem(LIFE_GUEST);
+      else setCarrying(false);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (carrying) {
+    return (
+      <div className={s.body}>
+        <h1 className={s.stepTitle}>接著你剛剛的人生</h1>
+        <p className={s.lead}>把角色和剛剛玩的那一站存進帳號…</p>
+        {error ? <p className={s.error}>{error}</p> : null}
+      </div>
+    );
   }
 
   if (step === 1) {
@@ -138,6 +225,7 @@ export function LifeStart({ initial, hasCharacter, depts, firstHref }: { initial
       <TapButton tone="go" block icon={ArrowRightIcon} disabled={!track || busy} onClick={finish}>
         開始
       </TapButton>
+      {guestStationHref ? <p className={s.muted}>不用註冊就能玩第一章。玩完再存進帳號。</p> : null}
       <TapButton block onClick={() => setStep(1)}>
         回上一步
       </TapButton>

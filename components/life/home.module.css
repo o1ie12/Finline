@@ -336,7 +336,6 @@
 }
 .select {
   composes: input;
-  appearance: none;
 }
 .pair {
   display: grid;

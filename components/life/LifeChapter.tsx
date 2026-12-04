@@ -179,16 +179,16 @@ export function LifeChapter(props: {
                 <TapButton
                   tone="go"
                   block
-                  icon={PlayIcon}
+                  icon={info.stationDone ? ArrowRightIcon : PlayIcon}
                   disabled={busy}
                   onClick={() => {
                     setPreDone(true);
                     setReveal(null);
                     setAnswers({});
-                    void startStation();
+                    if (!info.stationDone) void startStation();
                   }}
                 >
-                  開始：{props.stationName}
+                  {info.stationDone ? "繼續" : `開始：${props.stationName}`}
                 </TapButton>
               </>
             ) : (

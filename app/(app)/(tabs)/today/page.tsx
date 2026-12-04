@@ -11,7 +11,7 @@ import { isHiddenTask } from "@/lib/tasks/hidden";
 import { getLatestSimulationRunsByLine, getLineCompletions, getProgress, getTaskResults } from "@/lib/db";
 import { stationLetterCode } from "@/lib/design/lineCode";
 import { lineVars } from "@/lib/design/lineVars";
-import { LIFE_SIM } from "@/lib/flags";
+import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { loadGameHome } from "@/lib/gameHome";
 import { getLine } from "@/lib/lines";
 import { effectiveMode } from "@/lib/modeModel";
@@ -34,6 +34,8 @@ export const metadata: Metadata = { title: LIFE_SIM ? "今天" : "我的學習" 
  * the courses are drawn.
  */
 export default async function TodayPage() {
+  // 人生 (Phase 4): signed-in students land on the life.
+  if (LIFE_MAIN) redirect("/life");
   const student = await getCurrentStudent().catch(() => null);
   // 06 G5 item 8: signed out, 今天 goes to sign-up (which also has the code login).
   // 11 COPY-4: signed out, 今天 sends you to sign-up and back.

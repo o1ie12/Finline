@@ -47,6 +47,7 @@ export default async function StationPage({
   // 2026-11-13: a course's first module plays without an account.
   if (!lesson || (!student && !isOpenLesson(line.slug, lesson))) redirect(`/line/${line.slug}/course/${num}`);
   if (!student) {
+    const guestLife = LIFE_MAIN && life && partOf(life)?.slug === line.slug && partOf(life)?.station === num;
     return (
       <div style={{ ...lineVars(line), display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
         <StationRunner
@@ -58,10 +59,10 @@ export default async function StationPage({
           goal={null}
           mode="station"
           guest
-          continueHref="/signup"
-          continueLabel="免費註冊，存下這次的成績"
+          continueHref={guestLife ? "/signup?next=/life" : "/signup"}
+          continueLabel={guestLife ? "免費註冊，繼續你的人生" : "免費註冊，存下這次的成績"}
           initialHook={sanitizeHook(lesson.hook.options, hook)}
-          design={{ stationName: mod.station, kicker: `${line.name} · 單元 1 / ${line.stationModules.length + 1}`, exitHref: `/line/${line.slug}`, howTo: true }}
+          design={{ stationName: mod.station, kicker: `${line.name} · 單元 1 / ${line.stationModules.length + 1}`, exitHref: guestLife ? "/life/start" : `/line/${line.slug}`, howTo: true }}
         />
       </div>
     );

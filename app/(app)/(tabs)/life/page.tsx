@@ -16,7 +16,8 @@ export const metadata: Metadata = { title: "人生" };
 export default async function LifePage() {
   if (!LIFE_MAIN) notFound();
   const student = await getCurrentStudent().catch(() => null);
-  if (!student) redirect("/signup?next=/life");
+  // Phase 4: a guest starts the life and plays the first chapter before signing up.
+  if (!student) redirect("/life/start");
   const life = await loadLife(student);
   if ("error" in life) {
     if (life.error === "stale") redirect("/life");

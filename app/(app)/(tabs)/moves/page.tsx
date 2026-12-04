@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { LIFE_MAIN } from "@/lib/flags";
 import { MoveCards } from "@/components/status/MoveCards";
 import Link from "next/link";
 import { PageFrame, PageHeader, pageStyles as ps } from "@/components/page/Page";
@@ -17,6 +18,8 @@ export const metadata: Metadata = { title: "行動" };
  * reads only; 進入這個月 opens the turn.
  */
 export default async function MovesPage() {
+  // 人生 (Phase 4): this screen is part of the life now.
+  if (LIFE_MAIN) redirect("/life");
   const student = await getCurrentStudent().catch(() => null);
   if (!student) redirect("/dashboard");
   if (needsOnboarding(student)) redirect("/onboarding/goal");
