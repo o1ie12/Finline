@@ -352,14 +352,17 @@ export function monthlyCosts(p: Prologue): number {
  */
 export function openChapters(
   s: Story,
-  at: { stage: Stage; month?: number; year?: number; path?: "university" | "work" | null; turn?: number; efMonths?: number },
+  at: { stage: Stage; month?: number; afterCard?: boolean; year?: number; path?: "university" | "work" | null; turn?: number; efMonths?: number },
   nowIso: string,
 ): void {
   for (const p of CHAPTER_PARTS) {
     if (s.chapters[p.key]) continue;
     const t = p.trigger;
     let due = false;
-    if (t.stage === "prologue" && at.stage === "prologue") due = (at.month ?? -1) >= t.month;
+    if (t.stage === "prologue" && at.stage === "prologue") {
+      const m = at.month ?? -1;
+      due = t.after === "card" ? m > t.month || (m === t.month && !!at.afterCard) : m >= t.month;
+    }
     else if (t.stage === "prologue" && at.stage !== "prologue") due = false; // missed moments stay in 練習/課程
     else if (t.stage === "bridge" && at.stage === "bridge") due = (at.year ?? -1) >= t.year && (!t.path || t.path === at.path);
     else if (t.stage === "adult" && at.stage === "adult") {
@@ -492,6 +495,8 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
     if (o.refusedScam) addMilestone(s, "scamRefused");
     pushDecision(s, { key: `card:${card.id}`, label: card.title, choice: o.label, safety: o.safety }, age);
     s.lastBig = card.big ? { cardId: card.id, chosen: o.id, before } : null;
+    // Parts about this month's message open now, and hold the month's end.
+    openChapters(s, { stage: "prologue", month: p.month, afterCard: true }, ctx.nowIso);
     return { ok: true, story: s };
   }
 

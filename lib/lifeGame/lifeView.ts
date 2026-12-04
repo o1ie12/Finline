@@ -226,7 +226,7 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
           ? { kind: "payday", label: p.hasJob ? "領薪水" : "這個月開始" }
           : p.phase === "card"
             ? { kind: "card", label: "看訊息" }
-            : { kind: "summary", label: p.month + 1 >= PROLOGUE_MONTHS ? "畢業" : "下個月" };
+            : { kind: "summary", label: p.month + 1 >= PROLOGUE_MONTHS ? "畢業" : "結算這個月" };
     }
     if (p.phase === "payday" && story.onboarded) {
       phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? "週末飲料店的薪水和家裡給的零用錢。" : "家裡給的零用錢。", when: "今天", href: null });

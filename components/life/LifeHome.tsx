@@ -231,7 +231,7 @@ export function LifeHome({ initial, avatar, employer }: { initial: LifeView; ava
           actions={
             <div className={s.choices}>
               {p.card.options.map((o) => (
-                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, () => "summary")}>
+                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, (x) => (x.main.kind === "chapter" ? null : "summary"))}>
                   {o.label}
                   {!o.affordable ? <span className={s.choiceNote}>錢不夠</span> : null}
                 </TapButton>

@@ -21,7 +21,8 @@ export const SKILL_LABEL: Record<Skill, string> = {
 
 /** When a part opens. */
 export type Trigger =
-  | { stage: "prologue"; month: number }
+  /** `after: "card"`: once the month's message has been answered (the chapter is about it). */
+  | { stage: "prologue"; month: number; after?: "card" }
   | { stage: "bridge"; year: number; path?: "university" | "work" }
   | { stage: "adult"; turn: number }
   | { stage: "adult"; when: "efReady" }
@@ -60,7 +61,7 @@ export const CHAPTERS: ChapterDef[] = [
     skill: "manage",
     parts: [
       part("qixin", 1, 1, { stage: "prologue", month: 0 }, "第一個月，自己管錢", "零用錢進來了。這個月的錢要怎麼排？"),
-      part("qixin", 2, 2, { stage: "prologue", month: 2 }, "第一份打工薪水", "有了第二份收入，看看錢夠不夠用。"),
+      part("qixin", 2, 2, { stage: "prologue", month: 2, after: "card" }, "記下這個月的錢", "錢進來、錢出去，記一次帳就知道夠不夠用。"),
     ],
   },
   {
@@ -68,9 +69,9 @@ export const CHAPTERS: ChapterDef[] = [
     skill: "protect",
     hidden: true,
     parts: [
-      part("zhapian", 1, 9, { stage: "prologue", month: 3 }, "那雙半價球鞋", "剛剛那則訊息，到底哪裡不對？"),
-      part("zhapian", 2, 10, { stage: "prologue", month: 10 }, "日領 3,000 的工作", "找暑假工作時看到的那則徵才。"),
-      part("zhapian", 3, 11, { stage: "prologue", month: 15 }, "好朋友的新帳號", "朋友要你幫忙買點數。"),
+      part("zhapian", 1, 9, { stage: "prologue", month: 3, after: "card" }, "那雙半價球鞋", "剛剛那則訊息，到底哪裡不對？"),
+      part("zhapian", 2, 10, { stage: "prologue", month: 10, after: "card" }, "日領 3,000 的工作", "找暑假工作時看到的那則徵才。"),
+      part("zhapian", 3, 11, { stage: "prologue", month: 15, after: "card" }, "好朋友的新帳號", "朋友要你幫忙買點數。"),
       part("zhapian", 4, 12, { stage: "bridge", year: 1 }, "一通「地檢署」的電話", "電話說你的帳戶涉案。"),
       part("zhapian", 5, 13, { stage: "adult", turn: 3 }, "客服說你被設成分期", "第一張卡之後的那通電話。"),
     ],
@@ -79,7 +80,7 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "cunqian",
     skill: "manage",
     parts: [
-      part("cunqian", 1, 3, { stage: "prologue", month: 4 }, "想要的東西，要存多久", "演唱會、筆電、旅行：訂一個存錢目標。"),
+      part("cunqian", 1, 3, { stage: "prologue", month: 4, after: "card" }, "想要的東西，要存多久", "演唱會、筆電、旅行：訂一個存錢目標。"),
       part("cunqian", 2, 6, { stage: "prologue", month: 8 }, "錢放著會長大嗎", "存了半年，看時間怎麼幫你。"),
     ],
   },
@@ -87,7 +88,7 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "baoshui",
     skill: "earn",
     parts: [
-      part("baoshui", 1, 21, { stage: "prologue", month: 8 }, "打工的扣繳憑單", "五月了，飲料店寄來一張單子。"),
+      part("baoshui", 1, 21, { stage: "prologue", month: 8 }, "五月，報稅季", "有打工的人會收到一張扣繳憑單。看看上面寫什麼。"),
       part("baoshui", 2, 19, { stage: "adult", turn: 10 }, "第一次自己報稅", "工作滿一年的五月。"),
     ],
   },
