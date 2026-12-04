@@ -19,7 +19,7 @@
   color: var(--ink);
   font: inherit;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   box-shadow: 0 1px 2px rgba(20, 23, 26, 0.05);
   transition:
@@ -43,6 +43,18 @@
 .btn:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .cardTap,
+  button.chip {
+    transition: none;
+  }
+  .btn:active:not(:disabled),
+  .cardTap:active,
+  button.chip:active {
+    transform: none;
+  }
 }
 .btn:disabled,
 .btn[aria-disabled="true"] {
@@ -155,7 +167,7 @@ button.chip:focus-visible {
 .chipValue {
   font-family: var(--life-num);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   white-space: nowrap;
@@ -337,7 +349,7 @@ button.chip:focus-visible {
 }
 .momentKicker {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--life-go);
 }
 .momentTitle {

@@ -117,10 +117,10 @@ async function playChapter() {
       const last = ((await send.textContent()) ?? "").includes("完成");
       await tap(send, last ? "送出，完成這一段" : "送出");
       if (last) break;
-      await page.getByRole("button", { name: /^(開始：|繼續)/ }).first().waitFor();
+      await page.getByRole("button", { name: /^(開始：.+|繼續)$/ }).first().waitFor();
       if (key === "qixin:1" && round === 0) await shot("04-chapter-reveal");
     }
-    const cont = page.getByRole("button", { name: /^(開始：|繼續)/ });
+    const cont = page.getByRole("button", { name: /^(開始：.+|繼續)$/ });
     if (await cont.count()) {
       const label = (await cont.first().textContent()) ?? "";
       if (label.startsWith("開始")) {
@@ -200,12 +200,21 @@ while (guard++ < 400) {
       }
     }
     if (!picked) break;
+    if (label === "選一條路" && step === 0) await shot("09-bridge-choice");
     await tap(picked, `  choose: ${((await picked.textContent()) ?? "").trim().slice(0, 18)}`);
   }
   shotMonth = true;
 }
 
-await shot("09-end");
+await shot("10-adult-ready");
+// The other main screens: the adult month, 練習 and 課程.
+for (const [path, name] of [["/turn", "11-adult-month"], ["/practice", "12-practice"], ["/map", "13-courses"]]) {
+  await page.goto(BASE + path, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1200);
+  await auditTargets(path);
+  await shot(name);
+  note(`open ${path}`);
+}
 await browser.close();
 const minutes = ((Date.now() - t0) / 60000).toFixed(1);
 console.log(`\n${taps} taps in ${minutes} min, ${errors.length} page errors`);

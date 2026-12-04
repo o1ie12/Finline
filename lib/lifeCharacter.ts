@@ -29,10 +29,15 @@ import {
   type Mood,
 } from "@/lib/avatar";
 
+/** A URL that changes whenever the file does, so it can be cached for a year. */
+export const versioned = (path: string, v: string | number) => `${path}?v=${v}`;
+
 export const RIG = {
   src: "/life/character.riv",
   wasm: "/life/rive.wasm",
   wasmFallback: "/life/rive_fallback.wasm",
+  /** @rive-app/canvas's version: the wasm URLs carry it so they can be cached for a year (next.config.ts). */
+  runtime: "2.57.1",
   artboard: "Artboard",
   stateMachine: "State Machine 1",
   /** The rig's one input: a trigger that plays the wave. */

@@ -1,0 +1,110 @@
+# 人生 Phase 5: polish, speed, accessibility
+
+Branch `life/phase-5` (on top of `life/phase-4`). Everything here is behind `NEXT_PUBLIC_LIFE_MAIN`, except three small fixes that apply with the flag off too: two tap-target fixes on 課程 and the year-long cache for the character files.
+
+## The first hour, played at phone size
+
+`scripts/life-playthrough.mjs` plays the life through the real UI at 375×812 (touch, phone viewport) on the dev store:
+
+- It signs up a throwaway student, makes a character and picks a school.
+- It plays every high-school month and the bridge, tapping the one main button and the first choice it can afford.
+- It stops when the adult month (`/turn`) is reached.
+- Each chapter's station is a full lesson of its own (5–10 minutes, played and tested in 課程). The script opens it inside the life, marks it done in the dev store and comes back. The log says so.
+
+The run is 222 taps from 16 to 22, with 0 page errors. For a real player that is roughly the first hour: about 1 to 2 minutes of taps plus ten stations. A station opens inside the life in 0.4–0.9 s on the dev server, a month takes 2 to 3 taps, and a chapter part 6 to 8. Log: `life-phase-5/playthrough-log.txt`.
+
+### Where a player waited, read too much, or didn't know what to tap: all fixed
+
+| Screen | Problem | Fix |
+|---|---|---|
+| A month with a scam or money message | The chapter about the message opened **before** the message arrived (詐騙線 1 asked about a message the player hadn't seen). | Those parts open once the message is answered and hold the month's end (`after: "card"` in `chapters.ts`). 消費線 2 is now 「記下這個月的錢」 and 報稅線 1 is 「五月，報稅季」, so their titles match what has happened. Test: `tests/lifeStory.test.ts` (the scam chapter opens only after the card and blocks the month's end). |
+| Chapter, after the first guesses | The score and 「開始：…站」 sat below three long explanations, off screen. | The page brings them into view after 送出, with no smooth scroll under reduced motion. |
+| Chapter, first questions | Three questions before anything happens, with no word on why. | 「猜錯沒關係，這不算分。玩完這一章會再問一次。」 |
+| Home, after a chapter in the middle of a month | The main button said 下個月 and opened a sheet whose button also said 下個月: two taps on the same word. | The main button says 「結算這個月」. |
+| A finished part that isn't the last | 「這一段完成了」 and nothing about what comes next. | 「這一章的下一段，故事走到那裡就會出現。」 |
+| Coming back on a birthday | The birthday recap opens on its own. Not a problem for players, but noted. | No change needed. |
+
+### The look (owner's call, 2026-12-04)
+
+The chunky game buttons and green read as another app's style. The 人生 screens now look like a professional course site:
+
+- flat white buttons with a hairline edge
+- one deep-blue main action (`#1f5fb8`, the site's info blue)
+- quiz-style left-aligned answers with green and red results
+- softer cards and left-aligned moments
+- the site's own fonts (Noto Sans TC, Barlow)
+
+Huninn read as childish (the site dropped it on 2026-10-24) and was one more download. It's removed from `/credits` and `docs/assets.md`. Text uses two weights (400, 700), so a phone fetches fewer font slices.
+
+## Speed on a cheap phone
+
+`scripts/life-perf.mjs` loads each page cold (no cache) three times on a production build (`NEXT_PUBLIC_LIFE_MAIN=1 next build && next start`). It uses Lighthouse's mobile throttle: 150 ms round trip, 1.6 Mbps down, CPU slowed 4×. It reports the median.
+
+| Page | First paint | JS | CSS | Fonts |
+|---|---|---|---|---|
+| `/life/start` (first screen) | **0.99 s** (runs 0.98, 0.99, 1.04) | 321 KB | 173 KB | 148 KB |
+
+Sizes are compressed, as sent. Fonts were 668 KB with four Noto weights; they're 148 KB with two.
+
+- The signed-in home (`/life`) can't run on a local production build: the dev store is off in production (`lib/db.ts`). `/life/start` uses the same shell, character, CSS and JS chunks, and its server work is lighter (no save to read). Measure `/life` itself on the preview deployment with a test account.
+- **Lazy loading.**
+  - Each chapter is its own route, so its code loads only when it opens.
+  - The character's runtime (`@rive-app/canvas`, a dynamic import) and its art load after first paint. The page is usable before the character appears; its space is reserved, so nothing jumps.
+  - The runtime's wasm is the heaviest file on the page: 1 MB gzipped, about 5 s on slow 4G. It now has a versioned URL and a one-year immutable cache (`next.config.ts` headers; `lib/lifeCharacter.ts` `versioned`), so a phone downloads it once. A test fails if the version or the rig's size drifts from the files.
+
+## Accessibility
+
+- **Tap targets.** The audit measures every interactive element on each screen of the playthrough.
+  - 人生: nothing under 44 px. The only hits are the skip link and the swatches' visually hidden radio inputs; the swatch circles are 44×44.
+  - 課程: the filter chips were 40 px and the line links 28 px. Both are now 44 px.
+  - The adult month's 22 px checkbox sits inside a 44 px label.
+- **Contrast.** `check:contrast` covers the new colors: white on blue (6.2:1), hovered (8.7:1), the picked option's text (7.6:1), and the right and wrong answers on their tints (5.4:1, 5.5:1). 68 pairs, 0 misses.
+- **No sound.** There is no audio anywhere in 人生. Every result is in text.
+- **Reduced motion.** Motion's `MotionConfig reducedMotion="user"` wraps every 人生 screen. Under reduced motion:
+  - the character holds still
+  - moments appear without movement
+  - number tickers jump straight to the value
+  - button presses and the after-guess scroll don't animate
+
+## `daily_activity`
+
+New months (`lifeAction`), chapter finishes (`chapterStep`) and adult turns (`/api/life-game/action`) each bump the day's count. The playthrough logged 44 actions for its day in the dev store.
+
+## Screens
+
+All at 375×812, in `life-phase-5/`:
+
+| Shot | Screen |
+|---|---|
+| 01, 02 | first run: character, school |
+| 03, 04 | chapter: first guesses, after 送出 |
+| 05 | a station opened inside the life |
+| 06 | part finished |
+| 07 | home |
+| 08-0 to 08-3 | a month: payday and save-first, the phone-plan message, the month's end, home in the next month |
+| 09 | the bridge: university or work |
+| 10 | ready for adult life |
+| 11 | the adult month (`/turn`) |
+| 12 | 練習 |
+| 13 | 課程 |
+
+## Checks
+
+`NEXT_PUBLIC_LIFE_MAIN=1 npm run check`: 251 tests pass; lint, types, contrast (68 pairs), design static, content and contract checks are clean. `check:names`: 0 hits. `NEXT_PUBLIC_LIFE_MAIN=1 npm run build` passes.
+
+## Known gaps
+
+- **The character is drawn in Duolingo's style.** The Rive file is a community artist's self-portrait, drawn to Duolingo's public illustration guidelines and titled "Interactive Duolingo Character". With the new course-site look the UI no longer adds to that, but the character still reads as Duolingo, and `/credits` names it. Replace it before launch: another CC0 or CC BY character with no brand ties, or a commissioned one. Only `LifeCharacter` and `lib/lifeCharacter.ts` would change.
+- 勞保 part-time bracket (sources item 28): the 備註 still needs reading on bli.gov.tw.
+- The signed-in `/life` hasn't been measured on a production build (see Speed).
+- A guest's first guesses before the first chapter aren't stored (there is no account to store them in), so the guest's first chapter has no before-and-after score.
+- The adult month is still the existing `/turn` screen in its own style. It's calm and close to the new look, but it isn't the 人生 kit.
+- Not tested yet with students. The playthrough measures taps and waits, not whether a 16-year-old understands 扣繳憑單.
+
+## What I'd build next
+
+1. **Replace the character**, then commission a few scene backgrounds (room, dorm, first flat) as real artwork, so the home shows where the player lives.
+2. **Move the adult month into the 人生 kit**: payday, bills and events as moments on the home, with `/turn` kept as a fallback.
+3. **A 20-minute playtest** with five students on cheap Android phones, using the playthrough's screens as the script. Note where they hesitate.
+4. **A teacher view of the life**: which chapters a class has reached, and the before-and-after scores per line (already in `line_tests` with `context: life`).
+5. **Offline months.** The prologue's months are pure (`story.ts`), so a month could be played offline and sent when the phone reconnects.

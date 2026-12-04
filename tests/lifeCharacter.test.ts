@@ -96,6 +96,12 @@ test("mood picks the motion, never a color (RULE 6)", () => {
   assert.deepEqual(keys.sort(), ["avatar", "className", "mood", "size", "title"]);
 });
 
+test("the cached URLs change with the files: runtime version and rig size", () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, "node_modules/@rive-app/canvas/package.json"), "utf8"));
+  assert.equal(RIG.runtime, pkg.version, "RIG.runtime must match @rive-app/canvas (the wasm URL is cached for a year)");
+  assert.equal(rig().length, RIG.bytes, "RIG.bytes must match public/life/character.riv (its URL is cached for a year)");
+});
+
 test("the self-hosted wasm matches the installed runtime", () => {
   for (const f of ["rive.wasm", "rive_fallback.wasm"]) {
     const shipped = readFileSync(join(ROOT, "public/life", f));

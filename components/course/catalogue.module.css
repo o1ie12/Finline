@@ -168,7 +168,7 @@
   color: var(--ink-3);
 }
 .filter button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
@@ -526,14 +526,14 @@
 .areas dd span {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 0 16px;
   margin-top: 6px;
 }
 .areas dd a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 28px;
+  min-height: 44px;
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;

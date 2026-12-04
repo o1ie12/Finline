@@ -103,7 +103,7 @@
 }
 .skillName {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .skillLevel {
   font-family: var(--life-num);
@@ -362,7 +362,7 @@
 .opt {
   justify-content: flex-start;
   text-align: left;
-  font-weight: 500;
+  font-weight: 400;
   padding: var(--s-3) var(--s-4);
 }
 .pick[aria-pressed="true"],
@@ -394,7 +394,7 @@
 .kicker {
   margin: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--line, var(--life-ink-3));
 }
 .lead {

@@ -42,6 +42,18 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_PLAYER: player,
     NEXT_PUBLIC_LIFE_MAIN: lifeMain,
   },
+  // 人生's character: the Rive runtime (1 MB gzipped) and the rig load once
+  // and then come from the phone's cache. Their URLs carry a version
+  // (lib/lifeCharacter.ts `versioned`), so a new file gets a new URL.
+  async headers() {
+    return [
+      {
+        source: "/life/:file(rive\\.wasm|rive_fallback\\.wasm|character\\.riv)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       // 11 DOM-1: one production address. The old production hostname and
