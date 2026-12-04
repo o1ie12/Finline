@@ -184,7 +184,11 @@ function roundTo100(n: number): number {
   return Math.round(n / 100) * 100;
 }
 
-export function newGame(seed: number, ctx: GameContext): LifeState {
+/**
+ * A new adult life. `start` carries the money a 人生 life brings from the
+ * bridge (cash and the bank account) in place of the starting cash.
+ */
+export function newGame(seed: number, ctx: GameContext, start?: { cash: number; demand: number }): LifeState {
   const job = careerJob(ctx) ?? starterJob(seed);
   const startIndex = drawInt(seed, 0, "priceStart", 0, SERIES_LENGTH - 1);
   const base: LifeState = {
@@ -198,7 +202,9 @@ export function newGame(seed: number, ctx: GameContext): LifeState {
     housing: "family",
     rentExtra: 0,
     bills: { food: BILLS.food, daily: BILLS.daily, transport: "tpass" },
-    accounts: { cash: STARTING_CASH, demand: 0, timeDeposits: [], housingFund: 0 },
+    accounts: start
+      ? { cash: Math.max(0, Math.round(start.cash)), demand: Math.max(0, Math.round(start.demand)), timeDeposits: [], housingFund: 0 }
+      : { cash: STARTING_CASH, demand: 0, timeDeposits: [], housingFund: 0 },
     pension: { rate: 0, balance: 0 },
     holdings: { etfBroad: { units: 0, costBasis: 0 }, etfDividend: { units: 0, costBasis: 0 } },
     prices: { startIndex, wraps: [] },
@@ -241,6 +247,7 @@ export function newGame(seed: number, ctx: GameContext): LifeState {
     stats: { stress: 0, efMonths: 0, freedomPct: 0, netWorth: 0 },
     flags: { seenFullRides: 0, lastLedgerTurn: -1 },
     pending: undefined as unknown as Pending,
+    story: null,
   };
   base.pending = freshPending(base);
   base.stats = computeStats(base, ctx, base.pending, 0);
@@ -1578,8 +1585,10 @@ export function runAutopilot(
 
 /** The state as the browser may see it (hidden rolls and the seed removed). */
 export function publicState(s: LifeState): PublicLifeState {
-  const { seed: _seed, receivables, debts, ...rest } = s;
+  const { seed: _seed, receivables, debts, story: _story, ...rest } = s;
   void _seed;
+  // 人生's story has its own view (lib/lifeGame/lifeView.ts).
+  void _story;
   // During the ledger check 月底現金 stays on the server (the student works
   // it out); past turns' answers are in history as usual.
   const ledgerSafe = s.phase === "ledger" ? { ...rest.pending, ledger: hiddenLedger(rest.pending.ledger) } : rest.pending;

@@ -1,0 +1,277 @@
+/**
+ * 人生 Phases 2 and 3: the prologue, chapter triggers, 如果當初, the pay slip,
+ * the bridge, the save migration, milestones and the server's pure guards.
+ *
+ * Run: npx tsx --test tests/lifeStory.test.ts
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { newGame, type GameContext } from "@/lib/lifeGame/engine";
+import { LifeStateSchema } from "@/lib/lifeGame/types";
+import { STATE_VERSION, PAYROLL } from "@/lib/lifeGame/constants";
+import { CHAPTERS, CHAPTER_PARTS, partOf } from "@/lib/lifeGame/chapters";
+import { PART_TIME, PROLOGUE_CARDS, PROLOGUE_MONTHS, ALLOWANCE, MIN_HOURLY_WAGE_2026 } from "@/lib/lifeGame/prologueCards";
+import {
+  applyStoryAction,
+  newStory,
+  partTimeSlip,
+  prologueCalendarMonth,
+  saveAmount,
+  whatIf,
+  waitingParts,
+  finishPart,
+  type Story,
+  type StoryAction,
+  type StoryCtx,
+} from "@/lib/lifeGame/story";
+import { adoptStory, adultGuard, afterAdultAction, quickQuestions } from "@/lib/lifeGame/lifeCore";
+import { lifeView } from "@/lib/lifeGame/lifeView";
+import { getPrePostQuestions, scoreAnswers } from "@/lib/prePostQuestions";
+import { LINES, type LineSlug } from "@/lib/lines";
+import { lessonForStation } from "@/lib/tasks/registry";
+import { isRude } from "@/lib/avatar";
+
+const CTX: GameContext = { completed: new Set(), profile: {}, studentLoanMonthly: null };
+const sctx = (over: Partial<StoryCtx> = {}): StoryCtx => ({ nowIso: "2026-12-04T00:00:00.000Z", draw: () => 0.5, summerJob: false, pensionRate: 0, ...over });
+
+function must(s: Story, a: StoryAction, ctx = sctx()): Story {
+  const r = applyStoryAction(s, a, ctx);
+  if (!r.ok) throw new Error(`${a.type}: ${r.error}`);
+  return r.story;
+}
+
+/** Finish every open chapter part (as the chapter page would after its station). */
+function clearChapters(s: Story): Story {
+  const c = structuredClone(s);
+  for (const p of waitingParts(c)) finishPart(c, p.key, CHAPTERS.find((x) => x.slug === p.slug)!.skill, "2026-12-04T00:00:00.000Z");
+  return c;
+}
+
+/** Play one prologue month with the first affordable option. */
+function playMonth(s: Story, save: "none" | "some" | "most" = "some"): Story {
+  let x = clearChapters(s);
+  x = must(x, { type: "payday", save });
+  if (x.prologue!.phase === "card") {
+    const card = PROLOGUE_CARDS.find((c) => c.month === x.prologue!.month)!;
+    x = must(x, { type: "card", option: card.options[card.options.length - 1].id });
+  }
+  return must(x, { type: "endMonth" });
+}
+
+function onboarded(): Story {
+  return must(newStory(), { type: "onboard", school: { track: "general", dept: null } });
+}
+
+test("every chapter part runs a real station of its line, with content", () => {
+  const keys = new Set<string>();
+  for (const p of CHAPTER_PARTS) {
+    assert.ok(!keys.has(p.key), `duplicate ${p.key}`);
+    keys.add(p.key);
+    const line = LINES.find((l) => l.slug === p.slug)!;
+    assert.ok(line.stationModules.includes(p.station), `${p.key}: station ${p.station} not on ${p.slug}`);
+    assert.ok(lessonForStation(p.slug, p.station), `${p.key}: no lesson`);
+  }
+  // Every line is a chapter.
+  assert.deepEqual(new Set(CHAPTERS.map((c) => c.slug)), new Set(LINES.map((l) => l.slug)));
+});
+
+test("onboarding opens the first chapter, which holds the month until played", () => {
+  const s = onboarded();
+  assert.equal(s.chapters["qixin:1"]?.status, "open");
+  const r = applyStoryAction(s, { type: "payday", save: "some" }, sctx());
+  assert.deepEqual(r, { ok: false, error: "chapter_waiting" });
+  const bad = applyStoryAction(newStory(), { type: "onboard", school: { track: "general", dept: "電機科" } }, sctx());
+  assert.equal(bad.ok, false);
+  const before = applyStoryAction(newStory(), { type: "payday", save: "some" }, sctx());
+  assert.deepEqual(before, { ok: false, error: "not_onboarded" });
+});
+
+test("payday puts the allowance in and saves first; month end pays the phone plan", () => {
+  let s = clearChapters(onboarded());
+  const cash0 = s.prologue!.cash;
+  const bank0 = s.prologue!.bank;
+  s = must(s, { type: "payday", save: "some" });
+  const saved = saveAmount(ALLOWANCE, "some");
+  assert.equal(saved, 900);
+  assert.equal(s.prologue!.bank, bank0 + saved);
+  assert.equal(s.prologue!.cash, cash0 + ALLOWANCE - saved);
+  assert.equal(s.prologue!.phase, "card"); // month 0 has the phone plan card
+  s = must(s, { type: "card", option: "basic" });
+  assert.equal(s.prologue!.monthly.phone, 399);
+  const cashBeforeEnd = s.prologue!.cash;
+  s = must(s, { type: "endMonth" });
+  assert.equal(s.prologue!.cash, cashBeforeEnd - 399);
+  assert.equal(s.prologue!.month, 1);
+  assert.equal(s.prologue!.phase, "payday");
+});
+
+test("the part-time slip: 勞保 on the part-time bracket, 健保 with the parents, no tax", () => {
+  assert.equal(MIN_HOURLY_WAGE_2026, 196);
+  const slip = partTimeSlip(PART_TIME.hoursPerMonth);
+  assert.equal(slip.gross, 40 * 196);
+  const labor = Math.round(PART_TIME.laborInsured * PAYROLL.laborInsuranceRate * PAYROLL.laborEmployeeShare);
+  assert.equal(slip.labor, labor);
+  assert.equal(slip.health, 0);
+  assert.equal(slip.taxWithheld, 0);
+  assert.equal(slip.net, slip.gross - slip.labor);
+  const withPension = partTimeSlip(40, 0.06);
+  assert.equal(withPension.pensionSelf, Math.round(7_840 * 0.06));
+  assert.equal(withPension.net, withPension.gross - withPension.labor - withPension.pensionSelf);
+  // Over the bracket, 勞保 is on at least the monthly minimum.
+  const summer = partTimeSlip(160);
+  assert.ok(summer.labor >= labor);
+});
+
+test("taking the weekend job brings a pay slip from the next payday", () => {
+  let s = playMonth(onboarded()); // month 0
+  s = clearChapters(s);
+  s = must(s, { type: "payday", save: "none" });
+  s = must(s, { type: "card", option: "take" });
+  s = must(s, { type: "endMonth" });
+  s = clearChapters(s);
+  s = must(s, { type: "payday", save: "none" });
+  assert.ok(s.prologue!.slip);
+  assert.equal(s.prologue!.income, ALLOWANCE + s.prologue!.slip!.net);
+  assert.ok(s.milestones.includes("firstPay"));
+});
+
+test("如果當初 replays the month from a copy and never changes the real life", () => {
+  let s = playMonth(onboarded());
+  s = clearChapters(s);
+  s = must(s, { type: "payday", save: "none" });
+  s = must(s, { type: "card", option: "take" });
+  const real = structuredClone(s);
+  const view = whatIf(s);
+  assert.ok(view);
+  assert.equal(view.card.id, "partTimeOffer");
+  assert.equal(view.others.length, 1);
+  assert.deepEqual(s, real, "whatIf() must be pure");
+  const seen = must(s, { type: "whatIf" });
+  assert.deepEqual({ ...seen, whatIfSeen: [] }, { ...real, whatIfSeen: [] });
+  assert.deepEqual(seen.whatIfSeen, ["partTimeOffer"]);
+  assert.equal(seen.prologue!.hasJob, true);
+});
+
+test("a scam turned down is a milestone; paying one costs real money", () => {
+  let s = onboarded();
+  for (let m = 0; m < 3; m++) s = playMonth(s);
+  s = clearChapters(s);
+  s = must(s, { type: "payday", save: "none" });
+  assert.equal(s.prologue!.month, 3);
+  const before = s.prologue!.cash + s.prologue!.bank;
+  const paid = must(s, { type: "card", option: "pay" });
+  assert.equal(paid.prologue!.cash + paid.prologue!.bank, before - 1_800);
+  assert.ok(!paid.milestones.includes("scamRefused"));
+  const refused = must(s, { type: "card", option: "check" });
+  assert.ok(refused.milestones.includes("scamRefused"));
+  // 詐騙線 opened at this month (and was played before the message arrived).
+  assert.ok(s.chapters["zhapian:1"]);
+});
+
+test("chapters open at their months, in order, and the prologue ends at graduation", () => {
+  let s = onboarded();
+  const opened: Record<string, number> = {};
+  while (s.stage === "prologue") {
+    for (const k of Object.keys(s.chapters)) if (!(k in opened)) opened[k] = s.prologue!.month;
+    s = playMonth(s);
+  }
+  for (const p of CHAPTER_PARTS.filter((x) => x.trigger.stage === "prologue")) {
+    assert.equal(opened[p.key], (p.trigger as { month: number }).month, p.key);
+  }
+  assert.equal(s.stage, "bridge");
+  assert.equal(s.bridge!.phase, "choose");
+  // Two June birthdays in the prologue: 17 and 18.
+  assert.deepEqual(s.recaps.map((r) => r.age), [17, 18]);
+  assert.ok(s.milestones.includes("chapterAll"));
+  assert.equal(prologueCalendarMonth(PROLOGUE_MONTHS - 1), 6);
+});
+
+test("the bridge: a path, four yearly cards, then the adult life starts with the money", () => {
+  let s = onboarded();
+  while (s.stage === "prologue") s = playMonth(s);
+  s = must(s, { type: "bridgePath", path: "university" });
+  assert.equal(s.chapters["xinyong:1"]?.status, "open");
+  assert.equal(s.chapters["xuedai:1"]?.status, "open");
+  assert.equal(applyStoryAction(s, { type: "bridgeYear", option: "keep" }, sctx()).ok, false); // chapters first
+  for (let y = 0; y < 4; y++) {
+    s = clearChapters(s);
+    const opt = ["keep", "transit", "no", "fund"][y];
+    s = must(s, { type: "bridgeYear", option: opt });
+  }
+  assert.equal(s.bridge!.year, 4);
+  assert.ok(s.bridge!.loan > 0);
+  s = must(s, { type: "startAdult" });
+  assert.equal(s.stage, "adult");
+  const adult = newGame(7, CTX, { cash: s.bridge!.cash, demand: s.bridge!.bank });
+  assert.equal(adult.accounts.demand, s.bridge!.bank);
+  // The adult engine refuses story actions.
+  assert.equal(applyStoryAction(s, { type: "payday", save: "some" }, sctx()).ok, false);
+});
+
+test("a v1 save reads as version 2 with no story; adopting gives a fresh or an adult life", () => {
+  const g = newGame(42, CTX);
+  const v1 = { ...g, version: 1 } as Record<string, unknown>;
+  delete v1.story;
+  const parsed = LifeStateSchema.parse(v1);
+  assert.equal(parsed.version, STATE_VERSION);
+  assert.equal(parsed.story, null);
+  assert.equal(adoptStory(parsed).story?.stage, "prologue");
+  const played = { ...parsed, turn: 5 };
+  const adopted = adoptStory(played);
+  assert.equal(adopted.story?.stage, "adult");
+  assert.equal(adopted.story?.onboarded, true);
+  // A save that already has a story keeps it.
+  assert.equal(adoptStory(adopted), adopted);
+});
+
+test("the adult API waits for the life to reach it, and for a waiting chapter", () => {
+  const g = newGame(42, CTX);
+  assert.equal(adultGuard(g), null); // no story: class teams and old saves play as before
+  const young = { ...g, story: onboarded() };
+  assert.equal(adultGuard(young), "not_adult");
+  const adult = adoptStory({ ...g, turn: 3 });
+  assert.equal(adultGuard(adult), null);
+  const later = afterAdultAction(adult, { ...adult, turn: 3 });
+  assert.equal(later.story!.chapters["baoxian:1"]?.status, "open");
+  assert.equal(later.story!.chapters["zhapian:5"], undefined, "a chapter's later part waits for its earlier ones");
+  assert.equal(adultGuard({ ...later, phase: "payday" }), "chapter_waiting");
+  assert.equal(adultGuard({ ...later, phase: "actions" }), null);
+});
+
+test("quick questions: the same three before and after, scored only from answers", () => {
+  for (const slug of LINES.map((l) => l.slug) as LineSlug[]) {
+    const a = quickQuestions(9, slug);
+    const b = quickQuestions(9, slug);
+    assert.deepEqual(a.map((q) => q.id), b.map((q) => q.id));
+    assert.ok(a.length <= 3);
+    if (getPrePostQuestions(slug).length >= 3) assert.equal(a.length, 3);
+  }
+  const qs = quickQuestions(9, "qixin");
+  const right = Object.fromEntries(qs.map((q) => [q.id, q.answer]));
+  assert.deepEqual(scoreAnswers(qs, right), { score: qs.length, total: qs.length });
+  const wrong = Object.fromEntries(qs.map((q) => [q.id, (q.answer + 1) % q.options.length]));
+  assert.deepEqual(scoreAnswers(qs, wrong), { score: 0, total: qs.length });
+  assert.equal(scoreAnswers(qs, { score: 3 }), null);
+  assert.equal(scoreAnswers(qs, { ...right, [qs[0].id]: 99 }), null);
+  assert.equal(scoreAnswers(qs, null), null);
+});
+
+test("the home view never sends a choice's score or the seed", () => {
+  const g = adoptStory(newGame(42, CTX));
+  const story = clearChapters(must(g.story!, { type: "onboard", school: { track: "vocational", dept: "電機科" } }));
+  const s2 = must(story, { type: "payday", save: "some" });
+  const view = lifeView({ ...g, story: s2 }, CTX, s2);
+  const json = JSON.stringify(view);
+  assert.doesNotMatch(json, /"safety"|"seed"/);
+  assert.equal(view.main.kind, "card");
+  assert.equal(view.money.efMonths, null);
+  assert.equal(view.route.find((r) => r.slug === "zhapian")?.name, "手機裡的訊息");
+  assert.equal(partOf("qixin:1")?.station, 1);
+});
+
+test("nicknames: rude words are caught with spacing and case tricks", () => {
+  assert.equal(isRude("小明"), false);
+  assert.equal(isRude("靠 北"), true);
+  assert.equal(isRude("F.u.c.k"), true);
+  assert.equal(isRude("幹部"), false);
+});

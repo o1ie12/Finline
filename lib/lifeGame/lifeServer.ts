@@ -1,0 +1,194 @@
+import "server-only";
+
+/**
+ * 人生 on the server: the one life around the adult engine (story.ts).
+ *
+ * The life lives in the student's solo save (`life_game_saves.state.story`),
+ * so there is still one save per student. The browser sends story actions
+ * and chapter steps; balances, scores and chapter results are worked out
+ * here. Adult months still go through /api/life-game/action, with
+ * `adultGuard` and `afterAdultAction` around the engine.
+ */
+
+import {
+  bumpDailyActivity,
+  createLineTest,
+  getProgress,
+  recordLineCompletion,
+} from "@/lib/db";
+import { LIFE_MAIN } from "@/lib/flags";
+import { getPrePostQuestions, prePostBankVersion, scoreAnswers } from "@/lib/prePostQuestions";
+import type { Student } from "@/lib/types";
+import { taipeiDay } from "@/lib/streak";
+import { chapterOf, partOf, type ChapterPart } from "./chapters";
+import { adoptStory, quickQuestions } from "./lifeCore";
+import { newGame } from "./engine";
+import { draw } from "./rng";
+import { loadOrCreateSolo, persist, type LoadedGame } from "./server";
+import { netWorth } from "./stats";
+import { applyStoryAction, finishPart, openChapters, StoryActionSchema, type Story } from "./story";
+import type { LifeState } from "./types";
+
+/** Prologue and bridge draws sit far above any adult turn, so they never share a stream. */
+const STORY_TURN_BASE = 100_000;
+
+export interface LoadedLife extends LoadedGame {
+  story: Story;
+  /** Station modules the student has completed (any context). */
+  stationsDone: Set<number>;
+}
+
+/** Load the student's life (and save the story the first time it is given one). */
+export async function loadLife(student: Student): Promise<LoadedLife | { error: "save_unreadable" | "stale" | "life_off" }> {
+  if (!LIFE_MAIN) return { error: "life_off" };
+  const [loaded, progress] = await Promise.all([loadOrCreateSolo(student), getProgress(student.id)]);
+  if ("error" in loaded) return loaded;
+  const stationsDone = new Set(progress.filter((p) => p.completed_at).map((p) => p.module_number));
+  if (loaded.state.story) return { ...loaded, story: loaded.state.story, stationsDone };
+  const state = adoptStory(loaded.state);
+  const save = await persist(loaded.save, state);
+  if (!save) return { error: "stale" };
+  return { save, state, ctx: loaded.ctx, story: state.story!, stationsDone };
+}
+
+function storyCtx(state: LifeState, story: Story) {
+  const month = story.stage === "prologue" ? (story.prologue?.month ?? 0) : 50 + (story.bridge?.year ?? 0);
+  return {
+    nowIso: new Date().toISOString(),
+    draw: (label: string) => draw(state.seed, STORY_TURN_BASE + month, label),
+    // 職涯線 part 1 done: the summer job has more hours.
+    summerJob: story.chapters["zhiya:1"]?.status === "done",
+    pensionRate: state.pension.rate,
+  };
+}
+
+export type LifeActionResult =
+  | { ok: true; life: LoadedLife; newMonth: boolean }
+  | { ok: false; error: string; status: number };
+
+/**
+ * One prologue or bridge step. `startAdult` builds the adult engine's first
+ * month from the bridge's money, with the story carried across.
+ */
+export async function lifeAction(student: Student, body: unknown): Promise<LifeActionResult> {
+  const life = await loadLife(student);
+  if ("error" in life) return { ok: false, error: life.error, status: life.error === "stale" ? 409 : life.error === "life_off" ? 404 : 500 };
+  const action = StoryActionSchema.safeParse((body as { action?: unknown } | null)?.action);
+  if (!action.success) return { ok: false, error: "invalid_action", status: 400 };
+  const res = applyStoryAction(life.story, action.data, storyCtx(life.state, life.story));
+  if (!res.ok) return { ok: false, error: res.error, status: res.error === "chapter_waiting" ? 409 : 422 };
+
+  let state: LifeState = { ...life.state, story: res.story };
+  if (action.data.type === "startAdult" && res.story.stage === "adult") {
+    const b = res.story.bridge!;
+    const adult = newGame(life.state.seed, life.ctx, { cash: b.cash, demand: b.bank });
+    const story = { ...res.story, netWorthAtBirthday: netWorth(adult).total };
+    openChapters(story, { stage: "adult", turn: 0, efMonths: adult.stats.efMonths }, new Date().toISOString());
+    state = { ...adult, story };
+  }
+  const save = await persist(life.save, state);
+  if (!save) return { ok: false, error: "stale", status: 409 };
+  const prevMonth = life.story.prologue?.month ?? -1;
+  const newMonth = (state.story!.prologue?.month ?? -1) > prevMonth || state.story!.stage !== life.story.stage || (state.story!.bridge?.year ?? 0) > (life.story.bridge?.year ?? 0);
+  if (newMonth) await bumpDailyActivity(student.id, taipeiDay(new Date()));
+  return { ok: true, life: { ...life, save, state, story: state.story! }, newMonth };
+}
+
+export { adoptStory, adultGuard, adultSnapshot, afterAdultAction, quickQuestions } from "./lifeCore";
+
+// --- chapters ----------------------------------------------------------------------
+
+export type ChapterStep = "pre" | "start" | "finish";
+
+export interface ChapterInfo {
+  part: ChapterPart;
+  status: "open" | "playing" | "done";
+  isFirst: boolean;
+  isLast: boolean;
+  stationDone: boolean;
+  needsPre: boolean;
+  needsPost: boolean;
+}
+
+export function chapterInfo(life: LoadedLife, key: string): ChapterInfo | null {
+  const part = partOf(key);
+  const c = life.story.chapters[key];
+  if (!part || !c) return null;
+  const def = chapterOf(part.slug)!;
+  const isFirst = part.part === 1;
+  const isLast = part.part === def.parts.length;
+  const q = life.story.quick[part.slug];
+  const hasQuestions = getPrePostQuestions(part.slug).length > 0;
+  return {
+    part,
+    status: c.status,
+    isFirst,
+    isLast,
+    stationDone: life.stationsDone.has(part.station),
+    needsPre: hasQuestions && isFirst && c.status !== "done" && (q?.pre ?? null) === null,
+    needsPost: hasQuestions && isLast && c.status !== "done",
+  };
+}
+
+export type ChapterStepResult =
+  | { ok: true; life: LoadedLife; score?: { score: number; total: number }; chapterDone: boolean }
+  | { ok: false; error: string; status: number };
+
+/**
+ * One chapter step. pre: the quick questions before (scored here, a
+ * line_tests row marked life). start: the part is being played. finish: the
+ * station is done (module_progress), the post questions on the last part,
+ * the skill goes up; the last part marks the line complete for teacher pages.
+ */
+export async function chapterStep(student: Student, key: string, body: unknown): Promise<ChapterStepResult> {
+  const life = await loadLife(student);
+  if ("error" in life) return { ok: false, error: life.error, status: life.error === "stale" ? 409 : 500 };
+  const info = chapterInfo(life, key);
+  if (!info) return { ok: false, error: "not_open", status: 404 };
+  const b = (body ?? {}) as { step?: unknown; answers?: unknown };
+  const step = b.step;
+  const story = structuredClone(life.story);
+  const slug = info.part.slug;
+  const def = chapterOf(slug)!;
+  let score: { score: number; total: number } | undefined;
+  let chapterDone = false;
+  const nowIso = new Date().toISOString();
+
+  if (step === "pre") {
+    if (!info.needsPre) return { ok: false, error: "no_pre", status: 409 };
+    const scored = scoreAnswers(quickQuestions(life.state.seed, slug), b.answers);
+    if (!scored) return { ok: false, error: "invalid_answers", status: 400 };
+    score = scored;
+    story.quick[slug] = { pre: scored.score, post: null, total: scored.total };
+    await createLineTest({ student_id: student.id, line_slug: slug, phase: "pre", score: scored.score, total: scored.total, bank_version: prePostBankVersion(slug), context: "life" });
+  } else if (step === "start") {
+    if (info.status === "done") return { ok: false, error: "done", status: 409 };
+    if (info.needsPre) return { ok: false, error: "pre_first", status: 409 };
+    story.chapters[key] = { ...story.chapters[key], status: "playing" };
+  } else if (step === "finish") {
+    if (info.status === "done") return { ok: false, error: "done", status: 409 };
+    if (!info.stationDone) return { ok: false, error: "station_not_done", status: 409 };
+    if (info.needsPost) {
+      const scored = scoreAnswers(quickQuestions(life.state.seed, slug), b.answers);
+      if (!scored) return { ok: false, error: "invalid_answers", status: 400 };
+      score = scored;
+      const prev = story.quick[slug];
+      story.quick[slug] = { pre: prev?.pre ?? null, post: scored.score, total: scored.total };
+      // A gain over the questions before counts toward the skill too.
+      if (prev?.pre !== null && prev?.pre !== undefined && scored.score > prev.pre) story.skills[def.skill] += 1;
+      await createLineTest({ student_id: student.id, line_slug: slug, phase: "post", score: scored.score, total: scored.total, bank_version: prePostBankVersion(slug), context: "life" });
+    }
+    chapterDone = finishPart(story, key, def.skill, nowIso);
+  } else {
+    return { ok: false, error: "invalid_step", status: 400 };
+  }
+
+  const state = { ...life.state, story };
+  const save = await persist(life.save, state);
+  if (!save) return { ok: false, error: "stale", status: 409 };
+  if (step === "finish") {
+    if (chapterDone) await recordLineCompletion(student.id, slug);
+    await bumpDailyActivity(student.id, taipeiDay(new Date()));
+  }
+  return { ok: true, life: { ...life, save, state, story }, score, chapterDone };
+}

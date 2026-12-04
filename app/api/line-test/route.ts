@@ -6,6 +6,7 @@ import {
   comparablePrePost,
   getPrePostQuestions,
   prePostBankVersion,
+  scoreAnswers,
 } from "@/lib/prePostQuestions";
 
 export const runtime = "nodejs";
@@ -21,7 +22,6 @@ export async function POST(req: Request) {
   const b = (body ?? {}) as Record<string, unknown>;
   const lineSlug = b.line_slug;
   const phase = b.phase;
-  const score = Number(b.score);
 
   if (!isLineSlug(lineSlug)) {
     return NextResponse.json({ error: "invalid_line" }, { status: 400 });
@@ -29,10 +29,13 @@ export async function POST(req: Request) {
   if (phase !== "pre" && phase !== "post") {
     return NextResponse.json({ error: "invalid_phase" }, { status: 400 });
   }
-  const total = getPrePostQuestions(lineSlug).length;
-  if (!Number.isFinite(score) || score < 0 || score > total) {
-    return NextResponse.json({ error: "invalid_score" }, { status: 400 });
+  // 2026-12: the server scores the answers; a score from the browser is ignored.
+  const questions = getPrePostQuestions(lineSlug);
+  const scored = scoreAnswers(questions, b.answers);
+  if (!scored) {
+    return NextResponse.json({ error: "invalid_answers" }, { status: 400 });
   }
+  const { score, total } = scored;
 
   try {
     const student = await getCurrentStudent();

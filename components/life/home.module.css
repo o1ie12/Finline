@@ -1,0 +1,450 @@
+/* 人生 screens (Phase 2/3). Tokens from life.css only. */
+
+/* The app shell never scrolls (app/(app)/shell.module.css); this region does. */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--life-bg);
+  display: flex;
+  flex-direction: column;
+}
+.body {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-4) var(--s-6);
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+/* ---------- top line ---------- */
+.top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.time {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.age {
+  margin: 0;
+  font-size: 14px;
+  color: var(--life-ink-3);
+}
+
+/* ---------- the scene: where they live ---------- */
+.scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  border-radius: var(--life-r-card);
+  background: linear-gradient(180deg, var(--life-card) 0%, var(--life-bg-2) 100%);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  overflow: hidden;
+}
+.place {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--phone);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+.moodWord {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--phone);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+
+/* ---------- money facts ---------- */
+.chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+@media (min-width: 520px) {
+  .chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- skills ---------- */
+.skills {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.skill {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+}
+.skillName {
+  font-size: 18px;
+  font-weight: 700;
+}
+.skillLevel {
+  font-family: var(--life-num);
+  font-size: 12px;
+  color: var(--life-ink-3);
+}
+
+/* ---------- phone ---------- */
+.sectionTitle {
+  margin: var(--s-1) 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--life-ink-2);
+}
+.phone {
+  display: grid;
+  gap: var(--s-2);
+}
+.empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--life-ink-3);
+}
+
+/* ---------- the one main button ---------- */
+.mainBar {
+  position: sticky;
+  bottom: var(--s-2);
+  z-index: 5;
+  padding-top: var(--s-2);
+}
+
+/* ---------- route map ---------- */
+.route {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  padding: var(--s-2) 2px var(--s-3);
+  scrollbar-width: none;
+}
+.stop {
+  flex: none;
+  width: 64px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  position: relative;
+  text-align: center;
+  font-size: 12px;
+  color: var(--life-ink-2);
+}
+.stop::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: -50%;
+  width: 100%;
+  height: 4px;
+  background: var(--life-line-strong);
+  z-index: 0;
+}
+.stop:first-child::before {
+  display: none;
+}
+.dot {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 4px var(--line, var(--life-line-strong));
+}
+.stop[data-status="done"] .dot {
+  background: var(--line);
+}
+.stop[data-status="locked"] {
+  color: var(--life-ink-3);
+}
+.stop[data-status="locked"] .dot {
+  box-shadow: inset 0 0 0 4px var(--life-line-strong);
+}
+
+/* ---------- moments ---------- */
+.rows {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.rowLine {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--life-line);
+  font-size: 15px;
+}
+.rowLine:last-child {
+  border-bottom: 0;
+}
+.num {
+  font-family: var(--life-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.up {
+  color: var(--life-up);
+}
+.down {
+  color: var(--life-down);
+}
+.choices {
+  display: grid;
+  gap: var(--s-2);
+}
+.choiceNote {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--life-ink-3);
+}
+.message {
+  padding: var(--s-3);
+  border-radius: 14px;
+  background: var(--life-bg);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.from {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--life-ink-3);
+}
+.result {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.muted {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--life-ink-3);
+}
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s-2);
+}
+.branch {
+  padding: var(--s-3);
+  border-radius: 14px;
+  background: var(--life-bg);
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.branch[data-real="1"] {
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 2px var(--life-go);
+}
+.branchLabel {
+  font-weight: 700;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  font-size: 13px;
+}
+.error {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 12px;
+  background: var(--life-down-soft);
+  color: var(--life-down);
+  font-size: 14px;
+}
+.dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px var(--s-3);
+  margin: 0;
+  font-size: 15px;
+}
+.dl dt {
+  color: var(--life-ink-3);
+}
+.dl dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+}
+
+/* ---------- first run ---------- */
+.stepTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+.input {
+  min-height: 52px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: 14px;
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 1px var(--life-line-strong);
+  font: inherit;
+  font-size: 18px;
+  color: var(--life-ink);
+}
+.input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.select {
+  composes: input;
+  appearance: none;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+.stage {
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- quick questions ---------- */
+.q {
+  display: grid;
+  gap: var(--s-2);
+}
+.qText {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+/* A picked option or answer: a green ring, so the one green button stays the main action. */
+.pick[aria-pressed="true"],
+.opt[aria-pressed="true"] {
+  color: var(--life-go-edge);
+  box-shadow: 0 var(--life-press) 0 var(--life-go-edge), inset 0 0 0 3px var(--life-go);
+}
+.opt[data-right="1"] {
+  box-shadow: 0 var(--life-press) 0 var(--life-go-edge), inset 0 0 0 2px var(--life-go);
+}
+.opt[data-wrong="1"] {
+  box-shadow: 0 var(--life-press) 0 var(--life-warn-edge), inset 0 0 0 2px var(--life-warn);
+}
+.explain {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--life-ink-2);
+}
+.kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--line, var(--life-ink-3));
+}
+.lead {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--life-ink-2);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 44px;
+  color: var(--life-ink-2);
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
+.card {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+}
+.strip {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line, var(--life-line-strong));
+  width: 48px;
+}
+.list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practiceItem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 60px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: 14px;
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  color: var(--life-ink);
+  text-decoration: none;
+  font-size: 16px;
+}
+.practiceItem:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.practiceDot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.practiceName {
+  flex: 1;
+  display: grid;
+}

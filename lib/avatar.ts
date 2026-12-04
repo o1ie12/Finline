@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LIFE_MAIN } from "@/lib/flags";
 
 /**
  * The student's character (01-DESIGN-SYSTEM §6.2), stored as JSON on the
@@ -147,7 +148,20 @@ export function validateName(name: unknown): NameCheck {
   if (length === 0) return { ok: false, reason: "請輸入名字。" };
   if (length < NAME_MIN) return { ok: false, reason: `名字至少要 ${NAME_MIN} 個字。` };
   if (length > NAME_MAX) return { ok: false, reason: `名字最多 ${NAME_MAX} 個字。` };
+  if (LIFE_MAIN && isRude(value)) return { ok: false, reason: "換一個名字吧，這個名字其他人看了會不舒服。" };
   return { ok: true, value };
+}
+
+/**
+ * 人生 Phase 2: a short list of rude words a nickname may not contain,
+ * checked with spaces and punctuation removed. Behind NEXT_PUBLIC_LIFE_MAIN,
+ * so names already saved are never refused on the live site.
+ */
+const RUDE = ["幹你", "幹拎", "幹林", "靠北", "靠杯", "機掰", "雞掰", "機八", "王八蛋", "白痴", "白癡", "智障", "婊子", "賤人", "操你", "肏", "屌", "三小", "低能", "腦殘", "去死", "fuck", "shit", "bitch", "cunt", "dick", "asshole", "nigger", "nigga"];
+
+export function isRude(name: string): boolean {
+  const flat = name.toLowerCase().replace(/[\s\p{P}\p{S}_]/gu, "");
+  return RUDE.some((w) => flat.includes(w));
 }
 
 const NameSchema = z.string().transform((raw, ctx) => {

@@ -1,0 +1,458 @@
+"use client";
+
+/**
+ * 人生 home (Phase 2): where they live, the character, the money facts, the
+ * five skills, the phone, one main button, the chapter route. Every number
+ * comes from the server (lib/lifeGame/lifeView.ts); a tap sends a choice id
+ * to /api/life/action and the screen shows what comes back.
+ */
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import type { Avatar } from "@/lib/avatar";
+import type { LifeView } from "@/lib/lifeGame/lifeView";
+import type { StoryAction } from "@/lib/lifeGame/story";
+import { LifeCharacter } from "./LifeCharacter";
+import { Payslip } from "./Payslip";
+import { BottomSheet } from "./ui/BottomSheet";
+import { MomentCard } from "./ui/MomentCard";
+import { NumberTicker, formatMoney } from "./ui/NumberTicker";
+import { PhoneNotice } from "./ui/PhoneNotice";
+import { StatChip } from "./ui/StatChip";
+import { TapButton, TapLink } from "./ui/TapButton";
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowRightIcon,
+  ChartLineUpIcon,
+  CreditCardIcon,
+  HouseIcon,
+  IdentificationCardIcon,
+  LifebuoyIcon,
+  MedalIcon,
+  PiggyBankIcon,
+  WalletIcon,
+} from "./ui/icons";
+import s from "./home.module.css";
+
+type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap";
+
+const MOOD_WORD = { calm: "安心", tense: "有點緊", stressed: "很緊" } as const;
+
+const ERROR_TEXT: Record<string, string> = {
+  cannot_afford: "錢不夠付這個選項。",
+  chapter_waiting: "有一個章節在等你，先去玩。",
+  stale: "畫面舊了，重新整理一次。",
+};
+
+export function LifeHome({ initial, avatar, employer }: { initial: LifeView; avatar: Avatar; employer: string }) {
+  const router = useRouter();
+  const [v, setV] = useState(initial);
+  const [moment, setMoment] = useState<Moment>(initial.recap ? "recap" : null);
+  const [credit, setCredit] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function act(action: StoryAction, next?: (view: LifeView) => Moment) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/life/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(ERROR_TEXT[data.error] ?? "沒有存到，再試一次。");
+        if (data.error === "stale" || data.error === "chapter_waiting") router.refresh();
+        return;
+      }
+      const view = data as LifeView;
+      setV(view);
+      setMoment(next ? next(view) : null);
+    } catch {
+      setError("連不上，檢查網路再試一次。");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const main = v.main;
+  function onMain() {
+    if (main.kind === "payday") setMoment("payday");
+    else if (main.kind === "card") setMoment("card");
+    else if (main.kind === "summary") setMoment("summary");
+    else if (main.kind === "bridgePath") setMoment("bridgePath");
+    else if (main.kind === "bridgeYear") setMoment("bridgeYear");
+    else if (main.kind === "startAdult") void act({ type: "startAdult" });
+  }
+
+  const m = v.money;
+  const p = v.prologue;
+  const b = v.bridge;
+
+  return (
+    <div className={s.body}>
+      <header className={s.top}>
+        <p className={s.time}>{v.timeLabel}</p>
+        <p className={s.age}>{v.ageYears} 歲</p>
+      </header>
+
+      <section className={s.scene} aria-label={`${avatar.name}在${v.place}`}>
+        <span className={s.place}>
+          <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
+        </span>
+        <span className={s.moodWord}>{MOOD_WORD[v.mood]}</span>
+        <LifeCharacter avatar={avatar} mood={v.mood} size={132} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
+      </section>
+
+      <div className={s.chips}>
+        <StatChip icon={WalletIcon} label="現金" value={<NumberTicker value={m.cash} />} />
+        <StatChip icon={PiggyBankIcon} label="存款" value={<NumberTicker value={m.savings} />} />
+        <StatChip icon={CreditCardIcon} label="負債" value={<NumberTicker value={m.debt} />} />
+        <StatChip icon={LifebuoyIcon} label="緊急預備金" value={m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`} />
+        <StatChip icon={ChartLineUpIcon} label="投資" value={<NumberTicker value={m.invested} />} />
+        <StatChip icon={IdentificationCardIcon} label="信用紀錄" value={m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"} onOpen={() => setCredit(true)} />
+      </div>
+
+      <div className={s.skills} aria-label="五個能力">
+        {v.skills.map((k) => (
+          <div key={k.id} className={s.skill}>
+            <span className={s.skillName}>{k.label}</span>
+            <span className={s.skillLevel}>Lv {k.level}</span>
+          </div>
+        ))}
+      </div>
+
+      {error ? (
+        <p className={s.error} role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      <div className={s.mainBar}>
+        {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
+          <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
+            {main.label}
+          </TapLink>
+        ) : (
+          <TapButton tone="go" block icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
+            {main.label}
+          </TapButton>
+        )}
+      </div>
+
+      <h2 className={s.sectionTitle}>手機</h2>
+      <div className={s.phone}>
+        {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
+        {v.phone.slice(0, 3).map((n, i) => (
+          <PhoneNotice
+            key={n.id}
+            index={i}
+            app={n.app}
+            from={n.from ?? undefined}
+            when={n.when}
+            title={n.title}
+            body={n.body}
+            onOpen={() => {
+              if (n.href) router.push(n.href);
+              else if (n.id.startsWith("card:")) setMoment("card");
+              else if (n.id === "pay") setMoment("payday");
+              else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
+            }}
+          />
+        ))}
+      </div>
+
+      {v.milestones.length ? (
+        <>
+          <h2 className={s.sectionTitle}>里程碑</h2>
+          <div className={s.badges}>
+            {v.milestones.map((x) => (
+              <span key={x.id} className={s.badge}>
+                <MedalIcon size={14} weight="fill" aria-hidden /> {x.label}
+              </span>
+            ))}
+          </div>
+        </>
+      ) : null}
+
+      <h2 className={s.sectionTitle}>章節路線</h2>
+      <ol className={s.route} aria-label="章節路線">
+        {v.route.map((r) => (
+          <li key={r.slug} className={s.stop} data-status={r.status} style={{ "--line": r.color } as React.CSSProperties}>
+            <span className={s.dot} aria-hidden />
+            <span>{r.name}</span>
+            <span className="sr-only">{r.status === "done" ? "完成" : r.status === "open" ? `進行中，${r.partsDone}/${r.parts}` : "還沒開始"}</span>
+          </li>
+        ))}
+      </ol>
+
+      {/* ---------- payday ---------- */}
+      {p ? (
+        <MomentCard
+          open={moment === "payday"}
+          kicker={p.hasJob ? "發薪日" : "這個月"}
+          title={p.hasJob ? "薪資單" : "零用錢進來了"}
+          lead={p.hasJob ? `${employer}的薪水加上零用錢 ${formatMoney(p.preview.allowance)}（零用錢是示意）。` : `家裡給的零用錢 ${formatMoney(p.preview.allowance)}（示意）。`}
+          onDismiss={() => setMoment(null)}
+          actions={
+            <div className={s.choices}>
+              <p className={s.muted}>錢一進來，先存多少？</p>
+              <TapButton tone="go" block disabled={busy} onClick={() => act({ type: "payday", save: "some" }, (x) => (x.prologue?.phase === "card" ? "card" : "summary"))}>
+                先存三成 {formatMoney(p.preview.save.some)}
+              </TapButton>
+              <TapButton block disabled={busy} onClick={() => act({ type: "payday", save: "most" }, (x) => (x.prologue?.phase === "card" ? "card" : "summary"))}>
+                先存六成 {formatMoney(p.preview.save.most)}
+              </TapButton>
+              <TapButton block disabled={busy} onClick={() => act({ type: "payday", save: "none" }, (x) => (x.prologue?.phase === "card" ? "card" : "summary"))}>
+                這個月不先存
+              </TapButton>
+            </div>
+          }
+        >
+          {p.preview.slip ? <Payslip slip={p.preview.slip} employer={employer} /> : null}
+          <div className={s.rows}>
+            <div className={s.rowLine}>
+              <span>這個月進來</span>
+              <span className={s.num}>{formatMoney(p.preview.income)}</span>
+            </div>
+          </div>
+        </MomentCard>
+      ) : null}
+
+      {/* ---------- the month's message ---------- */}
+      {p?.card ? (
+        <MomentCard
+          open={moment === "card"}
+          kicker="手機"
+          title={p.card.title}
+          onDismiss={() => setMoment(null)}
+          actions={
+            <div className={s.choices}>
+              {p.card.options.map((o) => (
+                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, () => "summary")}>
+                  {o.label}
+                  {!o.affordable ? <span className={s.choiceNote}>錢不夠</span> : null}
+                </TapButton>
+              ))}
+            </div>
+          }
+        >
+          <div className={s.message}>
+            {p.card.from ? <span className={s.from}>{p.card.from}</span> : null}
+            {p.card.body}
+          </div>
+          {error ? <p className={s.error}>{error}</p> : null}
+        </MomentCard>
+      ) : null}
+
+      {/* ---------- month end ---------- */}
+      {p ? (
+        <MomentCard
+          open={moment === "summary"}
+          kicker={v.timeLabel}
+          title="這個月"
+          onDismiss={() => setMoment(null)}
+          actions={
+            <div className={s.choices}>
+              {v.whatIf ? (
+                <TapButton block icon={ArrowCounterClockwiseIcon} onClick={() => setMoment("whatIf")}>
+                  如果當初…
+                </TapButton>
+              ) : null}
+              <TapButton tone="go" block disabled={busy} icon={ArrowRightIcon} onClick={() => act({ type: "endMonth" }, (x) => (x.recap ? "recap" : null))}>
+                {p.month + 1 >= p.months ? "畢業" : "下個月"}
+              </TapButton>
+            </div>
+          }
+        >
+          {p.result ? <p className={s.result}>{p.result}</p> : null}
+          <div className={s.rows}>
+            <div className={s.rowLine}>
+              <span>進來</span>
+              <span className={`${s.num} ${s.up}`}>{formatMoney(p.income, { sign: true })}</span>
+            </div>
+            <div className={s.rowLine}>
+              <span>先存起來</span>
+              <span className={s.num}>{formatMoney(p.saved)}</span>
+            </div>
+            <div className={s.rowLine}>
+              <span>月底要付（手機月租）</span>
+              <span className={`${s.num} ${p.monthlyCosts ? s.down : ""}`}>{formatMoney(-p.monthlyCosts, { sign: true })}</span>
+            </div>
+          </div>
+        </MomentCard>
+      ) : null}
+
+      {/* ---------- 如果當初 ---------- */}
+      {v.whatIf ? (
+        <MomentCard
+          open={moment === "whatIf"}
+          kicker="如果當初"
+          title={v.whatIf.card.title}
+          lead="同一個月，換一個選擇。看完就消失，不會改變你的人生。"
+          onDismiss={() => setMoment("summary")}
+          actions={
+            <TapButton tone="go" block disabled={busy} onClick={() => act({ type: "whatIf" }, () => "summary")}>
+              回到我的人生
+            </TapButton>
+          }
+        >
+          <div className={s.compare}>
+            {[{ ...v.whatIf.real, real: true, affordable: true }, ...v.whatIf.others.map((o) => ({ ...o, real: false }))].map((o) => (
+              <div key={o.option} className={s.branch} data-real={o.real ? "1" : undefined}>
+                <span className={s.branchLabel}>
+                  {o.real ? "你選的：" : ""}
+                  {o.label}
+                </span>
+                {o.affordable ? (
+                  <>
+                    <span>
+                      現金 <span className={s.num}>{formatMoney(o.cash)}</span>
+                    </span>
+                    <span>
+                      存款 <span className={s.num}>{formatMoney(o.bank)}</span>
+                    </span>
+                    {v.whatIf!.others.some((x) => x.monthly !== v.whatIf!.real.monthly) ? (
+                      <span>
+                        每月要付 <span className={s.num}>{formatMoney(o.monthly)}</span>
+                      </span>
+                    ) : null}
+                    <span className={s.muted}>{o.result}</span>
+                  </>
+                ) : (
+                  <span className={s.muted}>那時候錢不夠選這個。</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </MomentCard>
+      ) : null}
+
+      {/* ---------- birthday ---------- */}
+      {v.recap ? (
+        <MomentCard
+          open={moment === "recap"}
+          kicker="生日"
+          title={`${v.recap.age} 歲的這一年`}
+          onDismiss={() => setMoment(null)}
+          actions={
+            <TapButton tone="go" block disabled={busy} onClick={() => act({ type: "seenRecap" })}>
+              繼續
+            </TapButton>
+          }
+        >
+          <div className={s.rows}>
+            <div className={s.rowLine}>
+              <span>最好的決定</span>
+              <span>{v.recap.best ?? "—"}</span>
+            </div>
+            <div className={s.rowLine}>
+              <span>最想重來的</span>
+              <span>{v.recap.worst ?? "—"}</span>
+            </div>
+            <div className={s.rowLine}>
+              <span>淨資產</span>
+              <span className={`${s.num} ${v.recap.netWorthEnd >= v.recap.netWorthStart ? s.up : s.down}`}>
+                {formatMoney(v.recap.netWorthEnd - v.recap.netWorthStart, { sign: true })}
+              </span>
+            </div>
+          </div>
+        </MomentCard>
+      ) : null}
+
+      {/* ---------- the bridge: 18 to 22 ---------- */}
+      {b ? (
+        <>
+          <MomentCard
+            open={moment === "bridgePath"}
+            kicker="畢業了"
+            title="十八歲之後"
+            lead="念大學，或先去工作。兩條路的錢都不一樣。"
+            onDismiss={() => setMoment(null)}
+            actions={
+              <div className={s.choices}>
+                <TapButton block disabled={busy} onClick={() => act({ type: "bridgePath", path: "university" })}>
+                  念大學
+                </TapButton>
+                <TapButton block disabled={busy} onClick={() => act({ type: "bridgePath", path: "work" })}>
+                  去工作
+                </TapButton>
+              </div>
+            }
+          />
+          {b.card && b.yearMoney ? (
+            <MomentCard
+              open={moment === "bridgeYear"}
+              kicker={v.timeLabel}
+              title={b.card.title}
+              lead={b.card.body}
+              onDismiss={() => setMoment(null)}
+              actions={
+                <div className={s.choices}>
+                  {b.card.options.map((o) => (
+                    <TapButton key={o.id} block disabled={busy} onClick={() => act({ type: "bridgeYear", option: o.id })}>
+                      {o.label}
+                    </TapButton>
+                  ))}
+                </div>
+              }
+            >
+              <div className={s.rows}>
+                <div className={s.rowLine}>
+                  <span>一年收入（示意）</span>
+                  <span className={s.num}>{formatMoney(b.yearMoney.income)}</span>
+                </div>
+                <div className={s.rowLine}>
+                  <span>一年生活費（示意）</span>
+                  <span className={s.num}>{formatMoney(b.yearMoney.spending)}</span>
+                </div>
+                {b.yearMoney.loan ? (
+                  <div className={s.rowLine}>
+                    <span>學貸（示意）</span>
+                    <span className={s.num}>{formatMoney(b.yearMoney.loan)}</span>
+                  </div>
+                ) : null}
+              </div>
+              <p className={s.muted}>{b.yearMoney.note}</p>
+            </MomentCard>
+          ) : null}
+        </>
+      ) : null}
+
+      <BottomSheet open={credit} onClose={() => setCredit(false)} title="信用紀錄">
+        <p className={s.muted}>像聯徵報告一樣：有沒有卡、有沒有遲繳、欠多少。</p>
+        <dl className={s.dl}>
+          <dt>狀態</dt>
+          <dd>{m.credit.summary}</dd>
+          <dt>信用卡</dt>
+          <dd>{m.credit.cards ? `${m.credit.cards} 張` : "無"}</dd>
+          <dt>遲繳紀錄</dt>
+          <dd>{m.credit.late ? "有" : "無"}</dd>
+          <dt>循環信用</dt>
+          <dd>{m.credit.revolving ? "有" : "無"}</dd>
+          <dt>卡費欠款</dt>
+          <dd>{formatMoney(m.credit.owed)}</dd>
+          <dt>分期</dt>
+          <dd>{m.credit.installments ? `${m.credit.installments} 筆` : "無"}</dd>
+          {m.credit.studentLoan ? (
+            <>
+              <dt>學貸</dt>
+              <dd>{formatMoney(m.credit.studentLoan)}</dd>
+            </>
+          ) : null}
+        </dl>
+        <TapButton tone="go" block onClick={() => setCredit(false)}>
+          知道了
+        </TapButton>
+      </BottomSheet>
+
+      {v.stage !== "adult" ? null : (
+        <p className={s.muted}>
+          每個月的細節在 <Link href="/turn">這個月</Link>。
+        </p>
+      )}
+    </div>
+  );
+}

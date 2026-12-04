@@ -1,3 +1,4 @@
+import { LIFE_MAIN } from "@/lib/flags";
 import { countTaskAttempts, insertTaskResult, bumpDailyActivity } from "@/lib/db";
 import { revealWithReadiness } from "@/lib/lifeGame/readinessReveal";
 import { taipeiDay } from "@/lib/streak";
@@ -147,6 +148,18 @@ async function writeProfileContribution(
   }
 }
 
+/** The posting page was opened from 練習 (same origin, ?practice=1). */
+function isPracticeReferer(req: Request): boolean {
+  const ref = req.headers.get("referer");
+  if (!ref) return false;
+  try {
+    const u = new URL(ref);
+    return u.origin === new URL(req.url).origin && u.searchParams.get("practice") === "1";
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: Request) {
   const timer = startTimer();
   let body: unknown;
@@ -291,8 +304,12 @@ export async function POST(req: Request) {
     // 10 PERF-1: the run, its attempt row and the points are awaited (the
     // response carries them); completion, profile and streak go after it.
     const done = student;
+    // 人生 練習: a replay from /practice (the page that posted carries
+    // ?practice=1) is stored as practice and never changes the life: no
+    // profile contribution, no line completion.
+    const practice = LIFE_MAIN && isPracticeReferer(req);
     const [run, points] = await timer.time("writes", Promise.all([
-      createSimulationRun({ student_id: student.id, ...dispatched.storeInput }),
+      createSimulationRun({ student_id: student.id, ...dispatched.storeInput, ...(practice ? { context: "practice" as const } : {}) }),
       priorRun ? Promise.resolve(student.points_total) : addPoints(student.id, SIMULATION_POINTS),
       o
         ? insertTaskResult({
@@ -310,8 +327,8 @@ export async function POST(req: Request) {
     ]));
     after(() =>
       Promise.all([
-        recordCompletionIfDone(done, lineSlug),
-        writeProfileContribution(done.id, validated.result),
+        practice ? null : recordCompletionIfDone(done, lineSlug),
+        practice ? null : writeProfileContribution(done.id, validated.result),
         o ? bumpDailyActivity(done.id, taipeiDay(new Date())) : null,
       ]),
     );

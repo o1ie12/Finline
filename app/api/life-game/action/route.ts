@@ -3,6 +3,7 @@ import { bumpDailyActivity, isNotConfigured } from "@/lib/db";
 import { getCurrentStudent } from "@/lib/session";
 import { handleAction } from "@/lib/lifeGame/api";
 import { loadOrCreateSolo, persist } from "@/lib/lifeGame/server";
+import { adultGuard, afterAdultAction } from "@/lib/lifeGame/lifeServer";
 import { gamePayload } from "@/lib/lifeGame/view";
 import { taipeiDay } from "@/lib/streak";
 
@@ -26,6 +27,9 @@ export async function POST(req: Request) {
     const loaded = await loadOrCreateSolo(student);
     if ("error" in loaded) return NextResponse.json({ error: loaded.error }, { status: 500 });
 
+    // 人生: the adult engine runs only once the life reaches it, and a waiting chapter comes first.
+    const guard = adultGuard(loaded.state);
+    if (guard) return NextResponse.json({ error: guard }, { status: 409 });
     const result = handleAction(loaded.state, body, loaded.ctx);
     if (!result.ok) {
       const status = result.error === "stale" ? 409 : result.error === "forbidden_field" ? 400 : 422;
@@ -34,14 +38,15 @@ export async function POST(req: Request) {
         { status },
       );
     }
-    const saved = await persist(loaded.save, result.state);
+    const next = afterAdultAction(loaded.state, result.state);
+    const saved = await persist(loaded.save, next);
     if (!saved) return NextResponse.json({ error: "stale" }, { status: 409 });
 
     // A finished turn counts toward the streak (02 §7.3).
-    if (result.state.turn > loaded.state.turn) {
+    if (next.turn > loaded.state.turn) {
       await bumpDailyActivity(student.id, taipeiDay(new Date()));
     }
-    return NextResponse.json(gamePayload(result.state, loaded.ctx));
+    return NextResponse.json(gamePayload(next, loaded.ctx));
   } catch (e) {
     if (isNotConfigured(e)) return NextResponse.json({ error: "backend_not_configured" }, { status: 503 });
     console.error("life-game action failed", e);

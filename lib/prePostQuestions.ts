@@ -981,3 +981,23 @@ export function comparablePrePost(
 ): boolean {
   return bankVersionOf(pre) === bankVersionOf(post) && pre.total === post.total;
 }
+
+/**
+ * Score a pre/post (or a 人生 chapter's quick questions) on the server.
+ * `answers` maps question id to the chosen option index; every question must
+ * be answered with a valid index. Null when the answers are malformed.
+ */
+export function scoreAnswers(
+  questions: QuizQuestion[],
+  answers: unknown,
+): { score: number; total: number } | null {
+  if (!answers || typeof answers !== "object" || Array.isArray(answers)) return null;
+  const a = answers as Record<string, unknown>;
+  let score = 0;
+  for (const q of questions) {
+    const pick = a[q.id];
+    if (typeof pick !== "number" || !Number.isInteger(pick) || pick < 0 || pick >= q.options.length) return null;
+    if (pick === q.answer) score += 1;
+  }
+  return { score, total: questions.length };
+}
