@@ -1,0 +1,58 @@
+/*
+  人生 game UI tokens (Phase 1). Scoped to .life so the course platform keeps
+  its own look. Built on app/tokens.css; the only raw colors are here and in
+  the art. Game text uses jf open 粉圓 (Huninn, loaded by LifeShell); course
+  reading keeps the site's fonts.
+*/
+.life {
+  --life-font: "Huninn", var(--font-text), "Noto Sans TC", system-ui, sans-serif;
+  --life-num: var(--font-text), "Huninn", system-ui, sans-serif;
+
+  --life-bg: #eef2f5;
+  --life-bg-2: #e3e9ee;
+  --life-card: var(--surface);
+  --life-ink: var(--ink);
+  --life-ink-2: var(--ink-2);
+  --life-ink-3: var(--ink-3);
+  --life-line: var(--hairline);
+  --life-line-strong: var(--hairline-strong);
+
+  /* Buttons stand on a darker edge; pressing sinks them onto it. */
+  --life-go: #0f8a5f;
+  --life-go-edge: #0a6345;
+  --life-go-ink: #ffffff;
+  --life-plain: #ffffff;
+  --life-plain-edge: #cfd8df;
+  --life-plain-ink: var(--ink);
+  --life-warn: #c2410c;
+  --life-warn-edge: #8f2f08;
+  --life-warn-ink: #ffffff;
+  --life-press: 4px;
+
+  --life-up: var(--good);
+  --life-down: var(--bad);
+  --life-up-soft: var(--good-soft);
+  --life-down-soft: var(--bad-soft);
+
+  /* The phone's apps: one color each, used for the icon tile only. */
+  --app-bank: #1f5fb8;
+  --app-chat: #0f8a5f;
+  --app-bill: #8f4b00;
+  --app-alert: #b3261e;
+  --app-school: #6b4fb8;
+  --app-ink: #ffffff;
+  --phone: rgba(255, 255, 255, 0.86);
+
+  --life-r-btn: 14px;
+  --life-r-card: 16px;
+  --life-r-sheet: 22px;
+  --life-shadow-float: 0 1px 2px rgba(20, 23, 26, 0.06), 0 12px 32px rgba(20, 23, 26, 0.14);
+  --life-scrim: rgba(14, 20, 27, 0.5);
+
+  --life-dur-tap: 150ms;
+  --life-dur-card: 240ms;
+  --life-dur-moment: 300ms;
+
+  font-family: var(--life-font);
+  color: var(--life-ink);
+}

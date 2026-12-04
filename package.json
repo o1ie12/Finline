@@ -16,7 +16,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
     "@phosphor-icons/react": "^2.1.10",
-    "@rive-app/react-canvas": "^4.42.0",
+    "@rive-app/canvas": "2.57.1",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.0",
     "motion": "^14.14.0",

@@ -25,6 +25,9 @@ const PART_E = [
   "components/transition/train.module.css",
   "app/(app)",
   "lib/design",
+  // 人生 (2026-12): the game UI kit and every life screen.
+  "components/life",
+  "app/life-kit",
 ];
 // Art may use raw hex (E2.1): the character, the scenes, the train.
 const ART = ["components/art", "components/transition/Train.tsx"];

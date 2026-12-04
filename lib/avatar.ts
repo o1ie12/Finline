@@ -85,6 +85,15 @@ export const OUTFIT_COLORS = [
   { id: "mist", label: "淺灰", hex: "#E9EEF2" },
 ] as const satisfies readonly ColorOption[];
 
+/**
+ * 人生 (2026-12): the Rive character's one accessory. Not in AVATAR_PALETTES,
+ * which the drawn SVG parts use; older saves have none and read as "none".
+ */
+export const ACCESSORIES = [
+  { id: "none", label: "不戴" },
+  { id: "earrings", label: "耳環" },
+] as const satisfies readonly PartOption[];
+
 type Ids<T extends readonly PartOption[]> = T[number]["id"];
 export type SkinId = Ids<typeof SKIN_TONES>;
 export type FaceId = Ids<typeof FACES>;
@@ -92,6 +101,7 @@ export type HairId = Ids<typeof HAIRS>;
 export type HairColorId = Ids<typeof HAIR_COLORS>;
 export type OutfitId = Ids<typeof OUTFITS>;
 export type OutfitColorId = Ids<typeof OUTFIT_COLORS>;
+export type AccessoryId = Ids<typeof ACCESSORIES>;
 
 /** Every palette, keyed by the avatar field it fills. */
 export const AVATAR_PALETTES = {
@@ -159,6 +169,7 @@ export const AvatarSchema = z.object({
   hairColor: z.enum(ids(HAIR_COLORS)),
   outfit: z.enum(ids(OUTFITS)),
   outfitColor: z.enum(ids(OUTFIT_COLORS)),
+  accessory: z.enum(ids(ACCESSORIES)).default("none"),
   name: NameSchema,
 });
 export type Avatar = z.output<typeof AvatarSchema>;
@@ -172,6 +183,7 @@ export const DEFAULT_AVATAR: Avatar = {
   hairColor: "darkBrown",
   outfit: "hoodie",
   outfitColor: "blue",
+  accessory: "none",
   name: "小宇",
 };
 

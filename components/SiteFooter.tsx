@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/partnerships", label: "合作夥伴" },
   { href: "/privacy", label: "隱私權政策" },
   { href: "/terms", label: "服務條款" },
+  { href: "/credits", label: "素材來源" },
 ];
 
 export default function SiteFooter() {

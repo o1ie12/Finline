@@ -21,3 +21,12 @@ export const LIFE_SIM = process.env.NEXT_PUBLIC_LIFE_SIM === "1";
  * goes back to the one-page workspace (components/flow/StationWorkspace).
  */
 export const PLAYER_V3 = process.env.NEXT_PUBLIC_PLAYER !== "0";
+
+/**
+ * Finline 人生 (2026-12): the life as the main product, with the 人生 / 練習 /
+ * 課程 tabs, the Rive character and the game UI kit. Off = the site works
+ * exactly as before. Inlined at build time from NEXT_PUBLIC_LIFE_MAIN, which
+ * next.config.ts derives: on for Vercel preview builds, off for production;
+ * an explicit value wins.
+ */
+export const LIFE_MAIN = process.env.NEXT_PUBLIC_LIFE_MAIN === "1";
