@@ -11,7 +11,8 @@
     "check": "npm run test && tsx scripts/check-sim-contract.ts && tsx scripts/check-content.ts && node scripts/check-contrast.mjs && node scripts/check-design-static.mjs",
     "check:screens": "node scripts/check-screens.mjs",
     "check:names": "tsx scripts/check-names.ts",
-    "check:contrast": "node scripts/check-contrast.mjs"
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "pilot:report": "tsx scripts/pilot-report.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

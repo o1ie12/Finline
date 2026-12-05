@@ -59,3 +59,6 @@ docs/archive/design/private/
 
 # A person's own Claude Code permissions. The shared dev-server config (.claude/launch.json) stays tracked.
 .claude/settings.local.json
+
+# 組隊 pilot report output (scripts/pilot-report.ts): about minors, never committed
+/pilot-reports/
