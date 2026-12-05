@@ -12,6 +12,9 @@ personal use", art taken from other games or apps. The list the site shows is
 | Phosphor Icons (`@phosphor-icons/react`) | 人生 icons, the only icon set in `components/life` | Phosphor Icons | https://github.com/phosphor-icons/react | MIT | 2026-12-04 |
 | Rive runtime (`@rive-app/canvas`, `public/life/rive*.wasm`) | Plays the character | Rive | https://github.com/rive-app/rive-wasm | MIT | 2026-12-04 |
 | Motion (`motion`) | Interface animation | Motion | https://github.com/motiondivision/motion | MIT | 2026-12-04 |
+| Noto Sans TC (Google Fonts, runtime CSS) | Every Chinese character on the site | Google, Adobe | https://fonts.google.com/noto/specimen/Noto+Sans+TC | SIL Open Font License 1.1 | 2026-12-05 |
+| Barlow, Barlow Condensed (`next/font/google`) | Latin letters and numbers; the MRT station signs | Jeremy Tribby | https://github.com/jpt/barlow | SIL Open Font License 1.1 | 2026-12-05 |
+| IBM Plex Mono (`next/font/google`) | Ledger amounts | IBM | https://github.com/IBM/plex | SIL Open Font License 1.1 | 2026-12-05 |
 
 ## Notes
 

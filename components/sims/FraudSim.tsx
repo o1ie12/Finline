@@ -85,7 +85,7 @@ export default function FraudSim({
     return (
       <div className="space-y-8">
         <PlatformPanel color={color} eyebrow="165 判讀中心 · 結果">
-          <h2 className="text-4xl font-medium">
+          <h2 className="text-4xl font-bold">
             <span className="money">{o.correct}</span>
             <span className="text-lg font-medium text-white/70"> / {o.total} 答對</span>
           </h2>
@@ -168,7 +168,7 @@ export default function FraudSim({
     return (
       <div className="space-y-6">
         <PlatformPanel color={color} eyebrow="165 判讀中心">
-          <h2 className="text-2xl font-medium">60 秒，判讀真偽</h2>
+          <h2 className="text-2xl font-bold">60 秒，判讀真偽</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             接下來會出現一連串真實風格的訊息。每一則，判斷它是「真」的日常訊息，還是「詐」——詐騙集團常見的話術。答錯會馬上告訴你為什麼，時間到自動結算。
           </p>

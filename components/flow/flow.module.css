@@ -229,7 +229,7 @@
 }
 .prompt {
   margin: 0;
-  font: 500 1.375rem/2rem var(--font-voice);
+  font: 700 1.375rem/2rem var(--font-voice);
   color: var(--ink);
   text-wrap: balance;
 }
@@ -299,7 +299,7 @@
 /* ---------- score, answers, reveal (E8.5) ---------- */
 .scoreNum {
   margin: 0;
-  font: 500 2.5rem/1 var(--font-ui);
+  font: 700 2.5rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .scoreTotal {
@@ -310,7 +310,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 500 0.9375rem/1.375rem var(--font-ui);
+  font: 700 0.9375rem/1.375rem var(--font-ui);
 }
 .verdictGood {
   color: var(--good);
@@ -327,7 +327,7 @@
 }
 .revealBias {
   margin: 0;
-  font: 500 2.125rem/2.75rem var(--font-voice);
+  font: 700 2.125rem/2.75rem var(--font-voice);
   text-wrap: balance;
 }
 .revealText {
@@ -355,7 +355,7 @@
 }
 .toolName {
   margin: 0;
-  font: 500 1.0625rem/1.5rem var(--font-ui);
+  font: 700 1.0625rem/1.5rem var(--font-ui);
 }
 .toolSummary {
   margin: 0;
@@ -415,7 +415,7 @@
 }
 .blockTitle {
   margin: 0;
-  font: 500 1.0625rem/1.5rem var(--font-ui);
+  font: 700 1.0625rem/1.5rem var(--font-ui);
 }
 .goodList {
   display: flex;
@@ -429,7 +429,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--s-2);
-  font: 500 0.9375rem/1.5rem var(--font-ui);
+  font: 400 0.9375rem/1.5rem var(--font-ui);
 }
 .goodList li svg {
   flex: none;

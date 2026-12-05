@@ -57,7 +57,7 @@ export default async function SignupPage({
               <span className="text-sm text-ink-soft">最後一步</span>
             </div>
           ) : null}
-          <h1 className="text-5xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-[64px]">
+          <h1 className="text-5xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-[64px]">
             拿一張
             <br />
             學習卡。

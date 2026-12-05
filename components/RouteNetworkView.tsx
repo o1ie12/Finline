@@ -119,7 +119,7 @@ export default function RouteNetworkView({
           <p className="font-display text-xs font-medium text-ink-faint">
             {simulateOnly ? "模擬" : "我的路線圖"}
           </p>
-          <h1 className="mt-1.5 text-3xl font-medium tracking-tight sm:text-4xl">
+          <h1 className="mt-1.5 text-3xl font-bold sm:text-4xl">
             {simulateOnly ? `${student.name} 的模擬` : `${student.name} 的路網`}
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
@@ -198,7 +198,7 @@ export default function RouteNetworkView({
               </Link>
             ) : (
               <div className="text-center">
-                <p className="text-2xl font-medium text-white">
+                <p className="text-2xl font-bold text-white">
                   {simulateOnly
                     ? `${LINES.filter((l) => l.sim.ready).length} 個模擬都跑過了！`
                     : "所有線都跑完了！"}
@@ -336,7 +336,7 @@ export default function RouteNetworkView({
             >
               {!simulateOnly && (
                 <div className="rounded-2xl border border-hairline bg-surface p-4 text-center">
-                  <p className="money text-2xl font-medium">
+                  <p className="money text-2xl font-bold">
                     {stationsDone}
                     <span className="text-sm text-ink-faint">/{stationsTotal}</span>
                   </p>
@@ -344,14 +344,14 @@ export default function RouteNetworkView({
                 </div>
               )}
               <div className="rounded-2xl border border-hairline bg-surface p-4 text-center">
-                <p className="money text-2xl font-medium">
+                <p className="money text-2xl font-bold">
                   {simsDone}
                   <span className="text-sm text-ink-faint">/{LINES.length}</span>
                 </p>
                 <p className="mt-1 text-xs text-ink-soft">模擬完成</p>
               </div>
               <div className="rounded-2xl border border-hairline bg-surface p-4 text-center">
-                <p className="money text-2xl font-medium">{completedLines.length}</p>
+                <p className="money text-2xl font-bold">{completedLines.length}</p>
                 <p className="mt-1 text-xs text-ink-soft">完成紀錄</p>
               </div>
             </div>
@@ -362,7 +362,7 @@ export default function RouteNetworkView({
       {/* Certificates for completed lines */}
       {completedLines.length > 0 && (
         <section aria-labelledby="cert-heading" className="mt-8">
-          <h2 id="cert-heading" className="text-xl font-medium">
+          <h2 id="cert-heading" className="text-xl font-bold">
             你的完成紀錄
           </h2>
           <div className="mt-3 space-y-3">

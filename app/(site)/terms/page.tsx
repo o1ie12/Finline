@@ -16,7 +16,7 @@ export default function TermsPage() {
       <p className="font-display text-sm font-medium text-line-2">
         服務條款
       </p>
-      <h1 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
         錢途服務條款
       </h1>
       <p className="mt-3 text-sm text-ink-faint">最後更新日期：{LEGAL_UPDATED_AT}</p>
@@ -27,7 +27,7 @@ export default function TermsPage() {
         </p>
 
         <section aria-labelledby="t-1">
-          <h2 id="t-1" className="text-xl font-medium text-ink">
+          <h2 id="t-1" className="text-xl font-bold text-ink">
             一、服務說明
           </h2>
           <p className="mt-3">
@@ -36,7 +36,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-2">
-          <h2 id="t-2" className="text-xl font-medium text-ink">
+          <h2 id="t-2" className="text-xl font-bold text-ink">
             二、非投資或財務建議
           </h2>
           <p className="mt-3">
@@ -45,7 +45,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-3">
-          <h2 id="t-3" className="text-xl font-medium text-ink">
+          <h2 id="t-3" className="text-xl font-bold text-ink">
             三、誰可以使用
           </h2>
           <p className="mt-3">
@@ -54,7 +54,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-4">
-          <h2 id="t-4" className="text-xl font-medium text-ink">
+          <h2 id="t-4" className="text-xl font-bold text-ink">
             四、帳戶與代碼
           </h2>
           <p className="mt-3">
@@ -63,7 +63,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-5">
-          <h2 id="t-5" className="text-xl font-medium text-ink">
+          <h2 id="t-5" className="text-xl font-bold text-ink">
             五、使用者行為規範
           </h2>
           <p className="mt-3">使用錢途時，您同意不會：</p>
@@ -85,7 +85,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-6">
-          <h2 id="t-6" className="text-xl font-medium text-ink">
+          <h2 id="t-6" className="text-xl font-bold text-ink">
             六、智慧財產權
           </h2>
           <p className="mt-3">
@@ -94,7 +94,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-7">
-          <h2 id="t-7" className="text-xl font-medium text-ink">
+          <h2 id="t-7" className="text-xl font-bold text-ink">
             七、服務變動與中止
           </h2>
           <p className="mt-3">
@@ -103,7 +103,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-8">
-          <h2 id="t-8" className="text-xl font-medium text-ink">
+          <h2 id="t-8" className="text-xl font-bold text-ink">
             八、免責聲明與責任限制
           </h2>
           <p className="mt-3">
@@ -112,14 +112,14 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-9">
-          <h2 id="t-9" className="text-xl font-medium text-ink">
+          <h2 id="t-9" className="text-xl font-bold text-ink">
             九、準據法
           </h2>
           <p className="mt-3">本服務條款依中華民國法律解釋與適用。</p>
         </section>
 
         <section aria-labelledby="t-10">
-          <h2 id="t-10" className="text-xl font-medium text-ink">
+          <h2 id="t-10" className="text-xl font-bold text-ink">
             十、條款修改
           </h2>
           <p className="mt-3">
@@ -128,7 +128,7 @@ export default function TermsPage() {
         </section>
 
         <section aria-labelledby="t-11">
-          <h2 id="t-11" className="text-xl font-medium text-ink">
+          <h2 id="t-11" className="text-xl font-bold text-ink">
             十一、聯絡我們
           </h2>
           <p className="mt-3">

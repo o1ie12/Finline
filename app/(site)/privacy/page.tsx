@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       <p className="font-display text-sm font-medium text-line-2">
         隱私權政策
       </p>
-      <h1 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
         錢途隱私權政策
       </h1>
       <p className="mt-3 text-sm text-ink-faint">最後更新日期：{LEGAL_UPDATED_AT}</p>
@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         </p>
 
         <section aria-labelledby="p-1">
-          <h2 id="p-1" className="text-xl font-medium text-ink">
+          <h2 id="p-1" className="text-xl font-bold text-ink">
             一、我們收集哪些資訊
           </h2>
           <div className="mt-3 space-y-4">
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-2">
-          <h2 id="p-2" className="text-xl font-medium text-ink">
+          <h2 id="p-2" className="text-xl font-bold text-ink">
             二、我們如何使用您的資訊
           </h2>
           <ul className="mt-3 space-y-2 pl-1">
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-3">
-          <h2 id="p-3" className="text-xl font-medium text-ink">
+          <h2 id="p-3" className="text-xl font-bold text-ink">
             三、資訊分享對象（第三方服務）
           </h2>
           <p className="mt-3">
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-4">
-          <h2 id="p-4" className="text-xl font-medium text-ink">
+          <h2 id="p-4" className="text-xl font-bold text-ink">
             四、未成年使用者
           </h2>
           <p className="mt-3">
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-5">
-          <h2 id="p-5" className="text-xl font-medium text-ink">
+          <h2 id="p-5" className="text-xl font-bold text-ink">
             五、資料保存與刪除
           </h2>
           <p className="mt-3">
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-6">
-          <h2 id="p-6" className="text-xl font-medium text-ink">
+          <h2 id="p-6" className="text-xl font-bold text-ink">
             六、資料安全
           </h2>
           <p className="mt-3">
@@ -125,7 +125,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-7">
-          <h2 id="p-7" className="text-xl font-medium text-ink">
+          <h2 id="p-7" className="text-xl font-bold text-ink">
             七、您的權利
           </h2>
           <p className="mt-3">
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-8">
-          <h2 id="p-8" className="text-xl font-medium text-ink">
+          <h2 id="p-8" className="text-xl font-bold text-ink">
             八、政策修改
           </h2>
           <p className="mt-3">
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-9">
-          <h2 id="p-9" className="text-xl font-medium text-ink">
+          <h2 id="p-9" className="text-xl font-bold text-ink">
             九、聯絡我們
           </h2>
           <p className="mt-3">

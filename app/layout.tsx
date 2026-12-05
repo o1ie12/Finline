@@ -26,10 +26,10 @@ const ibmPlexMono = IBM_Plex_Mono({
 // which keeps the critical CSS tiny (self-hosting inlines ~100 @font-face
 // rules, ~140KB, into the render-blocking CSS and hurts LCP). See FontLink.
 const NOTO_TC_HREF =
-  "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap";
+  "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap";
 
-// Taipei Sans TC (the public site's display face) is loaded by the (site)
-// and (game) layouts, not here: the Part E shell does not use it.
+// One Chinese face everywhere (2026-12-05): Taipei Sans TC is no longer
+// loaded; two 黑體 side by side read as a mistake.
 
 // 11 META-1: one description everywhere until a page sets its own.
 const DESCRIPTION = "錢途是給台灣高中生的免費理財課程。12 門課、54 個單元，每個單元讀一份真的帳單、契約或薪資單，做一份計分的實作任務。";

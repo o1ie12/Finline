@@ -141,7 +141,7 @@ export default function Module5() {
           >
             這裡不是美國 · 全課程最關鍵的一段
           </p>
-          <h2 className="mt-2 text-xl font-medium sm:text-2xl">
+          <h2 className="mt-2 text-xl font-bold sm:text-2xl">
             賣股「賺錢」不課所得稅——但每次賣，都要繳證交稅
           </h2>
 

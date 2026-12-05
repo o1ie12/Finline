@@ -127,7 +127,7 @@ export default function GoogleChoiceForms() {
         >
           ← 返回
         </button>
-        <h2 className="mt-3 text-xl font-medium">輸入你的代碼</h2>
+        <h2 className="mt-3 text-xl font-bold">輸入你的代碼</h2>
         <p className="mt-1 text-sm text-ink-soft">用建立帳號時拿到的 6 碼，接續你的進度。</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <label htmlFor="google-link-code" className="sr-only">
@@ -176,7 +176,7 @@ export default function GoogleChoiceForms() {
       >
         ← 返回
       </button>
-      <h2 className="mt-3 text-xl font-medium">建立你的帳號</h2>
+      <h2 className="mt-3 text-xl font-bold">建立你的帳號</h2>
       <p className="mt-1 text-sm text-ink-soft">只需要一個暱稱和你的學校資訊。</p>
 
       <div className="mt-5 space-y-4">

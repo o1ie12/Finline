@@ -80,7 +80,7 @@ export default function TaxSim({ color }: { color: string }) {
           </p>
         </section>
         <fieldset>
-          <legend className="text-xl font-medium">要幫誰報？</legend>
+          <legend className="text-xl font-bold">要幫誰報？</legend>
           <div className="mt-4 space-y-3">
             {TAX_CHARACTERS.map((c) => (
               <SelectCard
@@ -123,7 +123,7 @@ export default function TaxSim({ color }: { color: string }) {
           </p>
         </section>
         <fieldset>
-          <legend className="text-xl font-medium">實領金額</legend>
+          <legend className="text-xl font-bold">實領金額</legend>
           <div className="mt-4 space-y-3">
             {choices.map((amount) => (
               <SelectCard
@@ -164,7 +164,7 @@ export default function TaxSim({ color }: { color: string }) {
           </p>
         </section>
         <fieldset className="space-y-3">
-          <legend className="text-xl font-medium">可以先扣掉的（可複選）</legend>
+          <legend className="text-xl font-bold">可以先扣掉的（可複選）</legend>
           {DEDUCTION_OPTIONS.map((d) => {
             const on = deductionIds.includes(d.id);
             return (
@@ -219,7 +219,7 @@ export default function TaxSim({ color }: { color: string }) {
         </p>
       </section>
       <fieldset>
-        <legend className="text-xl font-medium">你會怎麼算？</legend>
+        <legend className="text-xl font-bold">你會怎麼算？</legend>
         <div className="mt-4 space-y-3">
           {METHOD_OPTIONS.map((m) => (
             <SelectCard
@@ -310,7 +310,7 @@ function TaxOutcomeView({
         <p className="text-sm text-white/70">
           {outcome.isRefund ? "可以退稅" : "要補繳"}
         </p>
-        <h2 className="mt-1 text-4xl font-medium">
+        <h2 className="mt-1 text-4xl font-bold">
           <span className="money">{formatNT(Math.abs(outcome.balance))}</span>
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-white/85">

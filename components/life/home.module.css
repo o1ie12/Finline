@@ -50,7 +50,7 @@
   margin: 0;
   font-size: 24px;
   line-height: 1.25;
-  font-weight: 500;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -104,7 +104,7 @@
 .towardName {
   font-size: 19px;
   line-height: 1.3;
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -144,7 +144,7 @@
   font-family: var(--life-num);
   font-size: 20px;
   line-height: 1.2;
-  font-weight: 500;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -301,7 +301,7 @@
   font-family: var(--life-num);
   font-size: 34px;
   line-height: 1.1;
-  font-weight: 500;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
@@ -412,7 +412,7 @@
 .factFig {
   font-size: 20px;
   line-height: 1.3;
-  font-weight: 500;
+  font-weight: 700;
   white-space: nowrap;
 }
 .efMeter {
@@ -600,7 +600,7 @@ button.fact:focus-visible {
 }
 .lockDate {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 400;
   opacity: 0.92;
 }
 .lockBig {
@@ -790,7 +790,7 @@ button.fact:focus-visible {
 .sectionTitle {
   margin: var(--s-1) 0 0;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--life-ink-2);
 }
 .empty {
@@ -837,7 +837,7 @@ button.fact:focus-visible {
   margin: 0;
   font-size: 22px;
   line-height: 1.35;
-  font-weight: 500;
+  font-weight: 700;
 }
 .nextLead {
   margin: 0;
@@ -931,7 +931,7 @@ button.fact:focus-visible {
 }
 .partName {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 700;
 }
 .partRow[data-s="later"] .partName {
   color: var(--life-ink-2);
@@ -1027,7 +1027,7 @@ button.fact:focus-visible {
   white-space: nowrap;
 }
 .stop[data-status="open"] .stopName {
-  font-weight: 500;
+  font-weight: 700;
   color: var(--life-ink);
 }
 .stop[data-status="locked"] {
@@ -1061,7 +1061,7 @@ button.fact:focus-visible {
 .num {
   font-family: var(--life-num);
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
+  font-weight: 600;
 }
 .up {
   color: var(--life-up);
@@ -1166,7 +1166,7 @@ button.fact:focus-visible {
 .stepTitle {
   margin: 0;
   font-size: 22px;
-  font-weight: 500;
+  font-weight: 700;
 }
 .field {
   display: grid;

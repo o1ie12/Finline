@@ -35,7 +35,7 @@
 .monthNum {
   font-family: var(--font-sign);
   font-size: 22px;
-  font-weight: 500;
+  font-weight: 700;
   margin: 0 2px;
 }
 .pills {
@@ -74,7 +74,7 @@
 .freedomNum {
   font-family: var(--font-sign);
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--ink);
 }
 .freedomPill .pillLabel {
@@ -269,12 +269,12 @@
 }
 .lifestyleName {
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 700;
 }
 .lifestyleAmount {
   font-family: var(--font-sign);
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .lifestyleCovers {
   color: var(--ink-muted);
@@ -618,7 +618,7 @@
 .formulaNum {
   font-family: var(--font-sign);
   font-size: var(--text-card-number);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -755,7 +755,7 @@
 }
 .moveName {
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.3;
 }
 .moveDoes {
@@ -874,7 +874,7 @@
   cursor: pointer;
   color: var(--ink-muted);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
 .lockedGrid {
   list-style: none;
@@ -1039,7 +1039,7 @@
 }
 .eventTitle {
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.35;
 }
 .eventText {
@@ -1138,7 +1138,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .resultMoney li {
@@ -1364,11 +1364,11 @@
 }
 :global([data-design="e"]) .lifestyleName {
   grid-area: name;
-  font: 500 1.0625rem/1.5rem var(--font-ui);
+  font: 700 1.0625rem/1.5rem var(--font-ui);
 }
 :global([data-design="e"]) .lifestyleAmount {
   grid-area: amount;
-  font: 500 0.9375rem/1.375rem var(--font-ui);
+  font: 600 0.9375rem/1.375rem var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 :global([data-design="e"]) .lifestyleCovers {
@@ -1403,7 +1403,7 @@
   color: var(--ink-3);
 }
 :global([data-design="e"]) .allocLeft strong {
-  font: 500 1.375rem/1.75rem var(--font-ui);
+  font: 700 1.375rem/1.75rem var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 :global([data-design="e"]) .allocBar .tone_bad {
@@ -1490,7 +1490,7 @@
   font: 500 0.875rem/1.3rem var(--font-ui);
 }
 :global([data-design="e"]) .dock .allocLeft strong {
-  font: 500 1.125rem/1.4rem var(--font-ui);
+  font: 700 1.125rem/1.4rem var(--font-ui);
 }
 :global([data-design="e"]) .dock .allocBar :global(.g-caption) {
   display: block;

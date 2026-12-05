@@ -31,7 +31,7 @@
 }
 .name {
   flex: 1;
-  font: 500 0.9375rem/1.3rem var(--font-ui);
+  font: 700 0.9375rem/1.3rem var(--font-ui);
 }
 .state {
   font: 500 0.8125rem/1 var(--font-ui);

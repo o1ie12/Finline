@@ -78,11 +78,11 @@
 }
 .h1 {
   margin: 0;
-  font: 500 2rem/2.6rem var(--font-voice);
+  font: 700 2rem/2.6rem var(--font-voice);
 }
 .sub {
   margin: 0;
-  font: 500 1.0625rem/1.75rem var(--font-ui);
+  font: 400 1.0625rem/1.75rem var(--font-ui);
   color: var(--ink-2);
 }
 .body {
@@ -108,11 +108,11 @@
 }
 .cardTitle {
   margin: 0;
-  font: 500 1.25rem/1.7rem var(--font-voice);
+  font: 700 1.25rem/1.7rem var(--font-voice);
 }
 .cardText {
   margin: 0;
-  font: 500 0.9375rem/1.5rem var(--font-ui);
+  font: 400 0.9375rem/1.5rem var(--font-ui);
   color: var(--ink-2);
 }
 .primary {

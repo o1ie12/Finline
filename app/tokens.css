@@ -123,7 +123,9 @@
   /* 2026-11-03: Barlow for Latin and numbers (set in the root layout as
      --font-text), Noto Sans TC for Chinese. */
   --font-ui: var(--font-text, "Barlow"), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  /* The rounded Huninn face read as childish (2026-10-24); the voice is Noto Sans TC, heavier. */
+  /* The rounded Huninn face read as childish (2026-10-24); the voice is Noto Sans TC.
+     Weights (2026-12-05): 400 text, 500 labels and buttons, 700 headings and
+     key figures. No negative letter-spacing on Chinese. */
   --font-voice: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-sign: var(--font-barlow, "Barlow Condensed"), "Arial Narrow", sans-serif;
 

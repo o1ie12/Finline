@@ -9,7 +9,7 @@ export function Section({
 }) {
   return (
     <section>
-      <h2 className="text-xl font-medium sm:text-2xl">{title}</h2>
+      <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
       <div className="mt-3 space-y-4">{children}</div>
     </section>
   );
@@ -120,7 +120,7 @@ export function InfoBoard({
         {stat && (
           <p
             key={stat}
-            className="board-flip money mt-1 text-3xl font-medium leading-none sm:text-4xl"
+            className="board-flip money mt-1 text-3xl font-bold leading-none sm:text-4xl"
             style={{ color: "var(--color-board-text)" }}
           >
             {stat}

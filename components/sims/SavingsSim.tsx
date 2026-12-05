@@ -61,7 +61,7 @@ export default function SavingsSim({
     <div className="space-y-8">
       {/* Goal */}
       <fieldset>
-        <legend className="text-xl font-medium">第一步：你想存到什麼？</legend>
+        <legend className="text-xl font-bold">第一步：你想存到什麼？</legend>
         <p className="mt-1 text-sm text-ink-soft">選一個目標，之後看看你存不存得到。</p>
         <div className="mt-4 space-y-3">
           {SAVINGS_GOALS.map((g) => (
@@ -80,7 +80,7 @@ export default function SavingsSim({
 
       {/* Timeframe */}
       <fieldset>
-        <legend className="text-xl font-medium">要花多久存？</legend>
+        <legend className="text-xl font-bold">要花多久存？</legend>
         <div className="mt-3 grid grid-cols-3 gap-3">
           {SAVINGS_MONTHS.map((m) => (
             <button
@@ -103,7 +103,7 @@ export default function SavingsSim({
 
       {/* Monthly deposit */}
       <section aria-labelledby="dep-heading">
-        <h2 id="dep-heading" className="text-xl font-medium">
+        <h2 id="dep-heading" className="text-xl font-bold">
           每個月存多少？
         </h2>
         <div className="mt-4 rounded-2xl border border-hairline bg-surface p-5">
@@ -113,7 +113,7 @@ export default function SavingsSim({
             </label>
             <output
               htmlFor="deposit"
-              className="money text-2xl font-medium"
+              className="money text-2xl font-bold"
               style={{ color: colorInk }}
             >
               {formatNT(monthlyDeposit)}
@@ -139,7 +139,7 @@ export default function SavingsSim({
 
       {/* Storage */}
       <fieldset>
-        <legend className="text-xl font-medium">存在哪裡？</legend>
+        <legend className="text-xl font-bold">存在哪裡？</legend>
         <p className="mt-1 text-sm text-ink-soft">
           放的地方不同，利息（複利）也不同。
         </p>
@@ -161,7 +161,7 @@ export default function SavingsSim({
 
       {/* Temptations */}
       <fieldset>
-        <legend className="text-xl font-medium">路上會遇到的誘惑</legend>
+        <legend className="text-xl font-bold">路上會遇到的誘惑</legend>
         <p className="mt-1 text-sm text-ink-soft">
           存錢的路上一定會有這些時刻。你會守住，還是買下去？
         </p>
@@ -279,7 +279,7 @@ function ScenarioCard({
       style={{ borderColor: highlight ? color : "var(--color-hairline)" }}
     >
       <p className="text-sm font-medium text-ink-soft">{s.label}</p>
-      <p className="money mt-1 text-xl font-medium">{formatNT(s.finalAmount)}</p>
+      <p className="money mt-1 text-xl font-bold">{formatNT(s.finalAmount)}</p>
       <p
         className={`mt-1 text-xs font-medium ${s.reachedGoal ? "text-positive" : "text-negative"}`}
       >
@@ -310,7 +310,7 @@ function SavingsOutcomeView({
   return (
     <div className="space-y-8">
       <PlatformPanel color={color} eyebrow={`目標站 · ${outcome.months} 個月後`}>
-        <h2 className="text-4xl font-medium">
+        <h2 className="text-4xl font-bold">
           <span className="money">{formatNT(user.finalAmount)}</span>
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-white/85">

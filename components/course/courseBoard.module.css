@@ -36,7 +36,7 @@
 }
 .contName {
   margin: 0;
-  font: 500 2rem/1.2 var(--font-voice);
+  font: 700 2rem/1.2 var(--font-voice);
 }
 .contPromise {
   margin: 0;
@@ -146,7 +146,7 @@
 }
 .unitName {
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 700;
 }
 .unit[data-s="later"] .unitName {
   color: var(--ink-2);

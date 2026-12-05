@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function ClassLandingPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-medium tracking-tight">課堂模式</h1>
+      <h1 className="text-3xl font-bold">課堂模式</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
         老師開一場即時測驗，學生用房間代碼加入。題目直接使用各門課的前後測題庫，不用另外準備。
       </p>

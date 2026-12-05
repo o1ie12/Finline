@@ -30,7 +30,7 @@
 }
 .title p {
   margin: 0;
-  font: 500 0.75rem/1.1rem var(--font-ui);
+  font: 400 0.75rem/1.1rem var(--font-ui);
   letter-spacing: 0.06em;
   color: var(--ink-3);
   white-space: nowrap;
@@ -39,7 +39,7 @@
 }
 .title h1 {
   margin: 0;
-  font: 500 1rem/1.4rem var(--font-ui);
+  font: 700 1rem/1.4rem var(--font-ui);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -82,7 +82,7 @@
 }
 .stop[data-state="on"] .name {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 700;
 }
 @media (min-width: 840px) {
   .bar {

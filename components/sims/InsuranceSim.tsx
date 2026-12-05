@@ -64,7 +64,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
     return (
       <div className="space-y-8">
         <PlatformPanel color={color} eyebrow="業務員對話 · 結果">
-          <h2 className="text-3xl font-medium">
+          <h2 className="text-3xl font-bold">
             {o.allDeclined ? "全部婉拒" : `買了 ${o.bought.length} 項商品`}
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
@@ -139,7 +139,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
     return (
       <div className="space-y-6">
         <PlatformPanel color={color} eyebrow="業務員對話">
-          <h2 className="text-2xl font-medium">結算中…</h2>
+          <h2 className="text-2xl font-bold">結算中…</h2>
         </PlatformPanel>
         {error && (
           <p className="rounded-lg bg-negative/10 px-4 py-3 text-sm text-negative" role="alert">
@@ -161,7 +161,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
       </div>
 
       <PlatformPanel color={color} eyebrow={`業務員對話 · ${product.name}`}>
-        <h2 className="text-xl font-medium">「{product.pitch}」</h2>
+        <h2 className="text-xl font-bold">「{product.pitch}」</h2>
         {product.id === "savings" && (
           <p className="mt-3 text-[15px] leading-relaxed text-white/85">
             「每年繳 {formatNT(SAVINGS_POLICY.annualPremium)}，只要繳 {SAVINGS_POLICY.premiumYears} 年，宣告利率{" "}

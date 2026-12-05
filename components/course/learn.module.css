@@ -29,7 +29,7 @@
 }
 .hello h1 {
   margin: 0;
-  font: 500 2rem/1.25 var(--font-voice);
+  font: 700 2rem/1.25 var(--font-voice);
 }
 .hello p {
   margin: 4px 0 0;
@@ -83,7 +83,7 @@
 }
 .contTitle {
   margin: 4px 0 0;
-  font: 500 2.25rem/1.2 var(--font-voice);
+  font: 700 2.25rem/1.2 var(--font-voice);
 }
 .contText {
   margin: 0;
@@ -141,15 +141,15 @@
 .cardTitle {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 700;
 }
 .big {
   margin: 0;
-  font: 500 2.75rem/1 var(--font-ui);
+  font: 700 2.75rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .big small {
-  font: 500 0.9375rem/1 var(--font-ui);
+  font: 400 0.9375rem/1 var(--font-ui);
   color: var(--ink-3);
 }
 .tracks {
@@ -221,11 +221,11 @@
 }
 .h2 {
   margin: 0;
-  font: 500 1.25rem/1.3 var(--font-voice);
+  font: 700 1.25rem/1.3 var(--font-voice);
 }
 .h2 small {
   margin-left: 10px;
-  font: 500 0.8125rem/1 var(--font-ui);
+  font: 400 0.8125rem/1 var(--font-ui);
   color: var(--ink-3);
 }
 .more {
@@ -267,7 +267,7 @@
 }
 .stats dd {
   margin: 4px 0 0;
-  font: 500 1.75rem/1.2 var(--font-ui);
+  font: 700 1.75rem/1.2 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .gradeCard {
@@ -445,7 +445,7 @@
 }
 .backText b {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 .backActions {
   display: flex;
@@ -479,11 +479,11 @@
     conic-gradient(var(--good) 360deg, var(--track) 0);
 }
 .weekRing b {
-  font: 500 1.5rem/1 var(--font-ui);
+  font: 700 1.5rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .weekRing small {
-  font: 500 0.8125rem/1 var(--font-ui);
+  font: 400 0.8125rem/1 var(--font-ui);
   color: var(--ink-3);
 }
 .weekText {
@@ -498,7 +498,7 @@
   font-size: 1rem;
   line-height: 1.6;
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 400;
 }
 .weekEdit {
   min-height: 44px;
@@ -545,10 +545,10 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font: 500 1.125rem/1.35 var(--font-voice);
+  font: 700 1.125rem/1.35 var(--font-voice);
 }
 .reviewTitle small {
-  font: 500 0.8125rem/1.4 var(--font-ui);
+  font: 400 0.8125rem/1.4 var(--font-ui);
   color: var(--ink-3);
 }
 .reviewList {
@@ -569,7 +569,7 @@
 }
 .reviewList small {
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--warn);
 }
 .reviewGo {

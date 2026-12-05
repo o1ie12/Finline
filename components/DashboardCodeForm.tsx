@@ -46,7 +46,7 @@ export default function DashboardCodeForm() {
 
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
-      <h2 className="text-xl font-medium">輸入你的代碼，查看進度</h2>
+      <h2 className="text-xl font-bold">輸入你的代碼，查看進度</h2>
       <p className="mt-1 text-sm text-ink-soft">
         用建立帳號時拿到的 6 碼，找回你的學習路線與模擬結果。
       </p>

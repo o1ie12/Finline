@@ -114,13 +114,13 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
         <p className="font-display text-sm font-medium text-line-3">
           帳號已建立
         </p>
-        <h2 className="mt-2 text-2xl font-medium">這是你的專屬代碼</h2>
+        <h2 className="mt-2 text-2xl font-bold">這是你的專屬代碼</h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
           把它記下來或拍照存好。換一台電腦或手機時，用它就能找回你的進度。沒有它就無法復原。
         </p>
 
         <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border-2 border-dashed border-ink/30 bg-bg px-5 py-4">
-          <span className="money text-3xl font-medium ">
+          <span className="money text-3xl font-bold ">
             {code}
           </span>
           <button

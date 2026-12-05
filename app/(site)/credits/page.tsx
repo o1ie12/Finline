@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMeta({
 export default function CreditsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-3xl font-medium tracking-tight sm:text-4xl">素材來源</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">素材來源</h1>
       <p className="mt-4 text-[16px] leading-[1.85] text-ink/90">
         錢途的角色、字型和圖示來自這些作者。謝謝他們用開放授權分享作品。
       </p>

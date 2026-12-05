@@ -64,7 +64,7 @@ export default function StudentLoanSim({
   return (
     <div className="space-y-8">
       <fieldset>
-        <legend className="text-xl font-medium">你要念哪一種大學？</legend>
+        <legend className="text-xl font-bold">你要念哪一種大學？</legend>
         <div className="mt-4 space-y-3">
           {SCHOOL_OPTIONS.map((o) => (
             <SelectCard
@@ -81,7 +81,7 @@ export default function StudentLoanSim({
       </fieldset>
 
       <fieldset>
-        <legend className="text-xl font-medium">住宿方式？</legend>
+        <legend className="text-xl font-bold">住宿方式？</legend>
         <div className="mt-4 space-y-3">
           {HOUSING_OPTIONS.map((o) => (
             <SelectCard
@@ -98,7 +98,7 @@ export default function StudentLoanSim({
       </fieldset>
 
       <section aria-labelledby="loan-heading">
-        <h2 id="loan-heading" className="text-xl font-medium">
+        <h2 id="loan-heading" className="text-xl font-bold">
           就學貸款要負擔多少比例？
         </h2>
         <p className="mt-1 text-sm text-ink-soft">
@@ -109,7 +109,7 @@ export default function StudentLoanSim({
             <label htmlFor="loan-pct" className="text-sm font-medium">
               就學貸款負擔比例
             </label>
-            <output htmlFor="loan-pct" className="money text-2xl font-medium" style={{ color: colorInk }}>
+            <output htmlFor="loan-pct" className="money text-2xl font-bold" style={{ color: colorInk }}>
               {loanCoversPct}%
             </output>
           </div>
@@ -181,7 +181,7 @@ function StudentLoanOutcomeView({
   return (
     <div className="space-y-8">
       <PlatformPanel color={color} eyebrow="四年後 · 總帳">
-        <h2 className="text-4xl font-medium">
+        <h2 className="text-4xl font-bold">
           <span className="money">{formatNT(outcome.grandTotal)}</span>
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-white/85">

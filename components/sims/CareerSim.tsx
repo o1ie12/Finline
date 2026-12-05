@@ -84,7 +84,7 @@ export default function CareerSim({
       </section>
 
       <fieldset>
-        <legend className="text-xl font-medium">你對哪個方向比較有興趣？</legend>
+        <legend className="text-xl font-bold">你對哪個方向比較有興趣？</legend>
         <div className="mt-4 space-y-3">
           {INTEREST_BUCKETS.map((b) => (
             <SelectCard
@@ -104,7 +104,7 @@ export default function CareerSim({
 
       {interest && (
         <fieldset>
-          <legend className="text-xl font-medium">
+          <legend className="text-xl font-bold">
             {interestLabel(interest)}：這幾條路
           </legend>
           <p className="mt-1 text-sm text-ink-soft">
@@ -210,7 +210,7 @@ function CareerOutcomeView({
     <div className="space-y-8">
       <PlatformPanel color={color} eyebrow="抉擇站 · 五年後">
         <p className="text-sm text-white/70">{outcome.pathName}，五年累積約</p>
-        <h2 className="mt-1 text-4xl font-medium">
+        <h2 className="mt-1 text-4xl font-bold">
           <span className="money">{formatNT(outcome.fiveYearTotal)}</span>
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-white/85">

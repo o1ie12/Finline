@@ -33,7 +33,7 @@ export default function AboutPage() {
       <p className="font-display text-sm font-medium text-ink-soft">
         關於我們
       </p>
-      <h1 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
         錢途，是給台灣高中生的第一堂真正用得到的理財課
       </h1>
 
@@ -47,7 +47,7 @@ export default function AboutPage() {
       </div>
 
       <section aria-labelledby="team-heading" className="mt-12">
-        <h2 id="team-heading" className="text-xl font-medium">
+        <h2 id="team-heading" className="text-xl font-bold">
           團隊
         </h2>
         <ul className="mt-4 space-y-3">
@@ -65,7 +65,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="contact-heading" className="mt-12">
-        <h2 id="contact-heading" className="text-xl font-medium">
+        <h2 id="contact-heading" className="text-xl font-bold">
           聯絡我們
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">

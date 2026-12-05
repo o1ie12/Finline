@@ -184,7 +184,7 @@ export default async function LineSimulationPage({
         </>
       ) : (
         <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
-          <h2 className="text-xl font-medium">先建立帳號，再開始模擬</h2>
+          <h2 className="text-xl font-bold">先建立帳號，再開始模擬</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
             {backendReady
               ? "模擬結果會存進你的學習路線，之後在儀表板上看得到。免密碼、免 email，只需要一個暱稱和你的學校資訊。"

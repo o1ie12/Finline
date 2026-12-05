@@ -52,7 +52,7 @@ function Preview() {
 
   return (
     <main className="mx-auto max-w-2xl p-6 font-sans">
-      <h1 className="text-2xl font-medium">TrainTransition preview</h1>
+      <h1 className="text-2xl font-bold">TrainTransition preview</h1>
       <p className="mt-2 text-sm">開發用頁面，正式環境回傳 404。</p>
 
       <div className="mt-6 flex flex-wrap gap-3">

@@ -56,7 +56,7 @@
 .title {
   margin: 0;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.35;
 }
 
@@ -148,7 +148,7 @@
 }
 
 .vText {
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .kvBig .v {
@@ -289,7 +289,7 @@
 .table caption {
   text-align: left;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.08em;
   color: var(--d-muted);
   padding-bottom: 4px;
@@ -982,7 +982,7 @@
 .headline {
   margin: 4px 0 6px;
   font-size: 18px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.4;
 }
 

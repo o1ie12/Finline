@@ -64,7 +64,7 @@ export default function AvatarPreviewPage() {
   const base = DEFAULT_AVATAR;
   return (
     <main style={TOKENS} className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 text-[var(--ink)]">
-      <h1 className="text-2xl font-medium">Avatar preview</h1>
+      <h1 className="text-2xl font-bold">Avatar preview</h1>
 
       <Section title="210×306：三種心情與背面">
         {MOODS.map((mood) => (

@@ -57,4 +57,28 @@ export const CREDITS: Credit[] = [
     license: "MIT",
     licenseUrl: "https://github.com/motiondivision/motion/blob/main/LICENSE.md",
   },
+  {
+    name: "Noto Sans TC（思源黑體）",
+    what: "所有中文字",
+    author: "Google、Adobe",
+    source: "https://fonts.google.com/noto/specimen/Noto+Sans+TC",
+    license: "SIL Open Font License 1.1",
+    licenseUrl: "https://openfontlicense.org/open-font-license-official-text/",
+  },
+  {
+    name: "Barlow、Barlow Condensed",
+    what: "英文字母和數字，捷運站名牌",
+    author: "Jeremy Tribby",
+    source: "https://github.com/jpt/barlow",
+    license: "SIL Open Font License 1.1",
+    licenseUrl: "https://github.com/jpt/barlow/blob/main/OFL.txt",
+  },
+  {
+    name: "IBM Plex Mono",
+    what: "帳本上的金額",
+    author: "IBM",
+    source: "https://github.com/IBM/plex",
+    license: "SIL Open Font License 1.1",
+    licenseUrl: "https://github.com/IBM/plex/blob/master/LICENSE.txt",
+  },
 ];

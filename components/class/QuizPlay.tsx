@@ -103,7 +103,7 @@ export function QuizPlay() {
     return (
       <div className="mx-auto max-w-sm px-4 py-14 sm:px-6">
         <p className="text-xs font-medium text-ink-faint">課堂模式</p>
-        <h1 className="mt-1.5 text-3xl font-medium tracking-tight">加入房間</h1>
+        <h1 className="mt-1.5 text-3xl font-bold">加入房間</h1>
         <form onSubmit={join} className="mt-6 space-y-4">
           <div>
             <label htmlFor="code" className="text-sm font-medium">
@@ -152,7 +152,7 @@ export function QuizPlay() {
   if (phase === "waiting") {
     return (
       <div className="mx-auto max-w-sm px-4 py-14 text-center sm:px-6">
-        <p className="text-2xl font-medium">已加入房間</p>
+        <p className="text-2xl font-bold">已加入房間</p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
           等老師按下「開始測驗」，畫面會自動開始。
         </p>
@@ -220,7 +220,7 @@ export function QuizPlay() {
   if (phase === "submitted" && result) {
     return (
       <div className="mx-auto max-w-sm px-4 py-14 text-center sm:px-6">
-        <p className="text-2xl font-medium">
+        <p className="text-2xl font-bold">
           答對 {result.score} / {result.total} 題
         </p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">這是你自己的分數。老師的畫面只顯示全班每一題的答對比例。</p>

@@ -83,7 +83,7 @@ export default function InvestingSim({
       </section>
 
       <fieldset>
-        <legend className="text-xl font-medium">你的選擇</legend>
+        <legend className="text-xl font-bold">你的選擇</legend>
         <div className="mt-4 space-y-3">
           {INVEST_CHOICES.map((c) => (
             <SelectCard
@@ -101,7 +101,7 @@ export default function InvestingSim({
 
       {canTime && (
         <fieldset>
-          <legend className="text-xl font-medium">怎麼投入？</legend>
+          <legend className="text-xl font-bold">怎麼投入？</legend>
           <p className="mt-1 text-sm text-ink-soft">
             同一筆錢、同一檔 ETF，可以一次全部買進，也可以分成十二個月慢慢買。兩種都有人用，沒有哪一種一定比較好。
           </p>
@@ -198,7 +198,7 @@ function InvestOutcomeView({
       <PlatformPanel color={color} eyebrow="進場站 · 一年後（範圍）">
         {isSpend ? (
           <>
-            <h2 className="text-3xl font-medium">你把它花掉了</h2>
+            <h2 className="text-3xl font-bold">你把它花掉了</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
               你換到了當下想要的東西，但這筆 {formatNT(outcome.start)}
               {outcome.startFromSavingsLine ? "" : "（預設金額）"}就沒有成長的機會了。花或投資沒有絕對對錯——重點是那是不是你有意識的選擇。
@@ -206,7 +206,7 @@ function InvestOutcomeView({
           </>
         ) : c.certain ? (
           <>
-            <h2 className="text-4xl font-medium">
+            <h2 className="text-4xl font-bold">
               <span className="money">{formatNT(c.mid)}</span>
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
@@ -215,7 +215,7 @@ function InvestOutcomeView({
           </>
         ) : (
           <>
-            <h2 className="text-3xl font-medium">
+            <h2 className="text-3xl font-bold">
               <span className="money">{formatNT(c.low)}</span>
               <span className="text-white/60"> ~ </span>
               <span className="money">{formatNT(c.high)}</span>

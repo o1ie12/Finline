@@ -8,10 +8,10 @@ import "./game.css";
 import shell from "../(app)/shell.module.css";
 import s from "./gameShell.module.css";
 
-// Same fonts as the app shell: Inter for Latin and numbers, Noto Sans TC
+// Same fonts as the app shell: Barlow for Latin and numbers, Noto Sans TC
 // (runtime, unicode-range) for Chinese. The older Huninn and Taipei Sans are gone.
 const barlow = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin"], weight: ["600"], display: "swap" });
-const VOICE_HREF = "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap";
+const VOICE_HREF = "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap";
 
 export const viewport: Viewport = {
   viewportFit: "cover",

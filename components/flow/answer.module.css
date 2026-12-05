@@ -6,7 +6,7 @@
 }
 .prompt {
   margin: 0;
-  font: 500 1.25rem/1.875rem var(--font-voice);
+  font: 700 1.25rem/1.875rem var(--font-voice);
   color: var(--ink);
   text-wrap: balance;
 }
@@ -53,7 +53,7 @@
 }
 .answer {
   margin: 0;
-  font: 500 1.0625rem/1.5rem var(--font-ui);
+  font: 400 1.0625rem/1.5rem var(--font-ui);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }

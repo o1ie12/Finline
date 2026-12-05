@@ -94,7 +94,7 @@ export default function SpendingSim({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-sm text-ink-soft">還沒分配</span>
           <span
-            className={`money text-2xl font-medium ${over ? "text-negative" : ""}`}
+            className={`money text-2xl font-bold ${over ? "text-negative" : ""}`}
           >
             {formatNT(remaining)}
           </span>
@@ -107,7 +107,7 @@ export default function SpendingSim({
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-xl font-medium">這個月要怎麼分？</legend>
+        <legend className="text-xl font-bold">這個月要怎麼分？</legend>
         {SPEND_CATEGORIES.map((c) => (
           <div
             key={c.id}
@@ -188,7 +188,7 @@ function SpendingOutcomeView({
       <PlatformPanel color={color} eyebrow="分配站 · 月底了">
         {outcome.absorbedShortfall ? (
           <>
-            <h2 className="text-3xl font-medium">撐過去了</h2>
+            <h2 className="text-3xl font-bold">撐過去了</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
               {SHORTFALL_EVENT.detail}你手上還有{" "}
               <span className="money font-medium text-white">
@@ -200,7 +200,7 @@ function SpendingOutcomeView({
         ) : (
           <>
             <p className="text-sm text-white/70">月底差了</p>
-            <h2 className="mt-1 text-4xl font-medium">
+            <h2 className="mt-1 text-4xl font-bold">
               <span className="money">{formatNT(outcome.shortfallGap)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">

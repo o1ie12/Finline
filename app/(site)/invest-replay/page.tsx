@@ -35,7 +35,7 @@ export default async function InvestReplayPage() {
   if (!student) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-        <h1 className="text-3xl font-medium tracking-tight">歷史回放投資模擬</h1>
+        <h1 className="text-3xl font-bold">歷史回放投資模擬</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
           {notConfigured
             ? "系統的資料庫尚未設定，暫時無法使用這個功能。"
@@ -56,7 +56,7 @@ export default async function InvestReplayPage() {
   if (!unlocked) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-        <h1 className="text-3xl font-medium tracking-tight">歷史回放投資模擬</h1>
+        <h1 className="text-3xl font-bold">歷史回放投資模擬</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
           完成投資線的終點模擬（進場站）後才會解鎖這個功能。
         </p>

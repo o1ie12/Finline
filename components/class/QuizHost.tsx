@@ -113,7 +113,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
         <p className="text-xs font-medium text-ink-faint">課堂模式</p>
-        <h1 className="mt-1.5 text-3xl font-medium tracking-tight">開一個房間</h1>
+        <h1 className="mt-1.5 text-3xl font-bold">開一個房間</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">選一門課，題目來自那門課的前後測題庫。</p>
 
         <fieldset className="mt-6 space-y-2">
@@ -164,7 +164,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
 
       <div className="mt-3 rounded-2xl bg-ink p-8 text-center text-white">
         <p className="text-sm text-white/70">房間代碼</p>
-        <p className="money mt-1 text-6xl font-medium ">{room.code}</p>
+        <p className="money mt-1 text-6xl font-bold ">{room.code}</p>
         <p className="mt-3 text-sm text-white/70">
           學生到 <span className="font-medium text-white">/class/play</span> 輸入這組代碼加入
         </p>

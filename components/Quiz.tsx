@@ -180,7 +180,7 @@ export default function Quiz({
           <div className="flex items-baseline gap-3">
             <span className="text-base font-medium">你的分數</span>
             <span
-              className="money text-3xl font-medium"
+              className="money text-3xl font-bold"
               style={{ color }}
             >
               {score} / {total}

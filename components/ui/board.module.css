@@ -21,8 +21,8 @@
 }
 .title {
   margin: 0;
-  font: 500 2rem/1.2 var(--font-voice);
-  letter-spacing: -0.01em;
+  font: 700 2rem/1.2 var(--font-voice);
+  letter-spacing: 0.02em;
 }
 .lede {
   max-width: 40em;
@@ -44,7 +44,7 @@
 }
 .groupTitle {
   margin: 32px 0 4px;
-  font: 500 1.375rem/1.3 var(--font-voice);
+  font: 700 1.375rem/1.3 var(--font-voice);
 }
 .groupBlurb {
   margin: 0 0 16px;

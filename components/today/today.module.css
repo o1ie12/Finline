@@ -34,12 +34,12 @@
 }
 .h1 {
   margin: 0;
-  font: 500 2rem/1.2 var(--font-voice);
-  letter-spacing: -0.01em;
+  font: 700 2rem/1.2 var(--font-voice);
+  letter-spacing: 0.02em;
 }
 .h2 {
   margin: 0;
-  font: 500 1.375rem/1.3 var(--font-voice);
+  font: 700 1.375rem/1.3 var(--font-voice);
 }
 .sub {
   margin: 4px 0 0;
@@ -167,7 +167,7 @@
   color: var(--sign-ink-2);
 }
 .signName {
-  font: 500 1.625rem/1.25 var(--font-voice);
+  font: 700 1.625rem/1.25 var(--font-voice);
   letter-spacing: 0.08em;
 }
 .contBody {
@@ -185,7 +185,7 @@
 }
 .contTitle {
   margin: 0;
-  font: 500 1.625rem/1.3 var(--font-voice);
+  font: 700 1.625rem/1.3 var(--font-voice);
 }
 .contText {
   margin: 0;
@@ -280,7 +280,7 @@
   color: var(--ink-3);
 }
 .big {
-  font: 500 1.875rem/1.2 var(--font-ui);
+  font: 700 1.875rem/1.2 var(--font-ui);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -400,12 +400,12 @@
   flex: 0 0 160px;
   display: flex;
   flex-direction: column;
-  font-weight: 500;
+  font-weight: 700;
 }
 .rideName small,
 .chipText small {
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink-3);
 }
 .segs {
@@ -430,7 +430,7 @@
   flex: 0 0 52px;
   text-align: right;
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 .chev {
@@ -458,7 +458,7 @@
   margin: 0;
 }
 .openName {
-  font-weight: 500;
+  font-weight: 700;
 }
 .strip {
   position: relative;
@@ -526,7 +526,7 @@
 }
 .stop[data-state="todo"] .stopName {
   color: var(--ink-3);
-  font-weight: 500;
+  font-weight: 700;
 }
 .stopCode {
   font-size: 0.75rem;

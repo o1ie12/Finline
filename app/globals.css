@@ -35,7 +35,7 @@
   --color-positive: #008659;
   --color-negative: #c8102e;
 
-  --font-display: var(--font-text), var(--font-taipei-sans-tc);
+  --font-display: var(--font-text), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui,
     sans-serif;
   --font-mono: var(--font-ibm-plex-mono);
@@ -46,11 +46,6 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Taipei Sans TC Beta (台北黑體) — loaded at runtime via FontLink
-       (jsDelivr, https://github.com/vp-tw/taipei-sans-tc), same deferred
-       pattern as Noto Sans TC below. Declares font-family "Taipei Sans TC"
-       directly rather than a next/font CSS variable. */
-    --font-taipei-sans-tc: "Taipei Sans TC";
   }
 
   html {
@@ -61,16 +56,25 @@
   body {
     background: var(--color-bg);
     color: var(--color-ink);
-    font-family: var(--font-tc), var(--font-display), system-ui, -apple-system,
-      "PingFang TC", "Microsoft JhengHei", sans-serif;
+    /* Type system (2026-12-05), from how Taiwanese products set 黑體
+       (均一 and LINE Bank: Noto Sans TC / PingFang TC, two weights) and
+       CJK guidance (justfont, Synology, Material): Barlow first for Latin and
+       numbers, Noto Sans TC for Chinese; text 400, labels and buttons 500,
+       headings 700; body 1.7, headings 1.25; no negative tracking on
+       Chinese. text-autospace puts the thin space between 中文 and 123. */
+    font-family: var(--font-text, "Barlow"), "Noto Sans TC", "PingFang TC",
+      "Microsoft JhengHei", system-ui, sans-serif;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    text-autospace: normal;
     line-height: 1.7;
   }
 
   h1, h2, h3, h4 {
     line-height: 1.25;
-    font-weight: 500;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     text-wrap: balance;
   }
 
