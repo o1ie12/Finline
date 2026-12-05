@@ -27,8 +27,33 @@ const lifeSim = process.env.NEXT_PUBLIC_LIFE_SIM ?? "0";
  */
 const player = process.env.NEXT_PUBLIC_PLAYER ?? "1";
 
+/**
+ * Finline 人生 (2026-12): on for Vercel preview builds so every phase can be
+ * tried on a phone, off for production until the owner switches it on.
+ * NEXT_PUBLIC_LIFE_MAIN=1 or =0 wins (lib/flags.ts LIFE_MAIN).
+ */
+const lifeMain = process.env.NEXT_PUBLIC_LIFE_MAIN ?? (process.env.VERCEL_ENV === "preview" ? "1" : "0");
+
 const nextConfig: NextConfig = {
-  env: { NEXT_PUBLIC_FLOW_V2: flowV2, NEXT_PUBLIC_GOOGLE_SIGNIN: googleSignin, NEXT_PUBLIC_LIFE_SIM: lifeSim, NEXT_PUBLIC_PLAYER: player },
+  env: {
+    NEXT_PUBLIC_FLOW_V2: flowV2,
+    NEXT_PUBLIC_GOOGLE_SIGNIN: googleSignin,
+    NEXT_PUBLIC_LIFE_SIM: lifeSim,
+    NEXT_PUBLIC_PLAYER: player,
+    NEXT_PUBLIC_LIFE_MAIN: lifeMain,
+  },
+  // 人生's character: the Rive runtime (1 MB gzipped) and the rig load once
+  // and then come from the phone's cache. Their URLs carry a version
+  // (lib/lifeCharacter.ts `versioned`), so a new file gets a new URL.
+  async headers() {
+    return [
+      {
+        source: "/life/:file(rive\\.wasm|rive_fallback\\.wasm|people\\.riv)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       // 11 DOM-1: one production address. The old production hostname and

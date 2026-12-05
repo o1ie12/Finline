@@ -1,0 +1,60 @@
+/**
+ * Every third-party asset the site ships, for /credits (CC BY needs the credit
+ * shown) and docs/assets.md (the same list with dates). Allowed licenses:
+ * CC0, MIT, SIL OFL, CC BY. Add an entry here before an asset goes in.
+ */
+export interface Credit {
+  name: string;
+  what: string;
+  author: string;
+  source: string;
+  license: string;
+  licenseUrl: string;
+  /** What we changed, as CC BY asks. */
+  changes?: string;
+}
+
+export const CREDITS: Credit[] = [
+  {
+    name: "Interactive Duolingo Character",
+    what: "人生角色的身體與動作",
+    author: "baitangzi20041012（Rive 社群）",
+    source: "https://rive.app/marketplace/15790-29762-interactive-duolingo-character/",
+    license: "CC BY",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    changes: "原本的頭拿掉，換成下面四個人物的頭；手和上衣換成每個人物的顏色；男生角色改成較寬的上身、直筒長褲和不同的鞋子，站姿改成雙腳打開、身體站直。這是作者自己的畫，不是 Duolingo 的角色。",
+  },
+  {
+    name: "Choose your character!",
+    what: "人生角色的四個頭",
+    author: "anaruedalastra（Rive 社群）",
+    source: "https://rive.app/marketplace/22316-41815-choose-your-character/",
+    license: "CC BY",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+    changes: "只用四個人物的頭（選角畫面、身體與其他圖層都拿掉）；臉的下緣改圓；背景和上衣改成 Finline 的顏色；Ian 的膚色改深一點；男生的眼皮拿掉、嘴巴擺正。",
+  },
+  {
+    name: "Phosphor Icons",
+    what: "人生的圖示",
+    author: "Phosphor Icons",
+    source: "https://github.com/phosphor-icons/react",
+    license: "MIT",
+    licenseUrl: "https://github.com/phosphor-icons/react/blob/master/LICENSE",
+  },
+  {
+    name: "Rive runtime（@rive-app/canvas）",
+    what: "播放角色動畫",
+    author: "Rive",
+    source: "https://github.com/rive-app/rive-wasm",
+    license: "MIT",
+    licenseUrl: "https://github.com/rive-app/rive-wasm/blob/master/LICENSE",
+  },
+  {
+    name: "Motion",
+    what: "介面動畫",
+    author: "Motion",
+    source: "https://github.com/motiondivision/motion",
+    license: "MIT",
+    licenseUrl: "https://github.com/motiondivision/motion/blob/main/LICENSE.md",
+  },
+];

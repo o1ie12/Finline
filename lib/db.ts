@@ -8,7 +8,7 @@ import { JOIN_WINDOW_MS, generateRoomCode as roomCode, isRoomOpen } from "@/lib/
 import { isLineSlug, lineIdForSlug } from "@/lib/lines";
 import { bankVersionOf, prePostBankVersion } from "@/lib/prePostQuestions";
 import type { SimKind } from "@/lib/sims/types";
-import type { StudentMode } from "@/lib/types";
+import type { ResultContext, StudentMode } from "@/lib/types";
 import { mergeProfile, type StudentProfile } from "@/lib/studentProfile";
 import type {
   Student,
@@ -94,6 +94,8 @@ export interface CreateRunInput {
   savings_rate?: number | null; // First Salary sim only
   spending_choices: Record<string, unknown>;
   outcome_summary: Record<string, unknown>;
+  /** migration-28: 'practice' for a 練習 replay. Omitted = course. */
+  context?: ResultContext;
 }
 
 // Older dev-store rows predate line_slug; treat them as the flagship line.
@@ -616,6 +618,7 @@ export async function createSimulationRun(
     savings_rate: input.savings_rate ?? null,
     spending_choices: input.spending_choices,
     outcome_summary: input.outcome_summary,
+    ...(input.context && input.context !== "course" ? { context: input.context } : {}),
   };
 
   if (b === "dev") {
@@ -630,11 +633,17 @@ export async function createSimulationRun(
     });
   }
 
-  const { data, error } = await supabase()
+  let { data, error } = await supabase()
     .from("simulation_runs")
     .insert(record)
     .select()
     .single();
+  // migration-28 not applied yet: store the run without its context.
+  if (error && "context" in record && lacksMigration27(error)) {
+    const { context: _drop, ...plain } = record;
+    void _drop;
+    ({ data, error } = await supabase().from("simulation_runs").insert(plain).select().single());
+  }
   if (error) throw new Error(`createSimulationRun failed: ${error.message}`);
   return data as SimulationRun;
 }
@@ -690,9 +699,13 @@ export async function getLatestSimulationRunForLine(
   return data ? withLineSlug(data as SimulationRun) : null;
 }
 
-/** Latest run per line for a student, keyed by line_slug (for the dashboard). */
+/**
+ * Latest run per line for a student, keyed by line_slug (for the dashboard).
+ * `excludePractice`: the life reads this, and 練習 never changes the life.
+ */
 export async function getLatestSimulationRunsByLine(
   studentId: string,
+  opts: { excludePractice?: boolean } = {},
 ): Promise<Record<string, SimulationRun>> {
   const b = backend();
   if (b === "none") throw new BackendNotConfiguredError();
@@ -717,6 +730,7 @@ export async function getLatestSimulationRunsByLine(
   // Keep only the most recent run for each line.
   const byLine: Record<string, SimulationRun> = {};
   for (const run of runs) {
+    if (opts.excludePractice && run.context === "practice") continue;
     const existing = byLine[run.line_slug];
     if (!existing || run.created_at > existing.created_at) {
       byLine[run.line_slug] = run;
@@ -791,6 +805,8 @@ export interface CreateLineTestInput {
   total: number;
   /** The bank version the student just answered — prePostBankVersion(). */
   bank_version: number;
+  /** migration-28: 'life' for a chapter's quick questions. Omitted = course. */
+  context?: ResultContext;
 }
 
 /** Records one attempt. A student can retake either phase — callers that
@@ -818,11 +834,14 @@ export async function createLineTest(
   // Dual write, as in createSimulationRun. These rows are the pre/post
   // learning-gain evidence, so they are the ones least affordable to orphan
   // when a slug changes.
-  const { data, error } = await supabase()
-    .from("line_tests")
-    .insert({ ...input, line_id: lineIdForSlug(input.line_slug) })
-    .select()
-    .single();
+  const { context, ...rest } = input;
+  const row = { ...rest, line_id: lineIdForSlug(input.line_slug), ...(context && context !== "course" ? { context } : {}) };
+  let { data, error } = await supabase().from("line_tests").insert(row).select().single();
+  // migration-28 not applied yet: a chapter's quick questions are not stored
+  // as course rows (they would shadow the course's pre/post), so skip them.
+  if (error && "context" in row && lacksMigration27(error)) {
+    return { id: "unstored", ...row, created_at: new Date().toISOString() } as LineTest;
+  }
   if (error) throw new Error(`createLineTest failed: ${error.message}`);
   return data as LineTest;
 }
@@ -852,7 +871,9 @@ export async function getLineTests(
         .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null
     );
   }
-  function split(rows: LineTest[]) {
+  function split(all: LineTest[]) {
+    // A 人生 chapter's quick questions are three of the bank, not the course's test.
+    const rows = all.filter((r) => (r.context ?? "course") !== "life");
     const now = rows.filter((r) => bankVersionOf(r) === current);
     const old = rows.filter((r) => bankVersionOf(r) !== current);
     return {

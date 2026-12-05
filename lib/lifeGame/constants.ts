@@ -13,7 +13,8 @@ import { DEMAND_SAVINGS, TIME_DEPOSIT_1Y } from "@/lib/rates";
 import { TAX_YEAR } from "@/lib/sims/taxFiling";
 import { BROKER_FEE_RATE, ETF_TAX_RATE } from "@/lib/tradingCosts";
 
-export const STATE_VERSION = 1 as const;
+/** 2: 人生 added `story` (types.ts migrateState reads version 1 saves). */
+export const STATE_VERSION = 2 as const;
 
 /** The game starts in July: the first job after graduation. */
 export const START_CALENDAR_MONTH = 7 as const;

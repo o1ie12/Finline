@@ -9,6 +9,10 @@
  * Needs a dev server on the file store, never a real database:
  *   USE_DEV_STORE=1 SUPABASE_URL= SUPABASE_SERVICE_ROLE_KEY= npx next dev -p 3210
  *   BASE_URL=http://localhost:3210 node scripts/check-screens.mjs [shots-dir]
+ *
+ * 人生 (2026-12): with NEXT_PUBLIC_LIFE_MAIN=1 on the dev server, LIFE=1 also
+ * walks every 人生 screen (LIFE_SCREENS below) at 390×844 and 360×740.
+ * ONLY=life walks just those.
  */
 import { chromium } from "playwright";
 
@@ -36,7 +40,7 @@ await post("/api/avatar", { skip: true }, cookie);
 await post("/api/goal", { skip: true }, cookie);
 await post("/api/tour", {}, cookie);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {});
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: phone, isMobile: phone });
 await ctx.addCookies(
   ["fs_access_code", "fs_signed_in"].map((name, i) => ({ name, value: i ? "1" : code, domain: "localhost", path: "/" })),
@@ -46,6 +50,8 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 
 const failures = [];
+const ONLY = process.env.ONLY ?? "";
+const LIFE = process.env.LIFE === "1" || ONLY === "life";
 let n = 0;
 async function check(name) {
   await page.waitForTimeout(400);
@@ -103,6 +109,7 @@ async function forward() {
   return null;
 }
 
+if (ONLY !== "life") {
 // 1. Dashboard, each phone tab.
 await page.goto(BASE + "/dashboard", { waitUntil: "networkidle" });
 await check("dashboard-今天");
@@ -146,6 +153,53 @@ for (let i = 0; i < 8; i++) {
   const next = page.locator(".g-reader-btn", { hasText: "下一頁" });
   if (!(await next.count())) break;
   await next.click();
+}
+
+}
+
+// 5. 人生: every new screen, at both phone sizes. A step may click to open
+// an overlay before the shot. `scroll: true` screens are long by design (the
+// UI kit gallery is not one of them).
+const LIFE_SCREENS = [
+  { name: "kit-character", path: "/life-kit?s=character" },
+  { name: "kit-buttons", path: "/life-kit?s=buttons" },
+  { name: "kit-money", path: "/life-kit?s=money" },
+  { name: "kit-phone", path: "/life-kit?s=phone" },
+  { name: "kit-sheet", path: "/life-kit?s=sheet" },
+  { name: "kit-moment", path: "/life-kit?s=moment" },
+  // The life itself (Phases 2 and 3). These scroll inside .life, not the page.
+  { name: "start", path: "/life/start", wait: 2500, scroll: true, onlyFirst: true },
+  { name: "home", path: "/life", wait: 2500, scroll: true, before: "onboard" },
+  { name: "chapter", path: "/life/chapter/qixin%3A1", wait: 1500, scroll: true },
+  { name: "practice", path: "/practice", wait: 1200, scroll: true },
+];
+if (LIFE) {
+  for (const [w, h] of [
+    [390, 844],
+    [360, 740],
+  ]) {
+    const lctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    await lctx.addCookies(
+      ["fs_access_code", "fs_signed_in"].map((name, i) => ({ name, value: i ? "1" : code, domain: "localhost", path: "/" })),
+    );
+    const lp = await lctx.newPage();
+    lp.on("pageerror", (e) => errors.push(String(e)));
+    for (const sc of LIFE_SCREENS) {
+      if (sc.onlyFirst && w !== 390) continue;
+      if (sc.before === "onboard") await post("/api/life/action", { action: { type: "onboard", school: { track: "general", dept: null } } }, cookie);
+      await lp.goto(BASE + sc.path, { waitUntil: "networkidle" });
+      if (sc.click) await lp.locator(sc.click).first().click();
+      await lp.waitForTimeout(sc.wait ?? 1200);
+      const m = await lp.evaluate(() => ({ sh: document.scrollingElement.scrollHeight, ih: innerHeight }));
+      const ok = sc.scroll || m.sh <= m.ih + 1;
+      n++;
+      const label = `life-${sc.name}@${w}x${h}`;
+      if (!ok) failures.push(`${label}: ${m.sh} > ${m.ih}`);
+      console.log(`${ok ? "fits   " : "SCROLLS"} ${label}${ok ? "" : ` (${m.sh} > ${m.ih})`}`);
+      if (SHOTS) await lp.screenshot({ path: `${SHOTS}/life-${w}x${h}-${sc.name}.png` });
+    }
+    await lctx.close();
+  }
 }
 
 await browser.close();

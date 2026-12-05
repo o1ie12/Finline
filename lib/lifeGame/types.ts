@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { StorySchema } from "./story";
 
 /**
  * The life game's saved state (02-LIFE-GAME §2), validated on every read and
- * write. STATE_VERSION 1. All money is whole NT$.
+ * write. STATE_VERSION 2 (人生 added `story`; migrateState reads version 1).
+ * All money is whole NT$.
  *
  * Additions beyond the spec's sketch, each needed to run the spec's rules:
  *  - `phase` and `pending`: where the current turn stands, so the server can
@@ -189,8 +191,8 @@ export const PendingSchema = z.object({
 });
 export type Pending = z.infer<typeof PendingSchema>;
 
-export const LifeStateSchema = z.object({
-  version: z.literal(1),
+const LifeStateObject = z.object({
+  version: z.literal(2),
   seed: z.number().int().nonnegative(),
   turn: nonNeg,
   startCalendarMonth: z.literal(7),
@@ -273,8 +275,26 @@ export const LifeStateSchema = z.object({
   }),
   flags: z.object({ seenFullRides: nonNeg, lastLedgerTurn: z.number().int() }),
   pending: PendingSchema,
+  /**
+   * 人生 (STATE_VERSION 2): the life around this engine, from high school on
+   * (story.ts). Null on saves from before 人生 and on class team saves.
+   */
+  story: StorySchema.nullable(),
 });
-export type LifeState = z.infer<typeof LifeStateSchema>;
+
+/**
+ * Old saves keep working: a version 1 save reads as version 2 with no story
+ * (an adult life that started before 人生). Every read goes through this.
+ */
+export function migrateState(raw: unknown): unknown {
+  if (!raw || typeof raw !== "object") return raw;
+  const r = raw as Record<string, unknown>;
+  if (r.version === 1) return { ...r, version: 2, story: null };
+  return raw;
+}
+
+export const LifeStateSchema = z.preprocess(migrateState, LifeStateObject);
+export type LifeState = z.infer<typeof LifeStateObject>;
 
 // --- actions (what the browser may send) -------------------------------------
 
@@ -339,7 +359,7 @@ export const ActionSchema = z.discriminatedUnion("type", [
 export type Action = z.infer<typeof ActionSchema>;
 
 /** The state as the browser may see it: hidden rolls removed. */
-export type PublicLifeState = Omit<LifeState, "seed" | "receivables" | "debts"> & {
+export type PublicLifeState = Omit<LifeState, "seed" | "receivables" | "debts" | "story"> & {
   receivables: { from: string; amount: number; dueTurn: number }[];
   debts: Omit<LifeState["debts"], "guarantee"> & {
     guarantee: { amount: number } | null;

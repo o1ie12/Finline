@@ -6,6 +6,8 @@ import { Body, Card } from "@/components/ui/Bits";
 import { TopBar } from "@/components/ui/TopBar";
 import { lineVars } from "@/lib/design/lineVars";
 import { isNotConfigured } from "@/lib/db";
+import { LIFE_MAIN } from "@/lib/flags";
+import { loadLife } from "@/lib/lifeGame/lifeServer";
 import { loadOrCreateSolo } from "@/lib/lifeGame/server";
 import { gamePayload } from "@/lib/lifeGame/view";
 import { getLine, isLineSlug } from "@/lib/lines";
@@ -33,8 +35,10 @@ export default async function TurnPage({
   }
   if (!student) redirect("/signup");
 
-  const loaded = await loadOrCreateSolo(student);
+  // 人生 (Phase 4): the adult month belongs to the life once it reaches 22.
+  const loaded = LIFE_MAIN ? await loadLife(student) : await loadOrCreateSolo(student);
   if ("error" in loaded) return <Message>存檔暫時讀不到。請稍後再試，或告訴老師。</Message>;
+  if (LIFE_MAIN && loaded.state.story && loaded.state.story.stage !== "adult") redirect("/life");
 
   // The turn wears the color of the line it came from.
   const slug = ride?.returnTo.match(/^\/line\/([^/]+)\//)?.[1];
@@ -45,7 +49,7 @@ export default async function TurnPage({
       <TurnFlow
         initial={gamePayload(loaded.state, loaded.ctx)}
         name={student.name}
-        exitHref="/today"
+        exitHref={LIFE_MAIN ? "/life" : "/today"}
         ride={ride}
       />
     </div>

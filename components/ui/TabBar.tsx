@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LIFE_SIM } from "@/lib/flags";
+import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { useTourOptional } from "@/components/tour/TourProvider";
 import { TOUR_TARGETS } from "@/lib/tour";
 import { Icon, type IconName } from "./icons";
@@ -13,7 +13,14 @@ import s from "./ui.module.css";
  * a course platform's three (my learning, the catalogue, grades). With the
  * life simulation on (lib/flags.ts) its two tabs come back.
  */
-export const TABS: { href: string; label: string; icon: IconName }[] = LIFE_SIM
+export const TABS: { href: string; label: string; icon: IconName }[] = LIFE_MAIN
+  ? // 人生 (Phase 4): the life first; LIFE_SIM no longer decides the tabs.
+    [
+      { href: "/life", label: "人生", icon: "today" },
+      { href: "/practice", label: "練習", icon: "bolt" },
+      { href: "/map", label: "課程", icon: "map" },
+    ]
+  : LIFE_SIM
   ? [
       { href: "/today", label: "今天", icon: "today" },
       { href: "/status", label: "狀態", icon: "me" },
@@ -40,7 +47,7 @@ export function TabBar() {
   return (
     <nav className={s.tabbar} aria-label="主要分頁">
       {/* Desktop only: the brand at the top of the sidebar. */}
-      <Link href="/today" className={s.tabBrand}>
+      <Link href={LIFE_MAIN ? "/life" : "/today"} className={s.tabBrand}>
         <span className={s.tabBrandName}>錢途</span>
         <span className={s.tabBrandEn}>Finline</span>
       </Link>
@@ -63,7 +70,7 @@ export function TabBar() {
           from the life simulation's 狀態 tab; with that off it shows here too. */}
       <Link
         href="/settings"
-        className={`${s.tab} ${s.tabSettings} ${LIFE_SIM ? "" : s.tabSettingsPhone}`}
+        className={`${s.tab} ${s.tabSettings} ${LIFE_SIM && !LIFE_MAIN ? "" : s.tabSettingsPhone}`}
         aria-current={path.startsWith("/settings") ? "page" : undefined}
         data-tour-id={TOUR_TARGETS.tabSettings}
       >

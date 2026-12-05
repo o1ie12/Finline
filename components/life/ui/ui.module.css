@@ -1,0 +1,372 @@
+/* 人生 game UI kit (Phase 1). Tokens from life.css only. */
+
+/* ---------- tap button ---------- */
+.btn {
+  --edge: var(--life-plain-edge);
+  --fill: var(--life-plain);
+  --ink: var(--life-plain-ink);
+  --hover: var(--life-bg);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 0 var(--s-5);
+  border: 1px solid var(--edge);
+  border-radius: var(--life-r-btn);
+  background: var(--fill);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: 0 1px 2px rgba(20, 23, 26, 0.05);
+  transition:
+    background-color var(--life-dur-tap) ease-out,
+    border-color var(--life-dur-tap) ease-out,
+    transform var(--life-dur-tap) ease-out;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--hover);
+  }
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .cardTap,
+  button.chip {
+    transition: none;
+  }
+  .btn:active:not(:disabled),
+  .cardTap:active,
+  button.chip:active {
+    transform: none;
+  }
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  --fill: var(--life-bg);
+  --edge: var(--life-line);
+  --ink: var(--life-ink-3);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.go {
+  --fill: var(--life-go);
+  --edge: var(--life-go);
+  --ink: var(--life-go-ink);
+  --hover: var(--life-go-edge);
+}
+.warn {
+  --fill: var(--life-warn);
+  --edge: var(--life-warn);
+  --ink: var(--life-warn-ink);
+  --hover: var(--life-warn-edge);
+}
+.block {
+  display: flex;
+  width: 100%;
+}
+.small {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  font-size: 15px;
+}
+.btnIcon {
+  flex: none;
+}
+
+/* ---------- card ---------- */
+.card {
+  background: var(--life-card);
+  border-radius: var(--life-r-card);
+  box-shadow: var(--life-shadow-card);
+  padding: var(--s-4);
+}
+.cardTitle {
+  margin: 0 0 var(--s-2);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--life-ink-2);
+}
+.cardTap {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform var(--life-dur-tap) ease-out;
+}
+.cardTap:active {
+  transform: scale(0.98);
+}
+.cardTap:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- stat chip ---------- */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--life-r-btn);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
+  color: var(--life-ink);
+  font: inherit;
+  text-align: left;
+}
+button.chip {
+  cursor: pointer;
+}
+button.chip:active {
+  transform: scale(0.97);
+}
+button.chip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.chipIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--life-bg);
+  color: var(--life-ink-2);
+}
+.chipText {
+  display: grid;
+  min-width: 0;
+}
+.chipLabel {
+  font-size: 12px;
+  color: var(--life-ink-3);
+  line-height: 1.2;
+}
+.chipValue {
+  font-family: var(--life-num);
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* ---------- number ticker ---------- */
+.ticker {
+  font-family: var(--life-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  border-radius: 6px;
+  transition: background-color var(--life-dur-card) ease-out;
+}
+.ticker[data-dir="up"] {
+  color: var(--life-up);
+}
+.ticker[data-dir="down"] {
+  color: var(--life-down);
+}
+
+/* ---------- bottom sheet ---------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--life-scrim);
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-height: min(86dvh, 720px);
+  margin: 0 auto;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  background: var(--life-card);
+  border-radius: var(--life-r-sheet) var(--life-r-sheet) 0 0;
+  box-shadow: var(--life-shadow-float);
+  padding: var(--s-2) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
+  font-family: var(--life-font);
+  color: var(--life-ink);
+}
+.grip {
+  width: 40px;
+  height: 5px;
+  margin: var(--s-1) auto var(--s-3);
+  border-radius: 999px;
+  background: var(--life-line-strong);
+  flex: none;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.sheetTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+.sheetBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--life-bg);
+  color: var(--life-ink-2);
+  cursor: pointer;
+}
+.close:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- phone notification ---------- */
+.notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-3);
+  align-items: start;
+  width: 100%;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--life-r-card);
+  background: var(--phone);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--life-shadow-card);
+  color: var(--life-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.notice:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.appIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--app-ink);
+}
+.app-bank {
+  background: var(--app-bank);
+}
+.app-chat {
+  background: var(--app-chat);
+}
+.app-bill {
+  background: var(--app-bill);
+}
+.app-alert {
+  background: var(--app-alert);
+}
+.app-school {
+  background: var(--app-school);
+}
+.noticeTop {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: 12px;
+  color: var(--life-ink-3);
+}
+.noticeTitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.noticeBody {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--life-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- full-screen moment ---------- */
+.moment {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: var(--life-scrim);
+  font-family: var(--life-font);
+}
+.momentCard {
+  width: min(100%, 420px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-radius: 16px;
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-float);
+  color: var(--life-ink);
+}
+.momentKicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--life-go);
+}
+.momentTitle {
+  margin: -8px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.momentLead {
+  margin: -4px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--life-ink-2);
+}
+
+/* The dialog containers take focus on open (for screen readers) without a ring. */
+.sheet:focus,
+.momentCard:focus {
+  outline: none;
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LIFE_MAIN } from "@/lib/flags";
 
 /**
  * The student's character (01-DESIGN-SYSTEM §6.2), stored as JSON on the
@@ -85,6 +86,28 @@ export const OUTFIT_COLORS = [
   { id: "mist", label: "淺灰", hex: "#E9EEF2" },
 ] as const satisfies readonly ColorOption[];
 
+/**
+ * 人生 (2026-12): the Rive character's one accessory. Not in AVATAR_PALETTES,
+ * which the drawn SVG parts use; older saves have none and read as "none".
+ */
+export const ACCESSORIES = [
+  { id: "none", label: "不戴" },
+  { id: "earrings", label: "耳環" },
+] as const satisfies readonly PartOption[];
+
+/**
+ * 人生 (2026-12-05): the four drawn people a student picks from, two boys and
+ * two girls (public/life/people.riv, lib/lifeCharacter.ts). Optional: a save
+ * from before it reads by its hair (short styles draw the short-haired boy,
+ * the rest the curly-haired girl).
+ */
+export const CHARACTERS = [
+  { id: "juan", label: "短髮", group: "boy" },
+  { id: "ian", label: "毛帽眼鏡", group: "boy" },
+  { id: "ana", label: "捲髮", group: "girl" },
+  { id: "alicia", label: "長髮", group: "girl" },
+] as const satisfies readonly (PartOption & { group: "boy" | "girl" })[];
+
 type Ids<T extends readonly PartOption[]> = T[number]["id"];
 export type SkinId = Ids<typeof SKIN_TONES>;
 export type FaceId = Ids<typeof FACES>;
@@ -92,6 +115,8 @@ export type HairId = Ids<typeof HAIRS>;
 export type HairColorId = Ids<typeof HAIR_COLORS>;
 export type OutfitId = Ids<typeof OUTFITS>;
 export type OutfitColorId = Ids<typeof OUTFIT_COLORS>;
+export type AccessoryId = Ids<typeof ACCESSORIES>;
+export type CharacterId = Ids<typeof CHARACTERS>;
 
 /** Every palette, keyed by the avatar field it fills. */
 export const AVATAR_PALETTES = {
@@ -137,7 +162,20 @@ export function validateName(name: unknown): NameCheck {
   if (length === 0) return { ok: false, reason: "請輸入名字。" };
   if (length < NAME_MIN) return { ok: false, reason: `名字至少要 ${NAME_MIN} 個字。` };
   if (length > NAME_MAX) return { ok: false, reason: `名字最多 ${NAME_MAX} 個字。` };
+  if (LIFE_MAIN && isRude(value)) return { ok: false, reason: "換一個名字吧，這個名字其他人看了會不舒服。" };
   return { ok: true, value };
+}
+
+/**
+ * 人生 Phase 2: a short list of rude words a nickname may not contain,
+ * checked with spaces and punctuation removed. Behind NEXT_PUBLIC_LIFE_MAIN,
+ * so names already saved are never refused on the live site.
+ */
+const RUDE = ["幹你", "幹拎", "幹林", "靠北", "靠杯", "機掰", "雞掰", "機八", "王八蛋", "白痴", "白癡", "智障", "婊子", "賤人", "操你", "肏", "屌", "三小", "低能", "腦殘", "去死", "fuck", "shit", "bitch", "cunt", "dick", "asshole", "nigger", "nigga"];
+
+export function isRude(name: string): boolean {
+  const flat = name.toLowerCase().replace(/[\s\p{P}\p{S}_]/gu, "");
+  return RUDE.some((w) => flat.includes(w));
 }
 
 const NameSchema = z.string().transform((raw, ctx) => {
@@ -159,6 +197,8 @@ export const AvatarSchema = z.object({
   hairColor: z.enum(ids(HAIR_COLORS)),
   outfit: z.enum(ids(OUTFITS)),
   outfitColor: z.enum(ids(OUTFIT_COLORS)),
+  accessory: z.enum(ids(ACCESSORIES)).default("none"),
+  character: z.enum(ids(CHARACTERS)).optional(),
   name: NameSchema,
 });
 export type Avatar = z.output<typeof AvatarSchema>;
@@ -172,6 +212,7 @@ export const DEFAULT_AVATAR: Avatar = {
   hairColor: "darkBrown",
   outfit: "hoodie",
   outfitColor: "blue",
+  accessory: "none",
   name: "小宇",
 };
 

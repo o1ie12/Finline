@@ -15,6 +15,8 @@
  */
 import type { Avatar as AvatarData, Mood } from "@/lib/avatar";
 import { avatarColors } from "@/lib/avatar";
+import { LIFE_MAIN } from "@/lib/flags";
+import { LifeCharacter } from "@/components/life/LifeCharacter";
 import { Arms, Ears, FloorShadow, Hands, Head, Legs, Neck, type AvatarView } from "./Body";
 import { Face } from "./Face";
 import { HairBehind, HairFront, HairRear } from "./Hair";
@@ -82,6 +84,11 @@ export function AvatarArt({ avatar, mood = "calm", view = "front" }: AvatarArtPr
 }
 
 export function Avatar({ avatar, mood = "calm", view = "front", size = 210, title, className }: AvatarProps) {
+  // 人生 (2026-12): the artist's Rive character replaces the drawn one. It has
+  // no back view, so the train ride keeps the drawn back.
+  if (LIFE_MAIN && view === "front") {
+    return <LifeCharacter avatar={avatar} mood={mood} size={size} title={title} className={className} />;
+  }
   const height = Math.round((size * AVATAR_VIEWBOX.height) / AVATAR_VIEWBOX.width);
   const a11y = title
     ? ({ role: "img", "aria-label": title } as const)

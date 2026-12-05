@@ -1,0 +1,55 @@
+.slip {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--life-r-card);
+  background: var(--life-bg);
+  font-family: var(--life-font);
+}
+.employer {
+  font-size: 13px;
+  color: var(--life-ink-3);
+}
+.gross,
+.net,
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+}
+.gross {
+  font-size: 17px;
+  font-weight: 700;
+}
+.lines {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) 0;
+  list-style: none;
+  border-top: 1px dashed var(--life-line-strong);
+  border-bottom: 1px dashed var(--life-line-strong);
+}
+.line {
+  font-size: 15px;
+  color: var(--life-ink-2);
+}
+.note {
+  display: block;
+  font-size: 12px;
+  color: var(--life-ink-3);
+}
+.num {
+  font-family: var(--life-num);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.net {
+  font-size: 17px;
+  font-weight: 700;
+}
+.netNum {
+  font-size: 24px;
+  color: var(--life-ink);
+}

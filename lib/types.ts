@@ -46,6 +46,8 @@ export interface ModuleProgress {
 }
 
 export interface SimulationRun {
+  /** migration-28; absent on older rows and databases without it (= course). */
+  context?: ResultContext;
   id: string;
   student_id: string;
   line_slug: string; // DEPRECATED — superseded by line_id, kept as safety net
@@ -72,7 +74,11 @@ export interface LineCompletion {
   completed_at: string;
 }
 
+/** Where a result came from (migration-28): 課程, a 人生 chapter, or 練習. Absent = course. */
+export type ResultContext = "course" | "life" | "practice";
+
 export interface LineTest {
+  context?: ResultContext;
   id: string;
   student_id: string;
   line_slug: string; // DEPRECATED — superseded by line_id

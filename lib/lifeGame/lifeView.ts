@@ -1,0 +1,342 @@
+/**
+ * What the 人生 screens show, worked out on the server from the full save.
+ * The browser renders this; it never recomputes money, and it never sees a
+ * card option's `safety` (choices are not scored on screen) or the seed.
+ */
+
+import { LINES } from "@/lib/lines";
+import type { Mood } from "@/lib/avatar";
+import { CHAPTERS, partOf, SKILL_LABEL, type Skill } from "./chapters";
+import type { GameContext } from "./engine";
+import { ALLOWANCE, PART_TIME, PROLOGUE_MONTHS, type PrologueCard } from "./prologueCards";
+import { cardBalance, efMonths, netWorth, stressLevel } from "./stats";
+import {
+  affordable,
+  ageYears,
+  bridgeCard,
+  bridgeYearMoney,
+  cardOf,
+  MILESTONES,
+  monthlyCosts,
+  partTimeSlip,
+  prologueHours,
+  saveAmount,
+  prologueAgeMonths,
+  prologueCalendarMonth,
+  schoolYearLabel,
+  skillLevel,
+  waitingParts,
+  whatIf,
+  type MilestoneId,
+  type PhoneAppId,
+  type PrologueSlip,
+  type Recap,
+  type Story,
+  type WhatIfView,
+} from "./story";
+import type { LifeState } from "./types";
+import { turnView } from "./view";
+
+export interface MoneyFacts {
+  cash: number;
+  savings: number;
+  debt: number;
+  /** Months of spending the savings would cover; null in high school (no bills of their own yet). */
+  efMonths: number | null;
+  invested: number;
+  credit: CreditReport;
+}
+
+/** Read like a 聯徵 report: cards, late payments, what is owed. */
+export interface CreditReport {
+  summary: string;
+  cards: number;
+  late: boolean;
+  revolving: boolean;
+  owed: number;
+  installments: number;
+  studentLoan: number;
+}
+
+export interface PhoneNoticeView {
+  id: string;
+  app: PhoneAppId;
+  from: string | null;
+  title: string;
+  body: string;
+  when: string;
+  href: string | null;
+}
+
+export interface CardView {
+  id: string;
+  app: PhoneAppId;
+  from: string | null;
+  title: string;
+  body: string;
+  options: { id: string; label: string; cash: number; bank: number; affordable: boolean }[];
+}
+
+export type MainStep =
+  | { kind: "onboard"; label: string; href: string }
+  | { kind: "chapter"; label: string; href: string; key: string }
+  | { kind: "payday"; label: string }
+  | { kind: "card"; label: string }
+  | { kind: "summary"; label: string }
+  | { kind: "bridgePath"; label: string }
+  | { kind: "bridgeYear"; label: string }
+  | { kind: "startAdult"; label: string }
+  | { kind: "adult"; label: string; href: string };
+
+export interface RouteStop {
+  slug: string;
+  name: string;
+  color: string;
+  status: "done" | "open" | "locked";
+  parts: number;
+  partsDone: number;
+}
+
+export interface LifeView {
+  stage: Story["stage"];
+  ageYears: number;
+  /** 高二 · 9 月, 大一, 第 3 個月. */
+  timeLabel: string;
+  /** Where they live, in words (the room art is not in the kit yet). */
+  place: string;
+  mood: Mood;
+  money: MoneyFacts;
+  skills: { id: Skill; label: string; level: number }[];
+  milestones: { id: MilestoneId; label: string }[];
+  main: MainStep;
+  phone: PhoneNoticeView[];
+  route: RouteStop[];
+  prologue: {
+    month: number;
+    months: number;
+    phase: "payday" | "card" | "summary";
+    hasJob: boolean;
+    slip: PrologueSlip | null;
+    income: number;
+    saved: number;
+    monthlyCosts: number;
+    result: string | null;
+    card: CardView | null;
+    /** Payday before it happens: 零用錢, the slip to expect, what each save-first choice puts away. */
+    preview: { allowance: number; slip: PrologueSlip | null; income: number; save: { none: number; some: number; most: number } };
+  } | null;
+  bridge: {
+    year: number;
+    path: "university" | "work" | null;
+    card: CardView | null;
+    yearMoney: { income: number; spending: number; loan: number; note: string } | null;
+    lastYear: { income: number; spending: number; saved: number; note: string } | null;
+  } | null;
+  whatIf: WhatIfView | null;
+  recap: Recap | null;
+}
+
+const ZERO_CREDIT: CreditReport = { summary: "還沒有信用紀錄", cards: 0, late: false, revolving: false, owed: 0, installments: 0, studentLoan: 0 };
+
+function cardView(c: PrologueCard, p: NonNullable<Story["prologue"]>): CardView {
+  return {
+    id: c.id,
+    app: c.app,
+    from: c.from ?? null,
+    title: c.title,
+    body: c.body,
+    options: c.options.map((o) => ({ id: o.id, label: o.label, cash: o.cash, bank: o.bank ?? 0, affordable: affordable(p, o) })),
+  };
+}
+
+function placeFor(state: LifeState, story: Story): string {
+  if (story.stage === "prologue") return "家裡，你的房間";
+  if (story.stage === "bridge") {
+    if (story.bridge?.path === "university") return story.chapters["zuwu:1"] ? "學校附近的雅房" : "學校宿舍";
+    return "家裡";
+  }
+  return state.housing === "family" ? "家裡" : state.housing === "shared" ? "合租的雅房" : "自己租的套房";
+}
+
+function routeFor(story: Story): RouteStop[] {
+  return CHAPTERS.map((c) => {
+    const line = LINES.find((l) => l.slug === c.slug)!;
+    const partsDone = c.parts.filter((p) => story.chapters[p.key]?.status === "done").length;
+    const anyOpen = c.parts.some((p) => story.chapters[p.key] && story.chapters[p.key].status !== "done");
+    const status: RouteStop["status"] = partsDone === c.parts.length ? "done" : anyOpen || partsDone > 0 ? "open" : "locked";
+    // 詐騙線 is never announced: on the map it is the phone's messages until it is done.
+    const name = c.hidden && status !== "done" ? "手機裡的訊息" : line.name;
+    return { slug: c.slug, name, color: line.color, status, parts: c.parts.length, partsDone };
+  });
+}
+
+function nextChapter(story: Story): { key: string; label: string } | null {
+  const waiting = waitingParts(story).filter((p) => p.trigger.stage === story.stage && !CHAPTERS.find((c) => c.slug === p.slug)?.optional);
+  const first = waiting[0];
+  if (!first) return null;
+  const def = CHAPTERS.find((c) => c.slug === first.slug)!;
+  return { key: first.key, label: def.hidden ? "看手機" : first.moment };
+}
+
+export function lifeView(state: LifeState, ctx: GameContext, story: Story): LifeView {
+  const phone: PhoneNoticeView[] = [];
+  const chapter = nextChapter(story);
+  const chapterHref = (key: string) => `/life/chapter/${encodeURIComponent(key)}`;
+  for (const p of waitingParts(story)) {
+    const def = CHAPTERS.find((c) => c.slug === p.slug)!;
+    phone.push({
+      id: `ch:${p.key}`,
+      app: def.hidden ? "chat" : "school",
+      from: def.hidden ? "陌生訊息" : null,
+      title: p.moment,
+      body: p.lead,
+      when: "現在",
+      href: chapterHref(p.key),
+    });
+  }
+
+  let money: MoneyFacts;
+  let mood: Mood = "calm";
+  let timeLabel = "";
+  let main: MainStep;
+  let prologue: LifeView["prologue"] = null;
+  let bridge: LifeView["bridge"] = null;
+  let age = 16;
+
+  if (!story.onboarded) {
+    main = { kind: "onboard", label: "開始", href: "/life/start" };
+  } else if (chapter) {
+    main = { kind: "chapter", label: chapter.label, href: chapterHref(chapter.key), key: chapter.key };
+  } else {
+    main = { kind: "payday", label: "下個月" };
+  }
+
+  if (story.stage === "prologue" && story.prologue) {
+    const p = story.prologue;
+    const card = p.phase === "card" ? cardOf(p) : null;
+    const costs = monthlyCosts(p);
+    age = ageYears(prologueAgeMonths(p.month));
+    timeLabel = `${schoolYearLabel(p.month)} · ${prologueCalendarMonth(p.month)} 月`;
+    money = { cash: p.cash, savings: p.bank, debt: 0, efMonths: null, invested: 0, credit: ZERO_CREDIT };
+    if (p.cash + p.bank < 1_000) mood = "stressed";
+    else if (p.cash < costs) mood = "tense";
+    if (story.onboarded && !chapter) {
+      main =
+        p.phase === "payday"
+          ? { kind: "payday", label: p.hasJob ? "領薪水" : "這個月開始" }
+          : p.phase === "card"
+            ? { kind: "card", label: "看訊息" }
+            : { kind: "summary", label: p.month + 1 >= PROLOGUE_MONTHS ? "畢業" : "結算這個月" };
+    }
+    if (p.phase === "payday" && story.onboarded) {
+      phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? "週末飲料店的薪水和家裡給的零用錢。" : "家裡給的零用錢。", when: "今天", href: null });
+    }
+    if (card) phone.push({ id: `card:${card.id}`, app: card.app, from: card.from ?? null, title: card.title, body: card.body, when: "剛剛", href: null });
+    prologue = {
+      month: p.month,
+      months: PROLOGUE_MONTHS,
+      phase: p.phase,
+      hasJob: p.hasJob,
+      slip: p.slip,
+      income: p.income,
+      saved: p.saved,
+      monthlyCosts: costs,
+      result: p.result,
+      card: card ? cardView(card, p) : null,
+      preview: (() => {
+        const slip = p.hasJob ? partTimeSlip(prologueHours(p.month, story.chapters["zhiya:1"]?.status === "done"), state.pension.rate) : null;
+        const income = ALLOWANCE + (slip?.net ?? 0);
+        return { allowance: ALLOWANCE, slip, income, save: { none: 0, some: saveAmount(income, "some"), most: saveAmount(income, "most") } };
+      })(),
+    };
+  } else if (story.stage === "bridge" && story.bridge) {
+    const b = story.bridge;
+    age = 18 + b.year;
+    const labels = b.path === "university" ? ["大一", "大二", "大三", "大四"] : ["工作第一年", "工作第二年", "工作第三年", "工作第四年"];
+    timeLabel = b.path ? (labels[b.year] ?? "畢業") : "十八歲";
+    money = {
+      cash: b.cash,
+      savings: b.bank,
+      debt: b.loan,
+      efMonths: null,
+      invested: 0,
+      credit: { ...ZERO_CREDIT, summary: b.loan > 0 ? "有學貸，按時繳就是好紀錄" : "還沒有信用紀錄", studentLoan: b.loan },
+    };
+    const card = b.path && b.year < 4 ? bridgeCard(b.year) : null;
+    bridge = {
+      year: b.year,
+      path: b.path,
+      card: card
+        ? { id: `bridge${b.year}`, app: "chat", from: null, title: card.title, body: card.body, options: card.options.map((o) => ({ id: o.id, label: o.label, cash: 0, bank: o.bank, affordable: true })) }
+        : null,
+      yearMoney: b.path ? bridgeYearMoney(b.path) : null,
+      lastYear: b.lastYear,
+    };
+    if (story.onboarded && !chapter) {
+      main = !b.path
+        ? { kind: "bridgePath", label: "選一條路" }
+        : b.year >= 4
+          ? { kind: "startAdult", label: "開始工作" }
+          : { kind: "bridgeYear", label: "過這一年" };
+    }
+    if (card) phone.push({ id: `bridge:${b.year}`, app: "chat", from: null, title: card.title, body: card.body, when: "這一年", href: null });
+  } else {
+    const v = turnView(state, ctx);
+    const nw = netWorth(state);
+    age = ageYears(state.ageMonths);
+    timeLabel = `第 ${v.monthNumber} 個月 · ${v.calendarMonth} 月`;
+    const card = cardBalance(state);
+    const installments = state.debts.installments.length;
+    const late = state.debts.card.everMissed || state.debts.overdueBills > 0;
+    money = {
+      cash: nw.cash,
+      savings: v.totals.savings,
+      debt: v.totals.debt,
+      efMonths: efMonths(state, { studentLoanMonthly: ctx.studentLoanMonthly }),
+      invested: v.totals.invest,
+      credit: {
+        summary: late ? "有遲繳紀錄" : state.debts.card.everRevolved ? "有循環信用紀錄" : "按時繳款，紀錄良好",
+        cards: 1,
+        late,
+        revolving: v.card.revolving > 0,
+        owed: card,
+        installments,
+        studentLoan: ctx.studentLoanMonthly ?? 0,
+      },
+    };
+    const level = stressLevel(state.stats.stress);
+    mood = level === "low" ? "calm" : level === "mid" ? "tense" : "stressed";
+    if (story.onboarded && !chapter) main = { kind: "adult", label: "下個月", href: "/turn" };
+  }
+
+  const recap = story.recaps.find((r) => !r.seen) ?? null;
+  const wi = story.lastBig && !story.whatIfSeen.includes(story.lastBig.cardId) ? whatIf(story) : null;
+  return {
+    stage: story.stage,
+    ageYears: age,
+    timeLabel,
+    place: placeFor(state, story),
+    mood,
+    money,
+    skills: (Object.keys(SKILL_LABEL) as Skill[]).map((id) => ({ id, label: SKILL_LABEL[id], level: skillLevel(story.skills[id]) })),
+    milestones: story.milestones.filter((m): m is MilestoneId => m in MILESTONES).map((id) => ({ id, label: MILESTONES[id].label })),
+    main,
+    phone,
+    route: routeFor(story),
+    prologue,
+    bridge,
+    whatIf: wi,
+    recap,
+  };
+}
+
+/** A chapter part for its page. */
+export const EMPLOYER = PART_TIME.employer;
+
+export function chapterLabel(key: string): { name: string; color: string } | null {
+  const part = partOf(key);
+  if (!part) return null;
+  const line = LINES.find((l) => l.slug === part.slug)!;
+  const def = CHAPTERS.find((c) => c.slug === part.slug)!;
+  return { name: def.hidden ? "手機裡的訊息" : line.name, color: line.color };
+}
