@@ -19,6 +19,10 @@ function errorMessage(code: string | undefined): string {
       return "這個 Google 帳號已經連結過另一組代碼。";
     case "google_session_expired":
       return "驗證已過期，請重新用 Google 登入一次。";
+    case "too_many_attempts":
+      return "試太多次了，請 15 分鐘後再試。";
+    case "too_many_signups":
+      return "這個網路這一小時已經建立太多帳號了，請稍後再試，或先用訪客身分開始你的人生。";
     case "backend_not_configured":
       return "系統的資料庫尚未設定，暫時無法建立帳號。請稍後再試或聯絡老師。";
     default:

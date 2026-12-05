@@ -6,6 +6,7 @@ import {
   accessCookieOptions,
   hasSessionCookieOptions,
 } from "@/lib/session";
+import { SIGNUPS_PER_IP, TOO_MANY_SIGNUPS, clientAddress, hit, retryAfterSeconds } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -32,6 +33,15 @@ export async function POST(req: Request) {
   }
 
   try {
+    // Five new accounts per network address an hour. Counted before the
+    // account is made, in one atomic step, so parallel requests cannot all
+    // slip under the limit. Guests (人生's first chapter) need no account.
+    if ((await hit(SIGNUPS_PER_IP, clientAddress(req.headers))) > SIGNUPS_PER_IP.max) {
+      return NextResponse.json(
+        { error: "too_many_signups", message: TOO_MANY_SIGNUPS },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds(SIGNUPS_PER_IP)) } },
+      );
+    }
     const student = await createStudent({ name, school, grade });
     const res = NextResponse.json({
       access_code: student.access_code,

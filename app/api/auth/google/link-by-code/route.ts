@@ -5,6 +5,15 @@ import { linkGoogleByAccessCode, isNotConfigured } from "@/lib/db";
 import { verifyPendingGoogleIdentity } from "@/lib/googleAccount";
 import { normalizeAccessCode } from "@/lib/accessCode";
 import {
+  LOGIN_FAILS_PER_CODE,
+  LOGIN_FAILS_PER_IP,
+  TOO_MANY_TRIES,
+  clientAddress,
+  hit,
+  isLimited,
+  retryAfterSeconds,
+} from "@/lib/rateLimit";
+import {
   PENDING_GOOGLE_COOKIE,
   UID_COOKIE,
   HAS_SESSION_COOKIE,
@@ -38,8 +47,26 @@ export async function POST(req: Request) {
   }
 
   try {
+    // The same wrong-code count as POST /api/session (per address), plus one
+    // per code: a code that exists but is linked to another Google account
+    // answers 409, so tries on one code are counted too.
+    const address = clientAddress(req.headers);
+    const [byAddress, byCode] = await Promise.all([
+      isLimited(LOGIN_FAILS_PER_IP, address),
+      isLimited(LOGIN_FAILS_PER_CODE, code),
+    ]);
+    if (byAddress || byCode) {
+      const limit = byAddress ? LOGIN_FAILS_PER_IP : LOGIN_FAILS_PER_CODE;
+      return NextResponse.json(
+        { ok: false, error: "too_many_attempts", message: TOO_MANY_TRIES },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds(limit)) } },
+      );
+    }
     const result = await linkGoogleByAccessCode(code, pending.google_uid, pending.google_email);
     if (!result.ok) {
+      if (result.reason === "code_not_found" || result.reason === "code_linked_to_different_google") {
+        await Promise.all([hit(LOGIN_FAILS_PER_IP, address), hit(LOGIN_FAILS_PER_CODE, code)]);
+      }
       const status = result.reason === "code_not_found" ? 404 : 409;
       return NextResponse.json({ ok: false, error: result.reason }, { status });
     }

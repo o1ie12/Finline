@@ -1997,3 +1997,45 @@ export async function getDailyActivity(
   if (error) throw new Error(`getDailyActivity failed: ${error.message}`);
   return (data as DailyActivity[]) ?? [];
 }
+
+// ---------------------------------------------------------------------------
+// Rate limits (migration-29, lib/rateLimit.ts). Counters live in Postgres so
+// every server instance sees the same count. Both return null when there is
+// no Supabase backend or the migration is not applied yet; the caller then
+// decides what to do (lib/rateLimit.ts lets the request through and warns).
+// ---------------------------------------------------------------------------
+
+/** PostgREST / Postgres codes for a table or function that does not exist yet. */
+function lacksMigration29(error: { code?: string } | null): boolean {
+  return !!error && ["42P01", "42883", "PGRST202", "PGRST205"].includes(error.code ?? "");
+}
+
+/** The count so far in one window, or null when counters are unavailable. */
+export async function rateLimitCount(key: string, windowStart: Date): Promise<number | null> {
+  if (backend() !== "supabase") return null;
+  const { data, error } = await supabase()
+    .from("rate_limit_hits")
+    .select("hits")
+    .eq("key", key)
+    .eq("window_start", windowStart.toISOString())
+    .maybeSingle();
+  if (error) {
+    if (!lacksMigration29(error)) console.error("rateLimitCount failed", error.message);
+    return null;
+  }
+  return (data as { hits: number } | null)?.hits ?? 0;
+}
+
+/** Add one to a window's count and return the new count, or null when counters are unavailable. */
+export async function rateLimitHit(key: string, windowStart: Date): Promise<number | null> {
+  if (backend() !== "supabase") return null;
+  const { data, error } = await supabase().rpc("rate_limit_hit", {
+    p_key: key,
+    p_window_start: windowStart.toISOString(),
+  });
+  if (error) {
+    if (!lacksMigration29(error)) console.error("rateLimitHit failed", error.message);
+    return null;
+  }
+  return typeof data === "number" ? data : Number(data);
+}
