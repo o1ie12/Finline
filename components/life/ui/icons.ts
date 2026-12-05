@@ -4,6 +4,7 @@
  */
 export {
   ArrowCounterClockwiseIcon,
+  ArrowLeftIcon,
   ArrowRightIcon,
   BankIcon,
   BookOpenIcon,

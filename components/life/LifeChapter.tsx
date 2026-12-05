@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ChapterInfo } from "@/lib/lifeGame/lifeServer";
 import { TapButton, TapLink } from "./ui/TapButton";
-import { ArrowRightIcon, BookOpenIcon, CheckCircleIcon, PlayIcon } from "./ui/icons";
+import { ArrowLeftIcon, ArrowRightIcon, BookOpenIcon, CheckCircleIcon, PlayIcon } from "./ui/icons";
 import s from "./home.module.css";
 
 interface Q {
@@ -109,7 +109,10 @@ export function LifeChapter(props: {
     return (
       <div className={s.body} style={style}>
         <div className={s.card}>
-          <span className={s.strip} aria-hidden />
+          <Link className={s.backLink} href="/life">
+          <ArrowLeftIcon size={16} aria-hidden /> 回到人生
+        </Link>
+        <span className={s.strip} aria-hidden />
           <p className={s.kicker}>{kicker}</p>
           <h1 className={s.stepTitle}>
             <CheckCircleIcon size={26} weight="fill" aria-hidden /> 這一段完成了
@@ -144,6 +147,9 @@ export function LifeChapter(props: {
   return (
     <div className={`${s.body} ${s.wide} ${s.split}`} style={style}>
       <div className={`${s.card} ${s.aside}`}>
+        <Link className={s.backLink} href="/life">
+          <ArrowLeftIcon size={16} aria-hidden /> 回到人生
+        </Link>
         <span className={s.strip} aria-hidden />
         <p className={s.kicker}>{kicker}</p>
         <h1 className={s.stepTitle}>{info.part.moment}</h1>

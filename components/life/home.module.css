@@ -814,6 +814,31 @@ button.fact:focus-visible {
   background: var(--life-card);
   box-shadow: var(--life-shadow-card);
 }
+/* A chapter's way back to the home, above its line stripe. */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 44px;
+  margin: calc(-1 * var(--s-2)) 0 0 calc(-1 * var(--s-1));
+  padding: 0 var(--s-1);
+  border-radius: var(--life-r-btn);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--life-ink-2);
+  text-decoration: none;
+}
+.backLink:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .backLink:hover {
+    color: var(--life-ink);
+    background: var(--life-bg);
+  }
+}
 .strip {
   height: 4px;
   border-radius: 999px;
