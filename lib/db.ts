@@ -8,7 +8,7 @@ import { JOIN_WINDOW_MS, generateRoomCode as roomCode, isRoomOpen } from "@/lib/
 import { isLineSlug, lineIdForSlug } from "@/lib/lines";
 import { bankVersionOf, prePostBankVersion } from "@/lib/prePostQuestions";
 import type { SimKind } from "@/lib/sims/types";
-import type { ResultContext, ScoreEvent, StudentBadge, StudentMode } from "@/lib/types";
+import type { GroupMemberRow, GroupRow, ResultContext, ScoreEvent, StudentBadge, StudentMode } from "@/lib/types";
 import { mergeProfile, type StudentProfile } from "@/lib/studentProfile";
 import type {
   Student,
@@ -126,6 +126,9 @@ interface DevData {
   task_first_answers?: { student_id: string; task_set_id: string; step_id: string; correct: boolean; answered_at: string }[];
   score_events?: ScoreEvent[];
   student_badges?: StudentBadge[];
+  /** migration-31: 組隊. */
+  groups?: GroupRow[];
+  group_members?: GroupMemberRow[];
 }
 
 const DEV_FILE = path.join(process.cwd(), ".devstore.json");
@@ -2228,4 +2231,183 @@ export async function getStudentBadges(studentId: string): Promise<StudentBadge[
     throw new Error(`getStudentBadges failed: ${error.message}`);
   }
   return (data as StudentBadge[]) ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// 組隊 (migration-31, lib/groups). Every route checks membership itself
+// (lib/groups/server.ts requireGroupMember) before it calls any of these.
+// GroupsUnavailable: no Supabase backend in production, or migration-31
+// not applied yet; the pages then say 組隊還沒開放.
+// ---------------------------------------------------------------------------
+
+export class GroupsUnavailableError extends Error {
+  constructor() {
+    super("groups unavailable (migration-31 not applied?)");
+  }
+}
+
+function lacksMigration31(error: { code?: string } | null): boolean {
+  return !!error && ["42P01", "42703", "42883", "PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "");
+}
+
+function groupsFail(what: string, error: { code?: string; message: string }): never {
+  if (lacksMigration31(error)) throw new GroupsUnavailableError();
+  throw new Error(`${what} failed: ${error.message}`);
+}
+
+function groupsBackend(): "dev" | "supabase" {
+  const b = backend();
+  if (b === "none") throw new GroupsUnavailableError();
+  return b;
+}
+
+const activeIn = (m: GroupMemberRow) => m.left_at === null;
+
+function devKindCount(data: DevData, studentId: string, kind: GroupRow["kind"]): number {
+  const groups = data.groups ?? [];
+  return (data.group_members ?? []).filter((m) => m.student_id === studentId && activeIn(m) && groups.some((g) => g.id === m.group_id && g.archived_at === null && g.kind === kind)).length;
+}
+
+/** The new group's id, or why not (limit_owned | limit_class | limit_friends | code_taken). */
+export async function createGroupRow(studentId: string, code: string, name: string, kind: GroupRow["kind"], nickname: string): Promise<string> {
+  if (groupsBackend() === "dev") {
+    return devMutate((data) => {
+      const groups = (data.groups ??= []);
+      const members = (data.group_members ??= []);
+      if (groups.filter((g) => g.owner_student_id === studentId && g.archived_at === null).length >= 3) return "limit_owned";
+      if (devKindCount(data, studentId, kind) >= (kind === "class" ? 1 : 2)) return kind === "class" ? "limit_class" : "limit_friends";
+      if (groups.some((g) => g.join_code === code)) return "code_taken";
+      const now = new Date().toISOString();
+      const id = randomUUID();
+      groups.push({ id, join_code: code, name, kind, owner_student_id: studentId, max_members: 30, board_enabled: false, created_at: now, archived_at: null });
+      members.push({ group_id: id, student_id: studentId, role: "owner", nickname, joined_at: now, left_at: null, board_opt_out: false, joined_via: null });
+      return id;
+    });
+  }
+  const { data, error } = await supabase().rpc("group_create", { p_student: studentId, p_code: code, p_name: name, p_kind: kind, p_nickname: nickname });
+  if (error) groupsFail("createGroupRow", error);
+  return String(data);
+}
+
+export async function joinGroupRow(groupId: string, studentId: string, nickname: string, via: NonNullable<GroupMemberRow["joined_via"]>): Promise<string> {
+  if (groupsBackend() === "dev") {
+    return devMutate((data) => {
+      const g = (data.groups ?? []).find((x) => x.id === groupId);
+      if (!g || g.archived_at !== null) return "archived";
+      const members = (data.group_members ??= []);
+      const m = members.find((x) => x.group_id === groupId && x.student_id === studentId);
+      if (m && activeIn(m)) return "already";
+      if (m && m.role === "removed") return "removed";
+      if (members.filter((x) => x.group_id === groupId && activeIn(x)).length >= g.max_members) return "full";
+      if (devKindCount(data, studentId, g.kind) >= (g.kind === "class" ? 1 : 2)) return g.kind === "class" ? "limit_class" : "limit_friends";
+      if (members.some((x) => x.group_id === groupId && activeIn(x) && x.nickname.toLowerCase() === nickname.toLowerCase())) return "nickname_taken";
+      const row: GroupMemberRow = { group_id: groupId, student_id: studentId, role: "member", nickname, joined_at: new Date().toISOString(), left_at: null, board_opt_out: false, joined_via: via };
+      if (m) Object.assign(m, row);
+      else members.push(row);
+      return "joined";
+    });
+  }
+  const { data, error } = await supabase().rpc("group_join", { p_group: groupId, p_student: studentId, p_nickname: nickname, p_via: via });
+  if (error) groupsFail("joinGroupRow", error);
+  return String(data);
+}
+
+export async function getGroupById(id: string): Promise<GroupRow | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  if (groupsBackend() === "dev") return (await devRead()).groups?.find((g) => g.id === id) ?? null;
+  const { data, error } = await supabase().from("groups").select().eq("id", id).maybeSingle();
+  if (error) groupsFail("getGroupById", error);
+  return (data as GroupRow | null) ?? null;
+}
+
+export async function getGroupByCode(code: string): Promise<GroupRow | null> {
+  if (groupsBackend() === "dev") return (await devRead()).groups?.find((g) => g.join_code === code) ?? null;
+  const { data, error } = await supabase().from("groups").select().eq("join_code", code).maybeSingle();
+  if (error) groupsFail("getGroupByCode", error);
+  return (data as GroupRow | null) ?? null;
+}
+
+/** The group's current members, oldest first. */
+export async function listGroupMembers(groupId: string): Promise<GroupMemberRow[]> {
+  if (groupsBackend() === "dev") {
+    return ((await devRead()).group_members ?? []).filter((m) => m.group_id === groupId && activeIn(m)).sort((a, b) => a.joined_at.localeCompare(b.joined_at));
+  }
+  const { data, error } = await supabase().from("group_members").select().eq("group_id", groupId).is("left_at", null).order("joined_at");
+  if (error) groupsFail("listGroupMembers", error);
+  return (data as GroupMemberRow[]) ?? [];
+}
+
+export async function countGroupMembers(groupId: string): Promise<number> {
+  if (groupsBackend() === "dev") return ((await devRead()).group_members ?? []).filter((m) => m.group_id === groupId && activeIn(m)).length;
+  const { count, error } = await supabase().from("group_members").select("student_id", { count: "exact", head: true }).eq("group_id", groupId).is("left_at", null);
+  if (error) groupsFail("countGroupMembers", error);
+  return count ?? 0;
+}
+
+/** The student's current memberships in open groups, with their groups. */
+export async function listMyGroups(studentId: string): Promise<{ group: GroupRow; member: GroupMemberRow }[]> {
+  if (groupsBackend() === "dev") {
+    const data = await devRead();
+    return (data.group_members ?? [])
+      .filter((m) => m.student_id === studentId && activeIn(m))
+      .flatMap((member) => {
+        const group = (data.groups ?? []).find((g) => g.id === member.group_id && g.archived_at === null);
+        return group ? [{ group, member }] : [];
+      });
+  }
+  const { data, error } = await supabase().from("group_members").select("*, groups!inner(*)").eq("student_id", studentId).is("left_at", null).is("groups.archived_at", null).order("joined_at");
+  if (error) groupsFail("listMyGroups", error);
+  return ((data ?? []) as (GroupMemberRow & { groups: GroupRow })[]).map(({ groups, ...member }) => ({ group: groups, member }));
+}
+
+/** Update one current member's row; false when there is no such member (or a nickname clash). */
+export async function updateGroupMember(groupId: string, studentId: string, patch: Partial<Pick<GroupMemberRow, "nickname" | "left_at" | "role" | "board_opt_out">>): Promise<boolean> {
+  if (groupsBackend() === "dev") {
+    return devMutate((data) => {
+      const members = data.group_members ?? [];
+      const m = members.find((x) => x.group_id === groupId && x.student_id === studentId && activeIn(x));
+      if (!m) return false;
+      if (patch.nickname && members.some((x) => x !== m && x.group_id === groupId && activeIn(x) && x.nickname.toLowerCase() === patch.nickname!.toLowerCase())) return false;
+      Object.assign(m, patch);
+      return true;
+    });
+  }
+  const { data, error } = await supabase().from("group_members").update(patch).eq("group_id", groupId).eq("student_id", studentId).is("left_at", null).select("student_id");
+  if (error) {
+    if (error.code === "23505") return false;
+    groupsFail("updateGroupMember", error);
+  }
+  return ((data as unknown[]) ?? []).length > 0;
+}
+
+/** Give the group a new 組隊碼; false when the code is taken. */
+export async function setGroupCode(groupId: string, code: string): Promise<boolean> {
+  if (groupsBackend() === "dev") {
+    return devMutate((data) => {
+      const groups = data.groups ?? [];
+      if (groups.some((g) => g.join_code === code)) return false;
+      const g = groups.find((x) => x.id === groupId);
+      if (g) g.join_code = code;
+      return !!g;
+    });
+  }
+  const { error } = await supabase().from("groups").update({ join_code: code }).eq("id", groupId);
+  if (error) {
+    if (error.code === "23505") return false;
+    groupsFail("setGroupCode", error);
+  }
+  return true;
+}
+
+export async function archiveGroupRow(groupId: string): Promise<void> {
+  const at = new Date().toISOString();
+  if (groupsBackend() === "dev") {
+    await devMutate((data) => {
+      const g = (data.groups ?? []).find((x) => x.id === groupId);
+      if (g && g.archived_at === null) g.archived_at = at;
+    });
+    return;
+  }
+  const { error } = await supabase().from("groups").update({ archived_at: at }).eq("id", groupId).is("archived_at", null);
+  if (error) groupsFail("archiveGroupRow", error);
 }

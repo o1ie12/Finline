@@ -29,6 +29,10 @@ export const LOGIN_FAILS_PER_CODE: Limit = { name: "login-code", windowMs: 15 * 
 export const SIGNUPS_PER_IP: Limit = { name: "signup-ip", windowMs: HOUR, max: 5 };
 /** AI coach replies one student may ask for in a Taiwan day. */
 export const COACH_PER_STUDENT: Limit = { name: "coach-student", windowMs: DAY, max: 20 };
+/** 組隊: 組隊碼 that matched no open group, per address (as wrong class codes are). */
+export const GROUP_CODE_MISSES_PER_IP: Limit = { name: "group-miss-ip", windowMs: 15 * MINUTE, max: 20 };
+/** 組隊: joins per address. A whole class joins from one school address, so it is high. */
+export const GROUP_JOINS_PER_IP: Limit = { name: "group-join-ip", windowMs: HOUR, max: 120 };
 /** AI coach replies for the whole site in a Taiwan day; COACH_DAILY_CAP overrides. */
 export function coachGlobal(): Limit {
   const env = Number(process.env.COACH_DAILY_CAP);

@@ -190,6 +190,31 @@ export interface StudentBadge {
   earned_at: string;
 }
 
+/** A 組隊 (migration-31). */
+export interface GroupRow {
+  id: string;
+  join_code: string;
+  name: string;
+  kind: "class" | "friends";
+  owner_student_id: string | null;
+  max_members: number;
+  board_enabled: boolean;
+  created_at: string;
+  archived_at: string | null;
+}
+
+/** One student in one 組隊 (migration-31). */
+export interface GroupMemberRow {
+  group_id: string;
+  student_id: string;
+  role: "owner" | "member" | "removed";
+  nickname: string;
+  joined_at: string;
+  left_at: string | null;
+  board_opt_out: boolean;
+  joined_via: "line" | "ig" | "copy" | "code" | null;
+}
+
 /** Actions a student took on one Asia/Taipei calendar day (migration-23). */
 export interface DailyActivity {
   student_id: string;

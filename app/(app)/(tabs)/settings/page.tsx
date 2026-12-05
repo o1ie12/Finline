@@ -10,6 +10,7 @@ import SignOutButton from "@/components/SignOutButton";
 import { ResetGame } from "@/components/settings/ResetGame";
 import TourMenuButton from "@/components/shell/TourMenuButton";
 import { PageFrame, PageHeader } from "@/components/page/Page";
+import { Button } from "@/components/ui/Button";
 import st from "@/components/settings/settings.module.css";
 import { getCurrentStudent } from "@/lib/session";
 
@@ -39,6 +40,11 @@ export default async function SettingsPage({
         ) : null}
         <Row title="使用說明" hint="再看一次每個部分怎麼用">
           <TourMenuButton />
+        </Row>
+        <Row title="組隊與徽章" hint="和同學、朋友組隊，看你拿到的徽章">
+          <Button variant="secondary" href="/groups">
+            打開
+          </Button>
         </Row>
         <Row title="人生模擬" hint="從 16 歲重新開始。路線的進度不受影響">
           <ResetGame />
