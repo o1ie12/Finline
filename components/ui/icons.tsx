@@ -25,7 +25,8 @@ export type IconName =
   | "award"
   | "doc"
   | "chat"
-  | "help";
+  | "help"
+  | "group";
 
 const STROKE: Record<IconName, React.ReactNode> = {
   back: <path d="M15 5l-7 7 7 7" />,
@@ -76,6 +77,13 @@ const STROKE: Record<IconName, React.ReactNode> = {
     </>
   ),
   chat: <path d="M4.5 6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5V16h0a2 2 0 0 1-2-2z" />,
+  group: (
+    <>
+      <circle cx="9" cy="8.5" r="3.3" />
+      <path d="M2.8 19.5c.7-3.4 3.2-5.3 6.2-5.3s5.5 1.9 6.2 5.3" />
+      <path d="M15.3 5.6a3 3 0 0 1 0 5.8M17.4 14.5c1.9.6 3.2 2.2 3.8 5" />
+    </>
+  ),
   help: (
     <>
       <circle cx="12" cy="12" r="8.5" />
@@ -91,6 +99,14 @@ const FILLED: Partial<Record<IconName, React.ReactNode>> = {
     <>
       <circle cx="12" cy="8.3" r="4.3" />
       <path d="M3.7 20.2C4.6 15.9 8 13.5 12 13.5s7.4 2.4 8.3 6.7a1 1 0 0 1-1 1.3H4.7a1 1 0 0 1-1-1.3z" />
+    </>
+  ),
+  group: (
+    <>
+      <circle cx="9" cy="8.3" r="3.8" />
+      <path d="M2.3 19.8C3.1 16 5.7 13.6 9 13.6s5.9 2.4 6.7 6.2a1 1 0 0 1-1 1.2H3.3a1 1 0 0 1-1-1.2z" />
+      <circle cx="16.8" cy="8.8" r="3" />
+      <path d="M16.9 13.5c2.6 0 4.6 1.9 5.2 4.8a1 1 0 0 1-1 1.2h-3.5c-.3-2.2-1.2-4-2.7-5.4.6-.4 1.2-.6 2-.6z" />
     </>
   ),
   map: <path d="M3 6.3a1 1 0 0 1 .6-.9l5-2a1 1 0 0 1 .7 0L15 5.2l4.6-1.8A1 1 0 0 1 21 4.3v13.4a1 1 0 0 1-.6.9l-5 2a1 1 0 0 1-.7 0L9 18.8l-4.6 1.8A1 1 0 0 1 3 19.7z" />,

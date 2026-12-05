@@ -19,6 +19,8 @@ export const TABS: { href: string; label: string; icon: IconName }[] = LIFE_MAIN
       { href: "/life", label: "人生", icon: "today" },
       { href: "/practice", label: "練習", icon: "bolt" },
       { href: "/map", label: "課程", icon: "map" },
+      // 組隊 (2026-12-05): groups and 徽章 were only reachable from 設定.
+      { href: "/groups", label: "組隊", icon: "group" },
     ]
   : LIFE_SIM
   ? [
@@ -53,7 +55,11 @@ export function TabBar() {
       </Link>
       {TABS.map((t) => {
         // a course page belongs to the catalogue tab
-        const on = path === t.href || path.startsWith(`${t.href}/`) || (t.href === "/map" && path.startsWith("/line/"));
+        const on =
+          path === t.href ||
+          path.startsWith(`${t.href}/`) ||
+          (t.href === "/map" && path.startsWith("/line/")) ||
+          (t.href === "/groups" && path.startsWith("/join/"));
         return (
           <Link key={t.href} href={t.href} className={s.tab} aria-current={on ? "page" : undefined} data-tour-id={TAB_TOUR[t.href]}>
             <Icon name={t.icon} size={24} filled />
