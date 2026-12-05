@@ -40,7 +40,7 @@ export function CharacterPicker({ value, onChange }: { value: Avatar; onChange: 
                   checked={current === c.id}
                   onChange={() => onChange(withCharacter(value, c.id))}
                 />
-                <LifeCharacter avatar={{ ...value, character: c.id }} mood="calm" size={56} />
+                <LifeCharacter avatar={{ ...value, character: c.id }} mood="calm" size={48} />
                 <span className={s.label}>{c.label}</span>
               </label>
             ))}

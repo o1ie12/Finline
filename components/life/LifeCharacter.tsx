@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * The student's character in 人生: one of the artist's four people
- * (lib/lifeCharacter.ts), in a rounded portrait frame. Same inputs as
- * components/avatar/Avatar.tsx, so RULE 6 holds: the chosen person and the
- * mood, nothing else. With reduced motion, or when tense or stressed, the
- * first frame is drawn and nothing plays.
+ * The student's character in 人生: one of four people, full body
+ * (lib/lifeCharacter.ts). Same inputs as components/avatar/Avatar.tsx, so
+ * RULE 6 holds: the chosen person and the mood, nothing else. Tapping the
+ * character waves. With reduced motion the first frame is drawn and nothing
+ * plays.
  *
  * The runtime and its wasm are loaded on first use and the wasm comes from
  * this site (public/life/rive.wasm, tests/lifeCharacter.test.ts checks it
@@ -19,7 +19,7 @@ import s from "./lifeCharacter.module.css";
 export interface LifeCharacterProps {
   avatar: AvatarData;
   mood?: Mood;
-  /** Rendered width and height in px (a square portrait). Default 160. */
+  /** Rendered width in px; height keeps the rig's 3:4. Default 210. */
   size?: number;
   /** Accessible name, e.g. 「小宇的角色」. Without it the art is decorative. */
   title?: string;
@@ -52,20 +52,15 @@ function loadRuntime() {
   return runtime;
 }
 
-/**
- * The artist framed each person small in a big square. The canvas is drawn
- * this much bigger than the frame and shifted up, so head and shoulders fill it.
- */
-const ZOOM = 1.25;
-const LIFT = 0.2;
-
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
 }
 
-export function LifeCharacter({ avatar, mood = "calm", size = 160, title, className }: LifeCharacterProps) {
+export function LifeCharacter({ avatar, mood = "calm", size = 210, title, className }: LifeCharacterProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const tap = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
+  const height = Math.round((size * RIG.height) / RIG.width);
   const who = characterOf(avatar);
 
   useEffect(() => {
@@ -77,15 +72,16 @@ export function LifeCharacter({ avatar, mood = "calm", size = 160, title, classN
     Promise.all([loadRuntime(), loadRig()])
       .then(([rive, bytes]) => {
         if (cancelled) return;
-        const moves = rigMotionFor(mood).kind === "stateMachine" && !prefersReducedMotion();
+        const still = prefersReducedMotion();
+        const motion = rigMotionFor(mood, who);
         const r = new rive.Rive({
-          // A copy: the runtime may keep the buffer, and every portrait shares the download.
+          // A copy: the runtime may keep the buffer, and every character shares the download.
           buffer: bytes.slice().buffer,
           canvas: el,
           artboard: CHARACTER_ARTBOARD[who],
-          stateMachines: RIG.stateMachine,
-          autoplay: moves,
-          layout: new rive.Layout({ fit: rive.Fit.Cover, alignment: rive.Alignment.Center }),
+          ...(motion.kind === "stateMachine" ? { stateMachines: RIG.stateMachine } : { animations: motion.name }),
+          autoplay: !still,
+          layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.BottomCenter }),
           onLoad: () => {
             if (cancelled) return;
             r.resizeDrawingSurfaceToCanvas();
@@ -93,12 +89,17 @@ export function LifeCharacter({ avatar, mood = "calm", size = 160, title, classN
           },
         });
         instance = r;
+        tap.current = () => {
+          if (still || motion.kind !== "stateMachine") return;
+          r.stateMachineInputs(RIG.stateMachine)?.find((i) => i.name === RIG.tapInput)?.fire();
+        };
       })
       .catch(() => {
         // The art failed to load: the reserved space stays empty, the page works.
       });
     return () => {
       cancelled = true;
+      tap.current = null;
       instance?.cleanup();
     };
   }, [who, mood]);
@@ -107,19 +108,13 @@ export function LifeCharacter({ avatar, mood = "calm", size = 160, title, classN
   return (
     <div
       className={`${s.frame} ${className ?? ""}`}
-      style={{ width: size, height: size }}
+      style={{ width: size, height }}
       data-character={who}
       data-mood={mood}
       data-ready={ready ? "1" : "0"}
       {...a11y}
     >
-      <canvas
-        ref={canvas}
-        className={s.canvas}
-        width={Math.round(size * ZOOM)}
-        height={Math.round(size * ZOOM)}
-        style={{ width: size * ZOOM, height: size * ZOOM, left: (-(ZOOM - 1) / 2) * size, top: -LIFT * size }}
-      />
+      <canvas ref={canvas} className={s.canvas} width={size} height={height} onPointerDown={() => tap.current?.()} />
     </div>
   );
 }

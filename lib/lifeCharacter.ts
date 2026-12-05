@@ -1,24 +1,28 @@
 /**
- * 人生: the character's art comes from an artist, not from code.
+ * 人生: the character's art comes from artists, not from code.
  *
- * The file is public/life/people.riv, made from "Choose your character!" by
- * Rive user anaruedalastra, CC BY, from the Rive community (credited on
- * /credits, listed in docs/assets.md). Our changes, made once to the file:
+ * public/life/people.riv puts together two Rive community files, both CC BY
+ * (credited on /credits, listed in docs/assets.md):
  *
- * - kept only the artist's four people (Ana, Juan, Alicia, Ian); the
- *   selection screen, the font and every other artboard are gone;
- * - each face's bottom corners are rounder (radius 18 → 62), a softer jaw;
- * - the backgrounds and tops are repainted in Finline's colors.
+ * - the body, its bones and its animations (idle, wave, a stressed pose) from
+ *   "Interactive Duolingo Character" by baitangzi20041012, with its own head
+ *   hidden;
+ * - on the body's head bone, the head of one of four people from "Choose your
+ *   character!" by anaruedalastra (Ana, Juan, Alicia, Ian), faces rounder at
+ *   the jaw and repainted in Finline's colors.
  *
- * A student picks one of the four (lib/avatar.ts CHARACTERS). Nothing is
- * recolored at runtime: the file is played as shipped.
+ * One artboard per person; the hands take the face's skin and the top the
+ * person's shirt color. The guys have their own build (broader chest,
+ * straight trousers, their own shoes) and stand square (feet apart, torso
+ * upright); the girls keep the artist's body and poses. All of this was done once, to the file,
+ * before it was committed. Nothing is recolored on the phone.
  *
  * RULE 6 (lib/avatar.ts) holds here too: the look depends on the chosen
- * person only. Mood (from stress, which measures security, not wealth) only
- * decides whether the portrait moves.
+ * person only. Mood (from stress, which measures security, not wealth) picks
+ * the animation, never a color or a part.
  */
 
-import { type Avatar, type CharacterId, type Mood } from "@/lib/avatar";
+import { CHARACTERS, type Avatar, type CharacterId, type Mood } from "@/lib/avatar";
 
 /** A URL that changes whenever the file does, so it can be cached for a year. */
 export const versioned = (path: string, v: string | number) => `${path}?v=${v}`;
@@ -29,9 +33,14 @@ export const RIG = {
   wasmFallback: "/life/rive_fallback.wasm",
   /** @rive-app/canvas's version: the wasm URLs carry it so they can be cached for a year (next.config.ts). */
   runtime: "2.57.1",
-  /** Every artboard has one; it plays the artist's idle loop. */
+  /** Idle, and a wave when the character is tapped. */
   stateMachine: "State Machine 1",
-  bytes: 24900,
+  /** The state machine's one input: a trigger that plays the wave. */
+  tapInput: "Click",
+  /** Artboard size in the file; the canvas keeps this ratio. */
+  width: 300,
+  height: 400,
+  bytes: 83240,
 } as const;
 
 /** Each person's artboard in the file. */
@@ -57,9 +66,16 @@ export const CHARACTER_HAIR: Record<CharacterId, Avatar["hair"]> = {
   alicia: "longStraight",
 };
 
-/** Calm plays the idle loop; tense and stressed hold still. */
-export type RigMotion = { kind: "stateMachine" } | { kind: "still" };
+/** The animation for a mood. Calm runs the state machine; tense idles; stressed holds the stressed pose (the guys idle). */
+export type RigMotion = { kind: "stateMachine" } | { kind: "animation"; name: "attention" | "idle" };
 
-export function rigMotionFor(mood: Mood): RigMotion {
-  return mood === "calm" ? { kind: "stateMachine" } : { kind: "still" };
+export function rigMotionFor(mood: Mood, who: CharacterId = "ana"): RigMotion {
+  switch (mood) {
+    case "calm":
+      return { kind: "stateMachine" };
+    case "tense":
+      return { kind: "animation", name: "idle" };
+    case "stressed":
+      return { kind: "animation", name: CHARACTERS.find((c) => c.id === who)?.group === "boy" ? "idle" : "attention" };
+  }
 }

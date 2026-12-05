@@ -39,15 +39,27 @@ Huninn read as childish (the site dropped it on 2026-10-24) and was one more dow
 
 ### Four people: two boys, two girls (owner, 2026-12-05)
 
-Hiding the first character's long hair didn't make a boy, and that character read as Duolingo's style. It's replaced by four people from "Choose your character!" by anaruedalastra (Rive community, CC BY, credited on `/credits` and in `docs/assets.md`). The first screen now asks 男生 or 女生 and offers two of each: 短髮 and 毛帽眼鏡, 捲髮 and 長髮.
+Hiding the first character's long hair didn't make a boy. The owner wanted the full-body character kept, with a real choice of who it is. `public/life/people.riv` (83 KB) has one artboard per person, put together from two Rive community files, both CC BY and credited on `/credits` and in `docs/assets.md`:
 
-The artist's file was changed once, before it was committed (`public/life/people.riv`, 24.9 KB, smaller than the old rig):
+- **Body, bones and animations** (idle, wave on tap, a stressed pose): from "Interactive Duolingo Character" by baitangzi20041012. Its own head is hidden (alpha 0, including the mouth's animated color).
+- **Heads**: Ana, Juan, Alicia and Ian from "Choose your character!" by anaruedalastra. Each head (without its torso) hangs on the body's head bone, so it moves with every animation.
 
-- Only the four people are kept. The selection screen, its font (112 KB) and the other artboards are gone; one of those was a drawing of another app's mascot. A test checks for exactly these four (`tests/lifeCharacter.test.ts`).
-- Each face's bottom corners go from radius 18 to 62, so every jaw is rounder and none matches the original. The top corners stay as drawn, so the hair still sits flush.
-- The backgrounds are soft Finline tints (peach, blue, lilac, mint), and three tops are repainted: Finline blue, terracotta and green.
+The first screen asks 男生 or 女生 and offers two of each: 短髮 and 毛帽眼鏡, 捲髮 and 長髮. Each is shown full body on its option.
 
-Nothing is drawn in code, and nothing is recolored on the phone. The choice is a new optional `character` field on the avatar. A save from before it reads by its hair: short styles show the short-haired boy, the others the curly-haired girl. So no migration is needed. The portrait sits in a rounded frame on every 人生 screen. Calm plays the artist's idle loop; tense, stressed and reduced motion hold still.
+Changes to the art, all made once to the file:
+
+- **Faces:** each jaw is rounder (bottom corner radius 18 → 62), so none matches the original.
+- **Colours:** hands match each face, and tops match each shirt in Finline colours. Ian's skin is a warmer tone.
+- **The guys:**
+  - their own build: a broader, boxier chest, thicker arms and legs, straight trousers instead of flares (jeans and charcoal), and brown or dark shoes
+  - a square stance: feet apart, torso upright
+  - when stressed they idle instead of the hand-to-face pose
+- **The girls** keep the artist's body and poses.
+- **Removed:** nothing else from the second file is kept. Its selection screen, font, bodies and other artboards are gone, one of them a drawing of another app's mascot. A test checks for exactly the four artboards.
+
+Both files are community art drawn in a Duolingo-like style. Neither is Duolingo's artwork.
+
+The choice is a new optional `character` field on the avatar. A save from before it reads by its hair (short styles show Juan, the others Ana), so no migration is needed.
 
 ## Speed on a cheap phone
 

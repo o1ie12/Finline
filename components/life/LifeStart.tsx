@@ -155,7 +155,7 @@ export function LifeStart({
       <div className={s.body}>
         <h1 className={s.stepTitle}>這是你</h1>
         <div className={s.stage}>
-          <LifeCharacter avatar={a} mood="calm" size={144} title={`${a.name}的角色`} />
+          <LifeCharacter avatar={a} mood="calm" size={132} title={`${a.name}的角色`} />
         </div>
         <CharacterPicker value={a} onChange={setA} />
         <TapButton small icon={ShuffleIcon} onClick={() => setA(withCharacter(a, randomOf(CHARACTERS).id))}>

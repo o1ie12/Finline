@@ -1,5 +1,5 @@
 /**
- * 人生: the four people (public/life/people.riv), the old-avatar mapping,
+ * 人生: the four full-body people (public/life/people.riv), the old-avatar mapping,
  * RULE 6, the self-hosted wasm and the asset licenses.
  *
  * Run: npx tsx --test tests/lifeCharacter.test.ts
@@ -23,7 +23,7 @@ test("the shipped file holds the four people and nothing else from the artist's 
   assert.equal(bytes.subarray(0, 4).toString(), "RIVE");
   for (const c of CHARACTERS) assert.ok(bytes.includes(nameBytes(CHARACTER_ARTBOARD[c.id])), `${c.id}'s artboard is missing`);
   // The selection screen, the other artboards (one is another app's mascot) and the font are gone.
-  for (const gone of ["Duo", "bummy", "Artboard"]) assert.ok(!bytes.includes(nameBytes(gone)), `${gone} is still in the file`);
+  for (const gone of ["Duo", "bummy", "Artboard", "wave 2"]) assert.ok(!bytes.includes(nameBytes(gone)), `${gone} is still in the file`);
   assert.ok(!bytes.includes(Buffer.from("Volkhov")), "the selection screen's font is still in the file");
 });
 
@@ -53,8 +53,9 @@ test("a save from before the choice reads by its hair; the choice round-trips", 
 
 test("mood picks the motion, never a color (RULE 6)", () => {
   assert.deepEqual(rigMotionFor("calm"), { kind: "stateMachine" });
-  assert.deepEqual(rigMotionFor("tense"), { kind: "still" });
-  assert.deepEqual(rigMotionFor("stressed"), { kind: "still" });
+  assert.deepEqual(rigMotionFor("tense"), { kind: "animation", name: "idle" });
+  assert.deepEqual(rigMotionFor("stressed", "ana"), { kind: "animation", name: "attention" });
+  assert.deepEqual(rigMotionFor("stressed", "juan"), { kind: "animation", name: "idle" });
   const src = readFileSync(join(ROOT, "lib/lifeCharacter.ts"), "utf8") + readFileSync(join(ROOT, "components/life/LifeCharacter.tsx"), "utf8");
   const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
   assert.doesNotMatch(code, /money|cash|netWorth|spend|purchase|price|wealth|salary|income|progress|unlock|points/i);
