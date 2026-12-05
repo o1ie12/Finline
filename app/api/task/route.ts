@@ -7,7 +7,7 @@ import { submitTask } from "@/lib/tasks/submit";
 
 export const runtime = "nodejs";
 
-/** Submit a station or library task. Body: { taskSetId, answers, hookAnswer, carried?, confidence?, guest? } (carried: 06 G1 redo; guest: played before sign-up). */
+/** Submit a station or library task. Body: { taskSetId, answers, hookAnswer, carried?, confidence?, guest?, openToken?, life? } (carried: 06 G1 redo; guest: played before sign-up; openToken: when the page opened, signed; life: the 人生 chapter part). */
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
@@ -34,6 +34,8 @@ export async function POST(req: Request) {
       carried: body.carried,
       confidence: body.confidence,
       guest: body.guest,
+      openToken: body.openToken,
+      life: body.life,
     }, (work) => after(work), t);
     if ("error" in out) return NextResponse.json({ error: out.error }, { status: 400 });
     const res = NextResponse.json({

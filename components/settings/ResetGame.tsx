@@ -32,6 +32,13 @@ export function ResetGame() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ confirm: "reset" }),
       });
+      if (res.status === 429) {
+        // 組隊 Phase 1: one reset per 7 days; the server says until when.
+        const data = (await res.json().catch(() => null)) as { message?: string } | null;
+        close();
+        setProblem(data?.message ?? "冷卻中：一週只能重新開始一次。");
+        return;
+      }
       if (!res.ok) throw new Error(String(res.status));
       setAsking(false);
       router.push("/today");

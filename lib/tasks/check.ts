@@ -4,11 +4,16 @@
  *
  * It scores the step exactly as the final submission will (the same
  * resolved task, goal, student and attempt) and returns that step's key.
- * Nothing is stored: the attempt is still recorded once, by submitTask,
- * when the module ends. Because the key comes back, a student could ask
- * before choosing; that is accepted (docs/archive/redesign/13-player.md).
+ * The attempt is still recorded once, by submitTask, when the module ends.
+ *
+ * 組隊 (migration 30): on a signed-in student's first attempt at a station,
+ * the first answer to each scored step is kept before the key is returned,
+ * so a key seen in another tab can't make the attempt clean
+ * (docs/plan-groups.md §1). Only the first answer is kept.
  */
 import { countTaskAttempts } from "@/lib/db";
+import { FULL_CREDIT } from "@/lib/ledger/rules";
+import { keepFirstAnswer } from "@/lib/ledger/server";
 import { getLine } from "@/lib/lines";
 import { readProfile } from "@/lib/studentProfile";
 import type { Student } from "@/lib/types";
@@ -56,6 +61,10 @@ export async function checkStep(
   if (answer === undefined) return { error: "no_answer" };
   const s = scoreStep(step, answer, { goal, studentId: student?.id ?? GUEST, attempt, taskSetId: task.id });
   const credit = s.scored ? Math.max(0, Math.min(1, s.credit)) : 1;
+  const { lesson } = found;
+  if (student && attempt === 1 && s.scored && !s.unresolved && lesson.placement === "station" && lesson.stationId !== null) {
+    await keepFirstAnswer(student.id, task.id, step.id, credit >= FULL_CREDIT);
+  }
   return { detail: { ...s, credit }, key: step };
 }
 
