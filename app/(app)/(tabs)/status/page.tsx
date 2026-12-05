@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LIFE_MAIN } from "@/lib/flags";
 import { FundCard } from "@/components/status/FundCard";
 import { nt, ntSigned, percent1 } from "@/components/play/playModel";
 import { Icon } from "@/components/ui/icons";
@@ -17,6 +18,8 @@ export const metadata: Metadata = { title: "狀態" };
  * 工具箱, 證書 and 設定. Every number comes from the saved game on the server.
  */
 export default async function StatusPage() {
+  // 人生 (Phase 4): this screen is part of the life now.
+  if (LIFE_MAIN) redirect("/life");
   const student = await getCurrentStudent().catch(() => null);
   if (!student) redirect("/dashboard");
   if (needsOnboarding(student)) redirect("/onboarding/goal");

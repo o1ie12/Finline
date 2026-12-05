@@ -47,13 +47,19 @@ function clearChapters(s: Story): Story {
   return c;
 }
 
-/** Play one prologue month with the first affordable option. */
-function playMonth(s: Story, save: "none" | "some" | "most" = "some"): Story {
+/** Play one prologue month with the last option, playing chapters as they open; `seen` records when each opened. */
+function playMonth(s: Story, save: "none" | "some" | "most" = "some", seen?: Record<string, string>): Story {
+  const mark = (x: Story, when: string) => {
+    if (seen) for (const k of Object.keys(x.chapters)) if (!(k in seen)) seen[k] = when;
+  };
+  mark(s, `${s.prologue!.month}:start`);
   let x = clearChapters(s);
   x = must(x, { type: "payday", save });
   if (x.prologue!.phase === "card") {
     const card = PROLOGUE_CARDS.find((c) => c.month === x.prologue!.month)!;
     x = must(x, { type: "card", option: card.options[card.options.length - 1].id });
+    mark(x, `${x.prologue!.month}:card`);
+    x = clearChapters(x);
   }
   return must(x, { type: "endMonth" });
 }
@@ -164,19 +170,20 @@ test("a scam turned down is a milestone; paying one costs real money", () => {
   assert.ok(!paid.milestones.includes("scamRefused"));
   const refused = must(s, { type: "card", option: "check" });
   assert.ok(refused.milestones.includes("scamRefused"));
-  // 詐騙線 opened at this month (and was played before the message arrived).
-  assert.ok(s.chapters["zhapian:1"]);
+  // 詐騙線 opens once the message has been answered, never before it arrives, and holds the month's end.
+  assert.equal(s.chapters["zhapian:1"], undefined);
+  assert.equal(refused.chapters["zhapian:1"]?.status, "open");
+  assert.deepEqual(applyStoryAction(refused, { type: "endMonth" }, sctx()), { ok: false, error: "chapter_waiting" });
 });
 
 test("chapters open at their months, in order, and the prologue ends at graduation", () => {
   let s = onboarded();
-  const opened: Record<string, number> = {};
-  while (s.stage === "prologue") {
-    for (const k of Object.keys(s.chapters)) if (!(k in opened)) opened[k] = s.prologue!.month;
-    s = playMonth(s);
-  }
+  const opened: Record<string, string> = {};
+  while (s.stage === "prologue") s = playMonth(s, "some", opened);
   for (const p of CHAPTER_PARTS.filter((x) => x.trigger.stage === "prologue")) {
-    assert.equal(opened[p.key], (p.trigger as { month: number }).month, p.key);
+    const t = p.trigger as { month: number; after?: "card" };
+    assert.equal(opened[p.key], `${t.month}:${t.after ? "card" : "start"}`, p.key);
+    if (t.after) assert.ok(PROLOGUE_CARDS.some((c) => c.month === t.month), `${p.key}: no message that month`);
   }
   assert.equal(s.stage, "bridge");
   assert.equal(s.bridge!.phase, "choose");
