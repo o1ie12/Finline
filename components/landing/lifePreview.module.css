@@ -1,0 +1,95 @@
+/* The landing hero's 人生 picture: the home's room with the character,
+   the payday notice over its top corner, the pay slip over its bottom
+   corner. Tokens only (life.css via LifeShell, the site's tokens). */
+.wrap {
+  min-width: 0;
+}
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+}
+.scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  height: 320px;
+  border-radius: 24px;
+  background: var(--life-bg-2);
+  box-shadow: var(--e2);
+  overflow: hidden;
+  isolation: isolate;
+}
+.scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.place {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--phone);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+/* Holds the character's box before it loads, so nothing moves. */
+.character {
+  width: 150px;
+  height: 200px;
+  margin-bottom: 12px;
+}
+.notice {
+  position: absolute;
+  top: 52px;
+  right: 12px;
+  width: min(300px, calc(100% - 24px));
+}
+.slip {
+  border-radius: 20px;
+  background: var(--life-card);
+  box-shadow: var(--e2);
+}
+.slip > * {
+  background: transparent;
+}
+.caption {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+@media (min-width: 1024px) {
+  .stage {
+    padding-bottom: 8px;
+  }
+  .scene {
+    height: 460px;
+    margin-right: 140px;
+  }
+  .character {
+    margin-bottom: 40px;
+  }
+  .notice {
+    top: 32px;
+    right: 0;
+    width: 300px;
+  }
+  .slip {
+    position: absolute;
+    right: 0;
+    top: 190px;
+    width: 300px;
+    z-index: 1;
+  }
+  .caption {
+    max-width: calc(100% - 340px);
+  }
+}
