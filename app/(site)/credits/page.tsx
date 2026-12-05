@@ -31,7 +31,7 @@ export default function CreditsPage() {
               <br />
               來源：
               <a className="break-all underline" href={c.source} rel="noopener noreferrer" target="_blank">
-                {c.source}
+                {c.sourceLabel ?? c.source}
               </a>
               {c.changes ? (
                 <>

@@ -14,7 +14,7 @@
  * sliced from the bottom: a tall desktop scene crops wall, not furniture;
  * a wide phone scene crops the top of the wall.
  */
-import { useEffect, useId, useState } from "react";
+import { useId, useSyncExternalStore } from "react";
 import type { Mood } from "@/lib/avatar";
 import s from "./lifeRoom.module.css";
 
@@ -64,6 +64,12 @@ const SKY: Record<Sky, { top: string; bottom: string; front: string; side: strin
   dusk: { top: "#f0a77a", bottom: "#fbe0b8", front: "#c9b6a6", side: "#b9bdc0", pane: "#8a98a8", lit: "#ffd98a" },
   night: { top: "#16213d", bottom: "#33406a", front: "#4a4f63", side: "#3c4255", pane: "#2c3247", lit: "#ffd27a" },
 };
+/** Checks the sky every ten minutes; useSyncExternalStore re-renders only when it changes. */
+function subscribeSky(onChange: () => void): () => void {
+  const t = window.setInterval(onChange, 10 * 60 * 1000);
+  return () => window.clearInterval(t);
+}
+const daySky = (): Sky => "day";
 function skyNow(): Sky {
   const h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Taipei" }).format(new Date()));
   return h >= 19 || h < 6 ? "night" : h >= 17 ? "dusk" : "day";
@@ -284,15 +290,11 @@ function Poster({ x, y }: { x: number; y: number }) {
 export function LifeRoom({ place, month, mood }: { place: string; month: number | null; mood: Mood }) {
   const k = roomFor(place);
   const c = WALL[k];
-  // Read the clock after the first paint, so the server's and the phone's first render match.
-  const [sky, setSky] = useState<Sky>("day");
+  // The clock, read in the browser only: the server and the first render
+  // in the browser both draw day, so they match; then the phone's own hour.
+  const sky = useSyncExternalStore(subscribeSky, skyNow, daySky);
   // Ids of its own, so two rooms on one page never share a gradient.
   const id = "room" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  useEffect(() => {
-    setSky(skyNow());
-    const t = window.setInterval(() => setSky(skyNow()), 10 * 60 * 1000);
-    return () => window.clearInterval(t);
-  }, []);
   return (
     <svg className={s.room} viewBox="0 -140 600 740" preserveAspectRatio="xMidYMax slice" aria-hidden focusable="false">
       <defs>

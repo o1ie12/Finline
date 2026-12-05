@@ -7,7 +7,7 @@ personal use", art taken from other games or apps. The list the site shows is
 
 | Asset | Used for | Author | Source | License | Added |
 |---|---|---|---|---|---|
-| Interactive Duolingo Character (in `public/life/people.riv`) | The 人生 characters' body and animations | baitangzi20041012 (Rive community) | https://rive.app/marketplace/15790-29762-interactive-duolingo-character/ | CC BY (as stated on the page) | 2026-12-03 |
+| "Interactive character" (in `public/life/people.riv`) | The 人生 characters' body and animations | baitangzi20041012 (Rive community) | https://rive.app/marketplace/15790-29762-interactive-duolingo-character/ | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | 2026-12-03 |
 | Choose your character! (in `public/life/people.riv`) | The four 人生 characters' heads | anaruedalastra (Rive community) | https://rive.app/marketplace/22316-41815-choose-your-character/ | CC BY (as stated on the page) | 2026-12-05 |
 | Phosphor Icons (`@phosphor-icons/react`) | 人生 icons, the only icon set in `components/life` | Phosphor Icons | https://github.com/phosphor-icons/react | MIT | 2026-12-04 |
 | Rive runtime (`@rive-app/canvas`, `public/life/rive*.wasm`) | Plays the character | Rive | https://github.com/rive-app/rive-wasm | MIT | 2026-12-04 |
@@ -28,8 +28,9 @@ personal use", art taken from other games or apps. The list the site shows is
   mouth levelled), and a broader chest, thicker arms and legs, straight trousers (jeans,
   charcoal) and their own shoes, and stand square (feet apart, torso upright). Nothing else from the second file
   is kept: its selection screen, font, bodies and other artboards (one a
-  drawing of another app's mascot) are gone. Both files are community art
-  drawn in a Duolingo-like style; neither is Duolingo's artwork.
+  drawing of another app's mascot) are gone. Both files are the community
+  artists' own drawings. /credits names the first file "Interactive
+  character"; its page address is the artist's own and is linked as is.
   `tests/lifeCharacter.test.ts` checks the file holds exactly the four
   artboards.
 - `public/life/rive.wasm` and `rive_fallback.wasm` are copies of the installed

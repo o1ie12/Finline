@@ -6,7 +6,7 @@ import type { SimPortfolioView } from "@/lib/simPortfolioModel";
 
 const LINE_COLOR = "#8E44AD";
 
-/** Compact dashboard card — Duolingo/Wordle-style persistent widget, not
+/** Compact dashboard card — streak-style persistent widget, not
  * gated behind its own page unless the student wants the full view. */
 export default function InvestReplayWidget({ view }: { view: SimPortfolioView | null }) {
   if (!view) {

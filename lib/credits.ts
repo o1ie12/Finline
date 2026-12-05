@@ -8,6 +8,8 @@ export interface Credit {
   what: string;
   author: string;
   source: string;
+  /** Link text for the source when the address itself shouldn't be shown (default: the address). */
+  sourceLabel?: string;
   license: string;
   licenseUrl: string;
   /** What we changed, as CC BY asks. */
@@ -16,13 +18,14 @@ export interface Credit {
 
 export const CREDITS: Credit[] = [
   {
-    name: "Interactive Duolingo Character",
+    name: "Interactive character",
     what: "人生角色的身體與動作",
     author: "baitangzi20041012（Rive 社群）",
     source: "https://rive.app/marketplace/15790-29762-interactive-duolingo-character/",
-    license: "CC BY",
+    sourceLabel: "Rive 社群上的原始檔",
+    license: "CC BY 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-    changes: "原本的頭拿掉，換成下面四個人物的頭；手和上衣換成每個人物的顏色；男生角色改成較寬的上身、直筒長褲和不同的鞋子，站姿改成雙腳打開、身體站直。這是作者自己的畫，不是 Duolingo 的角色。",
+    changes: "原本的頭拿掉，換成下面四個人物的頭；手和上衣換成每個人物的顏色；男生角色改成較寬的上身、較粗的手腳、直筒長褲和不同的鞋子，站姿改成雙腳打開、身體站直。骨架和動作（待機、揮手、緊張）沒有改。",
   },
   {
     name: "Choose your character!",
