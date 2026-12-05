@@ -23,7 +23,7 @@ import {
   NOT_LOGIN_CODE,
   freeNickname,
   generateJoinCode,
-  isPresetName,
+  cleanGroupName,
   joinPath,
   lineShareUrl,
   listItemOf,
@@ -74,10 +74,21 @@ test("links: via is line, ig or copy (anything else is a typed code); LINE gets 
   assert.match(u.searchParams.get("text")!, /放學後.*https:\/\/example\.org\/join\/KPX-482\?via=line$/);
 });
 
-test("group names are presets only", () => {
-  assert.ok(isPresetName("friends", GROUP_NAMES.friends[0]));
-  assert.ok(!isPresetName("friends", GROUP_NAMES.class[0]));
-  assert.ok(!isPresetName("class", "某某高中三年二班"));
+test("group names are typed, cleaned and checked", () => {
+  assert.deepEqual(cleanGroupName("  熬夜  存錢團 "), { ok: true, name: "熬夜 存錢團" });
+  assert.deepEqual(cleanGroupName("ＡＢＣ小隊"), { ok: true, name: "ABC小隊" });
+  assert.deepEqual(cleanGroupName("零\u200b花\u0007錢"), { ok: true, name: "零花錢" });
+  for (const n of GROUP_NAMES.friends.concat(GROUP_NAMES.class)) assert.ok(cleanGroupName(n).ok, n);
+  const problem = (v: unknown) => { const r = cleanGroupName(v); return r.ok ? null : r.problem; };
+  assert.equal(problem("   "), "empty");
+  assert.equal(problem(42), "empty");
+  assert.equal(problem("一二三四五六七八九十一二三"), "long");
+  assert.equal(problem("加我 @abc"), "contact");
+  assert.equal(problem("line.me/ti/p"), "contact");
+  assert.equal(problem("0912 345 678"), "contact");
+  assert.equal(problem("座號１２３４"), "contact");
+  assert.equal(problem("靠 北 隊"), "word");
+  assert.equal(problem("F U C K"), "word");
 });
 
 // --- nicknames ---------------------------------------------------------------------------

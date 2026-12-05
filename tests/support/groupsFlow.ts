@@ -36,8 +36,8 @@ async function main() {
   const all = [a, b, c, d, e];
   const ip = "10.0.0.1";
 
-  // create: preset names only
-  assert.deepEqual(await createGroup(a, "friends", "我的名字"), { error: "invalid" });
+  // create: a typed name, checked on the server
+  assert.deepEqual(await createGroup(a, "friends", "   "), { error: "name", message: "幫組隊取個名字。" });
   assert.deepEqual(await createGroup(a, "party", "放學後"), { error: "invalid" });
   const made = await createGroup(a, "friends", "放學後");
   assert.ok("id" in made);

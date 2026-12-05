@@ -107,6 +107,15 @@
   display: flex;
   gap: var(--s-2);
 }
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.field input.name {
+  letter-spacing: normal;
+  text-transform: none;
+}
 .warn {
   margin: 0;
   padding: var(--s-3);

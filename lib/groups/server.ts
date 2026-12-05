@@ -29,7 +29,8 @@ import {
   freeNickname,
   generateJoinCode,
   isGroupKind,
-  isPresetName,
+  cleanGroupName,
+  GROUP_NAME_COPY,
   listItemOf,
   previewOf,
   viewOfGroup,
@@ -84,8 +85,15 @@ export async function myGroups(student: Student): Promise<GroupListItem[]> {
 
 // --- create and join ---------------------------------------------------------------------------
 
-export async function createGroup(student: Student, kind: unknown, name: unknown): Promise<{ id: string } | { error: CreateRefusal | "invalid" }> {
-  if (!isGroupKind(kind) || !isPresetName(kind, name)) return { error: "invalid" };
+export async function createGroup(
+  student: Student,
+  kind: unknown,
+  rawName: unknown,
+): Promise<{ id: string } | { error: CreateRefusal | "invalid" } | { error: "name"; message: string }> {
+  if (!isGroupKind(kind)) return { error: "invalid" };
+  const cleaned = cleanGroupName(rawName);
+  if (!cleaned.ok) return { error: "name", message: GROUP_NAME_COPY[cleaned.problem] };
+  const name = cleaned.name;
   const nickname = freeNickname([], rand)!;
   for (let i = 0; i < 6; i++) {
     const res = await createGroupRow(student.id, generateJoinCode(rand), name, kind, nickname);

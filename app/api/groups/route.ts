@@ -23,6 +23,7 @@ export async function POST(req: Request) {
     if (!student) return NextResponse.json({ error: "no_session" }, { status: 401 });
     const res = await createGroup(student, body.kind, body.name);
     if ("id" in res) return NextResponse.json({ id: res.id });
+    if (res.error === "name") return NextResponse.json({ error: "name", message: res.message }, { status: 400 });
     if (res.error === "invalid") return NextResponse.json({ error: "invalid" }, { status: 400 });
     if (res.error === "code_taken") return NextResponse.json({ error: "busy" }, { status: 503 });
     return NextResponse.json({ error: res.error, message: GROUP_COPY[res.error] }, { status: 409 });

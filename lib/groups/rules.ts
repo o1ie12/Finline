@@ -51,21 +51,54 @@ export type GroupKind = "class" | "friends";
 export const GROUP_KINDS: readonly GroupKind[] = ["class", "friends"];
 export const KIND_LABEL: Record<GroupKind, string> = { class: "班級", friends: "朋友" };
 
-/** Names are presets, never typed: a name can't carry a school or a person. */
+/** Suggestions shown under the name box; the owner types the name. */
 export const GROUP_NAMES: Record<GroupKind, readonly string[]> = {
   class: ["全班一起", "同班組隊", "班上的理財隊", "週會小隊"],
   friends: ["放學後", "午休小組", "週末練功", "一起存錢", "錢途小隊", "通勤小隊"],
 };
+
+export const GROUP_NAME_MAX = 12;
+
+/** Never in a group name (checked after spaces are dropped and letters lowered). */
+export const GROUP_NAME_BANNED = [
+  "幹你", "幹拎", "靠北", "靠杯", "機掰", "雞掰", "雞巴", "智障", "白痴", "白癡", "垃圾", "廢物", "去死", "婊", "賤", "屎", "屌", "騷", "淫", "色情",
+  "fuck", "shit", "bitch", "dick", "sex",
+] as const;
+
+export type GroupNameProblem = "empty" | "long" | "contact" | "word";
+
+export const GROUP_NAME_COPY: Record<GroupNameProblem, string> = {
+  empty: "幫組隊取個名字。",
+  long: `名字最多 ${GROUP_NAME_MAX} 個字。`,
+  contact: "名字裡不能放連結、帳號或一串數字。",
+  word: "換個名字吧，這個不適合。",
+};
+
+/**
+ * A typed group name, cleaned: width folded, invisible characters dropped,
+ * spaces collapsed. Refuses links, @handles, long digit runs (phone or
+ * student numbers) and crude words; the name is shown on the join page.
+ */
+export function cleanGroupName(input: unknown): { ok: true; name: string } | { ok: false; problem: GroupNameProblem } {
+  if (typeof input !== "string") return { ok: false, problem: "empty" };
+  const name = input
+    .normalize("NFKC")
+    .replace(/[\p{Cc}\p{Cf}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!name) return { ok: false, problem: "empty" };
+  if ([...name].length > GROUP_NAME_MAX) return { ok: false, problem: "long" };
+  const flat = name.toLowerCase().replace(/[\s._\-]/g, "");
+  if (/https?:|www|\.(com|tw|net|org|io)\b|@|line\.me/i.test(name) || /[0-9]{4,}/.test(flat)) return { ok: false, problem: "contact" };
+  if (GROUP_NAME_BANNED.some((w) => flat.includes(w))) return { ok: false, problem: "word" };
+  return { ok: true, name };
+}
 
 export const GROUP_LIMITS = { class: 1, friends: 2, owned: 3 } as const;
 export const DEFAULT_MAX_MEMBERS = 30;
 
 export function isGroupKind(v: unknown): v is GroupKind {
   return v === "class" || v === "friends";
-}
-
-export function isPresetName(kind: GroupKind, name: unknown): name is string {
-  return typeof name === "string" && GROUP_NAMES[kind].includes(name);
 }
 
 // --- where the link came from ---------------------------------------------------------

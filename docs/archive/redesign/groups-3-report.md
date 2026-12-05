@@ -77,7 +77,7 @@ A nickname is 形容詞 + 動物, assigned by the server. There's no free text. 
   - skin colour, money, losing: 黑 白 錢 窮 富 輸 懶 慢
 - **Left out by hand:** animals that are also insults or teases (河馬, 樹懶), and colour adjectives.
 
-Group names are presets too, so a group can't be named after a school or a person:
+Group names were presets at first. Since 2026-12-05 the owner types one, up to 12 characters (`cleanGroupName` in `lib/groups/rules.ts`). It is width-folded and stripped of invisible characters, and links, @handles, runs of 4+ digits and crude words (`GROUP_NAME_BANNED`) are refused. The form says not to use a school or real name. The old presets are now suggestions under the box:
 - class: 全班一起 / 同班組隊 / 班上的理財隊 / 週會小隊
 - friends: 放學後 / 午休小組 / 週末練功 / 一起存錢 / 錢途小隊 / 通勤小隊
 
