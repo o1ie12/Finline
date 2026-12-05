@@ -90,7 +90,6 @@ export default function RootLayout({
         />
         <FontLink href={NOTO_TC_HREF} />
         <noscript>
-          {/* eslint-disable-next-line @next/next/no-page-custom-font */}
           <link rel="stylesheet" href={NOTO_TC_HREF} />
         </noscript>
       </head>

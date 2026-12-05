@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { FloatCard } from "@/components/game/FloatCard";
 import { GoalSetter } from "@/components/onboarding/GoalSetter";
 import { isNotConfigured } from "@/lib/db";
-import { RECOMMENDED_ORDER } from "@/lib/lifeGame/unlocks";
 import { netPay } from "@/lib/lifeGame/payroll";
 import { stationLetterCode } from "@/lib/design/lineCode";
 import { START_LINE, getLine } from "@/lib/lines";

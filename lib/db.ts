@@ -836,7 +836,7 @@ export async function createLineTest(
   // when a slug changes.
   const { context, ...rest } = input;
   const row = { ...rest, line_id: lineIdForSlug(input.line_slug), ...(context && context !== "course" ? { context } : {}) };
-  let { data, error } = await supabase().from("line_tests").insert(row).select().single();
+  const { data, error } = await supabase().from("line_tests").insert(row).select().single();
   // migration-28 not applied yet: a chapter's quick questions are not stored
   // as course rows (they would shadow the course's pre/post), so skip them.
   if (error && "context" in row && lacksMigration27(error)) {

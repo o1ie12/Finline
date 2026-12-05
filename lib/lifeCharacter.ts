@@ -5,7 +5,7 @@
  * (credited on /credits, listed in docs/assets.md):
  *
  * - the body, its bones and its animations (idle, wave, a stressed pose) from
- *   "Interactive Duolingo Character" by baitangzi20041012, with its own head
+ *   "Interactive character" by baitangzi20041012, with its own head
  *   hidden;
  * - on the body's head bone, the head of one of four people from "Choose your
  *   character!" by anaruedalastra (Ana, Juan, Alicia, Ian), faces rounder at
