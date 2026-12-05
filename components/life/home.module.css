@@ -153,7 +153,11 @@
   position: relative;
   text-align: center;
   font-size: 12px;
+  line-height: 1.35;
   color: var(--life-ink-2);
+}
+.stopState {
+  display: none;
 }
 .stop::before {
   content: "";
@@ -581,16 +585,54 @@
     margin-top: auto;
     padding-top: var(--s-3);
   }
+  /* The route runs down two columns, each stop a row: dot, name, progress. */
   .dash .route {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows, 6), 44px);
+    grid-auto-flow: column;
+    column-gap: var(--s-6);
     overflow: visible;
-    padding: var(--s-4) var(--s-3);
+    padding: var(--s-3) var(--s-4);
     border-radius: var(--life-r-card);
     background: var(--life-card);
     box-shadow: var(--life-shadow-card);
   }
   .dash .stop {
-    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
     width: auto;
     min-width: 0;
+    text-align: left;
+    font-size: 15px;
+  }
+  /* The joining line: down from the stop above, through this dot's centre. */
+  .dash .stop::before {
+    top: -50%;
+    left: 9px;
+    width: 4px;
+    height: 100%;
+  }
+  .dash .stop[data-col-top]::before {
+    display: none;
+  }
+  .dash .stopName {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dash .stop[data-status="open"] .stopName {
+    font-weight: 700;
+    color: var(--life-ink);
+  }
+  .dash .stopState {
+    display: block;
+    flex: none;
+    font-family: var(--life-num);
+    font-size: 13px;
+    color: var(--life-ink-3);
   }
 }

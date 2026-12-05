@@ -186,11 +186,21 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
         ) : null}
 
         <h2 className={s.sectionTitle}>章節路線</h2>
-        <ol className={s.route} aria-label="章節路線">
-          {v.route.map((r) => (
-            <li key={r.slug} className={s.stop} data-status={r.status} style={{ "--line": r.color } as React.CSSProperties}>
+        {/* On a desktop the route runs down two columns (home.module.css); --rows says where the second starts. */}
+        <ol className={s.route} aria-label="章節路線" style={{ "--rows": Math.ceil(v.route.length / 2) } as React.CSSProperties}>
+          {v.route.map((r, i) => (
+            <li
+              key={r.slug}
+              className={s.stop}
+              data-status={r.status}
+              data-col-top={i === Math.ceil(v.route.length / 2) ? "1" : undefined}
+              style={{ "--line": r.color } as React.CSSProperties}
+            >
               <span className={s.dot} aria-hidden />
-              <span>{r.name}</span>
+              <span className={s.stopName}>{r.name}</span>
+              <span className={s.stopState} aria-hidden>
+                {r.status === "done" ? "完成" : r.status === "open" ? `${r.partsDone}/${r.parts}` : ""}
+              </span>
               <span className="sr-only">{r.status === "done" ? "完成" : r.status === "open" ? `進行中，${r.partsDone}/${r.parts}` : "還沒開始"}</span>
             </li>
           ))}
