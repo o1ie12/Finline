@@ -34,12 +34,12 @@
 }
 .h1 {
   margin: 0;
-  font: 700 2rem/1.2 var(--font-voice);
+  font: 500 2rem/1.2 var(--font-voice);
   letter-spacing: -0.01em;
 }
 .h2 {
   margin: 0;
-  font: 700 1.375rem/1.3 var(--font-voice);
+  font: 500 1.375rem/1.3 var(--font-voice);
 }
 .sub {
   margin: 4px 0 0;
@@ -62,7 +62,7 @@
   border: 1px solid var(--glass-edge);
   box-shadow: var(--glass-shadow);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .streak svg {
   color: var(--flame);
@@ -167,7 +167,7 @@
   color: var(--sign-ink-2);
 }
 .signName {
-  font: 700 1.625rem/1.25 var(--font-voice);
+  font: 500 1.625rem/1.25 var(--font-voice);
   letter-spacing: 0.08em;
 }
 .contBody {
@@ -180,12 +180,12 @@
 }
 .kickerLine {
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--line-ink);
 }
 .contTitle {
   margin: 0;
-  font: 700 1.625rem/1.3 var(--font-voice);
+  font: 500 1.625rem/1.3 var(--font-voice);
 }
 .contText {
   margin: 0;
@@ -232,7 +232,7 @@
   padding: 0 24px;
   border-radius: 24px;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
 }
 .inkBtn {
@@ -271,7 +271,7 @@
 }
 .kicker {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--ink-3);
 }
@@ -280,14 +280,14 @@
   color: var(--ink-3);
 }
 .big {
-  font: 700 1.875rem/1.2 var(--font-ui);
+  font: 500 1.875rem/1.2 var(--font-ui);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .up,
 .down {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .up {
@@ -375,7 +375,7 @@
   border-radius: 8px;
   background: var(--line);
   color: var(--line-on);
-  font: 700 0.75rem/1 var(--font-ui);
+  font: 500 0.75rem/1 var(--font-ui);
   letter-spacing: 0.04em;
 }
 .ride {
@@ -400,7 +400,7 @@
   flex: 0 0 160px;
   display: flex;
   flex-direction: column;
-  font-weight: 700;
+  font-weight: 500;
 }
 .rideName small,
 .chipText small {
@@ -430,7 +430,7 @@
   flex: 0 0 52px;
   text-align: right;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 .chev {
@@ -458,7 +458,7 @@
   margin: 0;
 }
 .openName {
-  font-weight: 700;
+  font-weight: 500;
 }
 .strip {
   position: relative;
@@ -521,7 +521,7 @@
 }
 .stopName {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 .stop[data-state="todo"] .stopName {
@@ -536,7 +536,7 @@
 /* 10 PROG-3: a station tried but not done. */
 .stopHalf {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-2);
 }
 .openFoot {
@@ -576,7 +576,7 @@
   align-items: baseline;
   padding: 0 4px 2px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .zoneHead small {
   font-size: 0.75rem;
@@ -605,7 +605,7 @@
   display: flex;
   flex-direction: column;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 500;
   min-width: 0;
 }
 .chipText small[data-done] {

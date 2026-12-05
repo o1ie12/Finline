@@ -40,11 +40,11 @@ export default function LineCard({
           {/* Never shrink or wrap the Chinese name itself — the English name
               is what gives way (wraps to its own line)
               when the row is tight, not this. */}
-          <span className="shrink-0 whitespace-nowrap text-[17px] font-bold">
+          <span className="shrink-0 whitespace-nowrap text-[17px] font-medium">
             {line.name}
           </span>
           <span
-            className="font-display text-[11px] font-bold uppercase tracking-[0.03em]"
+            className="font-display text-[11px] font-medium "
             style={{ color: line.colorInk }}
           >
             {line.enName}
@@ -69,7 +69,7 @@ export default function LineCard({
           )}
         </div>
         <span
-          className="mt-3 inline-flex items-center gap-1 text-[13px] font-bold group-hover:underline"
+          className="mt-3 inline-flex items-center gap-1 text-[13px] font-medium group-hover:underline"
           style={{ color: line.colorInk }}
         >
           {cta} <span aria-hidden="true">→</span>

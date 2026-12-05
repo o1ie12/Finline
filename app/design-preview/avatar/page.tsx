@@ -41,7 +41,7 @@ const OUTFIT_COLOR_SAMPLE: OutfitColorId[] = ["blue", "green", "berry", "mist"];
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-bold">{title}</h2>
+      <h2 className="text-lg font-medium">{title}</h2>
       <div className="flex flex-wrap items-end gap-3">{children}</div>
     </section>
   );
@@ -64,7 +64,7 @@ export default function AvatarPreviewPage() {
   const base = DEFAULT_AVATAR;
   return (
     <main style={TOKENS} className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8 text-[var(--ink)]">
-      <h1 className="text-2xl font-bold">Avatar preview</h1>
+      <h1 className="text-2xl font-medium">Avatar preview</h1>
 
       <Section title="210×306：三種心情與背面">
         {MOODS.map((mood) => (
@@ -138,7 +138,7 @@ export default function AvatarPreviewPage() {
       </Section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold">Playground</h2>
+        <h2 className="text-lg font-medium">Playground</h2>
         <AvatarPlayground />
       </section>
     </main>

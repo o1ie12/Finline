@@ -46,7 +46,7 @@ export default function DashboardCodeForm() {
 
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
-      <h2 className="text-xl font-bold">輸入你的代碼，查看進度</h2>
+      <h2 className="text-xl font-medium">輸入你的代碼，查看進度</h2>
       <p className="mt-1 text-sm text-ink-soft">
         用建立帳號時拿到的 6 碼，找回你的學習路線與模擬結果。
       </p>
@@ -61,13 +61,13 @@ export default function DashboardCodeForm() {
           maxLength={6}
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          className="money w-full flex-1 rounded-lg border border-hairline bg-bg px-3.5 py-2.5 text-lg tracking-[0.2em] outline-none focus:border-line-2"
+          className="money w-full flex-1 rounded-lg border border-hairline bg-bg px-3.5 py-2.5 text-lg outline-none focus:border-line-2"
           placeholder="輸入 6 碼"
         />
         <button
           type="submit"
           disabled={loading}
-          className="shrink-0 rounded-lg bg-ink px-5 py-2.5 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className="shrink-0 rounded-lg bg-ink px-5 py-2.5 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {loading ? "查詢中…" : "查看進度"}
         </button>

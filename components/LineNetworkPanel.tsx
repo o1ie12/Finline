@@ -96,7 +96,7 @@ export default function LineNetworkPanel({
   return (
     <section className="rounded-[22px] border border-hairline bg-surface p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <p className="font-display text-sm font-bold uppercase tracking-[0.1em] text-ink-faint">
+        <p className="font-display text-sm font-medium text-ink-faint">
           路網地圖 · 點一條線看站點
         </p>
         <ul className="flex flex-wrap gap-2.5">
@@ -131,7 +131,7 @@ export default function LineNetworkPanel({
                     style={{ background: line.color }}
                     aria-hidden="true"
                   />
-                  <span className="font-display text-sm font-bold">{line.name}</span>
+                  <span className="font-display text-sm font-medium">{line.name}</span>
                   <span className="money text-xs text-ink-faint">
                     {lineDone}/{lineCounted.length} 站
                   </span>
@@ -198,7 +198,7 @@ export default function LineNetworkPanel({
                 transform: `translate(-50%, ${24 + 12}px)`,
               }}
             >
-              <span className="font-display text-[13px] font-bold">起點</span>
+              <span className="font-display text-[13px] font-medium">起點</span>
             </div>
 
             {/* Stations: one click target per stop, sized well past the dot
@@ -213,13 +213,13 @@ export default function LineNetworkPanel({
               const label = (
                 <>
                   <span
-                    className="text-[14px] font-bold"
+                    className="text-[14px] font-medium"
                     style={{ color: station.status === "todo" ? undefined : station.colorInk }}
                   >
                     {station.label}
                   </span>
                   {station.terminal && (
-                    <span className="money ml-1.5 rounded-full bg-bg px-1.5 py-0.5 text-[9px] font-bold text-ink-faint">
+                    <span className="money ml-1.5 rounded-full bg-bg px-1.5 py-0.5 text-[9px] font-medium text-ink-faint">
                       模擬
                     </span>
                   )}
@@ -270,7 +270,7 @@ export default function LineNetworkPanel({
             style={{ background: current.line.color }}
             aria-hidden="true"
           />
-          <span className="w-[90px] shrink-0 text-sm font-semibold">{current.line.name}</span>
+          <span className="w-[90px] shrink-0 text-sm font-medium">{current.line.name}</span>
           <div
             className="relative h-2 flex-1 overflow-hidden rounded-full"
             style={{ background: "#E4E6E8" }}

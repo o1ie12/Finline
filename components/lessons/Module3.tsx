@@ -156,9 +156,9 @@ export default function Module3() {
       <Scenario color={C}>
         <p>
           阿哲 18 歲開始，每年存下{" "}
-          <span className="money font-semibold">NT$12,000</span>
+          <span className="money font-medium">NT$12,000</span>
           ；小美 28 歲才開始，每年存{" "}
-          <span className="money font-semibold">NT$12,000</span>。兩人利率一樣。
+          <span className="money font-medium">NT$12,000</span>。兩人利率一樣。
         </p>
         <p>
           到 50 歲時，你覺得誰的錢會明顯比較多？為什麼？（提示：想想他們各自的錢，多滾了幾年。）

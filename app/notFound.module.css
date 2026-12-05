@@ -28,13 +28,13 @@
 }
 .code {
   margin: 0;
-  font: 700 0.8125rem/1.2rem var(--font-ui);
-  letter-spacing: 0.06em;
+  font: 500 0.8125rem/1.2rem var(--font-ui);
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 .title {
   margin: 0;
-  font: 700 2rem/2.5rem var(--font-voice);
+  font: 500 2rem/2.5rem var(--font-voice);
 }
 .text {
   margin: 0;
@@ -54,7 +54,7 @@
   min-height: 48px;
   padding: 0 20px;
   border-radius: 24px;
-  font: 700 0.9375rem/1 var(--font-ui);
+  font: 500 0.9375rem/1 var(--font-ui);
   text-decoration: none;
 }
 .primary {

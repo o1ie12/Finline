@@ -112,8 +112,8 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
   if (!room) {
     return (
       <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-        <p className="text-xs font-semibold text-ink-faint">課堂模式</p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight">開一個房間</h1>
+        <p className="text-xs font-medium text-ink-faint">課堂模式</p>
+        <h1 className="mt-1.5 text-3xl font-medium tracking-tight">開一個房間</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">選一門課，題目來自那門課的前後測題庫。</p>
 
         <fieldset className="mt-6 space-y-2">
@@ -121,8 +121,8 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
             <label
               key={l.slug}
               className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 bg-surface p-3 transition-colors ${
-                lineSlug === l.slug ? "" : "border-hairline hover:border-ink/30"
-              }`}
+ lineSlug === l.slug ? "" : "border-hairline hover:border-ink/30"
+ }`}
               style={lineSlug === l.slug ? { borderColor: l.color } : undefined}
             >
               <input
@@ -133,7 +133,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
                 className="sr-only"
               />
               <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: l.color }} aria-hidden="true" />
-              <span className="font-semibold">{l.name}</span>
+              <span className="font-medium">{l.name}</span>
             </label>
           ))}
         </fieldset>
@@ -158,15 +158,15 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="text-xs font-semibold" style={{ color: line.colorInk }}>
+      <p className="text-xs font-medium" style={{ color: line.colorInk }}>
         課堂模式 · {line.name}
       </p>
 
       <div className="mt-3 rounded-2xl bg-ink p-8 text-center text-white">
         <p className="text-sm text-white/70">房間代碼</p>
-        <p className="money mt-1 text-6xl font-bold tracking-[0.15em]">{room.code}</p>
+        <p className="money mt-1 text-6xl font-medium ">{room.code}</p>
         <p className="mt-3 text-sm text-white/70">
-          學生到 <span className="font-semibold text-white">/class/play</span> 輸入這組代碼加入
+          學生到 <span className="font-medium text-white">/class/play</span> 輸入這組代碼加入
         </p>
       </div>
 
@@ -199,7 +199,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
       {/* spec 12 TCH-5: the room's results by question, then who has handed in. */}
       {results && results.submitted > 0 ? (
         <section aria-labelledby="results-heading" className="mt-8">
-          <h2 id="results-heading" className="text-lg font-bold">
+          <h2 id="results-heading" className="text-lg font-medium">
             全班結果 · {results.submitted} 人交卷
           </h2>
           <p className="mt-1 text-sm text-ink-soft">中位數 {results.median} / {results.questions.length} 題</p>
@@ -210,7 +210,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
                   <span className="text-sm leading-relaxed">
                     {i + 1}. {q}
                   </span>
-                  <span className="money shrink-0 text-sm font-bold">{results.percent[i] === null ? "沒有紀錄" : `答對 ${results.percent[i]}%`}</span>
+                  <span className="money shrink-0 text-sm font-medium">{results.percent[i] === null ? "沒有紀錄" : `答對 ${results.percent[i]}%`}</span>
                 </div>
                 {results.percent[i] !== null ? (
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-hairline" aria-hidden="true">
@@ -224,7 +224,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
       ) : null}
 
       <section aria-labelledby="students-heading" className="mt-8">
-        <h2 id="students-heading" className="text-lg font-bold">
+        <h2 id="students-heading" className="text-lg font-medium">
           學生 · {participants.length} 人加入，{participants.filter((p) => p.submitted).length} 人交卷
         </h2>
         <div className="mt-3 space-y-2">
@@ -233,7 +233,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
           )}
           {participants.map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-4 py-3">
-              <span className="font-semibold">{p.display_name}</span>
+              <span className="font-medium">{p.display_name}</span>
               <span className="text-sm text-ink-faint">{p.submitted ? "已交卷" : status === "active" ? "作答中…" : "已加入"}</span>
             </div>
           ))}

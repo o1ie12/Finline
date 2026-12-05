@@ -64,7 +64,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
     return (
       <div className="space-y-8">
         <PlatformPanel color={color} eyebrow="業務員對話 · 結果">
-          <h2 className="text-3xl font-bold">
+          <h2 className="text-3xl font-medium">
             {o.allDeclined ? "全部婉拒" : `買了 ${o.bought.length} 項商品`}
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
@@ -76,7 +76,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
         </PlatformPanel>
 
         <section aria-labelledby="recap-heading">
-          <h3 id="recap-heading" className="text-lg font-bold">
+          <h3 id="recap-heading" className="text-lg font-medium">
             這次的每個決定
           </h3>
           <div className="mt-3 space-y-3">
@@ -90,9 +90,9 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
                   style={{ borderLeft: `4px solid ${bought ? colorInk : "var(--color-hairline)"}` }}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-ink-faint">{p.name}</p>
+                    <p className="text-sm font-medium text-ink-faint">{p.name}</p>
                     <span
-                      className="rounded-full px-3 py-1 text-xs font-bold text-white"
+                      className="rounded-full px-3 py-1 text-xs font-medium text-white"
                       style={{ background: bought ? colorInk : "#8a8a8a" }}
                     >
                       {bought ? "買了" : "婉拒"}
@@ -109,7 +109,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
           className="rounded-2xl border border-hairline bg-surface p-5"
           style={{ borderLeft: `4px solid ${colorInk}` }}
         >
-          <p className="font-display text-xs font-bold uppercase tracking-wider" style={{ color: colorInk }}>
+          <p className="font-display text-xs font-medium " style={{ color: colorInk }}>
             儲蓄險 · 你的決定
           </p>
           <p className="mt-2 text-[15px] leading-relaxed text-ink/90">
@@ -139,7 +139,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
     return (
       <div className="space-y-6">
         <PlatformPanel color={color} eyebrow="業務員對話">
-          <h2 className="text-2xl font-bold">結算中…</h2>
+          <h2 className="text-2xl font-medium">結算中…</h2>
         </PlatformPanel>
         {error && (
           <p className="rounded-lg bg-negative/10 px-4 py-3 text-sm text-negative" role="alert">
@@ -161,7 +161,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
       </div>
 
       <PlatformPanel color={color} eyebrow={`業務員對話 · ${product.name}`}>
-        <h2 className="text-xl font-bold">「{product.pitch}」</h2>
+        <h2 className="text-xl font-medium">「{product.pitch}」</h2>
         {product.id === "savings" && (
           <p className="mt-3 text-[15px] leading-relaxed text-white/85">
             「每年繳 {formatNT(SAVINGS_POLICY.annualPremium)}，只要繳 {SAVINGS_POLICY.premiumYears} 年，宣告利率{" "}
@@ -174,7 +174,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
         <button
           type="button"
           onClick={() => setAskedForTable(true)}
-          className="inline-flex w-full items-center justify-center rounded-xl border-2 border-dashed border-hairline bg-surface px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink"
+          className="inline-flex w-full items-center justify-center rounded-xl border-2 border-dashed border-hairline bg-surface px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-ink"
         >
           先問一句：「可以給我看解約金表嗎？第 6 年、第 10 年解約的報酬率是多少？」
         </button>
@@ -187,14 +187,14 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
           <button
             type="button"
             onClick={() => decide("buy")}
-            className="inline-flex flex-1 items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex flex-1 items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90"
           >
             買
           </button>
           <button
             type="button"
             onClick={() => decide("decline")}
-            className="inline-flex flex-1 items-center justify-center rounded-xl border border-hairline bg-surface px-6 py-4 text-base font-semibold text-ink transition-colors hover:border-ink"
+            className="inline-flex flex-1 items-center justify-center rounded-xl border border-hairline bg-surface px-6 py-4 text-base font-medium text-ink transition-colors hover:border-ink"
           >
             婉拒
           </button>
@@ -204,7 +204,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
       {phase === "truth" && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-hairline bg-surface p-4" style={{ borderLeft: `4px solid ${colorInk}` }}>
-            <p className="font-display text-xs font-bold uppercase tracking-wider" style={{ color: colorInk }}>
+            <p className="font-display text-xs font-medium " style={{ color: colorInk }}>
               真實情況
             </p>
             <p className="mt-2 text-[15px] leading-relaxed text-ink/90">{product.truth}</p>
@@ -217,7 +217,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
                   : `你婉拒了。同樣的錢放定存是 ${pct(TIME_DEPOSIT_1Y.rate)}，隨時可以解約，不會因為提前用錢而虧本金。`}
               </p>
             )}
-            <p className="mt-2 text-sm font-semibold text-ink-faint">
+            <p className="mt-2 text-sm font-medium text-ink-faint">
               你的決定：{decidedForThisRound === "buy" ? "買" : "婉拒"}
             </p>
           </div>
@@ -225,7 +225,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
             type="button"
             onClick={next}
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {round + 1 >= PRODUCTS.length ? (submitting ? "結算中…" : "看結果") : "下一位業務員"}
           </button>
@@ -247,7 +247,7 @@ function SurrenderTable({ colorInk }: { colorInk: string }) {
   const years = [1, 2, 3, 4, 5, 6, 8, 10];
   return (
     <section className="rounded-2xl border border-hairline bg-surface p-4">
-      <p className="font-display text-xs font-bold uppercase tracking-wider" style={{ color: colorInk }}>
+      <p className="font-display text-xs font-medium " style={{ color: colorInk }}>
         業務員給你的解約金表（示意範例）
       </p>
       <table className="mt-2 w-full text-sm">
@@ -273,9 +273,9 @@ function SurrenderTable({ colorInk }: { colorInk: string }) {
         </tbody>
       </table>
       <p className="mt-3 text-sm leading-relaxed text-ink/90">
-        換算成每年的報酬率（內部報酬率，IRR）：第 6 年解約約 <span className="money font-semibold">{pct(surrenderIrr(6))}</span>，
-        第 10 年解約約 <span className="money font-semibold">{pct(surrenderIrr(10))}</span>。對照：{TIME_DEPOSIT_1Y.bank}一年期定存{" "}
-        <span className="money font-semibold">{pct(TIME_DEPOSIT_1Y.rate)}</span>（{TIME_DEPOSIT_1Y.asOfLabel}牌告）。
+        換算成每年的報酬率（內部報酬率，IRR）：第 6 年解約約 <span className="money font-medium">{pct(surrenderIrr(6))}</span>，
+        第 10 年解約約 <span className="money font-medium">{pct(surrenderIrr(10))}</span>。對照：{TIME_DEPOSIT_1Y.bank}一年期定存{" "}
+        <span className="money font-medium">{pct(TIME_DEPOSIT_1Y.rate)}</span>（{TIME_DEPOSIT_1Y.asOfLabel}牌告）。
       </p>
       <p className="mt-1 text-xs text-ink-faint">宣告利率會變動、不保證；保單數字是示意用的範例，不是任何一家保險公司的商品。</p>
     </section>

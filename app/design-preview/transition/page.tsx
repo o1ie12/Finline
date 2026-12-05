@@ -52,20 +52,20 @@ function Preview() {
 
   return (
     <main className="mx-auto max-w-2xl p-6 font-sans">
-      <h1 className="text-2xl font-bold">TrainTransition preview</h1>
+      <h1 className="text-2xl font-medium">TrainTransition preview</h1>
       <p className="mt-2 text-sm">開發用頁面，正式環境回傳 404。</p>
 
       <div className="mt-6 flex flex-wrap gap-3">
         <button
           type="button"
-          className="min-h-11 rounded-xl bg-neutral-900 px-5 py-3 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="min-h-11 rounded-xl bg-neutral-900 px-5 py-3 font-medium text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           onClick={() => play(0)}
         >
           完整版（2.6 秒）
         </button>
         <button
           type="button"
-          className="min-h-11 rounded-xl bg-neutral-900 px-5 py-3 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="min-h-11 rounded-xl bg-neutral-900 px-5 py-3 font-medium text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           onClick={() => play(3)}
         >
           簡短版（已看 3 次，0.4 秒）
@@ -78,7 +78,7 @@ function Preview() {
         0.12 秒淡入下一站卡片。
       </p>
 
-      <h2 className="mt-6 font-bold">Callback log</h2>
+      <h2 className="mt-6 font-medium">Callback log</h2>
       <ul className="mt-2 text-sm tabular-nums">
         {log.map((line, i) => (
           <li key={`${i}-${line}`}>{line}</li>

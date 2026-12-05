@@ -51,7 +51,7 @@ export default function GoogleSignInButton({
     <div>
       <a
         href={`/api/auth/google/start?intent=${intent}`}
-        className={`inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-hairline bg-surface px-6 py-3.5 text-base font-semibold text-ink transition-colors hover:border-ink ${className}`}
+        className={`inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-hairline bg-surface px-6 py-3.5 text-base font-medium text-ink transition-colors hover:border-ink ${className}`}
       >
         <GoogleMark />
         {label}

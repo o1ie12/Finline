@@ -108,8 +108,8 @@ export default function SiteHeader() {
         }}
       >
         <Link href={logoHref} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-md py-1">
-          <span className="text-[22px] font-black">錢途</span>
-          <span className="hidden text-[13px] font-semibold text-ink-soft sm:inline" style={{ fontFamily: "var(--font-sign)" }}>Finline</span>
+          <span className="text-[22px] font-medium">錢途</span>
+          <span className="hidden text-[13px] font-medium text-ink-soft sm:inline" style={{ fontFamily: "var(--font-sign)" }}>Finline</span>
         </Link>
         <nav aria-label="主要導覽" className="min-w-0">
           <ul className="flex items-center gap-0.5">
@@ -136,22 +136,22 @@ export default function SiteHeader() {
           <>
             {name ? (
               // Phones show only 登出; the name from sm up.
-              <span className="hidden max-w-[10em] truncate text-[15px] font-semibold text-ink sm:inline" title={name}>
+              <span className="hidden max-w-[10em] truncate text-[15px] font-medium text-ink sm:inline" title={name}>
                 {name}
               </span>
             ) : null}
             {/* Phones show only 登出: the logo already goes to the student's progress. */}
-            <Link href={logoHref} className={`${pill} hidden bg-ink px-5 font-bold text-white sm:flex`}>
+            <Link href={logoHref} className={`${pill} hidden bg-ink px-5 font-medium text-white sm:flex`}>
               我的學習
             </Link>
-            <SignOutButton label="登出" className={`${pill} font-semibold text-ink hover:bg-black/5 disabled:opacity-60`} />
+            <SignOutButton label="登出" className={`${pill} font-medium text-ink hover:bg-black/5 disabled:opacity-60`} />
           </>
         ) : (
           <>
-            <Link href="/signup#login" className={`${pill} hidden font-semibold text-ink hover:bg-black/5 sm:flex`}>
+            <Link href="/signup#login" className={`${pill} hidden font-medium text-ink hover:bg-black/5 sm:flex`}>
               登入
             </Link>
-            <Link href="/signup" className={`${pill} bg-ink px-5 font-bold text-white`}>
+            <Link href="/signup" className={`${pill} bg-ink px-5 font-medium text-white`}>
               免費註冊
             </Link>
           </>

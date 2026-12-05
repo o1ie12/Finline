@@ -166,7 +166,7 @@ export function LifeHome({
     <div className={`${s.body} ${s.wide} ${s.dash}`}>
       <header className={s.top} data-tour="strip">
         <div className={s.topLine}>
-          <h1 className={s.helloName}>你好，{avatar.name}</h1>
+          <h1 className={s.helloName}>{avatar.name}的人生</h1>
           <button type="button" className={s.howTo} onClick={() => setTour(true)}>
             <QuestionIcon size={18} aria-hidden /> 怎麼玩
           </button>

@@ -83,7 +83,7 @@ export default function InvestingSim({
       </section>
 
       <fieldset>
-        <legend className="text-xl font-bold">你的選擇</legend>
+        <legend className="text-xl font-medium">你的選擇</legend>
         <div className="mt-4 space-y-3">
           {INVEST_CHOICES.map((c) => (
             <SelectCard
@@ -101,7 +101,7 @@ export default function InvestingSim({
 
       {canTime && (
         <fieldset>
-          <legend className="text-xl font-bold">怎麼投入？</legend>
+          <legend className="text-xl font-medium">怎麼投入？</legend>
           <p className="mt-1 text-sm text-ink-soft">
             同一筆錢、同一檔 ETF，可以一次全部買進，也可以分成十二個月慢慢買。兩種都有人用，沒有哪一種一定比較好。
           </p>
@@ -123,7 +123,7 @@ export default function InvestingSim({
 
       <section className="rounded-2xl border border-hairline bg-surface p-5">
         <p className="text-sm leading-relaxed text-ink-soft">
-          <span className="font-semibold text-ink">重要觀念：</span>
+          <span className="font-medium text-ink">重要觀念：</span>
           投資沒有保證數字。同一筆錢，一年後可能變多、也可能變少——我們會給你一個「範圍」，而不是單一答案。
           {preview.chosen.sellable &&
             `（而且只要賣出，就要繳 ${taxRateLabel(preview.chosen.taxRate)} 證交稅——這是 ETF 的稅率，股票是 0.3%；買進和賣出還各要付一次券商手續費。）`}
@@ -150,21 +150,21 @@ export default function InvestingSim({
 function BandBar({ band, color }: { band: InvestBand; color: string }) {
   if (band.id === "spend") {
     return (
-      <p className="money text-lg font-semibold text-ink-soft">
+      <p className="money text-lg font-medium text-ink-soft">
         NT$0（財務上）
       </p>
     );
   }
   if (band.certain) {
     return (
-      <p className="money text-lg font-semibold">{formatNT(band.mid)}</p>
+      <p className="money text-lg font-medium">{formatNT(band.mid)}</p>
     );
   }
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
       <span className="money text-base text-negative">{formatNT(band.low)}</span>
       <span className="text-ink-faint">→</span>
-      <span className="money text-lg font-semibold" style={{ color }}>
+      <span className="money text-lg font-medium" style={{ color }}>
         {formatNT(band.mid)}
       </span>
       <span className="text-ink-faint">→</span>
@@ -198,7 +198,7 @@ function InvestOutcomeView({
       <PlatformPanel color={color} eyebrow="進場站 · 一年後（範圍）">
         {isSpend ? (
           <>
-            <h2 className="text-3xl font-bold">你把它花掉了</h2>
+            <h2 className="text-3xl font-medium">你把它花掉了</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
               你換到了當下想要的東西，但這筆 {formatNT(outcome.start)}
               {outcome.startFromSavingsLine ? "" : "（預設金額）"}就沒有成長的機會了。花或投資沒有絕對對錯——重點是那是不是你有意識的選擇。
@@ -206,7 +206,7 @@ function InvestOutcomeView({
           </>
         ) : c.certain ? (
           <>
-            <h2 className="text-4xl font-bold">
+            <h2 className="text-4xl font-medium">
               <span className="money">{formatNT(c.mid)}</span>
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
@@ -215,7 +215,7 @@ function InvestOutcomeView({
           </>
         ) : (
           <>
-            <h2 className="text-3xl font-bold">
+            <h2 className="text-3xl font-medium">
               <span className="money">{formatNT(c.low)}</span>
               <span className="text-white/60"> ~ </span>
               <span className="money">{formatNT(c.high)}</span>
@@ -224,7 +224,7 @@ function InvestOutcomeView({
               選擇「{c.label}」，一年後這筆 {formatNT(outcome.start)}
               {outcome.startFromSavingsLine ? "" : "（預設金額，不是你存錢線的數字）"}
               可能落在這個範圍，中間值大約{" "}
-              <span className="money font-semibold text-white">{formatNT(c.mid)}</span>
+              <span className="money font-medium text-white">{formatNT(c.mid)}</span>
               。上下都有可能，這就是風險。
             </p>
           </>
@@ -245,20 +245,20 @@ function InvestOutcomeView({
           className="rounded-2xl bg-surface p-5"
           style={{ borderLeft: `4px solid ${color}` }}
         >
-          <p className="font-display text-xs font-bold uppercase tracking-wider" style={{ color: colorInk }}>
+          <p className="font-display text-xs font-medium " style={{ color: colorInk }}>
             這裡不是美國 · 證交稅
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-ink/90">
-            賺到的價差<span className="font-semibold">不課所得稅</span>；但只要你「賣出」，就會按成交金額課{" "}
-            <span className="font-semibold">{taxRateLabel(c.taxRate)} 證交稅</span>
+            賺到的價差<span className="font-medium">不課所得稅</span>；但只要你「賣出」，就會按成交金額課{" "}
+            <span className="font-medium">{taxRateLabel(c.taxRate)} 證交稅</span>
             （ETF 的稅率；賣股票是 0.3%），不論賺賠。以中間值 {formatNT(c.mid)} 賣出為例，會被自動收走約{" "}
-            <span className="money font-semibold" style={{ color: colorInk }}>
+            <span className="money font-medium" style={{ color: colorInk }}>
               {formatNT(c.taxOnMidSale)}
             </span>
             。
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink/90">
-            除了稅，券商每次買、每次賣都收<span className="font-semibold">手續費</span>：參考費率是成交金額的{" "}
+            除了稅，券商每次買、每次賣都收<span className="font-medium">手續費</span>：參考費率是成交金額的{" "}
             {BROKER_FEE_LABEL}，很多券商會打折，所以實際通常更低。
           </p>
           <dl className="mt-3 divide-y divide-hairline text-sm">
@@ -274,7 +274,7 @@ function InvestOutcomeView({
               <dt className="text-ink-soft">證交稅（{taxRateLabel(c.taxRate)}）</dt>
               <dd className="money">{formatNT(c.taxOnMidSale)}</dd>
             </div>
-            <div className="flex justify-between gap-4 py-1.5 font-semibold">
+            <div className="flex justify-between gap-4 py-1.5 font-medium">
               <dt>一買一賣的總成本</dt>
               <dd className="money" style={{ color: colorInk }}>{formatNT(c.totalCostOnMid)}</dd>
             </div>
@@ -286,7 +286,7 @@ function InvestOutcomeView({
       )}
 
       <section aria-labelledby="cmp-heading">
-        <h3 id="cmp-heading" className="text-lg font-bold">
+        <h3 id="cmp-heading" className="text-lg font-medium">
           四種選擇，一年後的範圍
         </h3>
         <div className="mt-3 space-y-2">
@@ -298,7 +298,7 @@ function InvestOutcomeView({
                 className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-xl border border-hairline bg-surface px-4 py-3"
                 style={isChosen ? { borderColor: color } : undefined}
               >
-                <span className={isChosen ? "font-bold" : "text-ink-soft"}>
+                <span className={isChosen ? "font-medium" : "text-ink-soft"}>
                   {b.label}
                   {isChosen ? "（你的選擇）" : ""}
                 </span>
@@ -315,11 +315,11 @@ function InvestOutcomeView({
 
       <section className="rounded-2xl bg-surface p-5" style={{ borderLeft: `4px solid ${color}` }}>
         <p className="text-sm leading-relaxed text-ink-soft">
-          <span className="font-semibold text-ink">小提醒 · 抽籤：</span>
+          <span className="font-medium text-ink">小提醒 · 抽籤：</span>
           {IPO_TIP}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          <span className="font-semibold text-ink">分散風險：</span>
+          <span className="font-medium text-ink">分散風險：</span>
           把錢分散到很多家公司（像 ETF），一家表現不好還有其他家撐著。這是降低風險最基本的方法。
         </p>
       </section>
@@ -366,7 +366,7 @@ function TimingComparison({
       style={{ borderLeft: `4px solid ${color}` }}
     >
       <p
-        className="font-display text-xs font-bold uppercase tracking-wider"
+        className="font-display text-xs font-medium "
         style={{ color: colorInk }}
       >
         兩種進場方式 · 用真實價格算一次
@@ -387,14 +387,14 @@ function TimingComparison({
               {l.label}
               {l.id === mine && (
                 <span
-                  className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white"
+                  className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
                   style={{ background: color }}
                 >
                   你的選擇
                 </span>
               )}
             </dt>
-            <dd className="money font-semibold">{formatNT(l.value)}</dd>
+            <dd className="money font-medium">{formatNT(l.value)}</dd>
           </div>
         ))}
       </dl>
@@ -429,7 +429,7 @@ function BandVsRealYear({ outcome }: { outcome: InvestOutcome }) {
   const pctMoved = ((realMultiple - 1) * 100).toFixed(1);
   return (
     <p className="mt-3 rounded-lg bg-bg px-4 py-3 text-sm leading-relaxed text-ink/90">
-      <span className="font-semibold">為什麼跟上面真實價格的結果不一樣？</span>
+      <span className="font-medium">為什麼跟上面真實價格的結果不一樣？</span>
       這個範圍是「一般年份大概會落在哪」的示意；上面用的是 {h.from} 到 {h.to} 真實發生的一年，
       {h.ticker} 那一年 {Number(pctMoved) >= 0 ? "+" : ""}
       {pctMoved}%，一次投入會變成約 {formatNT(realValue)}。

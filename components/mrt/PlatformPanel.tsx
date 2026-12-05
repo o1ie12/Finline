@@ -37,7 +37,7 @@ export default function PlatformPanel({
         <div className="flex items-center gap-2">
           <TrainGlyph color={color} className="mrt-pulse" />
           <p
-            className="font-display text-sm font-semibold uppercase tracking-widest"
+            className="font-display text-sm font-medium "
             style={{ color: `color-mix(in srgb, ${color} 60%, white)` }}
           >
             {eyebrow}

@@ -29,7 +29,7 @@ export default function TipCard({
       className="rounded bg-surface px-4 py-3"
       style={{ borderLeft: `3px solid ${color}` }}
     >
-      <p className="font-display text-[11px] font-bold uppercase tracking-[0.14em] text-ink-faint">
+      <p className="font-display text-[11px] font-medium text-ink-faint">
         先想一下{station ? ` · ${station}` : ""}
       </p>
       <div className="mt-1 text-[15px] leading-relaxed text-ink/90">

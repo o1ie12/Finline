@@ -52,7 +52,7 @@ export function AvatarPlayground() {
       </div>
 
       <label className="flex max-w-xs flex-col gap-1 text-sm">
-        <span className="font-bold">名字</span>
+        <span className="font-medium">名字</span>
         <input
           value={nameDraft}
           onChange={(e) => {
@@ -71,7 +71,7 @@ export function AvatarPlayground() {
 
       {PART_KINDS.map((kind) => (
         <fieldset key={kind} className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-bold">{KIND_LABEL[kind]}</legend>
+          <legend className="mb-2 text-sm font-medium">{KIND_LABEL[kind]}</legend>
           <div className="flex flex-wrap gap-2">
             {AVATAR_PALETTES[kind].map((option) => (
               <PartSwatch

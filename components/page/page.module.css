@@ -14,12 +14,12 @@
 /* 2026-11-03: plain text, no tracked eyebrow; only where it says where you are. */
 .kicker {
   margin: 0;
-  font: 600 0.875rem/1.3rem var(--font-ui);
+  font: 500 0.875rem/1.3rem var(--font-ui);
   color: var(--ink-3);
 }
 .title {
   margin: 0;
-  font: 700 2rem/2.5rem var(--font-voice);
+  font: 500 2rem/2.5rem var(--font-voice);
 }
 .intro {
   margin: 0;
@@ -43,7 +43,7 @@
 }
 .label {
   margin: 0;
-  font: 700 0.875rem/1.3rem var(--font-ui);
+  font: 500 0.875rem/1.3rem var(--font-ui);
   color: var(--ink-2);
 }
 .grid {
@@ -65,7 +65,7 @@
   min-height: 48px;
   padding: 0 20px;
   border-radius: 24px;
-  font: 700 0.9375rem/1 var(--font-ui);
+  font: 500 0.9375rem/1 var(--font-ui);
   text-decoration: none;
 }
 .primary {
@@ -100,7 +100,7 @@
 }
 .toolName {
   margin: 0;
-  font: 700 1.0625rem/1.5rem var(--font-ui);
+  font: 500 1.0625rem/1.5rem var(--font-ui);
 }
 .toolLines {
   margin: 0;
@@ -110,7 +110,7 @@
 }
 .toolWhere {
   margin: 0;
-  font: 600 0.8125rem/1.25rem var(--font-ui);
+  font: 500 0.8125rem/1.25rem var(--font-ui);
   color: var(--ink-3);
 }
 .toolWhere a {
@@ -158,7 +158,7 @@
   padding: 0 4px;
   border-top: 1px solid var(--hairline);
   color: var(--ink);
-  font: 700 0.9375rem/1.3rem var(--font-ui);
+  font: 500 0.9375rem/1.3rem var(--font-ui);
   text-decoration: none;
 }
 .linkRow:first-child {

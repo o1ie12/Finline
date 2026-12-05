@@ -31,10 +31,10 @@
 }
 .name {
   flex: 1;
-  font: 700 0.9375rem/1.3rem var(--font-ui);
+  font: 500 0.9375rem/1.3rem var(--font-ui);
 }
 .state {
-  font: 600 0.8125rem/1 var(--font-ui);
+  font: 500 0.8125rem/1 var(--font-ui);
   color: var(--ink-3);
 }
 .go {
@@ -45,7 +45,7 @@
   border-radius: 22px;
   background: var(--ink);
   color: var(--ink-inv);
-  font: 700 0.8125rem/1 var(--font-ui);
+  font: 500 0.8125rem/1 var(--font-ui);
   text-decoration: none;
 }
 

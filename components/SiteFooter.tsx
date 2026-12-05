@@ -18,7 +18,7 @@ export default function SiteFooter() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-10 pt-7 text-[13px] text-ink-soft sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:px-6">
         <div className="max-w-md">
           <p>
-            <b className="font-black text-ink">錢途</b> Finline · 給台灣高中生的免費理財課
+            <b className="font-medium text-ink">錢途</b> Finline · 給台灣高中生的免費理財課
           </p>
           <p className="mt-1.5 text-xs text-ink-faint">
             所有情境與數字皆為教學用途，非個人化投資或財務建議。本網站不收集真實金融帳戶資訊。© {new Date().getFullYear()}

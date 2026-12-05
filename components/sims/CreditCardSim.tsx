@@ -120,11 +120,11 @@ export default function CreditCardSim({
                 className="flex items-center justify-between rounded-xl border border-hairline bg-surface/50 px-4 py-3"
               >
                 <span className="text-sm">
-                  <span className="font-semibold">{r.label}</span>
+                  <span className="font-medium">{r.label}</span>
                   <span className="ml-2 text-ink-faint">{r.reason}</span>
                 </span>
                 <span
-                  className="text-sm font-semibold"
+                  className="text-sm font-medium"
                   style={c === "full" ? { color: colorInk } : undefined}
                 >
                   {c === "full" ? "全額繳清" : c === "minimum" ? `最低 ${formatNT(r.minimumPayment)}` : "沒繳"}
@@ -138,7 +138,7 @@ export default function CreditCardSim({
       {/* Current round */}
       {currentBill && (
         <fieldset>
-          <legend className="text-xl font-bold">{currentBill.label}</legend>
+          <legend className="text-xl font-medium">{currentBill.label}</legend>
           <p className="mt-1 text-sm text-ink-soft">{currentBill.reason}</p>
 
           {/* The bill states only what is owed. Itemising the carried
@@ -147,7 +147,7 @@ export default function CreditCardSim({
               is where that lands. */}
           <div className="mt-4 rounded-2xl border border-hairline bg-surface p-5">
             <p className="text-sm text-ink-soft">本期應繳金額</p>
-            <p className="money mt-1 text-3xl font-bold">
+            <p className="money mt-1 text-3xl font-medium">
               {formatNT(currentBill.totalOwed)}
             </p>
           </div>
@@ -231,7 +231,7 @@ function CreditCardOutcomeView({
         {outcome.totalInterest > 0 ? (
           <>
             <p className="text-sm text-white/70">三個月下來，你產生了</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.totalInterest)}</span>
               <span className="ml-2 text-lg font-normal text-white/60">
                 總利息成本
@@ -241,11 +241,11 @@ function CreditCardOutcomeView({
               <p className="mt-3 text-[15px] leading-relaxed text-white/85">
                 你消費了{" "}
                 {formatNT(outcome.totalIfNoInterest)}，目前只付了{" "}
-                <span className="money font-semibold text-white">
+                <span className="money font-medium text-white">
                   {formatNT(outcome.totalPaid)}
                 </span>
                 ，還欠{" "}
-                <span className="money font-semibold text-white">
+                <span className="money font-medium text-white">
                   {formatNT(remainingBalance)}
                 </span>
                 ——而且這筆餘額下個月還會繼續產生利息。
@@ -254,7 +254,7 @@ function CreditCardOutcomeView({
               <p className="mt-3 text-[15px] leading-relaxed text-white/85">
                 你消費了{" "}
                 {formatNT(outcome.totalIfNoInterest)}，實際付了{" "}
-                <span className="money font-semibold text-white">
+                <span className="money font-medium text-white">
                   {formatNT(outcome.totalPaid)}
                 </span>
                 ——多出來的{" "}
@@ -264,11 +264,11 @@ function CreditCardOutcomeView({
           </>
         ) : (
           <>
-            <h2 className="text-3xl font-bold">零利息</h2>
+            <h2 className="text-3xl font-medium">零利息</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
               你每期都全額繳清，消費了{" "}
               {formatNT(outcome.totalIfNoInterest)}，就付了{" "}
-              <span className="money font-semibold text-white">
+              <span className="money font-medium text-white">
                 {formatNT(outcome.totalPaid)}
               </span>
               ——沒有多花一塊錢。
@@ -283,7 +283,7 @@ function CreditCardOutcomeView({
 
       {/* Round-by-round breakdown */}
       <section>
-        <h3 className="text-lg font-bold">每期帳單明細</h3>
+        <h3 className="text-lg font-medium">每期帳單明細</h3>
         <div className="mt-3 space-y-3">
           {outcome.rounds.map((r) => (
             <div
@@ -291,7 +291,7 @@ function CreditCardOutcomeView({
               className="rounded-2xl border border-hairline bg-surface p-4"
             >
               <div className="flex items-baseline justify-between">
-                <span className="font-bold">{r.label}</span>
+                <span className="font-medium">{r.label}</span>
                 <span className="text-sm text-ink-soft">{r.reason}</span>
               </div>
               <dl className="mt-2 divide-y divide-hairline text-sm">
@@ -336,12 +336,12 @@ function CreditCardOutcomeView({
         style={{ borderLeft: `4px solid ${color}` }}
       >
         <p
-          className="font-display text-xs font-bold uppercase tracking-wider"
+          className="font-display text-xs font-medium "
           style={{ color: colorInk }}
         >
           你的信用記錄
         </p>
-        <p className="mt-2 text-lg font-bold">
+        <p className="mt-2 text-lg font-medium">
           {outcome.creditRecord}
           {outcome.creditRecord === "普通" && (
             <span className="ml-2 text-sm font-normal text-ink-soft">

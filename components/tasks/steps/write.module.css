@@ -22,7 +22,7 @@
 .count {
   margin: 0;
   text-align: right;
-  font: 600 0.8125rem/1.125rem var(--font-ui, sans-serif);
+  font: 500 0.8125rem/1.125rem var(--font-ui, sans-serif);
   color: var(--ink-3, #5f6c79);
   font-variant-numeric: tabular-nums;
 }
@@ -33,7 +33,7 @@
 }
 .label {
   margin: 0 0 4px;
-  font: 600 0.8125rem/1.125rem var(--font-ui, sans-serif);
+  font: 500 0.8125rem/1.125rem var(--font-ui, sans-serif);
   letter-spacing: 0.04em;
   color: var(--ink-3, #5f6c79);
 }

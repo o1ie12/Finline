@@ -80,7 +80,7 @@ export default function TaxSim({ color }: { color: string }) {
           </p>
         </section>
         <fieldset>
-          <legend className="text-xl font-bold">要幫誰報？</legend>
+          <legend className="text-xl font-medium">要幫誰報？</legend>
           <div className="mt-4 space-y-3">
             {TAX_CHARACTERS.map((c) => (
               <SelectCard
@@ -111,7 +111,7 @@ export default function TaxSim({ color }: { color: string }) {
     return (
       <div className="space-y-8">
         <section>
-          <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+          <p className="font-display text-xs font-medium text-ink-faint">
             第一關 · 薪水單
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -123,7 +123,7 @@ export default function TaxSim({ color }: { color: string }) {
           </p>
         </section>
         <fieldset>
-          <legend className="text-xl font-bold">實領金額</legend>
+          <legend className="text-xl font-medium">實領金額</legend>
           <div className="mt-4 space-y-3">
             {choices.map((amount) => (
               <SelectCard
@@ -152,7 +152,7 @@ export default function TaxSim({ color }: { color: string }) {
     return (
       <div className="space-y-8">
         <section>
-          <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+          <p className="font-display text-xs font-medium text-ink-faint">
             第二關 · 哪些可以先扣掉
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -164,7 +164,7 @@ export default function TaxSim({ color }: { color: string }) {
           </p>
         </section>
         <fieldset className="space-y-3">
-          <legend className="text-xl font-bold">可以先扣掉的（可複選）</legend>
+          <legend className="text-xl font-medium">可以先扣掉的（可複選）</legend>
           {DEDUCTION_OPTIONS.map((d) => {
             const on = deductionIds.includes(d.id);
             return (
@@ -182,10 +182,10 @@ export default function TaxSim({ color }: { color: string }) {
                 className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-surface p-4 text-left transition-colors"
                 style={{ borderColor: on ? color : "var(--color-hairline)" }}
               >
-                <span className="font-semibold text-ink">{d.label}</span>
+                <span className="font-medium text-ink">{d.label}</span>
                 <span
                   aria-hidden="true"
-                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs font-bold text-white"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs font-medium text-white"
                   style={{
                     background: on ? color : "transparent",
                     borderColor: on ? color : "var(--color-hairline)",
@@ -211,7 +211,7 @@ export default function TaxSim({ color }: { color: string }) {
   return (
     <div className="space-y-8">
       <section>
-        <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+        <p className="font-display text-xs font-medium text-ink-faint">
           第三關 · 稅怎麼算
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -219,7 +219,7 @@ export default function TaxSim({ color }: { color: string }) {
         </p>
       </section>
       <fieldset>
-        <legend className="text-xl font-bold">你會怎麼算？</legend>
+        <legend className="text-xl font-medium">你會怎麼算？</legend>
         <div className="mt-4 space-y-3">
           {METHOD_OPTIONS.map((m) => (
             <SelectCard
@@ -278,7 +278,7 @@ function StepResult({
         }`,
       }}
     >
-      <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+      <p className="font-display text-xs font-medium text-ink-soft">
         第{["一", "二", "三"][n - 1]}關 · {label} · {correct ? "答對" : "答錯"}
       </p>
       <p className="mt-1.5 text-sm leading-relaxed text-ink/90">{children}</p>
@@ -310,7 +310,7 @@ function TaxOutcomeView({
         <p className="text-sm text-white/70">
           {outcome.isRefund ? "可以退稅" : "要補繳"}
         </p>
-        <h2 className="mt-1 text-4xl font-bold">
+        <h2 className="mt-1 text-4xl font-medium">
           <span className="money">{formatNT(Math.abs(outcome.balance))}</span>
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -356,7 +356,7 @@ function TaxOutcomeView({
       </StepResult>
 
       <section>
-        <h3 className="text-lg font-bold">這份申報書</h3>
+        <h3 className="text-lg font-medium">這份申報書</h3>
         <div className="mt-3 rounded-2xl border border-hairline bg-surface p-5">
           <dl className="divide-y divide-hairline">
             <Row label="全年收入" value={outcome.character.annualIncome} strong />

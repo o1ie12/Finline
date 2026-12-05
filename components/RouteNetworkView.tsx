@@ -116,10 +116,10 @@ export default function RouteNetworkView({
           would just squeeze everything. */}
       <header className="flex flex-wrap items-start justify-between gap-4 sm:grid sm:grid-cols-[1fr_auto_1fr]">
         <div>
-          <p className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+          <p className="font-display text-xs font-medium text-ink-faint">
             {simulateOnly ? "模擬" : "我的路線圖"}
           </p>
-          <h1 className="mt-1.5 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-1.5 text-3xl font-medium tracking-tight sm:text-4xl">
             {simulateOnly ? `${student.name} 的模擬` : `${student.name} 的路網`}
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
@@ -177,20 +177,20 @@ export default function RouteNetworkView({
                       aria-hidden="true"
                     />
                     <span
-                      className="money text-[13px] font-bold"
+                      className="money text-[13px] font-medium"
                       style={{ color: next.line.color }}
                     >
                       目前位置 · {next.line.name}
                     </span>
                   </span>
-                  <p className="font-display text-[26px] font-bold leading-tight text-white">
+                  <p className="font-display text-[26px] font-medium leading-tight text-white">
                     {simulateOnly ? "接下來：" : "下一站："}
                     {bannerLabel}
                   </p>
                   <p className="mt-1 text-sm text-[#A9AEB4]">{bannerSubtitle}</p>
                 </div>
                 <span
-                  className="shrink-0 whitespace-nowrap rounded-[10px] px-6 py-3.5 text-[15px] font-bold text-white"
+                  className="shrink-0 whitespace-nowrap rounded-[10px] px-6 py-3.5 text-[15px] font-medium text-white"
                   style={{ background: next.line.color }}
                 >
                   繼續前往 <span aria-hidden="true">→</span>
@@ -198,7 +198,7 @@ export default function RouteNetworkView({
               </Link>
             ) : (
               <div className="text-center">
-                <p className="text-2xl font-bold text-white">
+                <p className="text-2xl font-medium text-white">
                   {simulateOnly
                     ? `${LINES.filter((l) => l.sim.ready).length} 個模擬都跑過了！`
                     : "所有線都跑完了！"}
@@ -272,8 +272,8 @@ export default function RouteNetworkView({
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="money text-lg font-bold">{student.points_total} 點</span>
-              <span className="text-sm font-semibold text-line-2">查看護照 →</span>
+              <span className="money text-lg font-medium">{student.points_total} 點</span>
+              <span className="text-sm font-medium text-line-2">查看護照 →</span>
             </div>
           </Link>
         </div>
@@ -285,7 +285,7 @@ export default function RouteNetworkView({
             <section aria-labelledby="review-heading">
               <h2
                 id="review-heading"
-                className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint"
+                className="font-display text-xs font-medium text-ink-faint"
               >
                 該複習了
               </h2>
@@ -294,7 +294,7 @@ export default function RouteNetworkView({
                   <Link
                     key={line.slug}
                     href={`/line/${line.slug}/review`}
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-semibold transition-colors hover:border-ink"
+                    className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-medium transition-colors hover:border-ink"
                   >
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
@@ -315,7 +315,7 @@ export default function RouteNetworkView({
             <section aria-labelledby="invest-replay-heading">
               <h2
                 id="invest-replay-heading"
-                className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint"
+                className="font-display text-xs font-medium text-ink-faint"
               >
                 歷史回放投資模擬
               </h2>
@@ -336,7 +336,7 @@ export default function RouteNetworkView({
             >
               {!simulateOnly && (
                 <div className="rounded-2xl border border-hairline bg-surface p-4 text-center">
-                  <p className="money text-2xl font-bold">
+                  <p className="money text-2xl font-medium">
                     {stationsDone}
                     <span className="text-sm text-ink-faint">/{stationsTotal}</span>
                   </p>
@@ -344,14 +344,14 @@ export default function RouteNetworkView({
                 </div>
               )}
               <div className="rounded-2xl border border-hairline bg-surface p-4 text-center">
-                <p className="money text-2xl font-bold">
+                <p className="money text-2xl font-medium">
                   {simsDone}
                   <span className="text-sm text-ink-faint">/{LINES.length}</span>
                 </p>
                 <p className="mt-1 text-xs text-ink-soft">模擬完成</p>
               </div>
               <div className="rounded-2xl border border-hairline bg-surface p-4 text-center">
-                <p className="money text-2xl font-bold">{completedLines.length}</p>
+                <p className="money text-2xl font-medium">{completedLines.length}</p>
                 <p className="mt-1 text-xs text-ink-soft">完成紀錄</p>
               </div>
             </div>
@@ -362,7 +362,7 @@ export default function RouteNetworkView({
       {/* Certificates for completed lines */}
       {completedLines.length > 0 && (
         <section aria-labelledby="cert-heading" className="mt-8">
-          <h2 id="cert-heading" className="text-xl font-bold">
+          <h2 id="cert-heading" className="text-xl font-medium">
             你的完成紀錄
           </h2>
           <div className="mt-3 space-y-3">
@@ -374,11 +374,11 @@ export default function RouteNetworkView({
                 style={{ borderLeft: `4px solid ${s.line.color}` }}
               >
                 <span>
-                  <span className="font-bold">{s.line.name}</span>
+                  <span className="font-medium">{s.line.name}</span>
                   <span className="ml-2 text-sm text-ink-soft">完成紀錄</span>
                 </span>
                 <span
-                  className="text-sm font-semibold"
+                  className="text-sm font-medium"
                   style={{ color: s.line.colorInk }}
                 >
                   查看 →

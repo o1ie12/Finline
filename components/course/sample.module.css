@@ -59,7 +59,7 @@
   color: var(--ink-2);
 }
 .from b {
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
 }
 .from small {
@@ -84,13 +84,13 @@
 .prompt {
   padding: 0;
   margin-bottom: 6px;
-  font: 700 1.1875rem/1.5 var(--font-voice);
+  font: 500 1.1875rem/1.5 var(--font-voice);
 }
 .sub {
   padding: 0;
   margin-bottom: 2px;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-2);
 }
 .opt {
@@ -169,7 +169,7 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font: 700 1.0625rem/1.4 var(--font-voice);
+  font: 500 1.0625rem/1.4 var(--font-voice);
   color: var(--warn);
 }
 .result[data-full] .verdict {

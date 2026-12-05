@@ -61,7 +61,7 @@ export default function SavingsSim({
     <div className="space-y-8">
       {/* Goal */}
       <fieldset>
-        <legend className="text-xl font-bold">第一步：你想存到什麼？</legend>
+        <legend className="text-xl font-medium">第一步：你想存到什麼？</legend>
         <p className="mt-1 text-sm text-ink-soft">選一個目標，之後看看你存不存得到。</p>
         <div className="mt-4 space-y-3">
           {SAVINGS_GOALS.map((g) => (
@@ -80,7 +80,7 @@ export default function SavingsSim({
 
       {/* Timeframe */}
       <fieldset>
-        <legend className="text-xl font-bold">要花多久存？</legend>
+        <legend className="text-xl font-medium">要花多久存？</legend>
         <div className="mt-3 grid grid-cols-3 gap-3">
           {SAVINGS_MONTHS.map((m) => (
             <button
@@ -88,11 +88,11 @@ export default function SavingsSim({
               type="button"
               onClick={() => setMonths(m)}
               aria-pressed={months === m}
-              className={`rounded-xl border-2 px-4 py-3 text-center font-semibold transition-colors ${
-                months === m
-                  ? "bg-surface"
-                  : "border-hairline bg-surface hover:border-ink/30"
-              }`}
+              className={`rounded-xl border-2 px-4 py-3 text-center font-medium transition-colors ${
+ months === m
+ ? "bg-surface"
+ : "border-hairline bg-surface hover:border-ink/30"
+ }`}
               style={months === m ? { borderColor: color } : undefined}
             >
               {m} 個月
@@ -103,7 +103,7 @@ export default function SavingsSim({
 
       {/* Monthly deposit */}
       <section aria-labelledby="dep-heading">
-        <h2 id="dep-heading" className="text-xl font-bold">
+        <h2 id="dep-heading" className="text-xl font-medium">
           每個月存多少？
         </h2>
         <div className="mt-4 rounded-2xl border border-hairline bg-surface p-5">
@@ -113,7 +113,7 @@ export default function SavingsSim({
             </label>
             <output
               htmlFor="deposit"
-              className="money text-2xl font-semibold"
+              className="money text-2xl font-medium"
               style={{ color: colorInk }}
             >
               {formatNT(monthlyDeposit)}
@@ -139,7 +139,7 @@ export default function SavingsSim({
 
       {/* Storage */}
       <fieldset>
-        <legend className="text-xl font-bold">存在哪裡？</legend>
+        <legend className="text-xl font-medium">存在哪裡？</legend>
         <p className="mt-1 text-sm text-ink-soft">
           放的地方不同，利息（複利）也不同。
         </p>
@@ -161,7 +161,7 @@ export default function SavingsSim({
 
       {/* Temptations */}
       <fieldset>
-        <legend className="text-xl font-bold">路上會遇到的誘惑</legend>
+        <legend className="text-xl font-medium">路上會遇到的誘惑</legend>
         <p className="mt-1 text-sm text-ink-soft">
           存錢的路上一定會有這些時刻。你會守住，還是買下去？
         </p>
@@ -175,7 +175,7 @@ export default function SavingsSim({
                 <span className="font-medium">
                   第 {t.month} 個月 · {t.label}
                 </span>
-                <span className="money font-semibold">{formatNT(t.amount)}</span>
+                <span className="money font-medium">{formatNT(t.amount)}</span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button
@@ -184,11 +184,11 @@ export default function SavingsSim({
                     setResponses((r) => r.map((v, j) => (j === i ? false : v)))
                   }
                   aria-pressed={!responses[i]}
-                  className={`rounded-lg border-2 px-3 py-2 text-sm font-semibold transition-colors ${
-                    !responses[i]
-                      ? "border-positive bg-positive/5 text-positive"
-                      : "border-hairline hover:border-ink/30"
-                  }`}
+                  className={`rounded-lg border-2 px-3 py-2 text-sm font-medium transition-colors ${
+ !responses[i]
+ ? "border-positive bg-positive/5 text-positive"
+ : "border-hairline hover:border-ink/30"
+ }`}
                 >
                   忍住
                 </button>
@@ -198,11 +198,11 @@ export default function SavingsSim({
                     setResponses((r) => r.map((v, j) => (j === i ? true : v)))
                   }
                   aria-pressed={responses[i]}
-                  className={`rounded-lg border-2 px-3 py-2 text-sm font-semibold transition-colors ${
-                    responses[i]
-                      ? "border-negative bg-negative/5 text-negative"
-                      : "border-hairline hover:border-ink/30"
-                  }`}
+                  className={`rounded-lg border-2 px-3 py-2 text-sm font-medium transition-colors ${
+ responses[i]
+ ? "border-negative bg-negative/5 text-negative"
+ : "border-hairline hover:border-ink/30"
+ }`}
                 >
                   買下去
                 </button>
@@ -220,13 +220,13 @@ export default function SavingsSim({
         <div className="flex flex-wrap gap-x-8 gap-y-2">
           <div>
             <p className="text-xs text-ink-faint">守住計畫，最後大約有</p>
-            <p className="money text-lg font-semibold" style={{ color: colorInk }}>
+            <p className="money text-lg font-medium" style={{ color: colorInk }}>
               {formatNT(preview.resistAll.finalAmount)}
             </p>
           </div>
           <div>
             <p className="text-xs text-ink-faint">目標</p>
-            <p className="money text-lg font-semibold">
+            <p className="money text-lg font-medium">
               {formatNT(preview.goal.amount)}
             </p>
           </div>
@@ -235,7 +235,7 @@ export default function SavingsSim({
               {preview.resistAll.reachedGoal ? "距離目標" : "還差"}
             </p>
             <p
-              className={`money text-lg font-semibold ${preview.resistAll.reachedGoal ? "text-positive" : "text-negative"}`}
+              className={`money text-lg font-medium ${preview.resistAll.reachedGoal ? "text-positive" : "text-negative"}`}
             >
               {preview.resistAll.reachedGoal
                 ? <span className="inline-flex items-center gap-1">已達標<Icon name="check" size={16} strokeWidth={3} /></span>
@@ -279,9 +279,9 @@ function ScenarioCard({
       style={{ borderColor: highlight ? color : "var(--color-hairline)" }}
     >
       <p className="text-sm font-medium text-ink-soft">{s.label}</p>
-      <p className="money mt-1 text-xl font-semibold">{formatNT(s.finalAmount)}</p>
+      <p className="money mt-1 text-xl font-medium">{formatNT(s.finalAmount)}</p>
       <p
-        className={`mt-1 text-xs font-semibold ${s.reachedGoal ? "text-positive" : "text-negative"}`}
+        className={`mt-1 text-xs font-medium ${s.reachedGoal ? "text-positive" : "text-negative"}`}
       >
         {s.reachedGoal ? <span className="inline-flex items-center gap-1">達成目標<Icon name="check" size={12} strokeWidth={3} /></span> : `還差 ${formatNT(Math.abs(s.gap))}`}
       </p>
@@ -310,7 +310,7 @@ function SavingsOutcomeView({
   return (
     <div className="space-y-8">
       <PlatformPanel color={color} eyebrow={`目標站 · ${outcome.months} 個月後`}>
-        <h2 className="text-4xl font-bold">
+        <h2 className="text-4xl font-medium">
           <span className="money">{formatNT(user.finalAmount)}</span>
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-white/85">
@@ -321,7 +321,7 @@ function SavingsOutcomeView({
       </PlatformPanel>
 
       <section aria-labelledby="cmp-heading">
-        <h3 id="cmp-heading" className="text-lg font-bold">
+        <h3 id="cmp-heading" className="text-lg font-medium">
           守住 vs 心動：差多少？
         </h3>
         <p className="mt-1 text-sm text-ink-soft">
@@ -334,19 +334,19 @@ function SavingsOutcomeView({
         </div>
         <p className="mt-3 rounded-xl bg-line-3/10 px-4 py-3 text-sm leading-relaxed text-ink-soft">
           守住計畫和每次都心動，最後差了{" "}
-          <span className="money font-semibold text-ink">{formatNT(diff)}</span>
+          <span className="money font-medium text-ink">{formatNT(diff)}</span>
           。這就是「即時滿足」的代價——每一次小小的心動，加起來會很可觀。
         </p>
       </section>
 
       <section aria-labelledby="int-heading">
-        <h3 id="int-heading" className="text-lg font-bold">
+        <h3 id="int-heading" className="text-lg font-medium">
           複利默默幫了你多少？
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
           守住計畫的話，你總共存入{" "}
           <span className="money">{formatNT(resistAll.deposited)}</span>，其中有{" "}
-          <span className="money font-semibold" style={{ color }}>
+          <span className="money font-medium" style={{ color }}>
             {formatNT(resistAll.interest)}
           </span>{" "}
           是利息滾出來的
@@ -356,10 +356,10 @@ function SavingsOutcomeView({
         </p>
         {outcome.monthlyDeposit > 0 && (
           <p className="mt-3 rounded-xl bg-bg px-4 py-3 text-sm leading-relaxed text-ink/90">
-            <span className="font-semibold">拉長到 {outcome.tenYear.years} 年：</span>
+            <span className="font-medium">拉長到 {outcome.tenYear.years} 年：</span>
             同樣每月存 {formatNT(outcome.monthlyDeposit)}、放在「{outcome.storage.label}」，{outcome.tenYear.years} 年後大約有{" "}
-            <span className="money font-semibold">{formatNT(outcome.tenYear.finalAmount)}</span>，其中{" "}
-            <span className="money font-semibold" style={{ color }}>
+            <span className="money font-medium">{formatNT(outcome.tenYear.finalAmount)}</span>，其中{" "}
+            <span className="money font-medium" style={{ color }}>
               {formatNT(outcome.tenYear.interest)}
             </span>{" "}
             是利息。（假設利率 {(outcome.storage.annualRate * 100).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}% 十年不變、中間不動用。）

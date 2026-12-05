@@ -205,7 +205,7 @@ export default function PrePostTest({
             {saveState === "no_session" && (
               <>
                 想儲存這次結果嗎？{" "}
-                <Link href="/signup" style={{ color: "var(--ink)", fontWeight: 700, textDecoration: "underline" }}>
+                <Link href="/signup" style={{ color: "var(--ink)", fontWeight: 500, textDecoration: "underline" }}>
                   建立帳號或輸入代碼
                 </Link>
                 。

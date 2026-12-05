@@ -9,7 +9,7 @@ export function Section({
 }) {
   return (
     <section>
-      <h2 className="text-xl font-bold sm:text-2xl">{title}</h2>
+      <h2 className="text-xl font-medium sm:text-2xl">{title}</h2>
       <div className="mt-3 space-y-4">{children}</div>
     </section>
   );
@@ -20,7 +20,7 @@ export function P({ children }: { children: ReactNode }) {
 }
 
 export function Term({ children }: { children: ReactNode }) {
-  return <strong className="font-bold text-ink">{children}</strong>;
+  return <strong className="font-medium text-ink">{children}</strong>;
 }
 
 export function Bullets({ items }: { items: ReactNode[] }) {
@@ -54,7 +54,7 @@ export function Callout({
       style={{ borderLeft: `4px solid ${color}` }}
     >
       <p
-        className="font-display text-xs font-bold uppercase tracking-wider"
+        className="font-display text-xs font-medium "
         style={{ color }}
       >
         {label}
@@ -70,7 +70,7 @@ export function Callout({
  * 情報站 — the design system's signature element (build spec section 7): a
  * miniature split-flap departure board for every 台灣現況 stat. Same
  * container every time, so a reader learns "this box = verified Taiwan
- * fact" — the visual backbone of the accuracy story for SFI.
+ * fact" — the visual backbone of the accuracy story.
  *
  * `stat` is optional because not every 台灣現況 note in the existing lesson
  * content has a single clean headline number to extract (some are a
@@ -102,7 +102,7 @@ export function InfoBoard({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}
       >
         <span
-          className="font-display text-[10px] font-bold uppercase tracking-[0.18em]"
+          className="font-display text-[10px] font-medium "
           style={{ color: "color-mix(in srgb, var(--color-board-text) 70%, transparent)" }}
         >
           情報站
@@ -114,13 +114,13 @@ export function InfoBoard({
         />
       </div>
       <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
+        <p className="text-[11px] font-medium text-white/50">
           {label}
         </p>
         {stat && (
           <p
             key={stat}
-            className="board-flip money mt-1 text-3xl font-bold leading-none sm:text-4xl"
+            className="board-flip money mt-1 text-3xl font-medium leading-none sm:text-4xl"
             style={{ color: "var(--color-board-text)" }}
           >
             {stat}
@@ -150,7 +150,7 @@ export function MistakeNote({ children }: { children: ReactNode }) {
       style={{ borderColor: "var(--color-alert)" }}
     >
       <p
-        className="text-xs font-bold uppercase tracking-wider"
+        className="text-xs font-medium "
         style={{ color: "var(--color-alert)" }}
       >
         ⚠ 常見錯誤
@@ -175,7 +175,7 @@ export function Compare({
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="rounded-xl border border-hairline bg-bg p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">
+        <p className="text-xs font-medium text-ink-faint">
           🇺🇸 美國常見做法
         </p>
         <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">{us}</p>
@@ -185,7 +185,7 @@ export function Compare({
         style={{ border: `1.5px solid ${accent}` }}
       >
         <p
-          className="text-xs font-bold uppercase tracking-wider"
+          className="text-xs font-medium "
           style={{ color: accent }}
         >
           🇹🇼 台灣
@@ -210,7 +210,7 @@ export function Worked({
   return (
     <div className="overflow-hidden rounded-xl border border-hairline bg-surface">
       <div
-        className="px-5 py-3 text-sm font-bold text-white"
+        className="px-5 py-3 text-sm font-medium text-white"
         style={{ background: accent }}
       >
         {title}
@@ -222,12 +222,12 @@ export function Worked({
             className="flex items-baseline justify-between gap-4 px-5 py-2.5"
           >
             <dt
-              className={`text-[15px] ${r.strong ? "font-bold text-ink" : "text-ink-soft"}`}
+              className={`text-[15px] ${r.strong ? "font-medium text-ink" : "text-ink-soft"}`}
             >
               {r.label}
             </dt>
             <dd
-              className={`money text-[15px] ${r.strong ? "text-lg font-semibold text-ink" : "text-ink"}`}
+              className={`money text-[15px] ${r.strong ? "text-lg font-medium text-ink" : "text-ink"}`}
             >
               {r.value}
             </dd>
@@ -256,7 +256,7 @@ export function Scenario({
       style={{ background: `color-mix(in srgb, ${color} 8%, white)` }}
     >
       <p
-        className="font-display text-sm font-bold uppercase tracking-wider"
+        className="font-display text-sm font-medium "
         style={{ color }}
       >
         換你想想看

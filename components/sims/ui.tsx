@@ -30,12 +30,12 @@ export function Row({
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
       <dt
-        className={`text-[15px] ${strong ? "font-bold text-ink" : "text-ink-soft"}`}
+        className={`text-[15px] ${strong ? "font-medium text-ink" : "text-ink-soft"}`}
       >
         {label}
       </dt>
       <dd
-        className={`money text-[15px] ${strong ? "text-lg font-semibold" : ""} ${toneClass}`}
+        className={`money text-[15px] ${strong ? "text-lg font-medium" : ""} ${toneClass}`}
       >
         {raw ?? `${prefix}${formatNT(value)}`}
       </dd>
@@ -67,8 +67,8 @@ export function SelectCard({
   return (
     <label
       className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-surface p-4 transition-colors ${
-        selected ? "" : "border-hairline hover:border-ink/30"
-      } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
+ selected ? "" : "border-hairline hover:border-ink/30"
+ } ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
       style={selected ? { borderColor: color } : undefined}
     >
       <input
@@ -91,9 +91,9 @@ export function SelectCard({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="font-bold text-ink">{title}</span>
+          <span className="font-medium text-ink">{title}</span>
           {meta != null && (
-            <span className="money font-semibold text-ink">{meta}</span>
+            <span className="money font-medium text-ink">{meta}</span>
           )}
         </span>
         {sub && (
@@ -121,7 +121,7 @@ export function OutcomeActions({
       >
         {resetLabel}
       </button>
-      <HomeLink className="inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90">
+      <HomeLink className="inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-medium text-white transition-opacity hover:opacity-90">
         回到我的學習
       </HomeLink>
     </div>
@@ -147,7 +147,7 @@ export function SubmitButton({
       type="button"
       onClick={onClick}
       disabled={disabled || submitting}
-      className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {submitting ? "計算中…" : disabled ? disabledLabel : idleLabel}
     </button>

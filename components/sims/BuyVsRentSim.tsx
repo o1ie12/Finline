@@ -53,11 +53,11 @@ function RecapRow({
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
       <span className="text-sm text-ink-soft">{label}</span>
       <span className="flex items-baseline gap-2">
-        <span className={`money font-semibold ${known ? "" : "text-ink-faint"}`}>
+        <span className={`money font-medium ${known ? "" : "text-ink-faint"}`}>
           {value}
         </span>
         {!known && (
-          <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-semibold text-ink-soft">
+          <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium text-ink-soft">
             {unknownHint}
           </span>
         )}
@@ -111,7 +111,7 @@ export default function BuyVsRentSim({
         </section>
 
         <section className="rounded-2xl border border-hairline bg-surface p-5">
-          <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+          <h3 className="font-display text-xs font-medium text-ink-faint">
             你目前的財務狀況
           </h3>
           <div className="mt-2 divide-y divide-hairline">
@@ -161,7 +161,7 @@ export default function BuyVsRentSim({
           style={{ borderLeft: `4px solid ${color}` }}
         >
           <p
-            className="font-display text-xs font-bold uppercase tracking-wider"
+            className="font-display text-xs font-medium "
             style={{ color: colorInk }}
           >
             這次要決定的事
@@ -186,7 +186,7 @@ export default function BuyVsRentSim({
   return (
     <div className="space-y-8">
       <fieldset>
-        <legend className="text-xl font-bold">你決定怎麼做？</legend>
+        <legend className="text-xl font-medium">你決定怎麼做？</legend>
         <p className="mt-1 text-sm text-ink-soft">
           兩個都是合理的選擇。選完會用你自己的數字算給你看。
         </p>
@@ -278,7 +278,7 @@ function BuyVsRentOutcomeView({
         {bought && !outcome.canCoverDownPayment ? (
           <>
             <p className="text-sm text-white/70">頭期款還差</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.downPaymentShortfall)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -294,7 +294,7 @@ function BuyVsRentOutcomeView({
         ) : bought ? (
           <>
             <p className="text-sm text-white/70">每個月要繳</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.monthlyMortgage)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -307,7 +307,7 @@ function BuyVsRentOutcomeView({
         ) : (
           <>
             <p className="text-sm text-white/70">每個月房租</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.monthlyRent)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -320,7 +320,7 @@ function BuyVsRentOutcomeView({
       </PlatformPanel>
 
       <section>
-        <h3 className="text-lg font-bold">兩條路並排看</h3>
+        <h3 className="text-lg font-medium">兩條路並排看</h3>
         <div className="mt-3 rounded-2xl border border-hairline bg-surface p-5">
           <dl className="divide-y divide-hairline">
             <Row label={`你的月收入${tag(outcome.incomeKnown)}`} value={outcome.income} strong />
@@ -343,7 +343,7 @@ function BuyVsRentOutcomeView({
           }`,
         }}
       >
-        <p className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+        <p className="font-display text-xs font-medium text-ink-soft">
           信用記錄的影響{tag(outcome.creditKnown)}
         </p>
         <p className="mt-1.5 text-sm leading-relaxed text-ink/90">
@@ -372,7 +372,7 @@ function BuyVsRentOutcomeView({
           style={{ borderLeft: `4px solid ${color}` }}
         >
           <p
-            className="font-display text-xs font-bold uppercase tracking-wider"
+            className="font-display text-xs font-medium "
             style={{ color: colorInk }}
           >
             那筆投資的錢

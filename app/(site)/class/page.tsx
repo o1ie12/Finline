@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function ClassLandingPage() {
   return (
     <div className="mx-auto max-w-md px-4 py-14 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">課堂模式</h1>
+      <h1 className="text-3xl font-medium tracking-tight">課堂模式</h1>
       <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
         老師開一場即時測驗，學生用房間代碼加入。題目直接使用各門課的前後測題庫，不用另外準備。
       </p>
@@ -20,28 +20,28 @@ export default function ClassLandingPage() {
           href="/class/host"
           className="block rounded-2xl bg-ink px-6 py-5 text-white transition-opacity hover:opacity-90"
         >
-          <p className="text-lg font-bold">我是老師</p>
+          <p className="text-lg font-medium">我是老師</p>
           <p className="mt-1 text-sm text-white/70">開一個房間，選一門課的題庫，取得房間代碼。</p>
         </Link>
         <Link
           href="/class/play"
           className={`${k.tile} px-6 py-5`}
         >
-          <p className="text-lg font-bold">我是學生</p>
+          <p className="text-lg font-medium">我是學生</p>
           <p className="mt-1 text-sm text-ink-soft">輸入老師給的房間代碼加入。</p>
         </Link>
         <Link
           href="/class/life/host"
           className={`${k.tile} px-6 py-5`}
         >
-          <p className="text-lg font-bold">人生賽局</p>
+          <p className="text-lg font-medium">人生賽局</p>
           <p className="mt-1 text-sm text-ink-soft">全班分隊，每隊經營同一個人生，看誰的財務最健康。</p>
         </Link>
       </div>
       {/* spec 12 TCH-2.5 */}
       <p className="mt-5 text-sm text-ink-soft">
         第一次用？看{" "}
-        <Link href="/teachers" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
+        <Link href="/teachers" className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">
           課堂使用說明
         </Link>
         。

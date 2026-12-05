@@ -202,12 +202,12 @@
   background: var(--line);
 }
 .ticketKicker {
-  font: 700 0.75rem/1 var(--font-ui);
+  font: 500 0.75rem/1 var(--font-ui);
   letter-spacing: 0.14em;
   color: var(--board-amber);
 }
 .ticketWhere {
-  font: 700 0.875rem/1.2 var(--font-ui);
+  font: 500 0.875rem/1.2 var(--font-ui);
   letter-spacing: 0.04em;
   color: var(--sign-ink);
 }
@@ -229,7 +229,7 @@
 }
 .prompt {
   margin: 0;
-  font: 700 1.375rem/2rem var(--font-voice);
+  font: 500 1.375rem/2rem var(--font-voice);
   color: var(--ink);
   text-wrap: balance;
 }
@@ -299,7 +299,7 @@
 /* ---------- score, answers, reveal (E8.5) ---------- */
 .scoreNum {
   margin: 0;
-  font: 700 2.5rem/1 var(--font-ui);
+  font: 500 2.5rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .scoreTotal {
@@ -310,7 +310,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font: 700 0.9375rem/1.375rem var(--font-ui);
+  font: 500 0.9375rem/1.375rem var(--font-ui);
 }
 .verdictGood {
   color: var(--good);
@@ -327,7 +327,7 @@
 }
 .revealBias {
   margin: 0;
-  font: 700 2.125rem/2.75rem var(--font-voice);
+  font: 500 2.125rem/2.75rem var(--font-voice);
   text-wrap: balance;
 }
 .revealText {
@@ -351,11 +351,11 @@
   border-radius: var(--r-sm);
   background: var(--line-soft);
   color: var(--line-ink);
-  font: 700 1rem/1 var(--font-ui);
+  font: 500 1rem/1 var(--font-ui);
 }
 .toolName {
   margin: 0;
-  font: 700 1.0625rem/1.5rem var(--font-ui);
+  font: 500 1.0625rem/1.5rem var(--font-ui);
 }
 .toolSummary {
   margin: 0;
@@ -388,7 +388,7 @@
   border: 0;
   background: none;
   color: var(--focus);
-  font: 600 0.9375rem/1.25rem var(--font-ui);
+  font: 500 0.9375rem/1.25rem var(--font-ui);
   cursor: pointer;
 }
 .hintBtn:focus-visible {
@@ -415,7 +415,7 @@
 }
 .blockTitle {
   margin: 0;
-  font: 700 1.0625rem/1.5rem var(--font-ui);
+  font: 500 1.0625rem/1.5rem var(--font-ui);
 }
 .goodList {
   display: flex;
@@ -450,7 +450,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font: 600 0.9375rem/1 var(--font-ui);
+  font: 500 0.9375rem/1 var(--font-ui);
   color: var(--ink-2);
 }
 

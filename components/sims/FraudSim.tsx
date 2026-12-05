@@ -85,9 +85,9 @@ export default function FraudSim({
     return (
       <div className="space-y-8">
         <PlatformPanel color={color} eyebrow="165 判讀中心 · 結果">
-          <h2 className="text-4xl font-bold">
+          <h2 className="text-4xl font-medium">
             <span className="money">{o.correct}</span>
-            <span className="text-lg font-semibold text-white/70"> / {o.total} 答對</span>
+            <span className="text-lg font-medium text-white/70"> / {o.total} 答對</span>
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             {pct >= 0.75
@@ -100,7 +100,7 @@ export default function FraudSim({
 
         {o.wrong.length > 0 && (
           <section aria-labelledby="review-heading">
-            <h3 id="review-heading" className="text-lg font-bold">
+            <h3 id="review-heading" className="text-lg font-medium">
               答錯的訊息，來看看為什麼
             </h3>
             <div className="mt-3 space-y-3">
@@ -110,8 +110,8 @@ export default function FraudSim({
                   className="rounded-2xl border border-hairline bg-surface p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink-soft">{c.sender}</span>
-                    <span className="text-xs font-bold text-negative">
+                    <span className="text-sm font-medium text-ink-soft">{c.sender}</span>
+                    <span className="text-xs font-medium text-negative">
                       你判斷「{userSaidScam ? "詐" : "真"}」，正解是「{c.isScam ? "詐" : "真"}」
                     </span>
                   </div>
@@ -133,11 +133,11 @@ export default function FraudSim({
           style={{ borderLeft: `4px solid ${colorInk}` }}
           aria-labelledby="after-heading"
         >
-          <h3 id="after-heading" className="text-lg font-bold">
+          <h3 id="after-heading" className="text-lg font-medium">
             萬一真的被騙了，先做這三件事
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-            <span className="font-semibold text-ink">165</span> 是內政部警政署的反詐騙諮詢專線：不確定是不是詐騙，或已經轉帳了，都可以打。
+            <span className="font-medium text-ink">165</span> 是內政部警政署的反詐騙諮詢專線：不確定是不是詐騙，或已經轉帳了，都可以打。
           </p>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed text-ink/90">
             {AFTER_SCAM_STEPS.map((s) => (
@@ -156,7 +156,7 @@ export default function FraudSim({
           >
             再玩一次
           </button>
-          <HomeLink className="inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90">
+          <HomeLink className="inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-medium text-white transition-opacity hover:opacity-90">
             回到我的學習
           </HomeLink>
         </div>
@@ -168,7 +168,7 @@ export default function FraudSim({
     return (
       <div className="space-y-6">
         <PlatformPanel color={color} eyebrow="165 判讀中心">
-          <h2 className="text-2xl font-bold">60 秒，判讀真偽</h2>
+          <h2 className="text-2xl font-medium">60 秒，判讀真偽</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             接下來會出現一連串真實風格的訊息。每一則，判斷它是「真」的日常訊息，還是「詐」——詐騙集團常見的話術。答錯會馬上告訴你為什麼，時間到自動結算。
           </p>
@@ -176,7 +176,7 @@ export default function FraudSim({
         <button
           type="button"
           onClick={() => setPhase("playing")}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90"
         >
           開始判讀
         </button>
@@ -192,7 +192,7 @@ export default function FraudSim({
           第 {index + 1} / {FRAUD_CARDS.length} 則
         </span>
         <span
-          className="money rounded-full px-3 py-1 text-sm font-bold text-white"
+          className="money rounded-full px-3 py-1 text-sm font-medium text-white"
           style={{ background: timeLeft <= 10 ? "#c8102e" : colorInk }}
         >
           {timeLeft}s
@@ -201,15 +201,15 @@ export default function FraudSim({
 
       {card && (
         <div className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
-          <p className="text-sm font-semibold text-ink-soft">{card.sender}</p>
+          <p className="text-sm font-medium text-ink-soft">{card.sender}</p>
           <p className="mt-2 text-[17px] leading-relaxed text-ink">{card.text}</p>
 
           {feedback ? (
             <div className="mt-5 space-y-4">
               <p
-                className={`rounded-lg px-3.5 py-2.5 text-sm font-semibold ${
-                  feedback.correct ? "bg-positive/10 text-positive" : "bg-negative/10 text-negative"
-                }`}
+                className={`rounded-lg px-3.5 py-2.5 text-sm font-medium ${
+ feedback.correct ? "bg-positive/10 text-positive" : "bg-negative/10 text-negative"
+ }`}
                 role="status"
               >
                 <span className="inline-flex items-center gap-1 align-top"><Icon name={feedback.correct ? "check" : "close"} size={14} strokeWidth={3} />{feedback.correct ? "判斷正確" : "判斷錯誤"}</span>：{feedback.explain}
@@ -223,7 +223,7 @@ export default function FraudSim({
                 type="button"
                 onClick={next}
                 disabled={index >= FRAUD_CARDS.length - 1}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-3 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {index >= FRAUD_CARDS.length - 1 ? "等待結算…" : "下一則 →"}
               </button>
@@ -235,14 +235,14 @@ export default function FraudSim({
               <button
                 type="button"
                 onClick={() => answer(false)}
-                className="rounded-xl border-2 border-hairline bg-surface px-4 py-4 text-lg font-bold hover:border-positive hover:text-positive"
+                className="rounded-xl border-2 border-hairline bg-surface px-4 py-4 text-lg font-medium hover:border-positive hover:text-positive"
               >
                 真
               </button>
               <button
                 type="button"
                 onClick={() => answer(true)}
-                className="rounded-xl border-2 border-hairline bg-surface px-4 py-4 text-lg font-bold hover:border-negative hover:text-negative"
+                className="rounded-xl border-2 border-hairline bg-surface px-4 py-4 text-lg font-medium hover:border-negative hover:text-negative"
               >
                 詐
               </button>

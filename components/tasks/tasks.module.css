@@ -104,7 +104,7 @@
   border-radius: var(--radius-pill);
   background: var(--card-strong);
   font-size: var(--text-label);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -149,7 +149,7 @@
   min-height: 44px;
   padding: 0 var(--space-3);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -168,7 +168,7 @@
   color: var(--ink);
   font-family: inherit;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
   transition: transform var(--dur-quick) var(--ease-out);
@@ -206,7 +206,7 @@
   color: var(--ink);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -328,7 +328,7 @@
 .compareName {
   margin: 0 0 var(--space-3);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .compareRows {
@@ -355,7 +355,7 @@
 
 .compareRow dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .flowList {
@@ -400,7 +400,7 @@
   color: var(--ink-inverse);
   font-family: var(--font-sign);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .flowText {
@@ -430,7 +430,7 @@
 
 .matrixAxis {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-muted);
   text-align: center;
   vertical-align: middle;
@@ -442,7 +442,7 @@
   border-radius: var(--radius-inner);
   background: var(--chip-off);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.4;
   text-align: center;
   vertical-align: middle;
@@ -455,7 +455,7 @@
   border-radius: var(--radius-inner);
   background: var(--chip-off);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.5;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -499,7 +499,7 @@
   margin: 0;
   font-size: var(--text-title);
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .briefRows {
@@ -592,7 +592,7 @@
   margin: 0;
   min-height: 1.4em;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--bad);
 }
 
@@ -632,7 +632,7 @@
 .opt:has(.optInput:checked) {
   border-color: var(--ink);
   background: var(--chip-off);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .opt:has(.optInput:focus-visible),
@@ -721,7 +721,7 @@
 .scaleNum {
   font-family: var(--font-sign);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .rateList {
@@ -760,7 +760,7 @@
   gap: var(--space-3);
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.4;
   min-width: 0;
 }
@@ -835,7 +835,7 @@
 .rateOptNum {
   font-family: var(--font-sign);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
 }
 
@@ -897,7 +897,7 @@
   background: var(--chip-off);
   font-family: var(--font-sign);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-muted);
 }
 
@@ -911,7 +911,7 @@
   color: var(--ink);
   font-family: var(--font-sign);
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -977,7 +977,7 @@
   gap: var(--space-2);
   margin: 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .sortCards {
@@ -1094,7 +1094,7 @@
   background: var(--ink-inverse);
   box-shadow: var(--shadow-float);
   font-size: var(--text-body);
-  font-weight: 700;
+  font-weight: 500;
   pointer-events: none;
 }
 
@@ -1131,7 +1131,7 @@
   color: var(--ink-inverse);
   font-family: var(--font-sign);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .orderLabel {
@@ -1162,7 +1162,7 @@
   color: var(--ink);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -1230,7 +1230,7 @@
   margin: 0;
   font-size: 17px;
   line-height: 1.45;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .maCompare {
@@ -1290,7 +1290,7 @@
 .maNumber {
   font-family: var(--font-sign);
   font-size: var(--text-card-number);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -1303,7 +1303,7 @@
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -1372,11 +1372,11 @@
 .maRateTitle {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .maSortLabel {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .maTargets {
@@ -1404,7 +1404,7 @@
 }
 
 .maOrder li[data-same] {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .maDetails {
@@ -1417,7 +1417,7 @@
   min-height: 44px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-inner);
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1459,7 +1459,7 @@
   margin: 0;
   font-size: var(--text-title);
   line-height: 1.3;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .takeawayLines {
@@ -1489,7 +1489,7 @@
   border: 2px solid var(--ink);
   font-family: var(--font-sign);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .takeawayActions {
@@ -1572,7 +1572,7 @@
   margin: 0;
   font-size: 17px;
   line-height: 1.35;
-  font-weight: 700;
+  font-weight: 500;
   min-width: 0;
 }
 
@@ -1679,7 +1679,7 @@
   background: none;
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -1796,7 +1796,7 @@
 .bigRateNum {
   font-family: var(--font-sign);
   font-size: 32px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
 }
 .bigRateLabel {

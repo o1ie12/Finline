@@ -32,7 +32,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
     return (
       <div className="space-y-8">
         <PlatformPanel color={o.survived ? color : "#c8102e"} eyebrow="手搖飲攤位 · 結果">
-          <h2 className="text-3xl font-bold">
+          <h2 className="text-3xl font-medium">
             {o.survived ? `撐過 30 天，現金 ` : `第 ${o.bankruptDay} 天倒閉，現金 `}
             <span className="money">{formatNT(Math.max(0, o.finalCash))}</span>
           </h2>
@@ -45,7 +45,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
         </PlatformPanel>
 
         <section aria-labelledby="days-heading">
-          <h3 id="days-heading" className="text-lg font-bold">
+          <h3 id="days-heading" className="text-lg font-medium">
             30 天現金走勢
           </h3>
           <div className="mt-3 overflow-x-auto rounded-2xl border border-hairline bg-surface">
@@ -75,7 +75,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
                       {d.profit >= 0 ? "+" : ""}
                       {formatNT(d.profit)}
                     </td>
-                    <td className="money px-3 py-2 font-semibold">{formatNT(d.cash)}</td>
+                    <td className="money px-3 py-2 font-medium">{formatNT(d.cash)}</td>
                     <td className="px-3 py-2 text-ink-soft">{d.event ?? ""}</td>
                   </tr>
                 ))}
@@ -93,15 +93,15 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-ink-soft">毛利率（漲價前）</dt>
-              <dd className="money font-semibold">{o.grossMarginPct}%</dd>
+              <dd className="money font-medium">{o.grossMarginPct}%</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ink-soft">第 {COST_SHOCK_DAY} 天的決定</dt>
-              <dd className="font-semibold">{o.raisedPrice ? `漲價 ${formatNT(PRICE_RAISE)}` : "吸收成本、不漲價"}</dd>
+              <dd className="font-medium">{o.raisedPrice ? `漲價 ${formatNT(PRICE_RAISE)}` : "吸收成本、不漲價"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-ink-soft">賣光、客人沒買到</dt>
-              <dd className="money font-semibold">
+              <dd className="money font-medium">
                 {o.lostCupsTotal} 杯（少收約 {formatNT(o.lostRevenue)}）
               </dd>
             </div>
@@ -135,13 +135,13 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
       return (
         <div className="space-y-6">
           <PlatformPanel color="#c8102e" eyebrow={`手搖飲攤位 · 第 ${sofar.bankruptDay} 天`}>
-            <h2 className="text-2xl font-bold">還沒撐到第 {COST_SHOCK_DAY} 天，現金就見底了</h2>
+            <h2 className="text-2xl font-medium">還沒撐到第 {COST_SHOCK_DAY} 天，現金就見底了</h2>
           </PlatformPanel>
           <button
             type="button"
             disabled={submitting}
             onClick={() => submit({ priceId, prepId, raiseAfterShock: false })}
-            className="w-full rounded-xl bg-ink px-5 py-4 text-base font-semibold text-white disabled:opacity-50"
+            className="w-full rounded-xl bg-ink px-5 py-4 text-base font-medium text-white disabled:opacity-50"
           >
             看結算
           </button>
@@ -151,7 +151,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
     return (
       <div className="space-y-6">
         <PlatformPanel color={sofar.survived ? color : "#c8102e"} eyebrow={`手搖飲攤位 · 第 ${COST_SHOCK_DAY} 天`}>
-          <h2 className="text-2xl font-bold">茶葉批發價上漲了</h2>
+          <h2 className="text-2xl font-medium">茶葉批發價上漲了</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             前 {sofar.days.length} 天你賣了 {sofar.days.reduce((n, d) => n + d.cupsSold, 0)} 杯，現金{" "}
             {formatNT(last?.cash ?? 0)}
@@ -172,7 +172,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
             type="button"
             disabled={submitting}
             onClick={() => submit({ priceId, prepId, raiseAfterShock: true })}
-            className="rounded-xl bg-ink px-5 py-4 text-base font-semibold text-white disabled:opacity-50"
+            className="rounded-xl bg-ink px-5 py-4 text-base font-medium text-white disabled:opacity-50"
           >
             漲價到 {formatNT(price.pricePerCup + PRICE_RAISE)}/杯
           </button>
@@ -180,7 +180,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
             type="button"
             disabled={submitting}
             onClick={() => submit({ priceId, prepId, raiseAfterShock: false })}
-            className="rounded-xl border border-hairline bg-surface px-5 py-4 text-base font-semibold disabled:opacity-50"
+            className="rounded-xl border border-hairline bg-surface px-5 py-4 text-base font-medium disabled:opacity-50"
           >
             維持 {formatNT(price.pricePerCup)}/杯，吸收成本
           </button>
@@ -192,14 +192,14 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
   return (
     <div className="space-y-8">
       <PlatformPanel color={color} eyebrow="手搖飲攤位">
-        <h2 className="text-2xl font-bold">選定價與備料規模</h2>
+        <h2 className="text-2xl font-medium">選定價與備料規模</h2>
         <p className="mt-2 text-[15px] leading-relaxed text-white/85">
           用 NT$5,000 起始資金經營一個手搖飲攤位，30 個模擬營業日中會遇到颱風、原料漲價、競爭對手開幕等事件。撐到最後，還是提早收攤？
         </p>
       </PlatformPanel>
 
       <fieldset>
-        <legend className="text-xl font-bold">定價策略</legend>
+        <legend className="text-xl font-medium">定價策略</legend>
         <div className="mt-4 space-y-3">
           {PRICE_OPTIONS.map((p) => (
             <SelectCard
@@ -217,7 +217,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
       </fieldset>
 
       <fieldset>
-        <legend className="text-xl font-bold">備料規模</legend>
+        <legend className="text-xl font-medium">備料規模</legend>
         <div className="mt-4 space-y-3">
           {PREP_OPTIONS.map((p) => (
             <SelectCard

@@ -27,7 +27,7 @@ export default async function PracticePage() {
       <div className={`${s.body} ${s.wide}`}>
         <h1 className={s.stepTitle}>練習</h1>
         <p className={s.lead}>每一章的模擬都可以在這裡重玩。每次的情況都不一樣，結果不會改變你的人生。</p>
-        <ul className={s.list}>
+        <ul className={`${s.list} ${s.practiceList}`}>
           {CHAPTERS.map((c) => {
             const line = getLine(c.slug)!;
             const end = endStation(line);
@@ -40,7 +40,7 @@ export default async function PracticePage() {
                     <strong>{line.name}</strong>
                     <span className={s.muted}>{end.title}</span>
                   </span>
-                  <CaretRightIcon size={18} aria-hidden />
+                  <CaretRightIcon size={16} aria-hidden className={s.practiceCaret} />
                 </Link>
               </li>
             );

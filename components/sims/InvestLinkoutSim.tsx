@@ -94,7 +94,7 @@ export default function InvestLinkoutSim({
           style={{ borderLeft: `4px solid ${color}` }}
         >
           <p
-            className="font-display text-xs font-bold uppercase tracking-wider"
+            className="font-display text-xs font-medium "
             style={{ color: colorInk }}
           >
             這個單元要做的事
@@ -108,7 +108,7 @@ export default function InvestLinkoutSim({
             href={toolUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center justify-center rounded-xl px-5 py-3 text-[15px] font-bold text-white"
+            className="mt-4 inline-flex items-center justify-center rounded-xl px-5 py-3 text-[15px] font-medium text-white"
             style={{ background: color }}
           >
             開啟證交所模擬工具 <span aria-hidden="true">↗</span>
@@ -136,7 +136,7 @@ export default function InvestLinkoutSim({
       <section>
         <label
           htmlFor="planned"
-          className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint"
+          className="font-display text-xs font-medium text-ink-faint"
         >
           你決定投入多少？
         </label>
@@ -144,7 +144,7 @@ export default function InvestLinkoutSim({
           <span className="text-sm text-ink-soft">
             你手上大約有 {formatNT(available)}
           </span>
-          <span className="money text-2xl font-bold">{formatNT(planned)}</span>
+          <span className="money text-2xl font-medium">{formatNT(planned)}</span>
         </div>
         <input
           id="planned"
@@ -168,7 +168,7 @@ export default function InvestLinkoutSim({
       </section>
 
       <fieldset>
-        <legend className="text-xl font-bold">你主要看的是什麼？</legend>
+        <legend className="text-xl font-medium">你主要看的是什麼？</legend>
         <div className="mt-3 space-y-3">
           {FOCUS_OPTIONS.map((o) => (
             <SelectCard
@@ -184,7 +184,7 @@ export default function InvestLinkoutSim({
       </fieldset>
 
       <fieldset>
-        <legend className="text-xl font-bold">最讓你意外的是什麼？</legend>
+        <legend className="text-xl font-medium">最讓你意外的是什麼？</legend>
         <div className="mt-3 space-y-3">
           {SURPRISE_OPTIONS.map((o) => (
             <SelectCard
@@ -200,7 +200,7 @@ export default function InvestLinkoutSim({
       </fieldset>
 
       <fieldset>
-        <legend className="text-xl font-bold">之後你會真的開始嗎？</legend>
+        <legend className="text-xl font-medium">之後你會真的開始嗎？</legend>
         <div className="mt-3 space-y-3">
           {INTENT_OPTIONS.map((o) => (
             <SelectCard
@@ -262,7 +262,7 @@ function ReflectionOutcomeView({
         {outcome.beyondPosition ? (
           <>
             <p className="text-sm text-white/70">超出你手上的金額</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.overCommitment)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -273,7 +273,7 @@ function ReflectionOutcomeView({
         ) : outcome.hasInvested ? (
           <>
             <p className="text-sm text-white/70">你規劃投入</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.plannedAmount)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -282,7 +282,7 @@ function ReflectionOutcomeView({
           </>
         ) : (
           <>
-            <h2 className="text-3xl font-bold">這次先不投入</h2>
+            <h2 className="text-3xl font-medium">這次先不投入</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
               不投入也是一個決定，而且是一個需要理由的決定。
             </p>
@@ -292,7 +292,7 @@ function ReflectionOutcomeView({
       </PlatformPanel>
 
       <section>
-        <h3 className="text-lg font-bold">你的紀錄</h3>
+        <h3 className="text-lg font-medium">你的紀錄</h3>
         <div className="mt-3 rounded-2xl border border-hairline bg-surface p-5">
           <dl className="divide-y divide-hairline">
             <Row label="你手上大約有" value={outcome.suggestedAmount} strong />
@@ -309,7 +309,7 @@ function ReflectionOutcomeView({
         style={{ borderLeft: `4px solid ${color}` }}
       >
         <p
-          className="font-display text-xs font-bold uppercase tracking-wider"
+          className="font-display text-xs font-medium "
           style={{ color: colorInk }}
         >
           你注意到的事

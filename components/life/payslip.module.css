@@ -20,7 +20,7 @@
 }
 .gross {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .lines {
   display: grid;
@@ -47,7 +47,7 @@
 }
 .net {
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 500;
 }
 .netNum {
   font-size: 24px;

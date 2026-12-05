@@ -89,9 +89,9 @@ export default function Module1() {
       <Scenario color={C}>
         <p>
           農曆新年，你收到總共{" "}
-          <span className="money font-semibold">NT$6,000</span>{" "}
+          <span className="money font-medium">NT$6,000</span>{" "}
           的紅包。開學後同學都在討論一款要價{" "}
-          <span className="money font-semibold">NT$2,500</span>{" "}
+          <span className="money font-medium">NT$2,500</span>{" "}
           的新款藍牙耳機，你其實原本用的耳機還很好。
         </p>
         <p>

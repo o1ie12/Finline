@@ -34,12 +34,12 @@ export function MicroCheck({
       style={{ borderLeft: `3px solid ${color}` }}
     >
       <p
-        className="text-[11px] font-bold uppercase tracking-wider"
+        className="text-[11px] font-medium "
         style={{ color }}
       >
         快速回想
       </p>
-      <p className="mt-1 text-[15px] font-semibold text-ink">{question}</p>
+      <p className="mt-1 text-[15px] font-medium text-ink">{question}</p>
       <div className="mt-2.5 flex flex-col gap-1.5">
         {options.map((opt, i) => {
           const isSelected = selected === i;

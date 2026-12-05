@@ -44,7 +44,6 @@ export function Catalogue({
   return (
     <div className={s.page} data-framed={framed || undefined}>
       <header className={`${k.card} ${s.head}`}>
-        <span className={s.stripe} aria-hidden="true" />
         <div className={s.headMain}>
           <p className={s.kicker}>課程目錄</p>
           <h1 className={s.h1}>{PROGRAM.name}</h1>

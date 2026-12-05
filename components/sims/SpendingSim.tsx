@@ -94,7 +94,7 @@ export default function SpendingSim({
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-sm text-ink-soft">還沒分配</span>
           <span
-            className={`money text-2xl font-bold ${over ? "text-negative" : ""}`}
+            className={`money text-2xl font-medium ${over ? "text-negative" : ""}`}
           >
             {formatNT(remaining)}
           </span>
@@ -107,7 +107,7 @@ export default function SpendingSim({
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-xl font-bold">這個月要怎麼分？</legend>
+        <legend className="text-xl font-medium">這個月要怎麼分？</legend>
         {SPEND_CATEGORIES.map((c) => (
           <div
             key={c.id}
@@ -115,7 +115,7 @@ export default function SpendingSim({
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="flex items-baseline gap-2">
-                <span className="font-bold text-ink">{c.label}</span>
+                <span className="font-medium text-ink">{c.label}</span>
                 <span className="text-xs text-ink-faint">
                   {c.kind === "need"
                     ? "需要"
@@ -124,7 +124,7 @@ export default function SpendingSim({
                       : "存下來"}
                 </span>
               </span>
-              <span className="money font-semibold">
+              <span className="money font-medium">
                 {formatNT(allocation[c.id])}
               </span>
             </div>
@@ -188,10 +188,10 @@ function SpendingOutcomeView({
       <PlatformPanel color={color} eyebrow="分配站 · 月底了">
         {outcome.absorbedShortfall ? (
           <>
-            <h2 className="text-3xl font-bold">撐過去了</h2>
+            <h2 className="text-3xl font-medium">撐過去了</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">
               {SHORTFALL_EVENT.detail}你手上還有{" "}
-              <span className="money font-semibold text-white">
+              <span className="money font-medium text-white">
                 {formatNT(buffer)}
               </span>
               ，付得出來。
@@ -200,7 +200,7 @@ function SpendingOutcomeView({
         ) : (
           <>
             <p className="text-sm text-white/70">月底差了</p>
-            <h2 className="mt-1 text-4xl font-bold">
+            <h2 className="mt-1 text-4xl font-medium">
               <span className="money">{formatNT(outcome.shortfallGap)}</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/85">
@@ -213,7 +213,7 @@ function SpendingOutcomeView({
       </PlatformPanel>
 
       <section>
-        <h3 className="text-lg font-bold">這個月的分配</h3>
+        <h3 className="text-lg font-medium">這個月的分配</h3>
         <div className="mt-3 rounded-2xl border border-hairline bg-surface p-5">
           <dl className="divide-y divide-hairline">
             <Row label="收入" value={outcome.income} strong />
@@ -232,7 +232,7 @@ function SpendingOutcomeView({
           className="rounded-2xl bg-surface p-5"
           style={{ borderLeft: "4px solid var(--color-alert)" }}
         >
-          <p className="font-display text-xs font-bold uppercase tracking-wider text-alert">
+          <p className="font-display text-xs font-medium text-alert">
             這幾項可能撐不住
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-ink/90">
@@ -246,7 +246,7 @@ function SpendingOutcomeView({
         style={{ borderLeft: `4px solid ${color}` }}
       >
         <p
-          className="font-display text-xs font-bold uppercase tracking-wider"
+          className="font-display text-xs font-medium "
           style={{ color: colorInk }}
         >
           想要佔了多少
@@ -261,7 +261,7 @@ function SpendingOutcomeView({
         <section className="rounded-2xl border border-hairline bg-surface p-5">
           <p className="text-sm leading-relaxed text-ink-soft">
             這次用的是預設收入。去
-            <span className="font-semibold text-ink">職涯線</span>
+            <span className="font-medium text-ink">職涯線</span>
             選一條路，再回來跑一次，你分配的就會是自己那條路的收入。
           </p>
         </section>

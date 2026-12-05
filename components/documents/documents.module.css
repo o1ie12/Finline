@@ -56,7 +56,7 @@
 .title {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.35;
 }
 
@@ -69,7 +69,7 @@
 .tag {
   flex: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
   padding: 4px 8px;
   border: 1px solid var(--d-muted);
@@ -97,7 +97,7 @@
 .sectionLabel {
   margin: 0 0 4px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--d-muted);
 }
@@ -141,7 +141,7 @@
 
 .v {
   margin: 0;
-  font-weight: 700;
+  font-weight: 500;
   text-align: right;
   overflow-wrap: anywhere;
   min-width: 0;
@@ -257,7 +257,7 @@
   margin-left: 6px;
   padding: 1px 6px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.4;
   border: 1px solid var(--d-warn);
   border-radius: 999px;
@@ -289,7 +289,7 @@
 .table caption {
   text-align: left;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--d-muted);
   padding-bottom: 4px;
@@ -306,7 +306,7 @@
 
 .table thead th {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--d-muted);
   border-bottom: 1px solid var(--d-border);
 }
@@ -323,7 +323,7 @@
 
 .table tfoot th,
 .table tfoot td {
-  font-weight: 700;
+  font-weight: 500;
   border-top: 2px solid var(--d-ink);
   border-bottom: 0;
 }
@@ -501,7 +501,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 16px;
 }
 
@@ -676,7 +676,7 @@
 
 .callWho {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--d-muted);
 }
 
@@ -846,7 +846,7 @@
 
 .clauseNo {
   flex: none;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--d-muted);
   min-width: 3em;
 }
@@ -946,7 +946,7 @@
   top: 0;
   transform: translate(-50%, -110%);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   padding: 2px 6px;
   border-radius: 999px;
   border: 1px solid var(--d-bad);
@@ -974,7 +974,7 @@
 
 .outlet {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--d-muted);
 }
@@ -982,7 +982,7 @@
 .headline {
   margin: 4px 0 6px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.4;
 }
 

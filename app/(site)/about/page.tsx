@@ -30,10 +30,10 @@ const TEAM = [
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="font-display text-sm font-semibold text-ink-soft">
+      <p className="font-display text-sm font-medium text-ink-soft">
         關於我們
       </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
         錢途，是給台灣高中生的第一堂真正用得到的理財課
       </h1>
 
@@ -47,7 +47,7 @@ export default function AboutPage() {
       </div>
 
       <section aria-labelledby="team-heading" className="mt-12">
-        <h2 id="team-heading" className="text-xl font-bold">
+        <h2 id="team-heading" className="text-xl font-medium">
           團隊
         </h2>
         <ul className="mt-4 space-y-3">
@@ -56,7 +56,7 @@ export default function AboutPage() {
               key={t.name}
               className={`${k.card} px-5 py-4`}
             >
-              <p className="font-bold">{t.name}</p>
+              <p className="font-medium">{t.name}</p>
               <p className="mt-0.5 text-sm font-medium text-ink-soft">{t.role}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-ink-faint">{t.bio}</p>
             </li>
@@ -65,7 +65,7 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="contact-heading" className="mt-12">
-        <h2 id="contact-heading" className="text-xl font-bold">
+        <h2 id="contact-heading" className="text-xl font-medium">
           聯絡我們
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">

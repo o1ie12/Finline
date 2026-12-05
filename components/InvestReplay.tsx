@@ -93,10 +93,10 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
     return (
       <div className="space-y-6">
         <div className="rounded-2xl p-6 text-white" style={{ background: "#151a21", borderTop: `4px solid ${LINE_COLOR}` }}>
-          <p className="font-display text-xs font-bold uppercase tracking-widest" style={{ color: LINE_COLOR }}>
+          <p className="font-display text-xs font-medium " style={{ color: LINE_COLOR }}>
             歷史回放投資模擬
           </p>
-          <h2 className="mt-1.5 text-2xl font-bold">你會被指派一個真實的歷史起點</h2>
+          <h2 className="mt-1.5 text-2xl font-medium">你會被指派一個真實的歷史起點</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             用 {formatNT(STARTING_CASH)} 的模擬資金，把錢分配到五支 ETF。你不會知道自己身處哪一年——這是盲測，重點是你的配置決定，不是猜對時機。至少經過 {REVEAL_MIN_SIM_DAYS} 個模擬日後可以隨時揭曉，最晚 {REVEAL_AUTO_SIM_DAYS} 天會自動揭曉。
           </p>
@@ -107,7 +107,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
             <div key={t.id} className="rounded-2xl border border-hairline bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="font-bold">
+                  <p className="font-medium">
                     {t.id} <span className="font-normal text-ink-soft">{t.name}</span>
                   </p>
                   {t.note && <p className="mt-1 text-xs text-ink-faint">{t.note}</p>}
@@ -123,14 +123,14 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
                 className="mt-3 w-full accent-[var(--accent)]"
                 style={{ ["--accent" as string]: LINE_COLOR }}
               />
-              <p className="money mt-1 text-right text-sm font-semibold">{formatNT(amounts[t.id] ?? 0)}</p>
+              <p className="money mt-1 text-right text-sm font-medium">{formatNT(amounts[t.id] ?? 0)}</p>
             </div>
           ))}
         </div>
 
         <div className="rounded-xl bg-surface p-4">
           <p className="text-sm">
-            已配置 <span className="money font-semibold">{formatNT(total)}</span> / {formatNT(STARTING_CASH)}
+            已配置 <span className="money font-medium">{formatNT(total)}</span> / {formatNT(STARTING_CASH)}
             {remaining < 0 && <span className="ml-2 text-negative">超出 {formatNT(-remaining)}</span>}
           </p>
         </div>
@@ -141,7 +141,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
           type="button"
           onClick={allocate}
           disabled={submitting || remaining < 0 || total <= 0}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? "配置中…" : "開始模擬"}
         </button>
@@ -159,10 +159,10 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
     return (
       <div className="space-y-6">
         <div className="rounded-2xl p-6 text-white" style={{ background: "#151a21", borderTop: `4px solid ${LINE_COLOR}` }}>
-          <p className="font-display text-xs font-bold uppercase tracking-widest" style={{ color: LINE_COLOR }}>
+          <p className="font-display text-xs font-medium " style={{ color: LINE_COLOR }}>
             揭曉
           </p>
-          <h2 className="mt-1.5 text-2xl font-bold">
+          <h2 className="mt-1.5 text-2xl font-medium">
             你經歷的是 {revealData.startDate} 到 {revealData.endDate}
           </h2>
           {revealData.namedEvent && (
@@ -173,7 +173,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-hairline bg-surface p-5">
             <p className="text-sm text-ink-faint">你的配置</p>
-            <p className="money mt-1 text-2xl font-bold" style={{ color: gain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}>
+            <p className="money mt-1 text-2xl font-medium" style={{ color: gain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}>
               {gain >= 0 ? "+" : ""}
               {gainPct.toFixed(1)}%
             </p>
@@ -181,7 +181,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
           </div>
           <div className="rounded-2xl border border-hairline bg-surface p-5">
             <p className="text-sm text-ink-faint">均分買進持有（對照組）</p>
-            <p className="money mt-1 text-2xl font-bold" style={{ color: benchGain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}>
+            <p className="money mt-1 text-2xl font-medium" style={{ color: benchGain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}>
               {benchGain >= 0 ? "+" : ""}
               {((benchGain / 100000) * 100).toFixed(1)}%
             </p>
@@ -204,13 +204,13 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
   return (
     <div className="space-y-6">
       <div className="rounded-2xl p-6 text-white" style={{ background: "#151a21", borderTop: `4px solid ${LINE_COLOR}` }}>
-        <p className="font-display text-xs font-bold uppercase tracking-widest" style={{ color: LINE_COLOR }}>
+        <p className="font-display text-xs font-medium " style={{ color: LINE_COLOR }}>
           第 {simDayIndex} 個模擬日
         </p>
-        <h2 className="mt-1.5 text-3xl font-bold">
+        <h2 className="mt-1.5 text-3xl font-medium">
           {formatNT(value)}
           <span
-            className="money ml-2 text-lg font-semibold"
+            className="money ml-2 text-lg font-medium"
             style={{ color: gain >= 0 ? "#4ade80" : "#f87171" }}
           >
             {gain >= 0 ? "+" : ""}
@@ -224,7 +224,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
 
       {view.revealEligible && (
         <div className="rounded-2xl border border-hairline bg-surface p-5">
-          <p className="font-bold">
+          <p className="font-medium">
             {view.revealRequired ? "已經滿 365 個模擬日了" : "已經可以揭曉了"}
           </p>
           <p className="mt-1.5 text-sm text-ink-soft">
@@ -235,7 +235,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
             type="button"
             onClick={reveal}
             disabled={submitting}
-            className="mt-3 inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="mt-3 inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             揭曉結果
           </button>
@@ -247,7 +247,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
           <button
             type="button"
             onClick={() => setRebalancing(true)}
-            className="text-sm font-semibold text-line-2 underline"
+            className="text-sm font-medium text-line-2 underline"
           >
             調整配置
           </button>
@@ -258,7 +258,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
             </p>
             {TICKERS.map((t) => (
               <div key={t.id}>
-                <label className="text-sm font-semibold">
+                <label className="text-sm font-medium">
                   {t.id} {t.name}
                 </label>
                 <input
@@ -279,7 +279,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
                 type="button"
                 onClick={submitRebalance}
                 disabled={submitting}
-                className="inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-xl bg-ink px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
               >
                 確認調整
               </button>
@@ -289,7 +289,7 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
                   setRebalancing(false);
                   setAmounts({});
                 }}
-                className="inline-flex items-center justify-center rounded-xl border border-hairline px-5 py-3 text-sm font-semibold"
+                className="inline-flex items-center justify-center rounded-xl border border-hairline px-5 py-3 text-sm font-medium"
               >
                 取消
               </button>

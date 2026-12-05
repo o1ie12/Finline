@@ -13,10 +13,10 @@ export const metadata: Metadata = pageMeta({
 export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
-      <p className="font-display text-sm font-semibold text-line-2">
+      <p className="font-display text-sm font-medium text-line-2">
         隱私權政策
       </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
         錢途隱私權政策
       </h1>
       <p className="mt-3 text-sm text-ink-faint">最後更新日期：{LEGAL_UPDATED_AT}</p>
@@ -27,29 +27,29 @@ export default function PrivacyPage() {
         </p>
 
         <section aria-labelledby="p-1">
-          <h2 id="p-1" className="text-xl font-bold text-ink">
+          <h2 id="p-1" className="text-xl font-medium text-ink">
             一、我們收集哪些資訊
           </h2>
           <div className="mt-3 space-y-4">
             <p>
-              <strong className="font-bold text-ink">
+              <strong className="font-medium text-ink">
                 1. 基本使用方式：建立帳號
               </strong>{" "}
               錢途的核心設計不需要真實身分資訊。建立帳號時，我們會請您提供一個暱稱（不需要是真實姓名）、您的學校名稱與年級。系統會依此產生一組六碼代碼，用來記住您的學習進度；您不需要提供電話號碼、身分證字號或任何金融帳戶資訊。
             </p>
             <p>
-              <strong className="font-bold text-ink">2. 學習進度資料</strong>{" "}
+              <strong className="font-medium text-ink">2. 學習進度資料</strong>{" "}
               我們會記錄與您的六碼代碼綁定的學習進度，包括：已完成的站點、模擬結果、測驗分數、累積點數與戳章。這些資料用於讓您在返回平台時能接續學習進度。
             </p>
             <p>
-              <strong className="font-bold text-ink">3. 技術性資料</strong>{" "}
+              <strong className="font-medium text-ink">3. 技術性資料</strong>{" "}
               為了維持網站正常運作，我們可能會自動收集基本的技術性資料，例如瀏覽器類型、裝置類型與造訪頁面。為了防止有人亂猜房間代碼，我們會暫存一組由你的網路位址轉成、無法還原的代碼，10 分鐘後自動刪除。
             </p>
           </div>
         </section>
 
         <section aria-labelledby="p-2">
-          <h2 id="p-2" className="text-xl font-bold text-ink">
+          <h2 id="p-2" className="text-xl font-medium text-ink">
             二、我們如何使用您的資訊
           </h2>
           <ul className="mt-3 space-y-2 pl-1">
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-3">
-          <h2 id="p-3" className="text-xl font-bold text-ink">
+          <h2 id="p-3" className="text-xl font-medium text-ink">
             三、資訊分享對象（第三方服務）
           </h2>
           <p className="mt-3">
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-4">
-          <h2 id="p-4" className="text-xl font-bold text-ink">
+          <h2 id="p-4" className="text-xl font-medium text-ink">
             四、未成年使用者
           </h2>
           <p className="mt-3">
@@ -107,7 +107,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-5">
-          <h2 id="p-5" className="text-xl font-bold text-ink">
+          <h2 id="p-5" className="text-xl font-medium text-ink">
             五、資料保存與刪除
           </h2>
           <p className="mt-3">
@@ -116,7 +116,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-6">
-          <h2 id="p-6" className="text-xl font-bold text-ink">
+          <h2 id="p-6" className="text-xl font-medium text-ink">
             六、資料安全
           </h2>
           <p className="mt-3">
@@ -125,7 +125,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-7">
-          <h2 id="p-7" className="text-xl font-bold text-ink">
+          <h2 id="p-7" className="text-xl font-medium text-ink">
             七、您的權利
           </h2>
           <p className="mt-3">
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-8">
-          <h2 id="p-8" className="text-xl font-bold text-ink">
+          <h2 id="p-8" className="text-xl font-medium text-ink">
             八、政策修改
           </h2>
           <p className="mt-3">
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
         </section>
 
         <section aria-labelledby="p-9">
-          <h2 id="p-9" className="text-xl font-bold text-ink">
+          <h2 id="p-9" className="text-xl font-medium text-ink">
             九、聯絡我們
           </h2>
           <p className="mt-3">
@@ -175,7 +175,7 @@ export default function PrivacyPage() {
       </p>
       {/* 11 LEGAL-2: what changed, newest first. */}
       <section className="mt-12 border-t border-line pt-6 text-sm text-ink-faint" aria-labelledby="changes-h">
-        <h2 id="changes-h" className="font-semibold text-ink-soft">修改紀錄</h2>
+        <h2 id="changes-h" className="font-medium text-ink-soft">修改紀錄</h2>
         <ul className="mt-2 space-y-1">
           {LEGAL_CHANGES.filter((c) => c.page === "both" || c.page === "privacy").map((c) => (
             <li key={c.date + c.change}>

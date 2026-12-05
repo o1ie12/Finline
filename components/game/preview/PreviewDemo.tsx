@@ -58,7 +58,7 @@ export function PreviewRouteCards({ index = 0 }: { index?: number }) {
             aria-hidden="true"
             style={{ width: 12, height: 12, borderRadius: "var(--radius-pill)", background: sel.color, flex: "none" }}
           />
-          <span style={{ fontSize: 17, fontWeight: 700 }}>{sel.name}</span>
+          <span style={{ fontSize: 17, fontWeight: 500 }}>{sel.name}</span>
           <span className="g-caption" style={{ marginLeft: "auto" }}>
             {SAMPLE_STATUS[sel.slug].text}
           </span>

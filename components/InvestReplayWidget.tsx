@@ -16,10 +16,10 @@ export default function InvestReplayWidget({ view }: { view: SimPortfolioView | 
         className="flex items-center justify-between gap-4 rounded-2xl border border-hairline bg-surface p-5 transition-colors hover:border-ink/40"
       >
         <div>
-          <p className="font-bold">用 NT${STARTING_CASH.toLocaleString("en-US")} 盲測一段歷史</p>
+          <p className="font-medium">用 NT${STARTING_CASH.toLocaleString("en-US")} 盲測一段歷史</p>
           <p className="mt-1 text-sm text-ink-soft">分配到五支 ETF，看看你的配置經得起考驗嗎。</p>
         </div>
-        <span className="shrink-0 text-sm font-semibold" style={{ color: LINE_COLOR }}>
+        <span className="shrink-0 text-sm font-medium" style={{ color: LINE_COLOR }}>
           開始 →
         </span>
       </Link>
@@ -37,10 +37,10 @@ export default function InvestReplayWidget({ view }: { view: SimPortfolioView | 
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-sm text-ink-faint">第 {view.simDayIndex} 個模擬日</p>
-          <p className="money mt-0.5 text-2xl font-bold">
+          <p className="money mt-0.5 text-2xl font-medium">
             {formatNT(view.value)}
             <span
-              className="ml-2 text-sm font-semibold"
+              className="ml-2 text-sm font-medium"
               style={{ color: gain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}
             >
               {gain >= 0 ? "+" : ""}
@@ -54,7 +54,7 @@ export default function InvestReplayWidget({ view }: { view: SimPortfolioView | 
       </div>
       {view.portfolio.revealed && <p className="mt-2 text-xs text-ink-faint">已揭曉</p>}
       {!view.portfolio.revealed && view.revealEligible && (
-        <p className="mt-2 text-xs font-semibold" style={{ color: LINE_COLOR }}>
+        <p className="mt-2 text-xs font-medium" style={{ color: LINE_COLOR }}>
           已經可以揭曉結果了
         </p>
       )}

@@ -56,7 +56,7 @@ export default async function LineTestPage({
         <FloatCard as="div" arrive={false}>
           <p className="lp-muted">
             沒有登入也能作答，但分數不會被儲存。
-            <Link href="/signup" style={{ color: "var(--ink)", fontWeight: 700, textDecoration: "underline", marginLeft: 4 }}>
+            <Link href="/signup" style={{ color: "var(--ink)", fontWeight: 500, textDecoration: "underline", marginLeft: 4 }}>
               建立帳號或輸入代碼
             </Link>
             。

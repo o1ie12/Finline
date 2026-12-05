@@ -42,14 +42,14 @@
   margin: 0;
   font-family: var(--life-num);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--life-go);
 }
 .title {
   margin: 0;
   font-size: 20px;
   line-height: 1.35;
-  font-weight: 700;
+  font-weight: 500;
 }
 .body {
   margin: 0;
@@ -102,7 +102,7 @@
 .next {
   background: var(--life-go);
   color: var(--life-go-ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 @media (hover: hover) {
   .back:hover {

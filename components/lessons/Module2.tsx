@@ -119,13 +119,13 @@ export default function Module2() {
 
       <Scenario color={C}>
         <p>
-          這週你有 <span className="money font-semibold">NT$1,000</span>
+          這週你有 <span className="money font-medium">NT$1,000</span>
           。週三朋友臨時揪你去看電影加吃飯，大約要{" "}
-          <span className="money font-semibold">NT$450</span>。
+          <span className="money font-medium">NT$450</span>。
         </p>
         <p>
           如果你已經先把{" "}
-          <span className="money font-semibold">NT$200</span>{" "}
+          <span className="money font-medium">NT$200</span>{" "}
           存起來，這 450
           會從哪一份出？要動用下週的額度嗎？還是這次先婉拒、換個更省的方式和朋友聚？試著用上面的框架幫自己做決定。
         </p>

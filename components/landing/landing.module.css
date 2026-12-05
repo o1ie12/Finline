@@ -57,7 +57,7 @@
   background: var(--ink);
   color: var(--ink-inv);
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 500;
   text-decoration: none;
   transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -74,7 +74,7 @@
   color: var(--ink);
   font: inherit;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 .primary:focus-visible,
@@ -92,18 +92,15 @@
 }
 .tag {
   flex: none;
-  display: flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 8px;
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
 }
 .h2 {
   margin: 0;
-  font: 700 2.125rem/1.25 var(--font-voice);
+  font: 500 2.125rem/1.25 var(--font-voice);
 }
 .sub {
   margin: 12px 0 0;
@@ -124,7 +121,7 @@
   background: var(--line);
   color: var(--line-on);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* ---------- FL01 hero ---------- */
@@ -145,7 +142,7 @@
 }
 .heroStation {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .heroStation small {
   margin-left: 6px;
@@ -156,7 +153,7 @@
 }
 .h1 {
   margin: 0;
-  font: 700 4.875rem/1.06 var(--font-voice);
+  font: 500 4.875rem/1.06 var(--font-voice);
   letter-spacing: -0.02em;
 }
 .lede {
@@ -177,9 +174,10 @@
   line-height: 1.6;
   color: var(--ink-3);
 }
+/* The departure board alone is the hero's visual (2026-12-05: the glass
+   panel, the tilted sign and the floating ticket around it were removed). */
 .stage {
   position: relative;
-  padding: 36px 0 44px 30px;
 }
 .stageGlass {
   position: absolute;
@@ -218,17 +216,16 @@
   color: var(--sign-ink-2);
 }
 .signName {
-  font: 700 1.375rem/1.3 var(--font-voice);
+  font: 500 1.375rem/1.3 var(--font-voice);
 }
 .board {
   position: relative;
   z-index: 1;
-  margin: 34px 44px 0 24px;
-  padding: 20px 22px 16px;
-  border-radius: 26px;
+  padding: 20px 24px 16px;
+  border-radius: 20px;
   background: var(--board);
   color: var(--board-ink);
-  box-shadow: 0 30px 60px rgba(16, 19, 22, 0.28);
+  box-shadow: 0 2px 4px rgba(16, 19, 22, 0.08), 0 24px 48px rgba(16, 19, 22, 0.16);
 }
 .boardHead {
   display: flex;
@@ -237,12 +234,12 @@
   padding-bottom: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .boardHead small {
   margin-left: 6px;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--board-dim);
 }
@@ -265,7 +262,7 @@
   padding: 10px 0 4px;
   border-top: 0;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--board-dim);
 }
@@ -278,11 +275,11 @@
   align-items: center;
   gap: 8px;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .boardNext {
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   color: #ffffff;
 }
 .boardTo {
@@ -291,7 +288,7 @@
 }
 .boardMin {
   font-size: 1.3125rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--board-amber);
   font-variant-numeric: tabular-nums;
 }
@@ -317,7 +314,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--ink-3);
 }
@@ -354,7 +351,7 @@
   min-height: 44px;
   padding: 0 4px;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--focus);
   text-decoration: none;
 }
@@ -387,7 +384,7 @@
   align-items: center;
   gap: 10px;
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .linePromise {
   flex: 1;
@@ -434,7 +431,7 @@
 }
 .lineMeta {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -486,13 +483,13 @@
 }
 .stopNo {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--ink-3);
 }
 .stopTitle {
   font-size: 1.1875rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .stopBody {
   font-size: 0.875rem;
@@ -527,7 +524,7 @@
 }
 .rule dt {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .rule dd {
   margin: 0;
@@ -540,14 +537,14 @@
 .ruleFigure {
   text-align: right;
   font-size: 2.375rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .ruleFigure small {
   display: block;
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-3);
 }
 
@@ -607,7 +604,7 @@
 }
 .hintText b {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .reader {
   position: absolute;
@@ -639,7 +636,7 @@
   border-radius: 20px;
   background: var(--board);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--board-amber);
 }
 .readerDone {
@@ -699,7 +696,7 @@
 }
 .cardBody b {
   font-size: 1.1875rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .cardBody small {
   font-size: 0.75rem;
@@ -943,7 +940,7 @@
   font-size: 0.9375rem;
 }
 .people b {
-  font-weight: 700;
+  font-weight: 500;
 }
 .people small {
   font-size: 0.8125rem;

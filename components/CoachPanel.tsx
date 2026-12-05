@@ -71,14 +71,14 @@ export default function CoachPanel({
       className="overflow-hidden rounded-2xl border border-hairline bg-surface"
     >
       <div className="flex items-center gap-2 border-b border-hairline bg-bg px-5 py-3">
-        <h3 id="coach-heading" className="text-base font-bold">
+        <h3 id="coach-heading" className="text-base font-medium">
           理財教練的回饋
         </h3>
         {/* Only when this response actually came from a model. A
             deterministic reply under an "AI" badge is a label claiming more
             than the thing behind it delivers. */}
         {status === "done" && aiGenerated && (
-          <span className="rounded-full bg-line-3/15 px-2 py-0.5 text-[11px] font-semibold text-line-3">
+          <span className="rounded-full bg-line-3/15 px-2 py-0.5 text-[11px] font-medium text-line-3">
             AI 生成
           </span>
         )}
@@ -114,7 +114,7 @@ export default function CoachPanel({
             <button
               type="button"
               onClick={requestCoach}
-              className="mt-3 inline-flex items-center justify-center rounded-lg border border-ink bg-surface px-4 py-2 text-sm font-semibold hover:bg-ink hover:text-white"
+              className="mt-3 inline-flex items-center justify-center rounded-lg border border-ink bg-surface px-4 py-2 text-sm font-medium hover:bg-ink hover:text-white"
             >
               重試
             </button>
@@ -131,7 +131,7 @@ export default function CoachPanel({
           <button
             type="button"
             onClick={requestCoach}
-            className="inline-flex items-center justify-center rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+            className="inline-flex items-center justify-center rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
           >
             請教練看看我的選擇
           </button>

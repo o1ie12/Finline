@@ -23,7 +23,7 @@ export function JourneyCard({ journey }: { journey: Journey }) {
             {rows.map(([k, v]) => (
               <div key={k} style={{ display: "contents" }}>
                 <dt style={{ color: "var(--ink-muted)" }}>{k}</dt>
-                <dd style={{ margin: 0, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>{v}</dd>
+                <dd style={{ margin: 0, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{v}</dd>
               </div>
             ))}
           </dl>

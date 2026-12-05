@@ -11,13 +11,13 @@ export default function CoachPreviewCard({ colorInk }: { colorInk: string }) {
     <div className="mt-4 rounded-2xl border border-dashed border-hairline bg-surface p-5">
       <div className="flex items-center gap-2">
         <span
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium text-white"
           style={{ background: colorInk }}
           aria-hidden="true"
         >
           ✓
         </span>
-        <p className="text-xs font-bold uppercase tracking-wider text-ink-faint">
+        <p className="text-xs font-medium text-ink-faint">
           理財教練
         </p>
       </div>

@@ -29,7 +29,7 @@
 }
 .hello h1 {
   margin: 0;
-  font: 700 2rem/1.25 var(--font-voice);
+  font: 500 2rem/1.25 var(--font-voice);
 }
 .hello p {
   margin: 4px 0 0;
@@ -78,12 +78,12 @@
   gap: 10px;
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-2);
 }
 .contTitle {
   margin: 4px 0 0;
-  font: 700 2.25rem/1.2 var(--font-voice);
+  font: 500 2.25rem/1.2 var(--font-voice);
 }
 .contText {
   margin: 0;
@@ -124,7 +124,7 @@
 }
 .contDots b {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -141,11 +141,11 @@
 .cardTitle {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 .big {
   margin: 0;
-  font: 700 2.75rem/1 var(--font-ui);
+  font: 500 2.75rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .big small {
@@ -205,7 +205,7 @@
   margin-top: auto;
   color: var(--ink);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 .cardLink:hover {
@@ -221,7 +221,7 @@
 }
 .h2 {
   margin: 0;
-  font: 700 1.25rem/1.3 var(--font-voice);
+  font: 500 1.25rem/1.3 var(--font-voice);
 }
 .h2 small {
   margin-left: 10px;
@@ -237,7 +237,7 @@
   align-items: center;
   min-height: 44px;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -267,7 +267,7 @@
 }
 .stats dd {
   margin: 4px 0 0;
-  font: 700 1.75rem/1.2 var(--font-ui);
+  font: 500 1.75rem/1.2 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .gradeCard {
@@ -286,7 +286,7 @@
 }
 .gradeHead a {
   color: var(--ink);
-  font: 700 1.1875rem/1.3 var(--font-voice);
+  font: 500 1.1875rem/1.3 var(--font-voice);
   text-decoration: none;
 }
 .gradeHead a:hover {
@@ -297,7 +297,7 @@
   margin-left: auto;
   font-style: normal;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -327,12 +327,12 @@
 }
 .table thead th {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-3);
   white-space: nowrap;
 }
 .table tbody th {
-  font-weight: 600;
+  font-weight: 500;
 }
 .table tbody td {
   font-variant-numeric: tabular-nums;
@@ -345,7 +345,7 @@
 }
 .table a {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
   white-space: nowrap;
@@ -380,7 +380,7 @@
   background: var(--ink-2);
 }
 .grade {
-  font-weight: 600;
+  font-weight: 500;
 }
 .grade[data-tone="good"] {
   color: var(--good);
@@ -445,7 +445,7 @@
 }
 .backText b {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .backActions {
   display: flex;
@@ -479,7 +479,7 @@
     conic-gradient(var(--good) 360deg, var(--track) 0);
 }
 .weekRing b {
-  font: 700 1.5rem/1 var(--font-ui);
+  font: 500 1.5rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .weekRing small {
@@ -498,7 +498,7 @@
   font-size: 1rem;
   line-height: 1.6;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .weekEdit {
   min-height: 44px;
@@ -526,7 +526,7 @@
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink);
-  font: 600 0.9375rem/1 var(--font-ui);
+  font: 500 0.9375rem/1 var(--font-ui);
   cursor: pointer;
 }
 .weekPick button[aria-pressed="true"] {
@@ -545,7 +545,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font: 700 1.125rem/1.35 var(--font-voice);
+  font: 500 1.125rem/1.35 var(--font-voice);
 }
 .reviewTitle small {
   font: 500 0.8125rem/1.4 var(--font-ui);
@@ -569,7 +569,7 @@
 }
 .reviewList small {
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--warn);
 }
 .reviewGo {

@@ -159,7 +159,7 @@ export default async function LineSimulationPage({
             <section aria-labelledby="tips-heading" className="mb-8 space-y-3">
               <h2
                 id="tips-heading"
-                className="font-display text-xs font-bold uppercase tracking-[0.14em] text-ink-faint"
+                className="font-display text-xs font-medium text-ink-faint"
               >
                 開始之前，這門課的重點
               </h2>
@@ -183,7 +183,7 @@ export default async function LineSimulationPage({
         </>
       ) : (
         <div className="rounded-2xl border border-hairline bg-surface p-6 sm:p-8">
-          <h2 className="text-xl font-bold">先建立帳號，再開始模擬</h2>
+          <h2 className="text-xl font-medium">先建立帳號，再開始模擬</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
             {backendReady
               ? "模擬結果會存進你的學習路線，之後在儀表板上看得到。免密碼、免 email，只需要一個暱稱和你的學校資訊。"
@@ -193,7 +193,7 @@ export default async function LineSimulationPage({
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center rounded-xl bg-ink px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90"
+                className="inline-flex items-center justify-center rounded-xl bg-ink px-6 py-3 text-base font-medium text-white transition-opacity hover:opacity-90"
               >
                 建立帳號
               </Link>

@@ -40,7 +40,7 @@
   justify-content: space-between;
 }
 .brand {
-  font-weight: 900;
+  font-weight: 500;
   font-size: 1.0625rem;
 }
 .brand small {
@@ -54,7 +54,7 @@
   border-radius: 6px;
   background: var(--card-line);
   color: var(--line-on, var(--ink-inv));
-  font: 700 0.75rem/1 var(--font-ui);
+  font: 500 0.75rem/1 var(--font-ui);
   letter-spacing: 0.04em;
 }
 .who {
@@ -64,7 +64,7 @@
 }
 .course {
   margin: 6px 0 0;
-  font-weight: 700;
+  font-weight: 500;
   font-size: clamp(2.25rem, 11vw, 3rem);
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -78,7 +78,7 @@
 .canHead {
   margin: 28px 0 6px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-2);
 }
 .can {
@@ -125,7 +125,7 @@
   border-radius: 12px;
   background: var(--ink);
   color: var(--ink-inv);
-  font: 700 1rem/1 var(--font-ui);
+  font: 500 1rem/1 var(--font-ui);
   cursor: pointer;
 }
 .save:disabled {

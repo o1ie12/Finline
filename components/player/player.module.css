@@ -57,7 +57,7 @@
 }
 .barTitle {
   margin: 0;
-  font: 700 0.9375rem/1.3 var(--font-voice);
+  font: 500 0.9375rem/1.3 var(--font-voice);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -96,7 +96,7 @@
 }
 .count {
   flex: none;
-  font: 600 0.875rem/1 var(--font-ui);
+  font: 500 0.875rem/1 var(--font-ui);
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
 }
@@ -201,7 +201,7 @@
   border-radius: 50%;
   background: var(--line-soft);
   color: var(--line-ink);
-  font: 700 1rem/1 var(--font-voice);
+  font: 500 1rem/1 var(--font-voice);
 }
 .from p {
   margin: 0;
@@ -211,7 +211,7 @@
 }
 .from b {
   display: block;
-  font: 700 0.9375rem/1.4 var(--font-voice);
+  font: 500 0.9375rem/1.4 var(--font-voice);
   color: var(--ink);
 }
 .from small {
@@ -220,7 +220,7 @@
 }
 .message {
   margin: 0;
-  font: 700 1.1875rem/1.5 var(--font-voice);
+  font: 500 1.1875rem/1.5 var(--font-voice);
 }
 .facts {
   display: grid;
@@ -253,7 +253,7 @@
 .kicker {
   margin: 0;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-3);
 }
 .qTop {
@@ -264,7 +264,7 @@
 }
 .prompt {
   margin: 0;
-  font: 700 1.25rem/1.5 var(--font-voice);
+  font: 500 1.25rem/1.5 var(--font-voice);
   outline: none;
 }
 @media (min-width: 900px) {
@@ -275,7 +275,7 @@
 .sub {
   margin: 4px 0 0;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink-2);
 }
 .lead {
@@ -301,7 +301,7 @@
   border-radius: 10px;
   background: var(--info-soft);
   color: var(--info);
-  font: 600 0.8125rem/1 var(--font-ui);
+  font: 500 0.8125rem/1 var(--font-ui);
   cursor: pointer;
 }
 .hint {
@@ -347,7 +347,7 @@
   border-radius: 6px;
   background: var(--surface-2);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  font: 600 0.75rem/1 var(--font-ui);
+  font: 500 0.75rem/1 var(--font-ui);
   color: var(--ink-3);
 }
 @media (hover: hover) and (min-width: 900px) {
@@ -361,7 +361,7 @@
 .choice[aria-checked="true"] {
   background: var(--surface-2);
   box-shadow: inset 0 0 0 2px var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 .choice[aria-checked="true"] kbd {
   background: var(--ink);
@@ -372,7 +372,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 700 1.25rem/1 var(--font-ui);
+  font: 500 1.25rem/1 var(--font-ui);
 }
 .number input {
   flex: 1;
@@ -384,7 +384,7 @@
   border-radius: 12px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  font: 700 1.375rem/1 var(--font-ui);
+  font: 500 1.375rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
@@ -412,7 +412,7 @@
   border-radius: 10px;
   background: var(--surface-2);
   color: var(--ink);
-  font: 600 0.875rem/1 var(--font-ui);
+  font: 500 0.875rem/1 var(--font-ui);
   cursor: pointer;
 }
 .pager button:disabled {
@@ -423,7 +423,7 @@
 .problem {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--bad);
 }
 
@@ -450,7 +450,7 @@
   color: var(--ink-2);
 }
 .sortLabel {
-  font: 700 1.375rem/1.4 var(--font-voice);
+  font: 500 1.375rem/1.4 var(--font-voice);
 }
 .sortBoxes {
   display: grid;
@@ -468,7 +468,7 @@
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink);
-  font: 700 1rem/1.35 var(--font-voice);
+  font: 500 1rem/1.35 var(--font-voice);
   cursor: pointer;
   transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
 }
@@ -488,7 +488,7 @@
   background: var(--good-soft);
   color: var(--good);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .sortPlaced ul {
   display: flex;
@@ -516,7 +516,7 @@
   border-radius: 5px;
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
-  font-weight: 700;
+  font-weight: 500;
   font-size: 0.8125rem;
 }
 
@@ -538,7 +538,7 @@
   box-sizing: border-box;
   border: 0;
   border-radius: 12px;
-  font: 700 1rem/1 var(--font-ui);
+  font: 500 1rem/1 var(--font-ui);
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
@@ -577,7 +577,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 600 0.9375rem/1 var(--font-ui);
+  font: 500 0.9375rem/1 var(--font-ui);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -620,7 +620,7 @@
 }
 .verdictTitle {
   margin: 0;
-  font: 700 1.25rem/1.3 var(--font-voice);
+  font: 500 1.25rem/1.3 var(--font-voice);
   outline: none;
 }
 .mark {
@@ -700,7 +700,7 @@
 }
 .endTitle {
   margin: 0;
-  font: 700 1.375rem/1.4 var(--font-voice);
+  font: 500 1.375rem/1.4 var(--font-voice);
 }
 /* the score as a ring; the level under the number */
 .ring {
@@ -728,17 +728,17 @@
   color: var(--ink);
 }
 .ring b {
-  font: 700 1.75rem/1 var(--font-ui);
+  font: 500 1.75rem/1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .ring small {
-  font: 600 0.875rem/1 var(--font-ui);
+  font: 500 0.875rem/1 var(--font-ui);
   color: var(--ink-3);
 }
 .ring span {
   margin-top: 4px;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--good);
 }
 .ring[data-level="practicing"] span {
@@ -759,7 +759,7 @@
 .endLists h2 {
   margin: 0 0 8px;
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink-3);
 }
 .endLists ul {
@@ -816,7 +816,7 @@
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
-  font: 700 1rem/1.6 var(--font-voice);
+  font: 500 1rem/1.6 var(--font-voice);
 }
 .take button {
   margin-top: 10px;
@@ -826,7 +826,7 @@
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.14);
   color: var(--sign-ink);
-  font: 600 0.875rem/1 var(--font-ui);
+  font: 500 0.875rem/1 var(--font-ui);
   cursor: pointer;
 }
 .take button:disabled {

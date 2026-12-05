@@ -83,6 +83,19 @@ The choice is a new optional `character` field on the avatar. A save from before
   - The phone's notices slide in a beat apart when the page opens (nothing under reduced motion).
 - Not done, for a later pass: a stamp animation when a skill goes up, and redrawing the route as one continuous line.
 
+### Unslop pass (owner, 2026-12-05: "looks like AI slop")
+
+An audit of the whole site against the unslop checklist (by Damir Sokolovsky, CC BY 4.0) and about 35 sources on what reads as AI-made. Among them: Krebs's "Design slop" with its Show HN counts, the Impeccable rules, Vercel's interface guidelines, two YouTube critiques, and Taiwanese and Chinese articles on AI tells in Chinese text and type. Reddit refused automated reads.
+
+Direction: a money course and a life for Taiwanese high-schoolers. Plain-spoken, exact, a little warm. Its world is the MRT, paper documents and the family flat. The room behind the character is the one bright thing on the home; everything around it is quiet. The signature is the line colors on routes and stations.
+
+- **Type:** bold was everywhere (518 rules at 600 to 900, plus 415 Tailwind bold classes). Text is now 400 and 500 (Noto Sans TC already loads 500); hierarchy comes from size and color. Bold Han characters clog, and the Chinese sources single this out. Small labels lost their wide letter spacing and uppercase. Station signs and art keep theirs.
+- **人生 home:** the title is 「{name}的人生」, not a greeting. Money is a plain card: a large figure, a two-tone bar, plain rows. The skills are the character in a quiet square, with no colors and no tilt. The next-step card lost its tint gradient and side stripe, and its chips became plain meta text. The phone's wallpaper gradient is a flat tone. The streak is text, with only the flame colored. Shadows are neutral again: a hairline and a small shadow, with one lifted card.
+- **練習:** one list on one card (two columns on desktop), not twelve floating cards.
+- **設定:** one list, a row per setting, one button style. The reset is the only red word.
+- **Landing:** the hero's glass panel, tilted sign and floating ticket are gone; the departure board stands alone. The FL01–FL05 section numbers and the hero eyebrow are removed, and the headline has no closing 。.
+- **課程目錄:** the four-color stripe across the top of the hero card is removed (colored top stripes on cards are a measured tell). The page-top stripe in the site header stays as the brand mark.
+
 ## Speed on a cheap phone
 
 `scripts/life-perf.mjs` loads each page cold (no cache) three times on a production build (`NEXT_PUBLIC_LIFE_MAIN=1 next build && next start`). It uses Lighthouse's mobile throttle: 150 ms round trip, 1.6 Mbps down, CPU slowed 4×. It reports the median.

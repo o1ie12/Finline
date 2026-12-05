@@ -50,14 +50,14 @@ export default async function SignupPage({
         <div className="flex flex-col gap-5">
           {tap ? (
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 items-center gap-1 rounded-lg bg-[var(--good-soft)] px-2.5 text-[13px] font-semibold text-[var(--good)]">
+              <span className="flex h-7 items-center gap-1 rounded-lg bg-[var(--good-soft)] px-2.5 text-[13px] font-medium text-[var(--good)]">
                 <Icon name="check" size={14} strokeWidth={3} />
                 已感應
               </span>
               <span className="text-sm text-ink-soft">最後一步</span>
             </div>
           ) : null}
-          <h1 className="text-5xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-[64px]">
+          <h1 className="text-5xl font-medium leading-[1.08] tracking-[-0.02em] sm:text-[64px]">
             拿一張
             <br />
             學習卡。
@@ -66,16 +66,16 @@ export default async function SignupPage({
             只需要暱稱，學校選填。建立後你會拿到一組 6 碼代碼，換手機或電腦都用它登入。不收真實姓名、電話或金融帳號，也不用 email 或密碼。
           </p>
           {/* 11 LEGAL-1: until a legal review, a plain line; no claim of compliance. */}
-          <p className="max-w-[460px] text-base font-semibold leading-[1.7] text-ink">未滿 18 歲請讓家長或老師知道你在使用。</p>
+          <p className="max-w-[460px] text-base font-medium leading-[1.7] text-ink">未滿 18 歲請讓家長或老師知道你在使用。</p>
           <div
             aria-hidden="true"
             className="mt-2 hidden h-[188px] w-[300px] -rotate-[4deg] overflow-hidden rounded-[20px] bg-ink shadow-[0_16px_40px_rgba(20,23,26,.18)] lg:block"
           >
             <div className="h-2.5" style={{ background: "var(--stripe)" }} />
             <div className="flex flex-col gap-1.5 px-6 py-6 text-white">
-              <span className="text-[22px] font-bold">錢途 學習卡</span>
+              <span className="text-[22px] font-medium">錢途 學習卡</span>
               <span className="text-xs text-white/60">Finline · Student</span>
-              <span className="mt-6 text-[22px] font-bold tracking-[0.3em] text-[var(--metro-yellow)]">• • • • • •</span>
+              <span className="mt-6 text-[22px] font-medium text-[var(--metro-yellow)]">• • • • • •</span>
             </div>
           </div>
         </div>

@@ -17,7 +17,7 @@ export default function AccessCodeReveal({ code }: { code: string }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface py-0.5 pl-3 pr-0.5">
       <span
-        className="money text-sm tracking-[0.15em]"
+        className="money text-sm "
         aria-label={shown ? `你的代碼 ${code}` : "你的代碼（已隱藏）"}
       >
         {shown ? code : masked}
@@ -30,7 +30,7 @@ export default function AccessCodeReveal({ code }: { code: string }) {
         onClick={() => setShown((v) => !v)}
         aria-pressed={shown}
         aria-label={shown ? "隱藏代碼" : "顯示代碼"}
-        className="flex h-11 min-w-11 items-center justify-center rounded-md px-2 text-xs font-semibold text-ink-soft hover:bg-black/5 hover:text-ink"
+        className="flex h-11 min-w-11 items-center justify-center rounded-md px-2 text-xs font-medium text-ink-soft hover:bg-black/5 hover:text-ink"
       >
         {shown ? "隱藏" : "顯示"}
       </button>

@@ -35,7 +35,7 @@
   background: var(--card-strong, rgba(255, 255, 255, 0.94));
   color: var(--ink, #16202a);
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -73,7 +73,7 @@
 .label {
   margin: 0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
 }
 

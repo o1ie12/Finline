@@ -112,12 +112,9 @@ for (const [set, t] of [["light", light], ["more light", moreLight]]) {
   // 2026-12-05: the skill seals (white character on its color), the tour's step count.
   for (const k of ["earn", "manage", "borrow", "protect", "grow"]) check("life", `white on skill-${k} (seal)`, "#ffffff", L[`skill-${k}`], 4.5);
   check("life", "go on white (tour step count)", L["life-go"], t.surface, 4.5);
-  // The seals in one cinnabar ink: white on it, and the ink as text (the next card's skill chip, on the page grey).
-  check("life", "white on seal", "#ffffff", L["seal"], 4.5);
-  check("life", "seal on life-bg (skill chip)", L["seal"], L["life-bg"], 4.5);
-  // The dark money card: its labels and the light money colors on its lightest spot (#1a4f99 under the 18% highlight).
-  for (const [name, fg] of [["white 86% (hint, NT$, legend)", "#e1e9f3"], ["cash", "#f3c34f"], ["savings", "#9cc9ff"], ["invested", "#5fd39a"], ["debt text", "#ffb4a8"]])
-    check("life", `${name} on money card`, fg, "#2b61ab", name.startsWith("white") ? 4.5 : 3);
+  // The net-worth bar on its white card: each piece is a graphic (3:1).
+  for (const [name, fg] of [["cash", "#7b8794"], ["savings", L["life-go"]], ["invested", t.good], ["debt", t.bad]])
+    check("life", `money bar ${name} on white`, fg, t.surface, 3);
   check("life", "right answer (good on good-soft)", t.good, t["good-soft"], 4.5);
   check("life", "wrong answer (bad on bad-soft)", t.bad, t["bad-soft"], 4.5);
 }

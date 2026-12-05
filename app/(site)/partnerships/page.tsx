@@ -11,10 +11,10 @@ export const metadata: Metadata = pageMeta({
 export default function PartnershipsPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6 sm:py-20">
-      <p className="font-display text-sm font-semibold uppercase tracking-widest text-line-2">
+      <p className="font-display text-sm font-medium text-line-2">
         合作夥伴
       </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="mt-2 text-3xl font-medium tracking-tight sm:text-4xl">
         我們正在與致力於財金教育的機構建立合作關係
       </h1>
       <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">
@@ -22,7 +22,7 @@ export default function PartnershipsPage() {
       </p>
       <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">
         想在課堂上使用錢途？請看{" "}
-        <Link href="/teachers" className="font-semibold text-ink underline underline-offset-4">
+        <Link href="/teachers" className="font-medium text-ink underline underline-offset-4">
           給老師
         </Link>
         。

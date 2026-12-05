@@ -52,7 +52,6 @@ export function Landing() {
   const lines = (slugs: LineSlug[]) => slugs.map((slug) => getLine(slug)!);
   const credit = getLine(START_LINE)!;
   const creditFirst = credit.stationModules[0];
-  const creditLesson = lessonForStation(START_LINE, creditFirst);
   // 2026-11-13: the first module plays without an account (lib/tasks/check.ts).
   const firstModule = `/line/${START_LINE}/station/${creditFirst}`;
   const sample = sampleQuestion(START_LINE);
@@ -62,15 +61,10 @@ export function Landing() {
       {/* FL01 起點站 */}
       <section className={s.hero}>
         <div className={s.heroText}>
-          <SectionTag code="FL01">
-            <span className={s.heroStation}>
-              起點站
-            </span>
-          </SectionTag>
           <h1 className={s.h1}>
             理財，
             <br />
-            一站一站學。
+            一站一站學
           </h1>
           <p className={s.lede}>
             給台灣高中生的免費理財課程。每個單元讀一份真的帳單、契約或薪資單，一題一題做，做完馬上對答案。{LINES.length} 門課、{stations} 個單元，一個單元約 {MIN_MINUTES} 到 {MAX_MINUTES} 分鐘。
@@ -92,14 +86,6 @@ export function Landing() {
         </div>
 
         <div className={s.stage}>
-          <div className={s.stageGlass} aria-hidden="true" />
-          <div className={s.sign} style={lineVars(credit)} aria-hidden="true">
-            <span className={s.signStripe} />
-            <div>
-              <div className={s.signKicker}>下一站 · {stationLetterCode(credit, 1)}</div>
-              <div className={s.signName}>{stationName(creditFirst)}</div>
-            </div>
-          </div>
           <div className={s.board} role="table" aria-label="即將進站">
             <div className={s.boardHead}>
               <span>
@@ -135,16 +121,6 @@ export function Landing() {
               );
             })}
           </div>
-          {creditLesson ? (
-            <div className={s.ticket} aria-hidden="true">
-              <div className={s.ticketHead}>
-                <span>任務單 · {stationLetterCode(credit, 1)}</span>
-                <span>{creditLesson.minutes} 分鐘</span>
-              </div>
-              <div className={s.ticketRule} />
-              <div className={s.ticketBody}>{creditLesson.task.brief.do}</div>
-            </div>
-          ) : null}
         </div>
       </section>
 

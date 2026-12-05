@@ -197,11 +197,11 @@ export default function ModeToggle({
             onClick={() => pick(seg.mode, seg.href)}
             aria-pressed={active}
             disabled={busy !== null}
-            className={`relative z-10 rounded-full font-semibold transition-[color,transform] duration-200 active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${
-              big
-                ? "px-4 py-1.5 text-sm sm:px-6 sm:py-2 sm:text-base"
-                : "px-3 py-1.5 text-sm sm:px-4"
-            } ${active ? "text-ink" : "text-ink-soft hover:text-ink"}`}
+            className={`relative z-10 rounded-full font-medium transition-[color,transform] duration-200 active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${
+ big
+ ? "px-4 py-1.5 text-sm sm:px-6 sm:py-2 sm:text-base"
+ : "px-3 py-1.5 text-sm sm:px-4"
+ } ${active ? "text-ink" : "text-ink-soft hover:text-ink"}`}
           >
             {seg.label}
           </button>

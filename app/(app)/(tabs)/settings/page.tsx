@@ -9,7 +9,8 @@ import { FLOW_V2 } from "@/lib/flags";
 import SignOutButton from "@/components/SignOutButton";
 import { ResetGame } from "@/components/settings/ResetGame";
 import TourMenuButton from "@/components/shell/TourMenuButton";
-import { PageFrame, PageHeader, Panel, pageStyles as ps } from "@/components/page/Page";
+import { PageFrame, PageHeader } from "@/components/page/Page";
+import st from "@/components/settings/settings.module.css";
 import { getCurrentStudent } from "@/lib/session";
 
 export const metadata: Metadata = { title: "設定" };
@@ -29,34 +30,46 @@ export default async function SettingsPage({
   if (!student) redirect("/signup");
   return (
     <PageFrame>
-      <PageHeader title="設定" intro="存取碼、使用說明，和重新開始人生模擬。路線的進度都不會受影響。" />
-      <div className={ps.grid}>
+      <PageHeader title="設定" />
+      <ul className={st.list}>
         {student.access_code ? (
-          <Panel label="存取碼（換裝置時用來登入）">
+          <Row title="存取碼" hint="換一台裝置時，用它登入">
             <AccessCodeReveal code={student.access_code} />
-          </Panel>
+          </Row>
         ) : null}
-        <Panel label="使用說明">
+        <Row title="使用說明" hint="再看一次每個部分怎麼用">
           <TourMenuButton />
-        </Panel>
-        <Panel label="人生模擬（路線的進度不受影響）">
+        </Row>
+        <Row title="人生模擬" hint="從 16 歲重新開始。路線的進度不受影響">
           <ResetGame />
-        </Panel>
+        </Row>
         {isGoogleAuthConfigured() ? (
-          <Panel label="Google 帳號（用 Google 登入，不必記代碼）">
+          <Row title="Google 帳號" hint="連結之後，用 Google 登入，不必記代碼">
             <LinkGoogleAccount googleEmail={student.google_email} feedback={feedback} />
-          </Panel>
+          </Row>
         ) : null}
         {/* 06 G0: one mode; the switch goes with the flag. */}
         {FLOW_V2 ? null : (
-          <Panel label="學習模式">
+          <Row title="學習模式">
             <ModeToggle signedIn placement="page" stay />
-          </Panel>
+          </Row>
         )}
-        <Panel label="登出">
+        <Row title="登出" hint="換別的帳號，或在共用的電腦上離開">
           <SignOutButton />
-        </Panel>
-      </div>
+        </Row>
+      </ul>
     </PageFrame>
+  );
+}
+
+function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <li className={st.row}>
+      <div>
+        <p className={st.title}>{title}</p>
+        {hint ? <p className={st.hint}>{hint}</p> : null}
+      </div>
+      <div className={st.control}>{children}</div>
+    </li>
   );
 }

@@ -27,7 +27,7 @@
 .tab[aria-current="page"] {
   background: var(--life-ink);
   color: var(--ink-inv);
-  font-weight: 700;
+  font-weight: 500;
 }
 .body {
   flex: 1;
@@ -78,5 +78,5 @@
 .dl dd {
   margin: 0;
   text-align: right;
-  font-weight: 700;
+  font-weight: 500;
 }

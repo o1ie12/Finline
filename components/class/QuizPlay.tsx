@@ -102,11 +102,11 @@ export function QuizPlay() {
   if (phase === "join") {
     return (
       <div className="mx-auto max-w-sm px-4 py-14 sm:px-6">
-        <p className="text-xs font-semibold text-ink-faint">課堂模式</p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight">加入房間</h1>
+        <p className="text-xs font-medium text-ink-faint">課堂模式</p>
+        <h1 className="mt-1.5 text-3xl font-medium tracking-tight">加入房間</h1>
         <form onSubmit={join} className="mt-6 space-y-4">
           <div>
-            <label htmlFor="code" className="text-sm font-semibold">
+            <label htmlFor="code" className="text-sm font-medium">
               房間代碼
             </label>
             <input
@@ -114,13 +114,13 @@ export function QuizPlay() {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               maxLength={6}
-              className="money mt-1.5 h-13 w-full rounded-xl border border-black/[.14] bg-white px-4 outline-none focus:border-[var(--focus)] text-lg tracking-[0.15em]"
+              className="money mt-1.5 h-13 w-full rounded-xl border border-black/[.14] bg-white px-4 outline-none focus:border-[var(--focus)] text-lg "
               placeholder="ABC123"
               required
             />
           </div>
           <div>
-            <label htmlFor="name" className="text-sm font-semibold">
+            <label htmlFor="name" className="text-sm font-medium">
               你的名字
             </label>
             <input
@@ -152,7 +152,7 @@ export function QuizPlay() {
   if (phase === "waiting") {
     return (
       <div className="mx-auto max-w-sm px-4 py-14 text-center sm:px-6">
-        <p className="text-2xl font-bold">已加入房間</p>
+        <p className="text-2xl font-medium">已加入房間</p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
           等老師按下「開始測驗」，畫面會自動開始。
         </p>
@@ -169,7 +169,7 @@ export function QuizPlay() {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
         <p
-          className="font-display text-xs font-semibold"
+          className="font-display text-xs font-medium"
           style={{ color: line?.colorInk ?? "var(--color-ink)" }}
         >
           {line?.name}
@@ -183,7 +183,7 @@ export function QuizPlay() {
               <legend className="sr-only">
                 {qi + 1}. {q.q}
               </legend>
-              <p className="text-[15px] font-bold" aria-hidden="true">
+              <p className="text-[15px] font-medium" aria-hidden="true">
                 {qi + 1}. {q.q}
               </p>
               <div className="mt-3 space-y-2">
@@ -193,10 +193,10 @@ export function QuizPlay() {
                     type="button"
                     onClick={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
                     className={`block w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors ${
-                      answers[q.id] === oi
-                        ? "border-ink bg-bg"
-                        : "border-hairline bg-bg hover:border-ink/40"
-                    }`}
+ answers[q.id] === oi
+ ? "border-ink bg-bg"
+ : "border-hairline bg-bg hover:border-ink/40"
+ }`}
                   >
                     {opt}
                   </button>
@@ -220,7 +220,7 @@ export function QuizPlay() {
   if (phase === "submitted" && result) {
     return (
       <div className="mx-auto max-w-sm px-4 py-14 text-center sm:px-6">
-        <p className="text-2xl font-bold">
+        <p className="text-2xl font-medium">
           答對 {result.score} / {result.total} 題
         </p>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">這是你自己的分數。老師的畫面只顯示全班每一題的答對比例。</p>

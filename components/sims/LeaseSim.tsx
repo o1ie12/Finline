@@ -60,9 +60,9 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
     return (
       <div className="space-y-8">
         <PlatformPanel color={color} eyebrow="契約找碴 · 結果">
-          <h2 className="text-4xl font-bold">
+          <h2 className="text-4xl font-medium">
             <span className="money">{o.correctFlags}</span>
-            <span className="text-lg font-semibold text-white/70"> / {o.totalBad} 找到問題條款</span>
+            <span className="text-lg font-medium text-white/70"> / {o.totalBad} 找到問題條款</span>
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             {perfect
@@ -75,13 +75,13 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
 
         {o.missed.length > 0 && (
           <section aria-labelledby="missed-heading">
-            <h3 id="missed-heading" className="text-lg font-bold">
+            <h3 id="missed-heading" className="text-lg font-medium">
               沒找到的問題條款
             </h3>
             <div className="mt-3 space-y-3">
               {o.missed.map((c) => (
                 <div key={c.id} className="rounded-2xl border border-hairline bg-surface p-4" style={{ borderLeft: "4px solid #c8102e" }}>
-                  <p className="text-sm font-semibold text-ink-faint">第 {c.number} 條</p>
+                  <p className="text-sm font-medium text-ink-faint">第 {c.number} 條</p>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink/90">{c.text}</p>
                   <p className="mt-2 rounded-lg bg-bg px-3 py-2 text-sm leading-relaxed text-ink-soft">{c.explain}</p>
                 </div>
@@ -92,13 +92,13 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
 
         {o.falseFlags.length > 0 && (
           <section aria-labelledby="false-heading">
-            <h3 id="false-heading" className="text-lg font-bold">
+            <h3 id="false-heading" className="text-lg font-medium">
               誤判的條款（其實沒問題）
             </h3>
             <div className="mt-3 space-y-3">
               {o.falseFlags.map((c) => (
                 <div key={c.id} className="rounded-2xl border border-hairline bg-surface p-4">
-                  <p className="text-sm font-semibold text-ink-faint">第 {c.number} 條</p>
+                  <p className="text-sm font-medium text-ink-faint">第 {c.number} 條</p>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink/90">{c.text}</p>
                   <p className="mt-2 rounded-lg bg-bg px-3 py-2 text-sm leading-relaxed text-ink-soft">{c.explain}</p>
                 </div>
@@ -117,7 +117,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
     return (
       <div className="space-y-6">
         <PlatformPanel color={color} eyebrow="契約找碴">
-          <h2 className="text-2xl font-bold">90 秒，找出問題條款</h2>
+          <h2 className="text-2xl font-medium">90 秒，找出問題條款</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             接下來是一份看似正常的租賃合約，共 14 條。裡面藏了幾條違法或對房客不利的條款。點選你認為有問題的條款，時間到自動送出。
           </p>
@@ -125,7 +125,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
         <button
           type="button"
           onClick={() => setPhase("playing")}
-          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90"
         >
           開始檢查合約
         </button>
@@ -138,7 +138,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
       <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between bg-bg/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
         <span className="money text-sm text-ink-faint">已標記 {flagged.size} 條</span>
         <span
-          className="money rounded-full px-3 py-1 text-sm font-bold text-white"
+          className="money rounded-full px-3 py-1 text-sm font-medium text-white"
           style={{ background: timeLeft <= 15 ? "#c8102e" : colorInk }}
         >
           {timeUp ? "結算中…" : `${timeLeft}s`}
@@ -155,13 +155,13 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
               onClick={() => toggle(c.id)}
               disabled={timeUp}
               className={`w-full rounded-2xl border-2 p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                isFlagged ? "bg-negative/5" : "border-hairline bg-surface hover:border-ink/30"
-              }`}
+ isFlagged ? "bg-negative/5" : "border-hairline bg-surface hover:border-ink/30"
+ }`}
               style={isFlagged ? { borderColor: "#c8102e" } : undefined}
             >
               <div className="flex items-start gap-3">
                 <span
-                  className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold text-white"
+                  className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-medium text-white"
                   style={{ background: isFlagged ? "#c8102e" : "var(--color-hairline)" }}
                 >
                   {isFlagged ? "✕" : c.number}
@@ -183,7 +183,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
         type="button"
         onClick={submitNow}
         disabled={timeUp || submitting}
-        className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting ? "結算中…" : "送出檢查結果"}
       </button>
