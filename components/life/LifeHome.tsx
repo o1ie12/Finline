@@ -34,7 +34,7 @@ import {
 } from "./ui/icons";
 import s from "./home.module.css";
 
-type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap";
+type Moment = null | "welcome" | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap";
 
 const MOOD_WORD = { calm: "安心", tense: "有點緊", stressed: "很緊" } as const;
 
@@ -44,10 +44,10 @@ const ERROR_TEXT: Record<string, string> = {
   stale: "畫面舊了，重新整理一次。",
 };
 
-export function LifeHome({ initial, avatar, employer }: { initial: LifeView; avatar: Avatar; employer: string }) {
+export function LifeHome({ initial, avatar, employer, welcome = false }: { initial: LifeView; avatar: Avatar; employer: string; welcome?: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const [moment, setMoment] = useState<Moment>(initial.recap ? "recap" : null);
+  const [moment, setMoment] = useState<Moment>(welcome ? "welcome" : initial.recap ? "recap" : null);
   const [credit, setCredit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -231,7 +231,7 @@ export function LifeHome({ initial, avatar, employer }: { initial: LifeView; ava
           actions={
             <div className={s.choices}>
               {p.card.options.map((o) => (
-                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, () => "summary")}>
+                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, (x) => (x.main.kind === "chapter" ? null : "summary"))}>
                   {o.label}
                   {!o.affordable ? <span className={s.choiceNote}>錢不夠</span> : null}
                 </TapButton>
@@ -329,6 +329,48 @@ export function LifeHome({ initial, avatar, employer }: { initial: LifeView; ava
           </div>
         </MomentCard>
       ) : null}
+
+      {/* ---------- first visit: what this screen is ---------- */}
+      <MomentCard
+        open={moment === "welcome"}
+        kicker="歡迎"
+        title="這是你的人生"
+        lead={`${v.timeLabel}，${v.ageYears} 歲。接下來到 22 歲，每個月都有錢要安排、有事要決定。`}
+        onDismiss={() => {
+          setMoment(null);
+          router.replace("/life");
+        }}
+        actions={
+          main.kind === "chapter" ? (
+            <TapLink tone="go" block icon={ArrowRightIcon} href={main.href}>
+              {main.label}
+            </TapLink>
+          ) : (
+            <TapButton
+              tone="go"
+              block
+              onClick={() => {
+                setMoment(null);
+                router.replace("/life");
+              }}
+            >
+              開始
+            </TapButton>
+          )
+        }
+      >
+        <ol className={s.list}>
+          <li className={s.explain}>
+            <strong>首頁的數字是你的錢：</strong>現金、存款、負債，每個決定都會改變它。
+          </li>
+          <li className={s.explain}>
+            <strong>手機會跳出訊息：</strong>有些是帳單，有些要你做決定。
+          </li>
+          <li className={s.explain}>
+            <strong>藍色按鈕永遠是下一步。</strong>每一章會先問你幾題，猜錯沒關係，玩完再答一次。
+          </li>
+        </ol>
+      </MomentCard>
 
       {/* ---------- birthday ---------- */}
       {v.recap ? (

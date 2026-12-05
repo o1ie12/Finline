@@ -22,9 +22,9 @@ import {
   ShuffleIcon,
   WalletIcon,
 } from "@/components/life/ui/icons";
-import { ACCESSORIES, DEFAULT_AVATAR, HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, type Avatar, type Mood } from "@/lib/avatar";
+import { CHARACTERS, DEFAULT_AVATAR, type Avatar, type Mood } from "@/lib/avatar";
 import { payslipFor } from "@/lib/lifeGame/payroll";
-import { Swatches } from "@/components/life/Swatches";
+import { CharacterPicker, withCharacter } from "@/components/life/CharacterPicker";
 import s from "./kit.module.css";
 
 const LABEL: Record<string, string> = {
@@ -70,28 +70,9 @@ function CharacterScreen() {
       <div className={s.stage}>
         <LifeCharacter avatar={a} mood={mood} size={144} title={`${a.name}的角色`} />
       </div>
-      <Swatches label="膚色" options={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ ...a, skin })} />
-      <Swatches label="髮色" options={HAIR_COLORS} value={a.hairColor} onChange={(hairColor) => setA({ ...a, hairColor })} />
-      <Swatches label="上衣" options={OUTFIT_COLORS} value={a.outfitColor} onChange={(outfitColor) => setA({ ...a, outfitColor })} />
+      <CharacterPicker value={a} onChange={setA} />
       <div className={s.row}>
-        {ACCESSORIES.map((o) => (
-          <TapButton key={o.id} small tone={a.accessory === o.id ? "go" : "plain"} aria-pressed={a.accessory === o.id} onClick={() => setA({ ...a, accessory: o.id })}>
-            {o.label}
-          </TapButton>
-        ))}
-        <TapButton
-          small
-          icon={ShuffleIcon}
-          onClick={() =>
-            setA({
-              ...a,
-              skin: randomOf(SKIN_TONES).id,
-              hairColor: randomOf(HAIR_COLORS).id,
-              outfitColor: randomOf(OUTFIT_COLORS).id,
-              accessory: randomOf(ACCESSORIES).id,
-            })
-          }
-        >
+        <TapButton small icon={ShuffleIcon} onClick={() => setA(withCharacter(a, randomOf(CHARACTERS).id))}>
           隨機
         </TapButton>
       </div>

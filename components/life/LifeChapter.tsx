@@ -8,7 +8,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChapterInfo } from "@/lib/lifeGame/lifeServer";
 import { TapButton, TapLink } from "./ui/TapButton";
 import { ArrowRightIcon, BookOpenIcon, CheckCircleIcon, PlayIcon } from "./ui/icons";
@@ -49,6 +49,14 @@ export function LifeChapter(props: {
   const [error, setError] = useState<string | null>(null);
   const asking = (info.needsPre && !preDone) || (info.stationDone && info.needsPost && phase !== "done");
   const allAnswered = props.questions.every((q) => answers[q.id] !== undefined);
+  const next = useRef<HTMLDivElement>(null);
+
+  // After the first guesses, the score and the next step sit below the explanations: bring them up.
+  useEffect(() => {
+    if (!reveal || !next.current) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    next.current.scrollIntoView({ block: "end", behavior: still ? "auto" : "smooth" });
+  }, [reveal]);
 
   async function post(body: object) {
     setBusy(true);
@@ -112,7 +120,11 @@ export function LifeChapter(props: {
             </p>
           ) : null}
           {reveal ? <Explanations questions={props.questions} reveal={reveal} answers={answers} /> : null}
-          {chapterDone ? <p className={s.lead}>{props.hidden ? "這些訊息你都看穿了。" : `${props.name}整條完成了。`}能力升級了一點。</p> : null}
+          {chapterDone ? (
+            <p className={s.lead}>{props.hidden ? "這些訊息你都看穿了。" : `${props.name}整條完成了。`}能力升級了一點。</p>
+          ) : (
+            <p className={s.lead}>這一章的下一段，故事走到那裡就會出現。</p>
+          )}
           <TapButton
             tone="go"
             block
@@ -146,6 +158,7 @@ export function LifeChapter(props: {
       {asking ? (
         <div className={s.card}>
           <p className={s.kicker}>{info.needsPre && !preDone ? "先猜猜看" : "同樣的問題，再答一次"}</p>
+          {info.needsPre && !preDone && !reveal ? <p className={s.muted}>猜錯沒關係，這不算分。玩完這一章會再問一次。</p> : null}
           {props.questions.map((q, qi) => {
             const r = reveal?.find((x) => x.id === q.id);
             return (
@@ -174,7 +187,7 @@ export function LifeChapter(props: {
           {error ? <p className={s.error}>{error}</p> : null}
           {info.needsPre && !preDone ? (
             reveal ? (
-              <>
+              <div ref={next} className={s.card} style={{ padding: 0, boxShadow: "none" }}>
                 {score ? <p className={s.lead}>答對 {score.score} / {score.total} 題。玩完這一章再答一次。</p> : null}
                 <TapButton
                   tone="go"
@@ -190,7 +203,7 @@ export function LifeChapter(props: {
                 >
                   {info.stationDone ? "繼續" : `開始：${props.stationName}`}
                 </TapButton>
-              </>
+              </div>
             ) : (
               <TapButton tone="go" block disabled={!allAnswered || busy} onClick={submitPre}>
                 送出

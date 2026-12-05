@@ -93,6 +93,26 @@ for (const [set, t] of [["light", light], ["more light", moreLight]]) {
   check(set, "ink-3 on track (disabled label)", t["ink-3"], t.track, 4.5, true);
 }
 
+// --- 人生 (components/life/ui/life.css): the game's own colors ------------------
+{
+  const lifeCss = readFileSync(new URL("../components/life/ui/life.css", import.meta.url), "utf8");
+  const L = {};
+  for (const m of lifeCss.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g)) L[m[1]] = m[2].toLowerCase();
+  const t = light;
+  check("life", "white on go (main button)", L["life-go-ink"], L["life-go"], 4.5);
+  check("life", "white on warn button", L["life-warn-ink"], L["life-warn"], 4.5);
+  check("life", "go-edge on go-soft (picked option)", L["life-go-edge"], L["life-go-soft"], 4.5);
+  check("life", "white on go-edge (hovered main button)", L["life-go-ink"], L["life-go-edge"], 4.5);
+  check("life", "ink on life-bg", t.ink, L["life-bg"], 4.5);
+  check("life", "ink-2 on life-bg", t["ink-2"], L["life-bg"], 4.5);
+  check("life", "ink-3 on life-bg", t["ink-3"], L["life-bg"], 4.5);
+  check("life", "ink-3 on life-bg-2", t["ink-3"], L["life-bg-2"], 4.5);
+  for (const a of ["bank", "chat", "bill", "alert", "school"]) check("life", `phone icon on app-${a} (graphic)`, L["app-ink"], L[`app-${a}`], 3);
+  check("life", "go ring on white (graphic)", L["life-go"], t.surface, 3);
+  check("life", "right answer (good on good-soft)", t.good, t["good-soft"], 4.5);
+  check("life", "wrong answer (bad on bad-soft)", t.bad, t["bad-soft"], 4.5);
+}
+
 // --- the 12 lines (E2.5) --------------------------------------------------------
 const lines = [...linesTs.matchAll(/slug: "([a-z]+)",[\s\S]*?color: "(#[0-9A-Fa-f]{6})",\s*colorInk: "(#[0-9A-Fa-f]{6})",(?:\s*lineInk: "(#[0-9A-Fa-f]{6})")?/g)].map((m) => ({
   slug: m[1],

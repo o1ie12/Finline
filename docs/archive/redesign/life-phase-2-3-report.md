@@ -30,6 +30,8 @@ Branch `life/phase-2` (Phases 2 and 3 together: the home screen only has somethi
 | 創業線 (optional) | 34 → from turn 12 |
 | 財務決策線 | 41 → turn 36 |
 
+Changed in Phase 5: a chapter about the month's own message (消費線 2, 詐騙線 1–3, 存錢線 1) now opens once that message is answered, not at the start of the month; 消費線 2 is 「記下這個月的錢」 and 報稅線 1 is 「五月，報稅季」 (`after: "card"`, see `life-phase-5-report.md`).
+
 A chapter uses only a line's existing stations; no content is copied. A prologue moment that has passed (a save adopted as an adult) is not reopened in the life: those stations stay in 課程.
 
 ## Server and data

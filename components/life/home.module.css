@@ -44,8 +44,8 @@
   place-items: center;
   padding: var(--s-3) var(--s-3) var(--s-2);
   border-radius: var(--life-r-card);
-  background: linear-gradient(180deg, var(--life-card) 0%, var(--life-bg-2) 100%);
-  box-shadow: inset 0 0 0 1px var(--life-line);
+  background: linear-gradient(180deg, var(--life-card) 0%, var(--life-go-soft) 100%);
+  box-shadow: var(--life-shadow-card);
   overflow: hidden;
 }
 .place {
@@ -97,12 +97,12 @@
   justify-items: center;
   gap: 0;
   padding: 6px 0;
-  border-radius: 12px;
+  border-radius: var(--life-r-btn);
   background: var(--life-card);
-  box-shadow: inset 0 0 0 1px var(--life-line);
+  box-shadow: var(--life-shadow-card);
 }
 .skillName {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
 }
 .skillLevel {
@@ -263,8 +263,8 @@
   font-size: 14px;
 }
 .branch[data-real="1"] {
-  background: var(--life-card);
-  box-shadow: inset 0 0 0 2px var(--life-go);
+  background: var(--life-go-soft);
+  box-shadow: inset 0 0 0 1px var(--life-go);
 }
 .branchLabel {
   font-weight: 700;
@@ -311,7 +311,7 @@
 /* ---------- first run ---------- */
 .stepTitle {
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
 }
 .field {
@@ -323,11 +323,11 @@
   min-height: 52px;
   padding: 0 var(--s-3);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--life-r-btn);
   background: var(--life-card);
-  box-shadow: inset 0 0 0 1px var(--life-line-strong);
+  box-shadow: inset 0 0 0 1px var(--life-plain-edge);
   font: inherit;
-  font-size: 18px;
+  font-size: 17px;
   color: var(--life-ink);
 }
 .input:focus-visible {
@@ -358,17 +358,32 @@
   line-height: 1.55;
   font-weight: 700;
 }
-/* A picked option or answer: a green ring, so the one green button stays the main action. */
+/* A picked option or answer: blue edge and tint, like a course quiz; the one filled button stays the main action. */
+.opt {
+  justify-content: flex-start;
+  text-align: left;
+  font-weight: 400;
+  padding: var(--s-3) var(--s-4);
+}
 .pick[aria-pressed="true"],
 .opt[aria-pressed="true"] {
-  color: var(--life-go-edge);
-  box-shadow: 0 var(--life-press) 0 var(--life-go-edge), inset 0 0 0 3px var(--life-go);
+  --edge: var(--life-go);
+  --fill: var(--life-go-soft);
+  --hover: var(--life-go-soft);
+  --ink: var(--life-go-edge);
+  box-shadow: inset 0 0 0 1px var(--life-go);
 }
-.opt[data-right="1"] {
-  box-shadow: 0 var(--life-press) 0 var(--life-go-edge), inset 0 0 0 2px var(--life-go);
+.opt.opt[data-right="1"] {
+  --edge: var(--life-up);
+  --fill: var(--life-up-soft);
+  --ink: var(--life-up);
+  box-shadow: inset 0 0 0 1px var(--life-up);
 }
-.opt[data-wrong="1"] {
-  box-shadow: 0 var(--life-press) 0 var(--life-warn-edge), inset 0 0 0 2px var(--life-warn);
+.opt.opt[data-wrong="1"] {
+  --edge: var(--life-down);
+  --fill: var(--life-down-soft);
+  --ink: var(--life-down);
+  box-shadow: inset 0 0 0 1px var(--life-down);
 }
 .explain {
   margin: 0;
@@ -401,16 +416,16 @@
 .card {
   display: grid;
   gap: var(--s-3);
-  padding: var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-5);
   border-radius: var(--life-r-card);
   background: var(--life-card);
-  box-shadow: inset 0 0 0 1px var(--life-line);
+  box-shadow: var(--life-shadow-card);
 }
 .strip {
-  height: 6px;
+  height: 4px;
   border-radius: 999px;
   background: var(--line, var(--life-line-strong));
-  width: 48px;
+  width: 32px;
 }
 .list {
   display: grid;
@@ -425,9 +440,9 @@
   gap: var(--s-3);
   min-height: 60px;
   padding: var(--s-2) var(--s-3);
-  border-radius: 14px;
+  border-radius: var(--life-r-card);
   background: var(--life-card);
-  box-shadow: inset 0 0 0 1px var(--life-line);
+  box-shadow: var(--life-shadow-card);
   color: var(--life-ink);
   text-decoration: none;
   font-size: 16px;
