@@ -4,7 +4,6 @@ import {
   Section,
   P,
   Term,
-  Bullets,
   Callout,
   InfoBoard,
   MistakeNote,

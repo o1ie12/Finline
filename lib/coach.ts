@@ -78,6 +78,13 @@ export interface CoachResult {
 }
 
 /**
+ * Asked right before a paid model call (pre-pilot Phase 3): counts the call
+ * against the daily caps and says whether it may go ahead. When it says no,
+ * the student gets the deterministic coach instead, never an error.
+ */
+export type AllowModelCall = () => Promise<boolean>;
+
+/**
  * Dev-only deterministic, grounded fallback so the flow (and the dashboard's
  * coach display) can be exercised without an Anthropic API key. Production
  * always uses the live Haiku call below.
@@ -92,6 +99,7 @@ function devStubMessage(outcome: SimOutcome): string {
 
 export async function generateCoachMessage(
   outcome: SimOutcome,
+  allowModel?: AllowModelCall,
 ): Promise<CoachResult> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
 
@@ -104,6 +112,10 @@ export async function generateCoachMessage(
       return { message: devStubMessage(outcome), stub: true };
     }
     throw new BackendNotConfiguredError();
+  }
+
+  if (allowModel && !(await allowModel())) {
+    return { message: devStubMessage(outcome), stub: true };
   }
 
   const client = new Anthropic({ apiKey });
@@ -193,12 +205,17 @@ export function buildInvestingCoachUserMessage(outcome: InvestOutcome): string {
 async function generateCoachMessageViaOpenRouter(
   systemPrompt: string,
   userMessage: string,
+  allowModel?: AllowModelCall,
 ): Promise<CoachResult> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   const model = process.env.OPENROUTER_MODEL;
 
   if (!apiKey || !model) {
     throw new BackendNotConfiguredError();
+  }
+  // Over a daily cap: the caller's catch serves the deterministic coach.
+  if (allowModel && !(await allowModel())) {
+    throw new Error("coach daily cap reached");
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -528,6 +545,7 @@ function lineStub(run: SimulationRun): string {
 
 export async function generateCoachForRun(
   run: SimulationRun,
+  allowModel?: AllowModelCall,
 ): Promise<CoachResult> {
   // Flagship line: rebuild the outcome from stored choices and use the real
   // (or dev-stub) coach.
@@ -544,7 +562,7 @@ export async function generateCoachForRun(
       tpass: Boolean((run.spending_choices as Record<string, unknown>)?.tpass),
       savingsRate: run.savings_rate,
     });
-    return generateCoachMessage(outcome);
+    return generateCoachMessage(outcome, allowModel);
   }
 
   // The other three lines: rebuild the outcome from stored choices, same as
@@ -570,6 +588,7 @@ export async function generateCoachForRun(
       return await generateCoachMessageViaOpenRouter(
         SAVINGS_SYSTEM_PROMPT,
         buildSavingsCoachUserMessage(outcome),
+        allowModel,
       );
     }
 
@@ -592,6 +611,7 @@ export async function generateCoachForRun(
       return await generateCoachMessageViaOpenRouter(
         INVESTING_SYSTEM_PROMPT,
         buildInvestingCoachUserMessage(outcome),
+        allowModel,
       );
     }
   } catch {

@@ -37,7 +37,8 @@ test("two boys and two girls, each with a matching hair style", () => {
 });
 
 test("a save from before the choice reads by its hair; the choice round-trips", () => {
-  const { character: _c, ...old } = { ...DEFAULT_AVATAR, character: undefined };
+  const old: Record<string, unknown> = { ...DEFAULT_AVATAR };
+  delete old.character;
   const parsed = readAvatar(JSON.stringify(old));
   assert.ok(parsed);
   assert.equal(parsed.character, undefined);
@@ -48,7 +49,8 @@ test("a save from before the choice reads by its hair; the choice round-trips", 
   assert.equal(saved?.character, "ian");
   assert.equal(AvatarSchema.safeParse({ ...DEFAULT_AVATAR, character: "duo" }).success, false);
   // The accessory field from the earlier rig still reads, as none.
-  const { accessory: _a, ...noAccessory } = DEFAULT_AVATAR;
+  const noAccessory: Record<string, unknown> = { ...DEFAULT_AVATAR };
+  delete noAccessory.accessory;
   assert.equal(AvatarSchema.parse(noAccessory).accessory, "none");
 });
 
@@ -87,4 +89,20 @@ test("every credited asset has an allowed license and appears in docs/assets.md"
     assert.doesNotMatch(c.license, /NC|ND/, c.name);
     assert.ok(doc.includes(c.source), `${c.name} missing from docs/assets.md`);
   }
+});
+
+test("the credits name the body 'Interactive character' and our own words never name another company's app", () => {
+  const body = CREDITS.find((c) => c.author.startsWith("baitangzi20041012"));
+  assert.ok(body);
+  assert.equal(body.name, "Interactive character");
+  assert.equal(body.license, "CC BY 4.0");
+  assert.equal(body.licenseUrl, "https://creativecommons.org/licenses/by/4.0/");
+  assert.ok(body.changes && body.sourceLabel);
+  // The artist's page address is theirs and is linked as is; everything we wrote is checked.
+  for (const c of CREDITS) {
+    const ours = [c.name, c.what, c.author, c.license, c.sourceLabel ?? "", c.changes ?? ""].join(" ");
+    assert.doesNotMatch(ours, /duolingo/i, c.name);
+  }
+  const doc = readFileSync(join(ROOT, "docs/assets.md"), "utf8").replace(/https?:\/\/\S+/g, "");
+  assert.doesNotMatch(doc, /duolingo/i);
 });

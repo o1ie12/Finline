@@ -47,9 +47,14 @@ export function LifeTour({
   const step = steps[Math.min(i, steps.length - 1)];
   const last = i >= steps.length - 1;
 
-  useEffect(() => {
+  // Each time the tour opens it starts at the first step. Set while
+  // rendering, when `open` turns true (React's pattern for state that
+  // follows a prop), not in an effect after the paint.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) setI(0);
-  }, [open]);
+  }
 
   // Bring the part into view when the step changes.
   useEffect(() => {

@@ -8,7 +8,7 @@
 //     E2E_SHOTS=/tmp/e2e-shots node tests/e2e/station.mjs
 
 import { chromium, BASE, signup, newPage, tabTo, active, ledger, shot } from "./lib.mjs";
-import { playStep, waitHeading, stepHeading, panelHeading } from "./playDriver.mjs";
+import { playStep, waitHeading, panelHeading } from "./playDriver.mjs";
 
 const L = ledger("station");
 const browser = await chromium.launch();

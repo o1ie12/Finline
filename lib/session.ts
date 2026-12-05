@@ -1,6 +1,8 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getStudentByCode, getStudentById } from "@/lib/db";
+import { LOGIN_FAILS_PER_IP, currentAddress, hit, isLimited } from "@/lib/rateLimit";
 import type { Student } from "@/lib/types";
 
 export const ACCESS_COOKIE = "fs_access_code";
@@ -96,5 +98,24 @@ export async function getCurrentStudent(): Promise<Student | null> {
   }
   const code = await readAccessCode();
   if (!code) return null;
-  return getStudentByCode(code);
+  return studentFromCodeCookie(code);
 }
+
+/**
+ * The code cookie is a code like any other: a made-up cookie is a guess. A
+ * miss counts against the address with the code form's misses
+ * (lib/rateLimit.ts); an address past the limit is signed out until the
+ * window ends, even when its guess is right. Once per request (a page calls
+ * getCurrentStudent from several places); GET /api/session clears a cookie
+ * that misses, so a stale one is not counted page after page.
+ */
+const studentFromCodeCookie = cache(async (code: string): Promise<Student | null> => {
+  const student = await getStudentByCode(code);
+  const address = await currentAddress();
+  if (!student) {
+    await hit(LOGIN_FAILS_PER_IP, address);
+    return null;
+  }
+  if (await isLimited(LOGIN_FAILS_PER_IP, address)) return null;
+  return student;
+});

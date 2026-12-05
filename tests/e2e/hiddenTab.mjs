@@ -23,7 +23,7 @@
 //     E2E_SHOTS=/tmp/e2e-shots node tests/e2e/hiddenTab.mjs
 
 import { chromium, BASE, signup, watch, signIn, ledger, shot } from "./lib.mjs";
-import { playStep, waitHeading, stepHeading } from "./playDriver.mjs";
+import { playStep, waitHeading } from "./playDriver.mjs";
 
 const HIDDEN_SHIM = () => {
   Object.defineProperty(Document.prototype, "visibilityState", { get: () => "hidden", configurable: true });
