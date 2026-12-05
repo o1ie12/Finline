@@ -657,6 +657,7 @@
   display: flex;
 }
 @media (min-width: 840px) {
+  /* 2026-12-05: a flat ruled column, no glass; the brand on a 56px row level with each page's top bar. */
   .tabbar {
     position: relative;
     left: auto;
@@ -664,45 +665,56 @@
     bottom: auto;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     width: 220px;
     height: auto;
-    /* 2026-11-12: a column of glass with a hairline (chrome is glass; cards are not). */
     margin: 0;
-    padding: 24px 12px;
+    padding: 0 10px 16px;
     border: 0;
     border-right: 1px solid var(--hairline);
     border-radius: 0;
-    background: var(--glass-strong);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     box-shadow: none;
   }
   .tab {
     flex-direction: row;
     justify-content: flex-start;
-    gap: 12px;
-    height: 44px;
+    gap: 10px;
+    height: 40px;
+    min-height: 40px;
     padding: 0 12px;
-    border-radius: 14px;
+    border-radius: 8px;
     font: 500 0.9375rem/1 var(--font-ui);
   }
+  .tab svg {
+    width: 20px;
+    height: 20px;
+  }
+  .tab:hover {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
   .tab[aria-current="page"] {
-    background: var(--paper);
+    background: var(--surface);
+    color: var(--ink);
     font-weight: 500;
-    box-shadow: inset 3px 0 0 var(--ink);
-    border-radius: 4px 10px 10px 4px;
+    box-shadow: 0 0 0 1px var(--hairline);
   }
   .tabBrand {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
-    padding: 4px 12px 22px;
+    height: 56px;
+    margin: 0 -10px 12px;
+    padding: 0 22px;
+    border-bottom: 1px solid var(--hairline);
     color: var(--ink);
     text-decoration: none;
   }
   .tabBrandName {
-    font: 500 1.375rem/1 var(--font-voice);
+    font: 500 1.25rem/1 var(--font-voice);
   }
   .tabBrandEn {
     font: 500 0.8125rem/1 var(--font-sign);

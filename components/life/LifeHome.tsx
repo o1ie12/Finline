@@ -163,59 +163,51 @@ export function LifeHome({
   const b = v.bridge;
 
   return (
-    <div className={`${s.body} ${s.wide} ${s.dash}`}>
-      <header className={s.top} data-tour="strip">
-        <div className={s.topLine}>
-          <h1 className={s.helloName}>{avatar.name}的人生</h1>
-          <button type="button" className={s.howTo} onClick={() => setTour(true)}>
-            <QuestionIcon size={18} aria-hidden /> 怎麼玩
-          </button>
-        </div>
-        <div className={s.subLine}>
-          <p className={s.when}>
-            {v.timeLabel} · {v.ageYears} 歲
-          </p>
+    <div className={`${s.body} ${s.dash}`}>
+      {/* A phone: the name, the month, the streak. A desktop: one ruled bar with the figures on the right. */}
+      <header className={s.top}>
+        <h1 className={s.helloName}>{avatar.name}的人生</h1>
+        <p className={s.when}>
+          {v.timeLabel} · {v.ageYears} 歲
+        </p>
+        <span className={s.hud} data-first="1">
           <span className={s.streak} data-on={streak > 0 ? "1" : undefined}>
             <FireIcon size={16} weight="fill" aria-hidden />
-            {streak > 0 ? `連續 ${streak} 天` : "今天開始累積"}
+            {streak > 0 ? (
+              <>
+                <b className={s.hudFig}>{streak}</b> 天連續
+              </>
+            ) : (
+              "今天開始累積"
+            )}
           </span>
-        </div>
-        <LifeStrip view={v} />
+        </span>
+        <button type="button" className={s.howTo} onClick={() => setTour(true)}>
+          <QuestionIcon size={18} aria-hidden /> 怎麼玩
+        </button>
       </header>
 
-      <section className={s.scene} aria-label={`${avatar.name}在${v.place}`} data-tour="scene" data-mood={v.mood}>
-        <LifeRoom place={v.place} month={Number(v.timeLabel.match(/(\d+)\s*月/)?.[1]) || null} mood={v.mood} />
-        <span className={s.place}>
-          <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
-        </span>
-        <p className={s.bubble}>{MOOD_LINE[v.mood]}</p>
-        <LifeCharacter avatar={avatar} mood={v.mood} size={132} className={s.hero} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
-      </section>
+      {/* On a phone both columns vanish (display: contents) and their parts line up by `order`. */}
+      <div className={s.mainCol}>
+        <div className={s.stripRow} data-tour="strip">
+          <LifeStrip view={v} />
+        </div>
 
-      {/* A phone shows these one under another; a desktop puts them in panels beside the character (home.module.css). */}
-      <div className={s.panel}>
-        <div className={s.next} data-tour="main" style={nextStop ? ({ "--line": nextStop.color } as React.CSSProperties) : undefined}>
-          <div className={s.nextHead}>
-            <span className={s.lineBadge} aria-hidden>
-              {nextStop ? nextStop.name.slice(0, 1) : "月"}
-            </span>
-            <p className={s.nextKicker}>
-              {nextPart && nextStop ? (
-                <>
-                  下一章 · {nextStop.name} · 第 {nextPart.part} / {nextPart.of} 段
-                </>
-              ) : (
-                <>這個月 · {v.timeLabel}</>
-              )}
-            </p>
-          </div>
+        <section className={s.next} data-tour="main" style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
+          <p className={s.nextKicker}>
+            <i className={s.lineBar} aria-hidden />
+            {nextPart && nextStop ? <>下一章 · {nextStop.name}</> : <>這個月 · {v.timeLabel}</>}
+          </p>
           <h2 className={s.nextTitle}>{nextPart ? nextPart.moment : main.label}</h2>
           {nextPart ? <p className={s.nextLead}>{nextPart.lead}</p> : STEP_LEAD[main.kind] ? <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p> : null}
-          {nextPart ? (
-            <div className={s.nextChips}>
-              {nextMinutes ? <span className={s.nextChip}>約 {nextMinutes} 分鐘</span> : null}
-              <span className={s.nextChip} data-skill={nextPart.skill}>
-                {v.skills.find((k) => k.id === nextPart.skill)?.label} +1
+          {nextPart && nextStop ? (
+            <div className={s.nextProg}>
+              <span className={s.nextTrack} aria-hidden>
+                <i style={{ width: `${Math.round((nextStop.partsDone / nextStop.parts) * 100)}%` }} />
+              </span>
+              <span>
+                第 {nextPart.part} / {nextPart.of} 段
+                {nextMinutes ? ` · 約 ${nextMinutes} 分鐘` : ""} · {v.skills.find((k) => k.id === nextPart.skill)?.label} +1
               </span>
             </div>
           ) : null}
@@ -224,16 +216,66 @@ export function LifeHome({
               {error}
             </p>
           ) : null}
-          {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
-            <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
-              {main.kind === "chapter" ? "開始這一段" : main.label}
-            </TapLink>
-          ) : (
-            <TapButton tone="go" block icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
-              {main.label}
-            </TapButton>
+          <div className={s.nextAct}>
+            {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
+              <TapLink tone="go" href={main.href} icon={ArrowRightIcon}>
+                {main.kind === "chapter" ? "開始這一段" : main.label}
+              </TapLink>
+            ) : (
+              <TapButton tone="go" icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
+                {main.label}
+              </TapButton>
+            )}
+          </div>
+        </section>
+
+        <section className={s.routeArea} aria-labelledby="route-h">
+          <div className={s.routeHead}>
+            <h2 id="route-h" className={s.sectionTitle}>
+              章節路線
+            </h2>
+            <span className={s.routeCount}>
+              {linesDone} / {v.route.length} 條完成
+            </span>
+          </div>
+          <ol className={s.route} data-tour="route">
+            {v.route.map((r) => (
+              <li key={r.slug} className={s.stop} data-status={r.status} style={{ "--line": r.color } as React.CSSProperties}>
+                <span className={s.dot} aria-hidden />
+                <span className={s.stopName}>{r.name}</span>
+                <span className={s.stopState} aria-hidden>
+                  {r.status === "done" ? "完成" : r.status === "open" ? `${r.partsDone}/${r.parts}` : ""}
+                </span>
+                <span className="sr-only">{r.status === "done" ? "完成" : r.status === "open" ? `進行中，${r.partsDone}/${r.parts}` : "還沒開始"}</span>
+              </li>
+            ))}
+          </ol>
+          {v.milestones.length ? (
+            <div className={s.badges} aria-label="里程碑">
+              {v.milestones.map((x) => (
+                <span key={x.id} className={s.badge}>
+                  <MedalIcon size={14} weight="fill" aria-hidden /> {x.label}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {v.stage !== "adult" ? null : (
+            <p className={s.muted}>
+              每個月的細節在 <Link href="/turn">這個月</Link>。
+            </p>
           )}
-        </div>
+        </section>
+      </div>
+
+      <aside className={s.lifeCol} aria-label={`${avatar.name}的生活`}>
+        <section className={s.scene} aria-label={`${avatar.name}在${v.place}`} data-tour="scene" data-mood={v.mood}>
+          <LifeRoom place={v.place} month={Number(v.timeLabel.match(/(\d+)\s*月/)?.[1]) || null} mood={v.mood} />
+          <span className={s.place}>
+            <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
+          </span>
+          <p className={s.bubble}>{MOOD_LINE[v.mood]}</p>
+          <LifeCharacter avatar={avatar} mood={v.mood} size={132} className={s.hero} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
+        </section>
 
         <div className={s.money} data-tour="money">
           <div className={s.worthHead}>
@@ -248,26 +290,27 @@ export function LifeHome({
             {pieces.map((x) => (x.value > 0 ? <span key={x.id} className={s.barPiece} data-piece={x.id} style={{ flexGrow: x.value }} /> : null))}
           </div>
           <dl className={s.legend}>
-            {pieces.map((x) => (
+            {/* Only what they have: a 0 under 投資 and 負債 is noise until it isn't. */}
+            {pieces.filter((x) => x.value !== 0 || x.id === "cash").map((x) => (
               <div key={x.id} className={s.legendItem}>
                 <dt>
                   <span className={s.swatch} data-piece={x.id} aria-hidden />
                   {x.label}
                 </dt>
                 <dd className={x.id === "debt" && x.value > 0 ? s.down : undefined}>
-                  <NumberTicker value={x.value} />
+                  <NumberTicker value={x.value} unit={false} />
                 </dd>
               </div>
             ))}
           </dl>
           <div className={s.facts}>
             <div className={s.fact}>
-              <LifebuoyIcon size={18} weight="duotone" aria-hidden />
+              <LifebuoyIcon size={18} aria-hidden />
               <span className={s.factLabel}>緊急預備金</span>
               <strong>{m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`}</strong>
             </div>
             <button type="button" className={s.fact} onClick={() => setCredit(true)}>
-              <IdentificationCardIcon size={18} weight="duotone" aria-hidden />
+              <IdentificationCardIcon size={18} aria-hidden />
               <span className={s.factLabel}>信用紀錄</span>
               <strong>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"}</strong>
               <CaretRightIcon size={14} aria-hidden />
@@ -275,105 +318,62 @@ export function LifeHome({
           </div>
         </div>
 
-        <h2 className={`${s.sectionTitle} ${s.deskOnly}`}>五個能力</h2>
-        <div className={s.skills} aria-label="五個能力" data-tour="skills">
-          {v.skills.map((k) => {
-            const total = SKILL_PARTS[k.id] ?? 0;
-            const done = Math.min(total, k.level - 1);
-            return (
-              <div key={k.id} className={s.skill} data-skill={k.id}>
-                <span className={s.skillName}>{k.label}</span>
-                <span className={s.skillLevel}>Lv {k.level}</span>
-                <span className={s.meter} aria-hidden>
-                  {Array.from({ length: total }, (_, j) => (
-                    <i key={j} data-on={j < done ? "1" : undefined} />
-                  ))}
-                </span>
-                <span className="sr-only">{`，${total} 段裡完成 ${done} 段`}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <section className={s.phoneArea} aria-label="手機">
-        <h2 className={s.sectionTitle}>手機</h2>
-        <div className={s.device} data-tour="phone">
-          <div className={s.statusBar} aria-hidden>
-            <span>{v.timeLabel.split("·").pop()?.trim()}</span>
-            <span className={s.battery} />
+        <section className={s.skillsArea} aria-labelledby="skills-h">
+          <h2 id="skills-h" className={s.sectionTitle}>
+            五個能力
+          </h2>
+          <div className={s.skills} data-tour="skills">
+            {v.skills.map((k) => {
+              const total = SKILL_PARTS[k.id] ?? 0;
+              const done = Math.min(total, k.level - 1);
+              return (
+                <div key={k.id} className={s.skill} data-skill={k.id}>
+                  <span className={s.skillName}>{k.label}</span>
+                  <span className={s.skillLevel}>Lv {k.level}</span>
+                  <span className={s.meter} aria-hidden>
+                    {Array.from({ length: total }, (_, j) => (
+                      <i key={j} data-on={j < done ? "1" : undefined} />
+                    ))}
+                  </span>
+                  <span className="sr-only">{`，${total} 段裡完成 ${done} 段`}</span>
+                </div>
+              );
+            })}
           </div>
-          <div className={s.phone}>
-            {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
-            {v.phone.slice(0, 3).map((n, i) => (
-              <PhoneNotice
-                key={n.id}
-                index={i}
-                app={n.app}
-                from={n.from ?? undefined}
-                when={n.when}
-                title={n.title}
-                body={n.body}
-                onOpen={() => {
-                  if (n.href) router.push(n.href);
-                  else if (n.id.startsWith("card:")) setMoment("card");
-                  else if (n.id === "pay") setMoment("payday");
-                  else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
-                }}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className={s.routeArea}>
-        {v.milestones.length ? (
-          <>
-            <h2 className={s.sectionTitle}>里程碑</h2>
-            <div className={s.badges}>
-              {v.milestones.map((x) => (
-                <span key={x.id} className={s.badge}>
-                  <MedalIcon size={14} weight="fill" aria-hidden /> {x.label}
-                </span>
+        <section className={s.phoneArea} aria-labelledby="phone-h">
+          <h2 id="phone-h" className={s.sectionTitle}>
+            手機
+          </h2>
+          <div className={s.device} data-tour="phone">
+            <div className={s.statusBar} aria-hidden>
+              <span>{v.timeLabel.split("·").pop()?.trim()}</span>
+              <span className={s.battery} />
+            </div>
+            <div className={s.phone}>
+              {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
+              {v.phone.slice(0, 3).map((n, i) => (
+                <PhoneNotice
+                  key={n.id}
+                  index={i}
+                  app={n.app}
+                  from={n.from ?? undefined}
+                  when={n.when}
+                  title={n.title}
+                  body={n.body}
+                  onOpen={() => {
+                    if (n.href) router.push(n.href);
+                    else if (n.id.startsWith("card:")) setMoment("card");
+                    else if (n.id === "pay") setMoment("payday");
+                    else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
+                  }}
+                />
               ))}
             </div>
-          </>
-        ) : null}
-
-        <div className={s.routeHead}>
-          <h2 className={s.sectionTitle}>章節路線</h2>
-          <span className={s.routeCount}>
-            完成 {partsDone} / {partsAll} 段 · {linesDone} / {v.route.length} 條
-          </span>
-        </div>
-        <div className={s.progress} aria-hidden>
-          <span style={{ width: `${partsAll ? Math.round((partsDone / partsAll) * 100) : 0}%` }} />
-        </div>
-        {/* On a desktop the route runs down two columns (home.module.css); --rows says where the second starts. */}
-        <ol className={s.route} aria-label="章節路線" data-tour="route" style={{ "--rows": Math.ceil(v.route.length / 2) } as React.CSSProperties}>
-          {v.route.map((r, i) => (
-            <li
-              key={r.slug}
-              className={s.stop}
-              data-status={r.status}
-              data-col-top={i === Math.ceil(v.route.length / 2) ? "1" : undefined}
-              style={{ "--line": r.color } as React.CSSProperties}
-            >
-              <span className={s.dot} aria-hidden />
-              <span className={s.stopName}>{r.name}</span>
-              <span className={s.stopState} aria-hidden>
-                {r.status === "done" ? "完成" : r.status === "open" ? `${r.partsDone}/${r.parts}` : ""}
-              </span>
-              <span className="sr-only">{r.status === "done" ? "完成" : r.status === "open" ? `進行中，${r.partsDone}/${r.parts}` : "還沒開始"}</span>
-            </li>
-          ))}
-        </ol>
-        {v.stage !== "adult" ? null : (
-          <p className={s.muted}>
-            每個月的細節在 <Link href="/turn">這個月</Link>。
-          </p>
-        )}
-      </section>
+          </div>
+        </section>
+      </aside>
 
       {/* ---------- payday ---------- */}
       {p ? (

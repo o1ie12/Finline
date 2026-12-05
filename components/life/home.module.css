@@ -19,24 +19,44 @@
   align-content: start;
 }
 
-/* ---------- top: the month, the age, the life strip ---------- */
+/* ---------- top: the name, the month, the streak ----------
+   A phone: two lines with 怎麼玩 beside them. A desktop: one ruled bar
+   (the dashboard block at the end of this file). */
 .top {
   display: grid;
-  gap: var(--s-2);
-}
-.topLine {
-  display: flex;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--s-2);
+  gap: 2px var(--s-3);
 }
-.subLine {
-  display: flex;
-  flex-wrap: wrap;
+.top > .helloName {
+  grid-column: 1 / 4;
+}
+.top > .howTo {
+  grid-column: 4;
+  grid-row: 1 / 3;
+}
+.top > .when {
+  grid-column: 1;
+}
+.top > .hud[data-first] {
+  grid-column: 2;
+}
+.hud {
+  display: inline-flex;
   align-items: center;
-  gap: var(--s-2);
-  margin-top: -4px;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--life-ink-3);
+  white-space: nowrap;
+}
+.hudFig {
+  font-family: var(--life-num);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--life-ink);
 }
 .helloName {
+
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -49,6 +69,7 @@
 }
 .when {
   margin: 0;
+  white-space: nowrap;
   font-size: 14px;
   color: var(--life-ink-3);
 }
@@ -472,43 +493,29 @@ button.fact:focus-visible {
   color: var(--life-ink-3);
 }
 
-/* ---------- the next step: a card with the line's color, its button inside ---------- */
+/* ---------- the next step: ruled, not a card; the line's color is a bar ---------- */
 .next {
-  position: relative;
   display: grid;
   gap: 6px;
-  padding: var(--s-4);
-  border-radius: var(--life-r-card);
-  background: var(--life-card);
-  box-shadow: var(--life-shadow-lift);
-}
-.nextHead {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-/* A metro-sign badge in the line's color: the station's line at a glance. */
-.lineBadge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--line, var(--life-go));
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 500;
 }
 .nextKicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-size: 13px;
-  font-weight: 500;
   color: var(--life-ink-3);
+}
+.lineBar {
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--line);
 }
 .nextTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1.35;
   font-weight: 500;
 }
@@ -518,73 +525,71 @@ button.fact:focus-visible {
   line-height: 1.6;
   color: var(--life-ink-2);
 }
-/* Meta under the lead: plain text, a dot between. */
-.nextChips {
+.nextProg {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  margin: 0 0 var(--s-2);
-}
-.nextChip {
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: 6px;
   font-size: 13px;
   color: var(--life-ink-3);
 }
-.nextChip + .nextChip::before {
-  content: "·";
-  margin-right: 8px;
+.nextTrack {
+  flex: 1;
+  max-width: 280px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--life-line);
+}
+.nextTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--line);
+}
+.nextAct {
+  margin-top: var(--s-2);
+}
+.nextAct > * {
+  width: 100%;
 }
 
-/* ---------- route: how far, then the map ---------- */
+/* ---------- route: the 錢途 metro, one station per line ----------
+   The track between two stations takes the color of the line you reach,
+   once it is open; a finished line's station is filled. */
 .routeHead {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s-2);
-  margin-top: var(--s-1);
+  margin-bottom: var(--s-2);
 }
 .routeHead .sectionTitle {
   margin: 0;
 }
 .routeCount {
-  font-family: var(--life-num);
   font-size: 13px;
   color: var(--life-ink-3);
 }
-.progress {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--life-bg-2);
-  overflow: hidden;
-}
-.progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--life-go);
-}
-
-/* ---------- route map ---------- */
 .route {
   display: flex;
-  gap: 0;
+  margin: 0;
+  padding: var(--s-2) 2px var(--s-2);
+  list-style: none;
   overflow-x: auto;
-  padding: var(--s-2) 2px var(--s-3);
   scrollbar-width: none;
 }
 .stop {
+  position: relative;
   flex: none;
-  width: 64px;
+  width: 68px;
   display: grid;
   justify-items: center;
-  gap: 6px;
-  position: relative;
+  align-content: start;
+  gap: 8px;
   text-align: center;
   font-size: 12px;
   line-height: 1.35;
   color: var(--life-ink-2);
-}
-.stopState {
-  display: none;
 }
 .stop::before {
   content: "";
@@ -592,12 +597,17 @@ button.fact:focus-visible {
   top: 9px;
   left: -50%;
   width: 100%;
-  height: 4px;
-  background: var(--life-line-strong);
-  z-index: 0;
+  height: 5px;
+  border-radius: 3px;
+  /* a line not reached yet: its color, faint */
+  background: color-mix(in srgb, var(--line) 22%, var(--life-card));
 }
 .stop:first-child::before {
   display: none;
+}
+.stop[data-status="done"]::before,
+.stop[data-status="open"]::before {
+  background: var(--line);
 }
 .dot {
   position: relative;
@@ -606,21 +616,32 @@ button.fact:focus-visible {
   height: 22px;
   border-radius: 50%;
   background: var(--life-card);
-  box-shadow: inset 0 0 0 4px var(--line, var(--life-line-strong));
+  box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--line) 40%, var(--life-card));
 }
 .stop[data-status="done"] .dot {
   background: var(--line);
+  box-shadow: inset 0 0 0 5px var(--line), inset 0 0 0 7px var(--life-card);
 }
-/* The stop you're on: a bigger station with a ring, like a transfer stop on the MRT map. */
 .stop[data-status="open"] .dot {
   transform: scale(1.3);
-  box-shadow: inset 0 0 0 4px var(--line, var(--life-go)), 0 0 0 3px #ffffff, 0 0 0 5px color-mix(in srgb, var(--line, var(--life-go)) 35%, transparent);
+  box-shadow: inset 0 0 0 5px var(--line), 0 0 0 3px var(--life-card), 0 0 0 5px color-mix(in srgb, var(--line) 30%, transparent);
+}
+.stopName {
+  white-space: nowrap;
+}
+.stop[data-status="open"] .stopName {
+  font-weight: 500;
+  color: var(--life-ink);
 }
 .stop[data-status="locked"] {
   color: var(--life-ink-3);
 }
-.stop[data-status="locked"] .dot {
-  box-shadow: inset 0 0 0 4px var(--life-line-strong);
+.stopState {
+  min-height: 1.35em;
+  font-family: var(--life-num);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--life-ink-3);
 }
 
 /* ---------- moments ---------- */
@@ -988,150 +1009,280 @@ button.fact:focus-visible {
   }
 }
 
-/* ---------- the home as a dashboard (owner, 2026-12-05) ----------
-   On a phone the wrappers vanish (display: contents) and the home stays one
-   column. From 1024px it fills the screen: the character on the left, the
-   money, the skills and the main button beside it, the phone and the route
-   underneath. */
-.panel,
-.phoneArea,
-.routeArea {
+/* ---------- the home as a ruled dashboard (owner, 2026-12-05) ----------
+   No cards: sections are separated by hairlines, with room around them.
+   On a phone the parts stack by `order`. From 1024px: a ruled top bar; the
+   room large on the left with the next step and the money beside it; the
+   life strip; the metro of lines across the page; skills and the phone. */
+.mainCol,
+.lifeCol {
   display: contents;
+}
+/* One column that never grows past the screen (the metro scrolls inside it). */
+.body.dash {
+  grid-template-columns: minmax(0, 1fr);
+}
+.top {
+  order: 0;
+}
+.stripRow {
+  order: 1;
+}
+.scene {
+  order: 2;
+}
+.next {
+  order: 3;
+}
+.money {
+  order: 4;
+}
+.routeArea {
+  order: 5;
+}
+.skillsArea {
+  order: 6;
+}
+.phoneArea {
+  order: 7;
+}
+.dash .next,
+.dash .money,
+.dash .skillsArea,
+.dash .phoneArea,
+.dash .routeArea {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--life-line);
+}
+.dash .money {
+  padding: var(--s-4) 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.dash .skills {
+  padding: var(--s-2) 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.dash .sectionTitle {
+  margin: 0 0 var(--s-2);
 }
 .deskOnly {
   display: none;
 }
 @media (min-width: 1024px) {
+  .page:has(.dash) {
+    background: var(--life-card);
+  }
   .body.dash {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    flex: 1 0 auto;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    grid-template-rows: 56px auto 1fr auto auto auto;
     grid-template-areas:
       "top top"
-      "scene panel"
-      "phone route";
-    column-gap: var(--s-5);
-    row-gap: var(--s-4);
+      "scene next"
+      "scene money"
+      "strip strip"
+      "route route"
+      "skills phone";
   }
+  .dash .deskOnly {
+    display: inline-flex;
+  }
+
+  /* the bar */
   .dash .top {
     grid-area: top;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    padding-left: 32px;
+    border-bottom: 1px solid var(--life-line);
   }
   .dash .helloName {
-    font-size: 28px;
+    flex: none;
+    align-self: center;
+    font-size: 17px;
+    margin-right: 12px;
   }
+  .dash .when {
+    align-self: center;
+    margin-right: auto;
+  }
+  .dash .hud {
+    padding: 0 24px;
+    border-left: 1px solid var(--life-line);
+  }
+  .dash .hudFig {
+    font-size: 16px;
+  }
+  .dash .howTo {
+    min-height: 0;
+    padding: 0 24px;
+    border-radius: 0;
+    border-left: 1px solid var(--life-line);
+    box-shadow: none;
+    background: none;
+  }
+
+  /* the room: the big picture of the page */
   .dash .scene {
     grid-area: scene;
-    min-height: 440px;
+    min-height: 520px;
+    border-radius: 0;
+    box-shadow: none;
+    border-right: 1px solid var(--life-line);
+  }
+  .dash .scene > .place {
+    top: 20px;
+    left: 24px;
   }
   .dash .bubble {
-    margin-bottom: -64px;
-    font-size: 15px;
+    margin-bottom: -44px;
+    padding: 10px 16px;
+    font-size: 16px;
   }
   /* The frame's size is set inline from its size prop; the canvas redraws at its laid-out size when the art loads. */
   .dash .hero {
-    width: 345px !important;
-    height: 460px !important;
+    width: 300px !important;
+    height: 400px !important;
   }
-  .dash .panel,
-  .dash .phoneArea,
-  .dash .routeArea {
-    display: grid;
-    gap: var(--s-2);
+
+  /* beside it: what to do next, then the money */
+  .dash .next {
+    grid-area: next;
     align-content: start;
+    gap: 10px;
+    padding: 48px 48px 36px;
+    border-top: 0;
   }
-  /* A column, so the main button sits at the bottom, level with the scene. */
-  .dash .panel {
-    grid-area: panel;
+  .dash .nextTitle {
+    font-size: 32px;
+    line-height: 1.3;
+  }
+  .dash .nextLead {
+    font-size: 16px;
+  }
+  .dash .nextAct > * {
+    width: auto;
+  }
+  .dash .money {
+    grid-area: money;
+    align-content: start;
+    margin: 0 48px;
+    padding: 28px 0 40px;
+  }
+  .dash .worth {
+    font-size: 40px;
+  }
+  .dash .worthHint {
+    display: none;
+  }
+  .dash .legend {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+  .dash .legendItem {
+    gap: 8px;
+    padding: 0;
+  }
+  .dash .legendItem dd {
+    font-size: 15px;
+  }
+
+  .dash .stripRow {
+    grid-area: strip;
+    padding: 24px 40px;
+    border-top: 1px solid var(--life-line);
+    border-bottom: 1px solid var(--life-line);
+  }
+
+  /* the metro, across the page */
+  .dash .routeArea {
+    grid-area: route;
+    padding: 32px 40px 36px;
+    border-top: 0;
+    border-bottom: 1px solid var(--life-line);
+  }
+  .dash .route {
+    overflow: visible;
+    padding: 12px 0 0;
+  }
+  .dash .stop {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    font-size: 14px;
+  }
+  .dash .stop::before {
+    height: 6px;
+  }
+  .dash .dot {
+    width: 24px;
+    height: 24px;
+  }
+  .dash .badges,
+  .dash .routeArea > .muted {
+    margin-top: 20px;
+  }
+
+  .dash .skillsArea {
+    grid-area: skills;
+    padding: 28px 40px 40px;
+    border-top: 0;
+    border-right: 1px solid var(--life-line);
+  }
+  .dash .skills {
+    padding: 4px 0 0;
   }
   .dash .phoneArea {
     grid-area: phone;
+    padding: 28px 40px 40px;
+    border-top: 0;
   }
-  .dash .routeArea {
-    grid-area: route;
+  /* On a desktop the phone is a plain list of messages, not a handset. */
+  .dash .device {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
   }
-  .dash .deskOnly {
-    display: block;
-  }
-  .dash .sectionTitle {
-    margin-top: 0;
-  }
-  .dash .worth {
-    font-size: 44px;
-  }
-  .dash .legend {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .dash .legendItem {
-    display: grid;
-    gap: 2px;
-  }
-  .dash .legendItem dd {
-    font-size: 17px;
-  }
-  .dash .skill {
-    padding: var(--s-3) var(--s-2);
-  }
-  .dash .skillName {
-    width: 44px;
-    height: 44px;
-    font-size: 22px;
-  }
-  /* The next step sits last in the panel, level with the bottom of the scene. */
-  .dash .next {
-    order: 1;
-    margin-top: auto;
-  }
-  .dash .nextTitle {
-    font-size: 22px;
-  }
-  /* The route runs down two columns, each stop a row: dot, name, progress. */
-  .dash .route {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows, 6), 44px);
-    grid-auto-flow: column;
-    column-gap: var(--s-6);
-    overflow: visible;
-    padding: var(--s-3) var(--s-4);
-    border-radius: var(--life-r-card);
-    background: var(--life-card);
-    box-shadow: var(--life-shadow-card);
-  }
-  .dash .stop {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    width: auto;
-    min-width: 0;
-    text-align: left;
-    font-size: 15px;
-  }
-  /* The joining line: down from the stop above, through this dot's centre. */
-  .dash .stop::before {
-    top: -50%;
-    left: 9px;
-    width: 4px;
-    height: 100%;
-  }
-  .dash .stop[data-col-top]::before {
+  .dash .statusBar {
     display: none;
   }
-  .dash .stopName {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .dash .device .phone {
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
   }
-  .dash .stop[data-status="open"] .stopName {
-    font-weight: 500;
-    color: var(--life-ink);
+  .dash .device .empty {
+    padding: 0;
+    text-align: left;
   }
-  .dash .stopState {
-    display: block;
-    flex: none;
-    font-family: var(--life-num);
-    font-size: 13px;
-    color: var(--life-ink-3);
+  .dash .device .phone {
+    gap: 0;
+  }
+  .dash .device .phone > button {
+    padding: 14px 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-bottom: 1px solid var(--life-line);
+  }
+  .dash .device .phone > button:first-child {
+    padding-top: 4px;
+  }
+  .dash .device .phone > button:last-child {
+    border-bottom: 0;
   }
 }
