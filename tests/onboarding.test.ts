@@ -22,7 +22,7 @@ import {
   type SmartTickId,
 } from "@/lib/onboarding";
 
-const LEFT = 15_505;
+const LEFT = 15_452;
 const GOOD: GoalDraft = { name: "一台新筆電", amount: 30_000, months: 12, reason: "important" };
 
 function tick(goal: GoalDraft, id: SmartTickId, left = LEFT) {
@@ -103,14 +103,14 @@ test("有期限: 1 to 60 whole months", () => {
 });
 
 test("做得到: amount ÷ months at the limit is reachable, one dollar over is not", () => {
-  // 12 × 15,505 = 186,060: exactly the monthly money left.
-  assert.equal(tick({ ...GOOD, amount: 186_060, months: 12 }, "achievable").met, true);
-  const over = tick({ ...GOOD, amount: 186_061, months: 12 }, "achievable");
+  // 12 × 15,452 = 185,424: exactly the monthly money left.
+  assert.equal(tick({ ...GOOD, amount: 185_424, months: 12 }, "achievable").met, true);
+  const over = tick({ ...GOOD, amount: 185_425, months: 12 }, "achievable");
   assert.equal(over.met, false);
   // The hint names the rounded-up monthly amount, plainly.
-  assert.equal(over.hint, "每個月要存 NT$15,600，超過你目前能存的。試試拉長時間或降低金額。");
+  assert.equal(over.hint, "每個月要存 NT$15,500，超過你目前能存的。試試拉長時間或降低金額。");
   // Stretching the time makes it reachable again.
-  assert.equal(tick({ ...GOOD, amount: 186_061, months: 13 }, "achievable").met, true);
+  assert.equal(tick({ ...GOOD, amount: 185_425, months: 13 }, "achievable").met, true);
 });
 
 test("做得到 needs both the amount and the months, and uses the student's own budget", () => {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MIN_MONTHLY_WAGE_2026, PAYROLL, roundMoney } from "./constants";
+import { MIN_MONTHLY_WAGE_2026 } from "./constants";
 import { CHAPTERS, CHAPTER_PARTS, type ChapterPart, type Skill } from "./chapters";
 import {
   ALLOWANCE,
@@ -233,26 +233,25 @@ export function prologueHours(month: number, summerJob: boolean): number {
 }
 
 /**
- * The part-time pay slip. 勞保 on the part-time bracket (PART_TIME.laborInsured,
- * or the monthly minimum when pay reaches it), employee share from
- * TAX_YEAR.payroll; 健保 0 (with the parents, under 12 hours a week); 勞退自提
- * as chosen; no tax withheld (far under the withholding threshold).
+ * The part-time pay slip, from the site's one pay slip (lib/payroll/payslip.ts):
+ * 勞保 on the part-time brackets of the 2026 勞保 table (11,100 for pay up to
+ * 11,100, 12,540 up to 12,540, then the table's below-minimum brackets); 健保
+ * 0 (with the parents, under 12 hours a week, docs/sources.md item 27);
+ * 勞退自提 as chosen; no tax withheld (far under the withholding threshold).
  */
 export function partTimeSlip(hours: number, pensionRate = 0): PrologueSlip {
   const gross = hours * PART_TIME.hourly;
-  const insured = gross <= PART_TIME.laborInsured ? PART_TIME.laborInsured : Math.max(gross, MIN_MONTHLY_WAGE_2026);
-  const labor = roundMoney(insured * PAYROLL.laborInsuranceRate * PAYROLL.laborEmployeeShare);
-  const pensionSelf = roundMoney(gross * pensionRate);
+  const p = payslipFor(gross, { partTime: true, healthWithParents: true, pensionRate });
   return {
     gross,
     hours,
     hourly: PART_TIME.hourly,
-    labor,
+    labor: p.labor,
     health: 0,
-    pensionSelf,
+    pensionSelf: p.pensionSelf,
     pensionRate,
     taxWithheld: 0,
-    net: gross - labor - pensionSelf,
+    net: p.net,
   };
 }
 

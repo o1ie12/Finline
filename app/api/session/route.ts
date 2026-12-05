@@ -8,21 +8,33 @@ import {
   accessCookieOptions,
   hasSessionCookieOptions,
   getCurrentStudent,
+  readAccessCode,
 } from "@/lib/session";
 import { normalizeAccessCode } from "@/lib/accessCode";
 import { homeFor } from "@/lib/modeModel";
+import { LOGIN_FAILS_PER_IP, TOO_MANY_TRIES, clientAddress, hit, isLimited, retryAfterSeconds } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
-// Current session (used by the client to know sign-in state).
+// Current session (used by the client to know sign-in state). The access
+// code is not in it: a script on the page must not be able to read the code
+// the httpOnly cookie hides. It is shown once at signup and on 設定.
 export async function GET() {
   try {
     const student = await getCurrentStudent();
-    return NextResponse.json({
-      student: student
-        ? { name: student.name, access_code: student.access_code }
-        : null,
+    const res = NextResponse.json({
+      student: student ? { name: student.name } : null,
     });
+    // A code cookie that matches no one (an old or made-up code) is cleared
+    // here, so it is not counted as a wrong code on every page after this.
+    // A real code refused only because its address is over the limit keeps
+    // its cookie.
+    const cookieCode = student ? null : await readAccessCode();
+    if (cookieCode && !(await getStudentByCode(cookieCode))) {
+      res.cookies.set(ACCESS_COOKIE, "", { ...accessCookieOptions(), maxAge: 0 });
+      res.cookies.set(HAS_SESSION_COOKIE, "", { ...hasSessionCookieOptions(), maxAge: 0 });
+    }
+    return res;
   } catch (e) {
     if (isNotConfigured(e)) {
       return NextResponse.json(
@@ -51,8 +63,18 @@ export async function POST(req: Request) {
   }
 
   try {
+    // Wrong codes are counted per network address (lib/rateLimit.ts); past
+    // the limit no code is looked up, right or wrong, until the window ends.
+    const address = clientAddress(req.headers);
+    if (await isLimited(LOGIN_FAILS_PER_IP, address)) {
+      return NextResponse.json(
+        { ok: false, error: "too_many_attempts", message: TOO_MANY_TRIES },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds(LOGIN_FAILS_PER_IP)) } },
+      );
+    }
     const student = await getStudentByCode(code);
     if (!student) {
+      await hit(LOGIN_FAILS_PER_IP, address);
       return NextResponse.json(
         { ok: false, error: "not_found" },
         { status: 404 },
@@ -60,7 +82,7 @@ export async function POST(req: Request) {
     }
     const res = NextResponse.json({
       ok: true,
-      student: { name: student.name, access_code: student.access_code },
+      student: { name: student.name },
       // The server knows the stored mode; the client should not have to guess
       // where to land or duplicate the default.
       destination: homeFor(student.mode),

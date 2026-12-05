@@ -7,7 +7,7 @@
  * Pure: safe on the server and the client.
  */
 
-import { netPay as payrollNetPay } from "@/lib/lifeGame/payroll";
+import { netPay as payrollNetPay } from "@/lib/payroll/payslip";
 import {
   NO_CARRY,
   applyPayment,
@@ -42,7 +42,7 @@ function finite(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n);
 }
 
-/** 實發: gross minus 勞保 and 健保 自付, no 自提 (lib/lifeGame/payroll.ts). */
+/** 實發: gross minus 勞保 and 健保 自付 on the official brackets, no 自提 (lib/payroll/payslip.ts). */
 export function netPay(gross: number): number {
   return payrollNetPay(gross);
 }

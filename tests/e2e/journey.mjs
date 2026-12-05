@@ -76,7 +76,7 @@ await L.step("goal: radio card by arrow keys, reason by arrows, ticks all met", 
   if (!after.checked) throw new Error(`Space did not check "${after.name}"`);
   // Reason group: Tab past the inputs to the next radio group.
   await page.keyboard.press("Tab");
-  const r = await tabTo(page, (x) => x.type === "radio" && /重要|安全|未來|別人/.test(x.name));
+  await tabTo(page, (x) => x.type === "radio" && /重要|安全|未來|別人/.test(x.name));
   await page.keyboard.press("Space");
   const rr = await active(page);
   if (!rr.checked) throw new Error("reason not checked: " + rr.name);

@@ -1,5 +1,4 @@
 import { SOURCES, type SourceId } from "@/content/sources";
-import { lineFacts } from "@/lib/stationFacts";
 import Link from "next/link";
 import { stationLetterCode } from "@/lib/design/lineCode";
 import { lineVars } from "@/lib/design/lineVars";
@@ -7,21 +6,17 @@ import { LINES, START_LINE, endStation, getLine, type LineMeta, type LineSlug } 
 import { lineStats } from "@/lib/lineStats";
 import { getModule } from "@/lib/modules";
 import { sampleQuestion } from "@/lib/coursePreview";
-import { lessonForStation } from "@/lib/tasks/registry";
 import { SampleQuestion } from "@/components/course/SampleQuestion";
 import { SectionTag } from "./bits";
 import { Dock, Roll } from "@/components/ui/Roll";
 import { FareGate } from "./FareGate";
+import { LifePreview } from "./LifePreview";
 import s from "./landing.module.css";
 
 // The start line first (06 G5 item 3), then three more.
 const FEATURED: LineSlug[] = [START_LINE, ...(["xinyong", "cunqian", "zhapian"] as LineSlug[]).filter((s) => s !== START_LINE)].slice(0, 4) as LineSlug[];
-const BOARD: LineSlug[] = [START_LINE, ...(["xinyong", "cunqian", "qixin", "zhapian", "touzi"] as LineSlug[]).filter((s) => s !== START_LINE)].slice(0, 5) as LineSlug[];
-
-// 11 COPY-1, COPY-2: the minutes come from data, never typed.
-const ALL_MINUTES = LINES.flatMap((l) => lineFacts(l).stations.map((st) => st.minutes));
-const MIN_MINUTES = Math.min(...ALL_MINUTES);
-const MAX_MINUTES = Math.max(...ALL_MINUTES);
+/** The game's first run; a guest plays the first chapter without an account. */
+const LIFE_START = "/life/start";
 
 // The figures the lessons already teach (lib/modules.ts, content/lines/xinyong.ts)
 // and the old landing showed; the 0.3% stock rate is pinned by tests/regressions.
@@ -42,14 +37,14 @@ const lineCode = (line: LineMeta) => stationLetterCode(line, 1).replace(/\d+$/, 
 const stationName = (n: number) => getModule(n)?.station ?? "";
 
 /**
- * The public landing (2026-10-24 redesign; 2026-11-13: it opens on doing):
- * the departure board hero whose button starts the first module without an
- * account, one real question to try, the first courses, Taiwan's rules, and
- * the fare gate that leads to sign-up. Every line, station and minute comes
- * from the lines themselves.
+ * The public landing (2026-10-24 redesign; 2026-11-13: it opens on doing;
+ * 2026-12-05: it opens on 人生): the hero whose button starts 人生 without
+ * an account, with the game's own room, phone and pay slip beside it; one
+ * real question to try, the first courses, Taiwan's rules, and the fare gate
+ * that leads to sign-up. Every line, station and minute comes from the lines
+ * themselves.
  */
 export function Landing() {
-  const stations = LINES.reduce((a, l) => a + lineStats(l).stations, 0);
   const lines = (slugs: LineSlug[]) => slugs.map((slug) => getLine(slug)!);
   const credit = getLine(START_LINE)!;
   const creditFirst = credit.stationModules[0];
@@ -59,70 +54,35 @@ export function Landing() {
 
   return (
     <div className={s.page}>
-      {/* FL01 起點站 */}
+      {/* The hero sells 人生 (fix/pre-pilot Phase 1): one life from 16, the
+          game's own pieces beside it; the courses are the second way in. */}
       <section className={s.hero}>
         <div className={s.heroText}>
           <h1 className={s.h1}>
-            理財，
+            從 16 歲開始，
             <br />
-            一站一站學
+            過一次你的人生
           </h1>
           <p className={s.lede}>
-            給台灣高中生的免費理財課程。每個單元讀一份真的帳單、契約或薪資單，一題一題做，做完馬上對答案。{LINES.length} 門課、{stations} 個單元，一個單元約 {MIN_MINUTES} 到 {MAX_MINUTES} 分鐘。
+            打工領薪水、繳帳單、存錢、遇到詐騙訊息。你做的每個理財決定都會留下來，下個月、下一年都還在。
           </p>
           <div className={s.heroCta}>
-            <Link href={firstModule} className={s.primary}>
-              <Roll>直接做第一個單元</Roll>
+            <Link href={LIFE_START} className={s.primary}>
+              <Roll>開始你的人生</Roll>
               <Dock />
             </Link>
-            <Link href="/lines" className={s.more}>
-              看課程目錄
-            </Link>
             <span className={s.heroNote}>
-              免費 · 不用註冊就能做
+              免費 · 不用註冊
               <br />
-              做完再決定要不要存
+              就能玩第一章
             </span>
           </div>
+          <Link href="/lines" className={s.more}>
+            只想上課？看課程目錄
+          </Link>
         </div>
 
-        <div className={s.stage}>
-          <div className={s.board} role="table" aria-label="即將進站">
-            <div className={s.boardHead}>
-              <span>
-                即將進站
-              </span>
-              <span className={s.blink}>● 準備發車</span>
-            </div>
-            <div className={`${s.boardRow} ${s.boardCols}`} role="row">
-              <span role="columnheader">路線</span>
-              <span role="columnheader">下一站</span>
-              <span role="columnheader">開往</span>
-              <span role="columnheader">分鐘</span>
-            </div>
-            {lines(BOARD).map((line) => {
-              const [first, second] = line.stationModules;
-              const minutes = lessonForStation(line.slug, first)?.minutes;
-              return (
-                <div key={line.slug} className={s.boardRow} role="row" style={lineVars(line)}>
-                  <span role="cell" className={s.boardLine}>
-                    <span className={s.code}>{lineCode(line)}</span>
-                    {line.name}
-                  </span>
-                  <span role="cell" className={s.boardNext}>
-                    {stationName(first)}
-                  </span>
-                  <span role="cell" className={s.boardTo}>
-                    {second ? stationName(second) : endStation(line).name}
-                  </span>
-                  <span role="cell" className={s.boardMin}>
-                    {minutes ? String(minutes).padStart(2, "0") : "--"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <LifePreview startHref={LIFE_START} />
       </section>
 
       {/* FL02 one real question (2026-11-13): what a module asks, before anything else is explained */}

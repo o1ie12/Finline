@@ -444,7 +444,7 @@ function doPayday(s: LifeState): void {
     receive(s, s.jobless.benefit, "other");
     note(s, `這個月領失業給付 NT$${s.jobless.benefit.toLocaleString("en-US")}。`);
   } else {
-    const slip = payslipFor(s.job.grossMonthly, s.pension.rate);
+    const slip = payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate });
     s.pending.flows.grossPay += slip.gross;
     s.pending.flows.netPay += slip.net;
     s.pension.balance += slip.pensionSelf;
@@ -990,7 +990,7 @@ function resolveEvent(
 ): EventResolution | { error: string } {
   const r: EventResolution = { id: e.id, option: choice?.option ?? null, cost: 0, paid: 0, covered: 0, gain: 0, note: "" };
   const opt = choice?.option;
-  const netPayRef = s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, s.pension.rate).net;
+  const netPayRef = s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net;
   const bigHit = (paid: number) => {
     if (paid > netPayRef * 0.5) s.pending.bigEventHit = true;
   };
@@ -1355,7 +1355,7 @@ function monthEnd(s: LifeState, ctx: GameContext): void {
 
 function computeStats(s: LifeState, ctx: GameContext, p: Pending, interestThisMonth: number, afterMove = false) {
   const ef = efMonths(s, billCtx(ctx));
-  const netPayRef = s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, s.pension.rate).net;
+  const netPayRef = s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net;
   const { score } = stressParts({
     efMonths: ef,
     cardRevolving: cardRevolving(s),
@@ -1381,7 +1381,7 @@ export function stressInputs(s: LifeState, ctx: GameContext) {
     efMonths: efMonths(s, billCtx(ctx)),
     cardRevolving: cardRevolving(s),
     debtPayments: monthlyDebtPayments(s),
-    netPay: s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, s.pension.rate).net,
+    netPay: s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net,
     overdue: s.debts.overdueBills > 0,
     bigEventHit: s.pending.bigEventHit,
     coveredByInsurance: s.pending.coveredByInsurance,

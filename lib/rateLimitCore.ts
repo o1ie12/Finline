@@ -1,0 +1,68 @@
+import { createHmac } from "node:crypto";
+
+/**
+ * The pure half of lib/rateLimit.ts: the limits, their windows and keys. No
+ * I/O and no "server-only", so tests can import it.
+ */
+
+export interface Limit {
+  name: string;
+  windowMs: number;
+  max: number;
+}
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/**
+ * Wrong access codes from one network address in 15 minutes: the code form,
+ * the code cookie and link-by-code all count here. 30, not 10: a class signs
+ * in from one school address, and a few typos each must not lock the room
+ * out (the class-join limit allows 50 for the same reason). 30 tries per 15
+ * minutes is under 3,000 a day against 887 million possible codes.
+ */
+export const LOGIN_FAILS_PER_IP: Limit = { name: "login-ip", windowMs: 15 * MINUTE, max: 30 };
+/** Wrong tries on one code in 15 minutes (link-by-code: a code that exists but belongs to another Google account). */
+export const LOGIN_FAILS_PER_CODE: Limit = { name: "login-code", windowMs: 15 * MINUTE, max: 10 };
+/** New accounts from one network address in an hour. A class signs up from one address, so the 人生 guest path (no account) is the way in for a whole room. */
+export const SIGNUPS_PER_IP: Limit = { name: "signup-ip", windowMs: HOUR, max: 5 };
+/** AI coach replies one student may ask for in a Taiwan day. */
+export const COACH_PER_STUDENT: Limit = { name: "coach-student", windowMs: DAY, max: 20 };
+/** AI coach replies for the whole site in a Taiwan day; COACH_DAILY_CAP overrides. */
+export function coachGlobal(): Limit {
+  const env = Number(process.env.COACH_DAILY_CAP);
+  return { name: "coach-all", windowMs: DAY, max: Number.isFinite(env) && env > 0 ? Math.floor(env) : 500 };
+}
+
+// Taiwan is UTC+8 all year: windows (days above all) start at Taiwan midnight.
+const TAIWAN_OFFSET = 8 * HOUR;
+
+export function windowStart(limit: Limit, now: number = Date.now()): Date {
+  return new Date(Math.floor((now + TAIWAN_OFFSET) / limit.windowMs) * limit.windowMs - TAIWAN_OFFSET);
+}
+
+// The service role key is a secret every server already has; RATE_LIMIT_SECRET
+// overrides it. Local dev has neither and uses a fixed value (nothing leaves
+// the machine there).
+function secret(): string {
+  return process.env.RATE_LIMIT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "finline-rate-limit-local";
+}
+
+export function limitKey(limit: Limit, subject: string): string {
+  return `${limit.name}:${createHmac("sha256", secret()).update(subject).digest("hex").slice(0, 40)}`;
+}
+
+/** The visitor's address as the platform reports it (Vercel sets x-forwarded-for; the first entry is the client). */
+export function clientAddress(h: Headers): string {
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+}
+
+/** Seconds until the limit's window ends, for Retry-After. */
+export function retryAfterSeconds(limit: Limit, now: number = Date.now()): number {
+  return Math.max(1, Math.ceil((windowStart(limit, now).getTime() + limit.windowMs - now) / 1000));
+}
+
+/** The words a student sees on a 429. */
+export const TOO_MANY_TRIES = "試太多次了，請 15 分鐘後再試。";
+export const TOO_MANY_SIGNUPS = "這個網路這一小時已經建立太多帳號了，請稍後再試，或先用訪客身分開始你的人生。";

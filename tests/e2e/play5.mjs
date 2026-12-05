@@ -7,7 +7,7 @@
 //     E2E_SHOTS=/tmp/e2e-shots node tests/e2e/play5.mjs
 
 import { chromium, BASE, signup, newPage, ledger, shot } from "./lib.mjs";
-import { playStep, playTurn, stepHeading, waitHeading } from "./playDriver.mjs";
+import { playStep, stepHeading, waitHeading } from "./playDriver.mjs";
 
 const L = ledger("play5");
 const browser = await chromium.launch();
