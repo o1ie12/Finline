@@ -4,11 +4,15 @@ import { LifeHome } from "@/components/life/LifeHome";
 import { LifeShell } from "@/components/life/ui/LifeShell";
 import s from "@/components/life/home.module.css";
 import { readAvatar } from "@/lib/avatar";
+import { getDailyActivity } from "@/lib/db";
 import { LIFE_MAIN } from "@/lib/flags";
 import { loadLife } from "@/lib/lifeGame/lifeServer";
+import { CHAPTERS } from "@/lib/lifeGame/chapters";
 import { EMPLOYER, lifeView } from "@/lib/lifeGame/lifeView";
+import { getModule } from "@/lib/modules";
 import { skipAvatar } from "@/lib/onboarding";
 import { getCurrentStudent } from "@/lib/session";
+import { streakFrom, taipeiDay } from "@/lib/streak";
 
 export const metadata: Metadata = { title: "人生" };
 
@@ -25,9 +29,20 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   }
   if (!life.story.onboarded) redirect("/life/start");
   const avatar = readAvatar(student.avatar) ?? skipAvatar(student.name);
+  const view = lifeView(life.state, life.ctx, life.story);
+  // The streak, as the old 今天 page counted it: days with at least one action, in Taipei time.
+  const activity = await getDailyActivity(student.id, taipeiDay(new Date(Date.now() - 400 * 86400_000))).catch(() => []);
+  const streak = streakFrom(
+    activity.filter((a) => a.actions > 0).map((a) => a.day),
+    taipeiDay(new Date()),
+  );
+  // The next chapter part's lesson length, for its card.
+  const main = view.main;
+  const nextPart = main.kind === "chapter" ? CHAPTERS.flatMap((c) => c.parts).find((x) => x.key === main.key) : undefined;
+  const minutes = nextPart ? (getModule(nextPart.station)?.minutes ?? null) : null;
   return (
     <LifeShell className={s.page}>
-      <LifeHome initial={lifeView(life.state, life.ctx, life.story)} avatar={avatar} employer={EMPLOYER} welcome={(await searchParams).welcome === "1"} />
+      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={(await searchParams).welcome === "1"} />
     </LifeShell>
   );
 }

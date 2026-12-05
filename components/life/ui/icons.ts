@@ -16,6 +16,7 @@ export {
   CoinsIcon,
   CreditCardIcon,
   DeviceMobileIcon,
+  FireIcon,
   FlagIcon,
   GiftIcon,
   GraduationCapIcon,

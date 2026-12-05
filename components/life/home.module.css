@@ -29,12 +29,52 @@
   align-items: center;
   gap: var(--s-2);
 }
+.subLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: -4px;
+}
+.helloName {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.when {
+  margin: 0;
+  font-size: 14px;
+  color: var(--life-ink-3);
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--life-bg-2);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--life-ink-3);
+  white-space: nowrap;
+}
+.streak[data-on] {
+  background: #fff1e6;
+  color: var(--skill-earn);
+}
 .howTo {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: none;
   min-height: 44px;
-  margin-left: auto;
   padding: 0 var(--s-3);
   border: 0;
   border-radius: 999px;
@@ -54,17 +94,6 @@
     color: var(--life-ink);
     background: var(--life-bg);
   }
-}
-.time {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-}
-.age {
-  margin: 0;
-  font-family: var(--life-num);
-  font-size: 14px;
-  color: var(--life-ink-3);
 }
 
 /* ---------- the scene: where they live ---------- */
@@ -397,12 +426,103 @@ button.fact:focus-visible {
   color: var(--life-ink-3);
 }
 
-/* ---------- the one main button ---------- */
-.mainBar {
-  position: sticky;
-  bottom: var(--s-2);
-  z-index: 5;
-  padding-top: var(--s-2);
+/* ---------- the next step: a card with the line's color, its button inside ---------- */
+.next {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: var(--s-3) var(--s-4) var(--s-4) calc(var(--s-4) + 6px);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
+  overflow: hidden;
+}
+/* The line's stripe down the left edge, like a station sign. */
+.next::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: var(--line, var(--life-go));
+}
+.nextKicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--life-ink-3);
+}
+.nextTitle {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.nextLead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--life-ink-2);
+}
+.nextChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 6px;
+}
+.nextChip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--life-bg);
+  box-shadow: inset 0 0 0 1px var(--life-line);
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+.nextChip[data-skill] {
+  font-weight: 700;
+}
+.nextChip[data-skill="earn"] {
+  color: var(--skill-earn);
+}
+.nextChip[data-skill="manage"] {
+  color: var(--skill-manage);
+}
+.nextChip[data-skill="borrow"] {
+  color: var(--skill-borrow);
+}
+.nextChip[data-skill="protect"] {
+  color: var(--skill-protect);
+}
+.nextChip[data-skill="grow"] {
+  color: var(--skill-grow);
+}
+
+/* ---------- route: how far, then the map ---------- */
+.routeHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.routeHead .sectionTitle {
+  margin: 0;
+}
+.routeCount {
+  font-family: var(--life-num);
+  font-size: 13px;
+  color: var(--life-ink-3);
+}
+.progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--life-bg-2);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--life-go);
 }
 
 /* ---------- route map ---------- */
@@ -801,24 +921,21 @@ button.fact:focus-visible {
   .dash .top {
     grid-area: top;
   }
-  .dash .time {
+  .dash .helloName {
     font-size: 28px;
-  }
-  .dash .age {
-    font-size: 16px;
   }
   .dash .scene {
     grid-area: scene;
     min-height: 440px;
   }
   .dash .bubble {
-    margin-bottom: -52px;
+    margin-bottom: -64px;
     font-size: 15px;
   }
   /* The frame's size is set inline from its size prop; the canvas redraws at its laid-out size when the art loads. */
   .dash .hero {
-    width: 285px !important;
-    height: 380px !important;
+    width: 345px !important;
+    height: 460px !important;
   }
   .dash .panel,
   .dash .phoneArea,
@@ -866,10 +983,13 @@ button.fact:focus-visible {
     height: 44px;
     font-size: 22px;
   }
-  .dash .mainBar {
-    position: static;
+  /* The next step sits last in the panel, level with the bottom of the scene. */
+  .dash .next {
+    order: 1;
     margin-top: auto;
-    padding-top: var(--s-3);
+  }
+  .dash .nextTitle {
+    font-size: 22px;
   }
   /* The route runs down two columns, each stop a row: dot, name, progress. */
   .dash .route {

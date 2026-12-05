@@ -26,6 +26,7 @@ import {
   ArrowCounterClockwiseIcon,
   ArrowRightIcon,
   CaretRightIcon,
+  FireIcon,
   HouseIcon,
   IdentificationCardIcon,
   LifebuoyIcon,
@@ -46,6 +47,17 @@ const SKILL_PARTS = CHAPTERS.reduce(
   {} as Partial<Record<Skill, number>>,
 );
 
+/** What the next step is about, for its card, when it isn't a chapter. */
+const STEP_LEAD: Partial<Record<LifeView["main"]["kind"], string>> = {
+  payday: "錢進來了，先決定這個月存多少。",
+  card: "手機有一則新訊息，等你決定。",
+  summary: "看看這個月的錢怎麼了。",
+  bridgePath: "畢業了，選一條路。",
+  bridgeYear: "新的一年，新的決定。",
+  startAdult: "十八到二十二歲過完了，準備出社會。",
+  adult: "薪水、帳單、意外，都在這個月裡。",
+};
+
 function tourSteps(v: LifeView): TourStep[] {
   return [
     { target: null, title: "這是你的人生", body: `${v.timeLabel}，${v.ageYears} 歲。接下來每個月都有錢要安排、有事要決定。先帶你看一下這個畫面。` },
@@ -65,7 +77,23 @@ const ERROR_TEXT: Record<string, string> = {
   stale: "畫面舊了，重新整理一次。",
 };
 
-export function LifeHome({ initial, avatar, employer, welcome = false }: { initial: LifeView; avatar: Avatar; employer: string; welcome?: boolean }) {
+export function LifeHome({
+  initial,
+  avatar,
+  employer,
+  streak = 0,
+  nextMinutes = null,
+  welcome = false,
+}: {
+  initial: LifeView;
+  avatar: Avatar;
+  employer: string;
+  /** Days in a row with at least one action (Taipei time). */
+  streak?: number;
+  /** The next chapter part's lesson length, when the next step is one. */
+  nextMinutes?: number | null;
+  welcome?: boolean;
+}) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [moment, setMoment] = useState<Moment>(initial.recap && !welcome ? "recap" : null);
@@ -118,6 +146,13 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
     { id: "debt", label: "負債", value: m.debt },
   ] as const;
 
+  // The next step's card: for a chapter, its line, part and lesson; else the month's step.
+  const nextPart = main.kind === "chapter" ? CHAPTERS.flatMap((c) => c.parts.map((x) => ({ ...x, of: c.parts.length, skill: c.skill }))).find((x) => x.key === main.key) : undefined;
+  const nextStop = nextPart ? v.route.find((r) => r.slug === nextPart.slug) : undefined;
+  const partsDone = v.route.reduce((n, r) => n + r.partsDone, 0);
+  const partsAll = v.route.reduce((n, r) => n + r.parts, 0);
+  const linesDone = v.route.filter((r) => r.status === "done").length;
+
   function endTour(go: boolean) {
     setTour(false);
     if (go && (main.kind === "chapter" || main.kind === "onboard" || main.kind === "adult")) router.push(main.href);
@@ -130,11 +165,19 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
     <div className={`${s.body} ${s.wide} ${s.dash}`}>
       <header className={s.top} data-tour="strip">
         <div className={s.topLine}>
-          <p className={s.time}>{v.timeLabel}</p>
-          <p className={s.age}>{v.ageYears} 歲</p>
+          <h1 className={s.helloName}>你好，{avatar.name}</h1>
           <button type="button" className={s.howTo} onClick={() => setTour(true)}>
             <QuestionIcon size={18} aria-hidden /> 怎麼玩
           </button>
+        </div>
+        <div className={s.subLine}>
+          <p className={s.when}>
+            {v.timeLabel} · {v.ageYears} 歲
+          </p>
+          <span className={s.streak} data-on={streak > 0 ? "1" : undefined}>
+            <FireIcon size={16} weight="fill" aria-hidden />
+            {streak > 0 ? `連續 ${streak} 天` : "今天開始累積"}
+          </span>
         </div>
         <LifeStrip view={v} />
       </header>
@@ -149,6 +192,42 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
 
       {/* A phone shows these one under another; a desktop puts them in panels beside the character (home.module.css). */}
       <div className={s.panel}>
+        <div className={s.next} data-tour="main" style={nextStop ? ({ "--line": nextStop.color } as React.CSSProperties) : undefined}>
+          <p className={s.nextKicker}>
+            {nextPart && nextStop ? (
+              <>
+                下一章 · {nextStop.name} · 第 {nextPart.part} / {nextPart.of} 段
+              </>
+            ) : (
+              <>這個月 · {v.timeLabel}</>
+            )}
+          </p>
+          <h2 className={s.nextTitle}>{nextPart ? nextPart.moment : main.label}</h2>
+          {nextPart ? <p className={s.nextLead}>{nextPart.lead}</p> : STEP_LEAD[main.kind] ? <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p> : null}
+          {nextPart ? (
+            <div className={s.nextChips}>
+              {nextMinutes ? <span className={s.nextChip}>約 {nextMinutes} 分鐘</span> : null}
+              <span className={s.nextChip} data-skill={nextPart.skill}>
+                {v.skills.find((k) => k.id === nextPart.skill)?.label} +1
+              </span>
+            </div>
+          ) : null}
+          {error ? (
+            <p className={s.error} role="alert">
+              {error}
+            </p>
+          ) : null}
+          {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
+            <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
+              {main.kind === "chapter" ? "開始這一段" : main.label}
+            </TapLink>
+          ) : (
+            <TapButton tone="go" block icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
+              {main.label}
+            </TapButton>
+          )}
+        </div>
+
         <div className={s.money} data-tour="money">
           <div className={s.worthHead}>
             <span className={s.worthLabel}>淨資產</span>
@@ -207,24 +286,6 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
             );
           })}
         </div>
-
-        {error ? (
-          <p className={s.error} role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <div className={s.mainBar} data-tour="main">
-          {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
-            <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
-              {main.label}
-            </TapLink>
-          ) : (
-            <TapButton tone="go" block icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
-              {main.label}
-            </TapButton>
-          )}
-        </div>
       </div>
 
       <section className={s.phoneArea} aria-label="手機">
@@ -271,7 +332,15 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
           </>
         ) : null}
 
-        <h2 className={s.sectionTitle}>章節路線</h2>
+        <div className={s.routeHead}>
+          <h2 className={s.sectionTitle}>章節路線</h2>
+          <span className={s.routeCount}>
+            完成 {partsDone} / {partsAll} 段 · {linesDone} / {v.route.length} 條
+          </span>
+        </div>
+        <div className={s.progress} aria-hidden>
+          <span style={{ width: `${partsAll ? Math.round((partsDone / partsAll) * 100) : 0}%` }} />
+        </div>
         {/* On a desktop the route runs down two columns (home.module.css); --rows says where the second starts. */}
         <ol className={s.route} aria-label="章節路線" data-tour="route" style={{ "--rows": Math.ceil(v.route.length / 2) } as React.CSSProperties}>
           {v.route.map((r, i) => (

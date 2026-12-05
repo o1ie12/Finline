@@ -185,7 +185,7 @@ while (guard++ < 400) {
   }
   await page.waitForTimeout(300);
   const time = (await page.locator("header p").first().textContent().catch(() => "")) ?? "";
-  const main = page.locator("[class*=mainBar] a, [class*=mainBar] button").first();
+  const main = page.locator("[data-tour=main] a, [data-tour=main] button").first();
   const label = ((await main.textContent()) ?? "").trim();
   if (!shotMonth) {
     await auditTargets("home");
