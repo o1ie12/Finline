@@ -38,10 +38,21 @@ export const TABS: { href: string; label: string; icon: IconName }[] = LIFE_MAIN
 /** The tour's anchors on the tabs it explains (lib/tour.ts, the home tour). */
 const TAB_TOUR: Record<string, string | undefined> = { "/map": TOUR_TARGETS.tabCourses, "/grades": TOUR_TARGETS.tabGrades };
 
+/** A tab's label, doubled by a text-shadow so it can roll to a fresh copy on hover (ui.module.css). */
+function Label({ children }: { children: string }) {
+  return (
+    <span className={s.tabRoll}>
+      <span>{children}</span>
+    </span>
+  );
+}
+
 /**
  * 06 E7.13, restyled 2026-10-24: a floating Liquid Glass pill on a phone, a
- * glass sidebar with the 錢途 brand on Regular. The active tab is shown by a
- * white ground, ink color, weight 700 and aria-current together. No badges.
+ * sidebar on a wide screen. 2026-12-05, after the button reel the owner
+ * sent: on a phone the active tab is an ink pill whose icon springs in; on
+ * the sidebar viewfinder corners frame the active row, open in on hover, and
+ * the label rolls over. Shown by aria-current, never by colour alone. No badges.
  */
 export function TabBar() {
   const path = usePathname();
@@ -63,7 +74,7 @@ export function TabBar() {
         return (
           <Link key={t.href} href={t.href} className={s.tab} aria-current={on ? "page" : undefined} data-tour-id={TAB_TOUR[t.href]}>
             <Icon name={t.icon} size={24} filled />
-            <span>{t.label}</span>
+            <Label>{t.label}</Label>
           </Link>
         );
       })}
@@ -75,7 +86,7 @@ export function TabBar() {
         data-tour-id={TOUR_TARGETS.tabHelp}
       >
         <Icon name="help" size={24} />
-        <span>使用說明</span>
+        <Label>使用說明</Label>
       </button>
       {/* 設定 holds the sign-in code. On a phone it used to be reachable only
           from the life simulation's 狀態 tab; with that off it shows here too. */}
@@ -86,7 +97,7 @@ export function TabBar() {
         data-tour-id={TOUR_TARGETS.tabSettings}
       >
         <Icon name="me" size={24} filled />
-        <span>設定</span>
+        <Label>設定</Label>
       </Link>
     </nav>
   );

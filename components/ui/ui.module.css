@@ -620,6 +620,7 @@
   box-shadow: var(--glass-shadow);
 }
 .tab {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -630,12 +631,44 @@
   color: var(--ink-3);
   font: 500 0.75rem/1rem var(--font-ui);
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
 }
+.tab:active {
+  transform: scale(0.94);
+}
+/* A phone: the active tab is an ink pill, its icon springs up as it lands
+   (the reel's "bouncy"). */
 .tab[aria-current="page"] {
-  background: var(--glass-strong);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--ink-inv);
   font-weight: 500;
-  box-shadow: 0 1px 2px rgba(20, 23, 26, 0.06);
+}
+.tab[aria-current="page"] svg {
+  animation: tabSpring 520ms var(--spring-soft);
+}
+@keyframes tabSpring {
+  0% {
+    transform: translateY(5px) scale(0.7) rotate(-12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* The label, doubled one line-height (3em) below by a text-shadow so it can
+   roll up to a fresh copy (the reel's "rollover"). */
+.tabRoll {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.tabRoll > span {
+  display: inline-block;
+  text-shadow: 0 3em 0 currentColor;
+  transition: transform 340ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 .tabBrand,
 .tabSettings,
@@ -688,19 +721,73 @@
     border-radius: 8px;
     font: 500 0.9375rem/1 var(--font-ui);
   }
+  .tab:active {
+    transform: scale(0.98);
+  }
   .tab svg {
     width: 20px;
     height: 20px;
+    transition: transform 420ms var(--spring-snappy);
   }
-  .tab:hover {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  /* Viewfinder corners (the reel's "viewfinder"): eight bars drawn as
+     backgrounds, waiting a little outside the row. */
+  .tab::before {
+    --vf-l: 7px;
+    --vf-w: 2px;
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 2px;
+    background:
+      linear-gradient(currentColor 0 0) top left / var(--vf-l) var(--vf-w),
+      linear-gradient(currentColor 0 0) top left / var(--vf-w) var(--vf-l),
+      linear-gradient(currentColor 0 0) top right / var(--vf-l) var(--vf-w),
+      linear-gradient(currentColor 0 0) top right / var(--vf-w) var(--vf-l),
+      linear-gradient(currentColor 0 0) bottom left / var(--vf-l) var(--vf-w),
+      linear-gradient(currentColor 0 0) bottom left / var(--vf-w) var(--vf-l),
+      linear-gradient(currentColor 0 0) bottom right / var(--vf-l) var(--vf-w),
+      linear-gradient(currentColor 0 0) bottom right / var(--vf-w) var(--vf-l);
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      inset 360ms var(--spring-snappy),
+      opacity 180ms var(--ease-out);
   }
   .tab[aria-current="page"] {
     background: var(--surface);
     color: var(--ink);
     font-weight: 500;
-    box-shadow: 0 0 0 1px var(--hairline);
+    box-shadow: none;
+  }
+  .tab[aria-current="page"]::before {
+    inset: 0;
+    opacity: 1;
+  }
+  .tab[aria-current="page"] svg {
+    animation: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tab:hover {
+      color: var(--ink);
+      background: color-mix(in srgb, var(--ink) 4%, transparent);
+    }
+    .tab[aria-current="page"]:hover {
+      background: var(--surface);
+    }
+    .tab:hover::before {
+      inset: 0;
+      opacity: 0.35;
+    }
+    .tab[aria-current="page"]:hover::before {
+      opacity: 1;
+    }
+    .tab:hover svg {
+      transform: rotate(-8deg) scale(1.08);
+    }
+    .tab:hover .tabRoll > span {
+      transform: translateY(-3em);
+    }
   }
   .tabBrand {
     display: flex;
@@ -731,6 +818,19 @@
   }
   .tabHelp + .tabSettings {
     margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .tab::before,
+  .tab svg,
+  .tabRoll > span {
+    transition: none;
+    animation: none !important;
+  }
+  .tab:hover .tabRoll > span {
+    transform: none;
   }
 }
 
