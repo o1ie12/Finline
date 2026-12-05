@@ -194,10 +194,12 @@ export function LifeHome({
         </div>
 
         <section className={s.next} data-tour="main" style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
-          <p className={s.nextKicker}>
-            <i className={s.lineBar} aria-hidden />
-            {nextPart && nextStop ? <>下一章 · {nextStop.name}</> : <>這個月 · {v.timeLabel}</>}
-          </p>
+          <div className={s.nextHead}>
+            <span className={s.lineBadge} aria-hidden>
+              {nextStop ? nextStop.name.slice(0, 1) : "月"}
+            </span>
+            <p className={s.nextKicker}>{nextPart && nextStop ? <>下一章 · {nextStop.name}</> : <>這個月 · {v.timeLabel}</>}</p>
+          </div>
           <h2 className={s.nextTitle}>{nextPart ? nextPart.moment : main.label}</h2>
           {nextPart ? <p className={s.nextLead}>{nextPart.lead}</p> : STEP_LEAD[main.kind] ? <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p> : null}
           {nextPart && nextStop ? (

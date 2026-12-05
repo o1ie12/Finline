@@ -90,6 +90,7 @@
 }
 .howTo {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 6px;
   flex: none;
@@ -493,25 +494,39 @@ button.fact:focus-visible {
   color: var(--life-ink-3);
 }
 
-/* ---------- the next step: ruled, not a card; the line's color is a bar ---------- */
+/* ---------- the next step: a card with the line's badge, its button inside ---------- */
 .next {
+  position: relative;
   display: grid;
   gap: 6px;
+  padding: var(--s-4);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-lift);
 }
-.nextKicker {
+.nextHead {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--s-2);
+}
+/* A metro-sign badge in the line's color: the station's line at a glance. */
+.lineBadge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--line, var(--life-go));
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nextKicker {
   margin: 0;
   font-size: 13px;
+  font-weight: 500;
   color: var(--life-ink-3);
-}
-.lineBar {
-  flex: none;
-  width: 3px;
-  height: 14px;
-  border-radius: 2px;
-  background: var(--line);
 }
 .nextTitle {
   margin: 0;
@@ -1009,11 +1024,12 @@ button.fact:focus-visible {
   }
 }
 
-/* ---------- the home as a ruled dashboard (owner, 2026-12-05) ----------
-   No cards: sections are separated by hairlines, with room around them.
-   On a phone the parts stack by `order`. From 1024px: a ruled top bar; the
-   room large on the left with the next step and the money beside it; the
-   life strip; the metro of lines across the page; skills and the phone. */
+/* ---------- the home as a dashboard (owner, 2026-12-05) ----------
+   The calm cards of the first dashboard (b9b8e33) in the roomier layout of
+   the second (ad419ef): the room large on the left, the next step and the
+   money beside it, the route as one metro line across the page, then the
+   skills and the phone. On a phone the two columns vanish (display:
+   contents) and the parts stack by `order`. */
 .mainCol,
 .lifeCol {
   display: contents;
@@ -1037,111 +1053,64 @@ button.fact:focus-visible {
 .money {
   order: 4;
 }
-.routeArea {
+.skillsArea {
   order: 5;
 }
-.skillsArea {
+.phoneArea {
   order: 6;
 }
-.phoneArea {
+.routeArea {
   order: 7;
 }
-.dash .next,
-.dash .money,
-.dash .skillsArea,
-.dash .phoneArea,
-.dash .routeArea {
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--life-line);
+.skillsArea,
+.phoneArea,
+.routeArea {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
 }
-.dash .money {
-  padding: var(--s-4) 0 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.dash .skills {
-  padding: var(--s-2) 0 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-.dash .sectionTitle {
-  margin: 0 0 var(--s-2);
+.sectionTitle {
+  margin: 0;
 }
 .deskOnly {
   display: none;
 }
 @media (min-width: 1024px) {
-  .page:has(.dash) {
-    background: var(--life-card);
-  }
   .body.dash {
-    flex: 1 0 auto;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    gap: 0;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
-    grid-template-rows: 56px auto 1fr auto auto auto;
+    width: min(100%, 1320px);
+    padding: var(--s-5) var(--s-6) var(--s-7);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto auto 1fr auto auto;
     grid-template-areas:
       "top top"
+      "strip strip"
       "scene next"
       "scene money"
-      "strip strip"
       "route route"
       "skills phone";
+    column-gap: var(--s-5);
+    row-gap: var(--s-4);
   }
   .dash .deskOnly {
     display: inline-flex;
   }
-
-  /* the bar */
   .dash .top {
     grid-area: top;
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    padding-left: 32px;
-    border-bottom: 1px solid var(--life-line);
   }
   .dash .helloName {
-    flex: none;
-    align-self: center;
-    font-size: 17px;
-    margin-right: 12px;
+    font-size: 28px;
   }
-  .dash .when {
-    align-self: center;
-    margin-right: auto;
+  .dash .stripRow {
+    grid-area: strip;
+    margin-top: -4px;
   }
-  .dash .hud {
-    padding: 0 24px;
-    border-left: 1px solid var(--life-line);
-  }
-  .dash .hudFig {
-    font-size: 16px;
-  }
-  .dash .howTo {
-    min-height: 0;
-    padding: 0 24px;
-    border-radius: 0;
-    border-left: 1px solid var(--life-line);
-    box-shadow: none;
-    background: none;
-  }
-
-  /* the room: the big picture of the page */
   .dash .scene {
     grid-area: scene;
-    min-height: 520px;
-    border-radius: 0;
-    box-shadow: none;
-    border-right: 1px solid var(--life-line);
+    min-height: 500px;
   }
   .dash .scene > .place {
-    top: 20px;
-    left: 24px;
+    top: 16px;
+    left: 16px;
   }
   .dash .bubble {
     margin-bottom: -44px;
@@ -1153,21 +1122,14 @@ button.fact:focus-visible {
     width: 300px !important;
     height: 400px !important;
   }
-
-  /* beside it: what to do next, then the money */
   .dash .next {
     grid-area: next;
     align-content: start;
-    gap: 10px;
-    padding: 48px 48px 36px;
-    border-top: 0;
+    gap: 8px;
+    padding: var(--s-5);
   }
   .dash .nextTitle {
-    font-size: 32px;
-    line-height: 1.3;
-  }
-  .dash .nextLead {
-    font-size: 16px;
+    font-size: 26px;
   }
   .dash .nextAct > * {
     width: auto;
@@ -1175,14 +1137,9 @@ button.fact:focus-visible {
   .dash .money {
     grid-area: money;
     align-content: start;
-    margin: 0 48px;
-    padding: 28px 0 40px;
   }
   .dash .worth {
     font-size: 40px;
-  }
-  .dash .worthHint {
-    display: none;
   }
   .dash .legend {
     display: flex;
@@ -1196,20 +1153,13 @@ button.fact:focus-visible {
   .dash .legendItem dd {
     font-size: 15px;
   }
-
-  .dash .stripRow {
-    grid-area: strip;
-    padding: 24px 40px;
-    border-top: 1px solid var(--life-line);
-    border-bottom: 1px solid var(--life-line);
-  }
-
-  /* the metro, across the page */
+  /* the metro, across the page, in one card */
   .dash .routeArea {
     grid-area: route;
-    padding: 32px 40px 36px;
-    border-top: 0;
-    border-bottom: 1px solid var(--life-line);
+    padding: var(--s-4) var(--s-5) var(--s-5);
+    border-radius: var(--life-r-card);
+    background: var(--life-card);
+    box-shadow: var(--life-shadow-card);
   }
   .dash .route {
     overflow: visible;
@@ -1228,61 +1178,18 @@ button.fact:focus-visible {
     width: 24px;
     height: 24px;
   }
-  .dash .badges,
-  .dash .routeArea > .muted {
-    margin-top: 20px;
-  }
-
   .dash .skillsArea {
     grid-area: skills;
-    padding: 28px 40px 40px;
-    border-top: 0;
-    border-right: 1px solid var(--life-line);
   }
-  .dash .skills {
-    padding: 4px 0 0;
+  .dash .skillsArea .skills {
+    padding: var(--s-4) var(--s-3);
+  }
+  .dash .skillName {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
   }
   .dash .phoneArea {
     grid-area: phone;
-    padding: 28px 40px 40px;
-    border-top: 0;
-  }
-  /* On a desktop the phone is a plain list of messages, not a handset. */
-  .dash .device {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .dash .statusBar {
-    display: none;
-  }
-  .dash .device .phone {
-    min-height: 0;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-  }
-  .dash .device .empty {
-    padding: 0;
-    text-align: left;
-  }
-  .dash .device .phone {
-    gap: 0;
-  }
-  .dash .device .phone > button {
-    padding: 14px 0;
-    border-radius: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    border-bottom: 1px solid var(--life-line);
-  }
-  .dash .device .phone > button:first-child {
-    padding-top: 4px;
-  }
-  .dash .device .phone > button:last-child {
-    border-bottom: 0;
   }
 }
