@@ -13,7 +13,7 @@ import { getCurrentStudent } from "@/lib/session";
 
 export const metadata: Metadata = { title: "開始你的人生" };
 
-/** 人生 first run: the character, a nickname, which school. Then straight into the first chapter. */
+/** 人生 first run: the character, a nickname, which school. Then the home screen, with one card on what it is. */
 export default async function LifeStartPage() {
   if (!LIFE_MAIN) notFound();
   const student = await getCurrentStudent().catch(() => null);
@@ -43,7 +43,7 @@ export default async function LifeStartPage() {
         initial={avatar ?? skipAvatar(student.name)}
         hasCharacter={!!avatar}
         depts={[...VOCATIONAL_DEPTS]}
-        firstHref={firstHref}
+        firstHref="/life?welcome=1"
       />
     </LifeShell>
   );

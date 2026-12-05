@@ -11,12 +11,13 @@ Branch `life/phase-5` (on top of `life/phase-4`). Everything here is behind `NEX
 - It stops when the adult month (`/turn`) is reached.
 - Each chapter's station is a full lesson of its own (5–10 minutes, played and tested in 課程). The script opens it inside the life, marks it done in the dev store and comes back. The log says so.
 
-The run is 222 taps from 16 to 22, with 0 page errors. For a real player that is roughly the first hour: about 1 to 2 minutes of taps plus ten stations. A station opens inside the life in 0.4–0.9 s on the dev server, a month takes 2 to 3 taps, and a chapter part 6 to 8. Log: `life-phase-5/playthrough-log.txt`.
+The run is 223 taps from 16 to 22, with 0 page errors. For a real player that is roughly the first hour: about 1 to 2 minutes of taps plus ten stations. A station opens inside the life in 0.4–0.9 s on the dev server, a month takes 2 to 3 taps, and a chapter part 6 to 8. Log: `life-phase-5/playthrough-log.txt`.
 
 ### Where a player waited, read too much, or didn't know what to tap: all fixed
 
 | Screen | Problem | Fix |
 |---|---|---|
+| First run, right after the character (owner, 2026-12-05) | The player was dropped straight into chapter 1's questions, before ever seeing their life. | New players land on the home screen with a welcome card: what the numbers are, what the phone does, that the blue button is always the next step, and that a chapter's first questions don't count. Its button opens chapter 1. |
 | A month with a scam or money message | The chapter about the message opened **before** the message arrived (詐騙線 1 asked about a message the player hadn't seen). | Those parts open once the message is answered and hold the month's end (`after: "card"` in `chapters.ts`). 消費線 2 is now 「記下這個月的錢」 and 報稅線 1 is 「五月，報稅季」, so their titles match what has happened. Test: `tests/lifeStory.test.ts` (the scam chapter opens only after the card and blocks the month's end). |
 | Chapter, after the first guesses | The score and 「開始：…站」 sat below three long explanations, off screen. | The page brings them into view after 送出, with no smooth scroll under reduced motion. |
 | Chapter, first questions | Three questions before anything happens, with no word on why. | 「猜錯沒關係，這不算分。玩完這一章會再問一次。」 |
@@ -77,16 +78,17 @@ All at 375×812, in `life-phase-5/`:
 | Shot | Screen |
 |---|---|
 | 01, 02 | first run: character, school |
-| 03, 04 | chapter: first guesses, after 送出 |
-| 05 | a station opened inside the life |
-| 06 | part finished |
-| 07 | home |
-| 08-0 to 08-3 | a month: payday and save-first, the phone-plan message, the month's end, home in the next month |
-| 09 | the bridge: university or work |
-| 10 | ready for adult life |
-| 11 | the adult month (`/turn`) |
-| 12 | 練習 |
-| 13 | 課程 |
+| 03 | the welcome card on the home screen |
+| 04, 05 | chapter: first guesses, after 送出 |
+| 06 | a station opened inside the life |
+| 07 | part finished |
+| 08 | home |
+| 09-moment-0 to 3 | a month: payday and save-first, the phone-plan message, the month's end, home in the next month |
+| 10 | the bridge: university or work |
+| 11 | ready for adult life |
+| 12 | the adult month (`/turn`) |
+| 13 | 練習 |
+| 14 | 課程 |
 
 ## Checks
 

@@ -99,6 +99,12 @@ await auditTargets("first run 2");
 await tap(page.getByRole("button", { name: "普通高中" }), "普通高中");
 await shot("02-first-run-school");
 await tap(page.getByRole("button", { name: "開始" }), "開始");
+await page.waitForURL(/\/life\?welcome=1/);
+await page.getByRole("dialog").waitFor();
+await page.waitForTimeout(800);
+await auditTargets("welcome");
+await shot("03-welcome");
+await tap(page.getByRole("dialog").getByRole("link"), "welcome: open chapter 1");
 await page.waitForURL(/\/life\/chapter\//);
 
 // --- the life ----------------------------------------------------------------
@@ -107,7 +113,7 @@ async function playChapter() {
   await page.waitForSelector("h1");
   note(`chapter ${key}`);
   await auditTargets("chapter");
-  if (key === "qixin:1") await shot("03-chapter-questions");
+  if (key === "qixin:1") await shot("04-chapter-questions");
   for (let round = 0; round < 3; round++) {
     const sets = page.locator("fieldset");
     const n = await sets.count();
@@ -118,7 +124,7 @@ async function playChapter() {
       await tap(send, last ? "送出，完成這一段" : "送出");
       if (last) break;
       await page.getByRole("button", { name: /^(開始：.+|繼續)$/ }).first().waitFor();
-      if (key === "qixin:1" && round === 0) await shot("04-chapter-reveal");
+      if (key === "qixin:1" && round === 0) await shot("05-chapter-reveal");
     }
     const cont = page.getByRole("button", { name: /^(開始：.+|繼續)$/ });
     if (await cont.count()) {
@@ -135,7 +141,7 @@ async function playChapter() {
         note(`station ${n2} opened inside the life; marked done in the dev store`);
         if (key === "qixin:1") {
           await page.waitForTimeout(1500);
-          await shot("05-station-in-life");
+          await shot("06-station-in-life");
         }
         markStation(n2);
         await page.goto(BASE + "/life/chapter/" + encodeURIComponent(key), { waitUntil: "networkidle" });
@@ -150,7 +156,7 @@ async function playChapter() {
       break;
     }
   }
-  if (key === "qixin:1") await shot("06-chapter-done");
+  if (key === "qixin:1") await shot("07-chapter-done");
   const back = page.getByRole("button", { name: "回到人生" });
   await back.waitFor({ timeout: 15_000 });
   await tap(back, "回到人生");
@@ -170,7 +176,7 @@ while (guard++ < 400) {
   const label = ((await main.textContent()) ?? "").trim();
   if (!shotMonth) {
     await auditTargets("home");
-    await shot("07-home");
+    await shot("08-home");
   }
   if (label === "下個月" && (await main.getAttribute("href")) === "/turn") {
     note(`adult life reached at ${time}: stop (the adult month is the existing /turn screen)`);
@@ -187,7 +193,7 @@ while (guard++ < 400) {
     if (!(await dialog.count())) break;
     if (!shotMonth) {
       await auditTargets("moment");
-      await shot(`08-moment-${step}`);
+      await shot(`09-moment-${step}`);
     }
     const choices = dialog.getByRole("button").filter({ hasNotText: /如果當初|關閉/ });
     const n = await choices.count();
@@ -200,15 +206,15 @@ while (guard++ < 400) {
       }
     }
     if (!picked) break;
-    if (label === "選一條路" && step === 0) await shot("09-bridge-choice");
+    if (label === "選一條路" && step === 0) await shot("10-bridge-choice");
     await tap(picked, `  choose: ${((await picked.textContent()) ?? "").trim().slice(0, 18)}`);
   }
   shotMonth = true;
 }
 
-await shot("10-adult-ready");
+await shot("11-adult-ready");
 // The other main screens: the adult month, 練習 and 課程.
-for (const [path, name] of [["/turn", "11-adult-month"], ["/practice", "12-practice"], ["/map", "13-courses"]]) {
+for (const [path, name] of [["/turn", "12-adult-month"], ["/practice", "13-practice"], ["/map", "14-courses"]]) {
   await page.goto(BASE + path, { waitUntil: "networkidle" });
   await page.waitForTimeout(1200);
   await auditTargets(path);

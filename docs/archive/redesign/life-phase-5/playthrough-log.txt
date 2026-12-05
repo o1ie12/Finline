@@ -1,270 +1,271 @@
-   1.6s  open /life → /life/start
-   3.5s  tap  下一步
-   3.8s  tap  普通高中
-   4.1s  tap  開始
-   4.2s  chapter qixin:1
-   4.6s  tap  answer q1
-   4.8s  tap  answer q2
-   5.1s  tap  answer q3
-   5.4s  tap  送出
-   5.9s  station page shown after 452 ms
-   5.9s  station 1 opened inside the life; marked done in the dev store
-   8.6s  tap  完成這一段
-   8.9s  tap  回到人生
-   9.8s  tap  高二 · 9 月 main: 這個月開始
-  10.2s  tap    choose: 先存三成 NT$ 900
-  10.9s  tap    choose: 399 就好
-  11.4s  tap    choose: 下個月
-  12.1s  tap  高二 · 10 月 main: 這個月開始
-  12.6s  tap    choose: 先存三成 NT$ 900
-  13.2s  tap    choose: 去打工
-  13.7s  tap    choose: 下個月
-  14.3s  tap  高二 · 11 月 main: 領薪水
-  14.9s  tap    choose: 先存三成 NT$ 3,100
-  15.4s  tap    choose: 每天都去
-  16.1s  tap  高二 · 11 月 main: 記下這個月的錢
-  16.1s  chapter qixin:2
-  16.6s  station page shown after 454 ms
-  16.6s  station 2 opened inside the life; marked done in the dev store
-  17.8s  tap  answer q1
-  18.1s  tap  answer q2
-  18.4s  tap  answer q3
-  18.6s  tap  送出，完成這一段
-  18.9s  tap  回到人生
-  19.5s  tap  高二 · 11 月 main: 結算這個月
-  20.0s  tap    choose: 下個月
-  20.7s  tap  高二 · 12 月 main: 領薪水
-  21.2s  tap    choose: 先存三成 NT$ 3,100
-  21.7s  tap    choose: 轉 1,800 過去
-  22.4s  tap  高二 · 12 月 main: 看手機
-  22.5s  chapter zhapian:1
-  22.8s  tap  answer q1
-  23.1s  tap  answer q2
-  23.4s  tap  answer q3
-  23.7s  tap  送出
-  24.1s  station page shown after 464 ms
-  24.1s  station 9 opened inside the life; marked done in the dev store
-  25.4s  tap  完成這一段
-  25.7s  tap  回到人生
-  26.3s  tap  高二 · 12 月 main: 結算這個月
-  26.8s  tap    choose: 下個月
-  27.5s  tap  高二 · 1 月 main: 領薪水
-  28.0s  tap    choose: 先存三成 NT$ 3,100
-  28.5s  tap    choose: 用存款買
-  29.1s  tap  高二 · 1 月 main: 想要的東西，要存多久
-  29.3s  chapter cunqian:1
-  29.6s  tap  answer q1
-  29.9s  tap  answer q2
-  30.1s  tap  answer q3
-  30.4s  tap  送出
-  30.9s  station page shown after 431 ms
-  30.9s  station 3 opened inside the life; marked done in the dev store
-  32.1s  tap  完成這一段
-  32.3s  tap  回到人生
-  32.9s  tap  高二 · 1 月 main: 結算這個月
-  33.5s  tap    choose: 下個月
-  34.1s  tap  高二 · 2 月 main: 領薪水
-  34.6s  tap    choose: 先存三成 NT$ 3,100
-  35.2s  tap    choose: 全部存起來
-  35.7s  tap    choose: 下個月
-  36.4s  tap  高二 · 3 月 main: 領薪水
-  36.9s  tap    choose: 先存三成 NT$ 3,100
-  37.4s  tap    choose: 借她 1,000
-  38.0s  tap    choose: 下個月
-  38.6s  tap  高二 · 4 月 main: 領薪水
-  39.1s  tap    choose: 先存三成 NT$ 3,100
-  39.7s  tap    choose: 買
-  40.2s  tap    choose: 下個月
-  40.8s  tap  高二 · 5 月 main: 錢放著會長大嗎
-  41.0s  chapter cunqian:2
-  41.4s  station page shown after 457 ms
-  41.4s  station 6 opened inside the life; marked done in the dev store
-  42.5s  tap  answer q1
-  42.8s  tap  answer q2
-  43.1s  tap  answer q3
-  43.3s  tap  送出，完成這一段
-  43.6s  tap  回到人生
-  44.3s  tap  高二 · 5 月 main: 五月，報稅季
-  44.4s  chapter baoshui:1
-  44.7s  tap  answer q1
-  45.0s  tap  answer q2
-  45.3s  tap  answer q3
-  45.6s  tap  送出
-  46.0s  station page shown after 483 ms
-  46.0s  station 21 opened inside the life; marked done in the dev store
-  47.0s  tap  完成這一段
-  47.3s  tap  回到人生
-  48.2s  tap  高二 · 5 月 main: 領薪水
-  48.7s  tap    choose: 先存三成 NT$ 3,100
-  49.2s  tap    choose: 用存款付 1,500
-  49.8s  tap    choose: 下個月
-  50.4s  tap  高二 · 6 月 main: 暑假前，想想以後做什麼
-  50.5s  chapter zhiya:1
-  50.8s  tap  answer q1
-  51.1s  tap  answer q2
-  51.4s  tap  answer q3
-  51.7s  tap  送出
-  52.1s  station page shown after 453 ms
-  52.1s  station 39 opened inside the life; marked done in the dev store
-  53.4s  tap  完成這一段
-  53.6s  tap  回到人生
-  54.2s  tap  高二 · 6 月 main: 領薪水
-  54.8s  tap    choose: 先存三成 NT$ 3,100
-  55.3s  tap    choose: 下個月
-  55.8s  tap    choose: 繼續
-  56.5s  tap  高三 · 7 月 main: 領薪水
-  57.0s  tap    choose: 先存三成 NT$ 5,300
-  57.5s  tap    choose: 繳保證金
-  58.2s  tap  高三 · 7 月 main: 看手機
-  58.3s  chapter zhapian:2
-  58.8s  station page shown after 463 ms
-  58.8s  station 10 opened inside the life; marked done in the dev store
-  59.8s  tap  完成這一段
-  60.1s  tap  回到人生
-  60.7s  tap  高三 · 7 月 main: 結算這個月
-  61.2s  tap    choose: 下個月
-  61.5s  高三 · 8 月 a moment opened on its own
-  62.2s  tap  高三 · 8 月 main: 領薪水
-  62.7s  tap    choose: 先存三成 NT$ 5,300
-  63.2s  tap    choose: 下個月
-  63.9s  tap  高三 · 9 月 main: 領薪水
-  64.4s  tap    choose: 先存三成 NT$ 3,100
-  64.9s  tap    choose: 下個月
-  65.5s  tap  高三 · 10 月 main: 領薪水
-  66.1s  tap    choose: 先存三成 NT$ 3,100
-  66.6s  tap    choose: 買新的（存款付）
-  67.1s  tap    choose: 下個月
-  67.8s  tap  高三 · 11 月 main: 領薪水
-  68.3s  tap    choose: 先存三成 NT$ 3,100
-  68.8s  tap    choose: 下個月
-  69.5s  tap  高三 · 12 月 main: 領薪水
-  70.0s  tap    choose: 先存三成 NT$ 3,100
-  70.5s  tap    choose: 買點數拍給他
-  71.2s  tap  高三 · 12 月 main: 看手機
-  71.3s  chapter zhapian:3
-  71.7s  station page shown after 465 ms
-  71.7s  station 11 opened inside the life; marked done in the dev store
-  72.7s  tap  完成這一段
-  73.0s  tap  回到人生
-  73.6s  tap  高三 · 12 月 main: 結算這個月
-  74.2s  tap    choose: 下個月
-  74.8s  tap  高三 · 1 月 main: 領薪水
-  75.4s  tap    choose: 先存三成 NT$ 3,100
-  75.9s  tap    choose: 下個月
-  76.5s  tap  高三 · 2 月 main: 領薪水
-  77.0s  tap    choose: 先存三成 NT$ 3,100
-  77.6s  tap    choose: 全部存起來
-  78.1s  tap    choose: 下個月
-  78.8s  tap  高三 · 3 月 main: 領薪水
-  79.3s  tap    choose: 先存三成 NT$ 3,100
-  79.8s  tap    choose: 下個月
-  80.4s  tap  高三 · 4 月 main: 領薪水
-  81.0s  tap    choose: 先存三成 NT$ 3,100
-  81.5s  tap    choose: 下個月
-  82.1s  tap  高三 · 5 月 main: 領薪水
-  82.7s  tap    choose: 先存三成 NT$ 3,100
-  83.2s  tap    choose: 去，用存款
-  83.7s  tap    choose: 下個月
-  84.3s  tap  高三 · 6 月 main: 領薪水
-  84.9s  tap    choose: 先存三成 NT$ 3,100
-  85.4s  tap    choose: 畢業
-  85.9s  tap    choose: 繼續
-  86.6s  tap  十八歲 main: 選一條路
-  87.0s  tap    choose: 念大學
-  87.7s  tap  大一 main: 十八歲，第一個分期邀請
-  87.8s  chapter xinyong:1
-  88.1s  tap  answer q1
-  88.3s  tap  answer q2
-  88.7s  tap  answer q3
-  88.9s  tap  送出
-  89.4s  station page shown after 427 ms
-  89.4s  station 4 opened inside the life; marked done in the dev store
-  90.3s  tap  完成這一段
-  90.6s  tap  回到人生
-  91.2s  tap  大一 main: 要不要申請學貸
-  91.4s  chapter xuedai:1
-  91.7s  tap  answer q1
-  91.9s  tap  answer q2
-  92.3s  tap  answer q3
-  92.5s  tap  送出
-  93.0s  station page shown after 432 ms
-  93.0s  station 14 opened inside the life; marked done in the dev store
-  94.0s  tap  完成這一段
-  94.2s  tap  回到人生
-  95.0s  tap  大一 main: 第一次在外面租房
-  95.2s  chapter zuwu:1
-  95.4s  tap  answer q1
-  95.7s  tap  answer q2
-  96.0s  tap  answer q3
-  96.3s  tap  送出
-  96.7s  station page shown after 453 ms
-  96.7s  station 24 opened inside the life; marked done in the dev store
-  97.7s  tap  完成這一段
-  98.0s  tap  回到人生
-  98.8s  tap  大一 main: 過這一年
-  99.3s  tap    choose: 分期買新手機
- 100.0s  tap  大二 main: 看手機
- 100.1s  chapter zhapian:4
- 101.1s  station page shown after 941 ms
- 101.1s  station 12 opened inside the life; marked done in the dev store
- 102.1s  tap  完成這一段
- 102.3s  tap  回到人生
- 102.6s  大二 a moment opened on its own
- 103.3s  tap    choose: 繼續
- 103.9s  tap  大二 main: 學貸怎麼還
- 104.1s  chapter xuedai:2
- 104.5s  station page shown after 465 ms
- 104.5s  station 15 opened inside the life; marked done in the dev store
- 105.7s  tap  answer q1
- 106.0s  tap  answer q2
- 106.3s  tap  answer q3
- 106.6s  tap  送出，完成這一段
- 106.9s  tap  回到人生
- 107.5s  tap  大二 main: 過這一年
- 108.0s  tap    choose: 二手 25,000
- 108.6s  tap  大三 main: 第一張帳單
- 108.8s  chapter xinyong:2
- 109.2s  station page shown after 426 ms
- 109.2s  station 7 opened inside the life; marked done in the dev store
- 110.2s  tap  answer q1
- 110.5s  tap  answer q2
- 110.8s  tap  answer q3
- 111.1s  tap  送出，完成這一段
+   4.2s  open /life → /life/start
+   6.3s  tap  下一步
+   6.6s  tap  普通高中
+   6.9s  tap  開始
+   9.1s  tap  welcome: open chapter 1
+  10.3s  chapter qixin:1
+  10.7s  tap  answer q1
+  11.0s  tap  answer q2
+  11.3s  tap  answer q3
+  11.6s  tap  送出
+  13.7s  station page shown after 1240 ms
+  13.7s  station 1 opened inside the life; marked done in the dev store
+  16.5s  tap  完成這一段
+  16.8s  tap  回到人生
+  17.5s  tap  高二 · 9 月 main: 這個月開始
+  18.0s  tap    choose: 先存三成 NT$ 900
+  18.5s  tap    choose: 399 就好
+  19.1s  tap    choose: 下個月
+  19.8s  tap  高二 · 10 月 main: 這個月開始
+  20.3s  tap    choose: 先存三成 NT$ 900
+  20.9s  tap    choose: 去打工
+  21.4s  tap    choose: 下個月
+  22.0s  tap  高二 · 11 月 main: 領薪水
+  22.5s  tap    choose: 先存三成 NT$ 3,100
+  23.1s  tap    choose: 每天都去
+  23.7s  tap  高二 · 11 月 main: 記下這個月的錢
+  23.9s  chapter qixin:2
+  24.8s  station page shown after 858 ms
+  24.8s  station 2 opened inside the life; marked done in the dev store
+  26.1s  tap  answer q1
+  26.3s  tap  answer q2
+  26.6s  tap  answer q3
+  26.9s  tap  送出，完成這一段
+  27.2s  tap  回到人生
+  27.8s  tap  高二 · 11 月 main: 結算這個月
+  28.3s  tap    choose: 下個月
+  29.0s  tap  高二 · 12 月 main: 領薪水
+  29.5s  tap    choose: 先存三成 NT$ 3,100
+  30.0s  tap    choose: 轉 1,800 過去
+  30.6s  tap  高二 · 12 月 main: 看手機
+  30.8s  chapter zhapian:1
+  31.1s  tap  answer q1
+  31.4s  tap  answer q2
+  31.7s  tap  answer q3
+  32.0s  tap  送出
+  32.4s  station page shown after 430 ms
+  32.4s  station 9 opened inside the life; marked done in the dev store
+  33.6s  tap  完成這一段
+  33.8s  tap  回到人生
+  34.4s  tap  高二 · 12 月 main: 結算這個月
+  35.0s  tap    choose: 下個月
+  35.6s  tap  高二 · 1 月 main: 領薪水
+  36.1s  tap    choose: 先存三成 NT$ 3,100
+  36.7s  tap    choose: 用存款買
+  37.3s  tap  高二 · 1 月 main: 想要的東西，要存多久
+  37.4s  chapter cunqian:1
+  37.7s  tap  answer q1
+  38.0s  tap  answer q2
+  38.3s  tap  answer q3
+  38.6s  tap  送出
+  39.6s  station page shown after 998 ms
+  39.6s  station 3 opened inside the life; marked done in the dev store
+  40.8s  tap  完成這一段
+  41.0s  tap  回到人生
+  41.6s  tap  高二 · 1 月 main: 結算這個月
+  42.2s  tap    choose: 下個月
+  42.8s  tap  高二 · 2 月 main: 領薪水
+  43.4s  tap    choose: 先存三成 NT$ 3,100
+  43.9s  tap    choose: 全部存起來
+  44.4s  tap    choose: 下個月
+  45.1s  tap  高二 · 3 月 main: 領薪水
+  45.6s  tap    choose: 先存三成 NT$ 3,100
+  46.1s  tap    choose: 借她 1,000
+  46.7s  tap    choose: 下個月
+  47.3s  tap  高二 · 4 月 main: 領薪水
+  47.8s  tap    choose: 先存三成 NT$ 3,100
+  48.4s  tap    choose: 買
+  48.9s  tap    choose: 下個月
+  49.5s  tap  高二 · 5 月 main: 錢放著會長大嗎
+  49.7s  chapter cunqian:2
+  50.1s  station page shown after 432 ms
+  50.1s  station 6 opened inside the life; marked done in the dev store
+  51.3s  tap  answer q1
+  51.6s  tap  answer q2
+  51.9s  tap  answer q3
+  52.2s  tap  送出，完成這一段
+  52.4s  tap  回到人生
+  53.0s  tap  高二 · 5 月 main: 五月，報稅季
+  53.1s  chapter baoshui:1
+  53.4s  tap  answer q1
+  53.7s  tap  answer q2
+  54.0s  tap  answer q3
+  54.2s  tap  送出
+  55.1s  station page shown after 897 ms
+  55.1s  station 21 opened inside the life; marked done in the dev store
+  56.1s  tap  完成這一段
+  56.4s  tap  回到人生
+  57.3s  tap  高二 · 5 月 main: 領薪水
+  57.9s  tap    choose: 先存三成 NT$ 3,100
+  58.4s  tap    choose: 用存款付 1,500
+  58.9s  tap    choose: 下個月
+  59.5s  tap  高二 · 6 月 main: 暑假前，想想以後做什麼
+  59.7s  chapter zhiya:1
+  60.0s  tap  answer q1
+  60.3s  tap  answer q2
+  60.6s  tap  answer q3
+  60.9s  tap  送出
+  61.3s  station page shown after 438 ms
+  61.3s  station 39 opened inside the life; marked done in the dev store
+  62.3s  tap  完成這一段
+  62.5s  tap  回到人生
+  63.1s  tap  高二 · 6 月 main: 領薪水
+  63.7s  tap    choose: 先存三成 NT$ 3,100
+  64.2s  tap    choose: 下個月
+  64.7s  tap    choose: 繼續
+  65.4s  tap  高三 · 7 月 main: 領薪水
+  65.9s  tap    choose: 先存三成 NT$ 5,300
+  66.5s  tap    choose: 繳保證金
+  67.1s  tap  高三 · 7 月 main: 看手機
+  67.3s  chapter zhapian:2
+  67.8s  station page shown after 500 ms
+  67.8s  station 10 opened inside the life; marked done in the dev store
+  68.8s  tap  完成這一段
+  69.1s  tap  回到人生
+  69.8s  tap  高三 · 7 月 main: 結算這個月
+  70.3s  tap    choose: 下個月
+  71.0s  tap  高三 · 8 月 main: 領薪水
+  71.5s  tap    choose: 先存三成 NT$ 5,300
+  72.0s  tap    choose: 下個月
+  72.6s  tap  高三 · 9 月 main: 領薪水
+  73.1s  tap    choose: 先存三成 NT$ 3,100
+  73.7s  tap    choose: 下個月
+  74.0s  高三 · 10 月 a moment opened on its own
+  74.6s  tap  高三 · 10 月 main: 領薪水
+  75.1s  tap    choose: 先存三成 NT$ 3,100
+  75.7s  tap    choose: 買新的（存款付）
+  76.2s  tap    choose: 下個月
+  76.8s  tap  高三 · 11 月 main: 領薪水
+  77.4s  tap    choose: 先存三成 NT$ 3,100
+  77.9s  tap    choose: 下個月
+  78.5s  tap  高三 · 12 月 main: 領薪水
+  79.1s  tap    choose: 先存三成 NT$ 3,100
+  79.6s  tap    choose: 買點數拍給他
+  80.3s  tap  高三 · 12 月 main: 看手機
+  80.3s  chapter zhapian:3
+  80.8s  station page shown after 430 ms
+  80.8s  station 11 opened inside the life; marked done in the dev store
+  81.8s  tap  完成這一段
+  82.0s  tap  回到人生
+  82.6s  tap  高三 · 12 月 main: 結算這個月
+  83.2s  tap    choose: 下個月
+  83.8s  tap  高三 · 1 月 main: 領薪水
+  84.3s  tap    choose: 先存三成 NT$ 3,100
+  84.9s  tap    choose: 下個月
+  85.5s  tap  高三 · 2 月 main: 領薪水
+  86.0s  tap    choose: 先存三成 NT$ 3,100
+  86.6s  tap    choose: 全部存起來
+  87.1s  tap    choose: 下個月
+  87.7s  tap  高三 · 3 月 main: 領薪水
+  88.3s  tap    choose: 先存三成 NT$ 3,100
+  88.8s  tap    choose: 下個月
+  89.4s  tap  高三 · 4 月 main: 領薪水
+  89.9s  tap    choose: 先存三成 NT$ 3,100
+  90.5s  tap    choose: 下個月
+  91.1s  tap  高三 · 5 月 main: 領薪水
+  91.7s  tap    choose: 先存三成 NT$ 3,100
+  92.2s  tap    choose: 去，用存款
+  92.7s  tap    choose: 下個月
+  93.4s  tap  高三 · 6 月 main: 領薪水
+  93.9s  tap    choose: 先存三成 NT$ 3,100
+  94.4s  tap    choose: 畢業
+  95.0s  tap    choose: 繼續
+  95.6s  tap  十八歲 main: 選一條路
+  96.0s  tap    choose: 念大學
+  96.7s  tap  大一 main: 十八歲，第一個分期邀請
+  96.8s  chapter xinyong:1
+  97.1s  tap  answer q1
+  97.4s  tap  answer q2
+  97.7s  tap  answer q3
+  98.0s  tap  送出
+  98.9s  station page shown after 943 ms
+  98.9s  station 4 opened inside the life; marked done in the dev store
+  99.8s  tap  完成這一段
+ 100.1s  tap  回到人生
+ 100.7s  tap  大一 main: 要不要申請學貸
+ 100.9s  chapter xuedai:1
+ 101.2s  tap  answer q1
+ 101.4s  tap  answer q2
+ 101.7s  tap  answer q3
+ 102.0s  tap  送出
+ 102.5s  station page shown after 430 ms
+ 102.5s  station 14 opened inside the life; marked done in the dev store
+ 103.5s  tap  完成這一段
+ 103.7s  tap  回到人生
+ 104.3s  tap  大一 main: 第一次在外面租房
+ 104.5s  chapter zuwu:1
+ 104.8s  tap  answer q1
+ 105.1s  tap  answer q2
+ 105.4s  tap  answer q3
+ 105.6s  tap  送出
+ 106.0s  station page shown after 410 ms
+ 106.0s  station 24 opened inside the life; marked done in the dev store
+ 107.0s  tap  完成這一段
+ 107.3s  tap  回到人生
+ 107.9s  tap  大一 main: 過這一年
+ 108.4s  tap    choose: 分期買新手機
+ 109.0s  tap  大二 main: 看手機
+ 109.2s  chapter zhapian:4
+ 110.1s  station page shown after 863 ms
+ 110.1s  station 12 opened inside the life; marked done in the dev store
+ 111.0s  tap  完成這一段
  111.3s  tap  回到人生
- 111.7s  大三 a moment opened on its own
- 112.4s  tap    choose: 繼續
- 113.0s  tap  大三 main: 過這一年
- 113.6s  tap    choose: 投 20,000
- 114.2s  tap  大四 main: 第一份全職工作
- 114.4s  chapter zhiya:2
- 114.8s  station page shown after 390 ms
- 114.8s  station 40 opened inside the life; marked done in the dev store
- 115.7s  tap  answer q1
- 116.0s  tap  answer q2
- 116.3s  tap  answer q3
- 116.6s  tap  送出，完成這一段
- 116.8s  tap  回到人生
- 117.1s  大四 a moment opened on its own
- 117.8s  tap    choose: 繼續
- 118.4s  tap  大四 main: 過這一年
- 119.0s  tap    choose: 每月多存 2,000
- 119.6s  tap  畢業 main: 開始工作
- 120.2s  tap  第 1 個月 · 7 月 main: 緊急預備金存滿三個月了
- 120.4s  chapter touzi:1
- 120.6s  tap  answer q1
- 120.9s  tap  answer q2
- 121.2s  tap  answer q3
- 121.5s  tap  送出
- 122.0s  station page shown after 500 ms
- 122.0s  station 5 opened inside the life; marked done in the dev store
- 122.9s  tap  完成這一段
- 123.2s  tap  回到人生
- 123.5s  adult life reached at 第 1 個月 · 7 月: stop (the adult month is the existing /turn screen)
- 131.0s  open /turn
- 133.6s  open /practice
- 140.9s  open /map
+ 111.6s  大二 a moment opened on its own
+ 112.2s  tap    choose: 繼續
+ 112.8s  tap  大二 main: 學貸怎麼還
+ 113.0s  chapter xuedai:2
+ 113.4s  station page shown after 391 ms
+ 113.4s  station 15 opened inside the life; marked done in the dev store
+ 114.6s  tap  answer q1
+ 114.9s  tap  answer q2
+ 115.2s  tap  answer q3
+ 115.5s  tap  送出，完成這一段
+ 115.7s  tap  回到人生
+ 116.3s  tap  大二 main: 過這一年
+ 116.9s  tap    choose: 二手 25,000
+ 117.5s  tap  大三 main: 第一張帳單
+ 117.7s  chapter xinyong:2
+ 118.1s  station page shown after 406 ms
+ 118.1s  station 7 opened inside the life; marked done in the dev store
+ 119.0s  tap  answer q1
+ 119.3s  tap  answer q2
+ 119.6s  tap  answer q3
+ 119.9s  tap  送出，完成這一段
+ 120.2s  tap  回到人生
+ 120.5s  大三 a moment opened on its own
+ 121.1s  tap    choose: 繼續
+ 121.8s  tap  大三 main: 過這一年
+ 122.3s  tap    choose: 投 20,000
+ 122.9s  tap  大四 main: 第一份全職工作
+ 123.1s  chapter zhiya:2
+ 124.0s  station page shown after 869 ms
+ 124.0s  station 40 opened inside the life; marked done in the dev store
+ 124.9s  tap  answer q1
+ 125.2s  tap  answer q2
+ 125.5s  tap  answer q3
+ 125.8s  tap  送出，完成這一段
+ 126.0s  tap  回到人生
+ 126.3s  大四 a moment opened on its own
+ 127.0s  tap    choose: 繼續
+ 127.6s  tap  大四 main: 過這一年
+ 128.2s  tap    choose: 每月多存 2,000
+ 128.8s  tap  畢業 main: 開始工作
+ 129.4s  tap  第 1 個月 · 7 月 main: 緊急預備金存滿三個月了
+ 129.6s  chapter touzi:1
+ 129.8s  tap  answer q1
+ 130.1s  tap  answer q2
+ 130.4s  tap  answer q3
+ 130.7s  tap  送出
+ 131.6s  station page shown after 904 ms
+ 131.6s  station 5 opened inside the life; marked done in the dev store
+ 132.5s  tap  完成這一段
+ 132.8s  tap  回到人生
+ 133.1s  adult life reached at 第 1 個月 · 7 月: stop (the adult month is the existing /turn screen)
+ 135.7s  open /turn
+ 138.1s  open /practice
+ 140.3s  open /map
 
-222 taps in 2.4 min
+223 taps in 2.3 min
 small targets:
 first run 1: 跳到主要內容 (1×1)
 first run 1: 膚色 1 (1×1)
@@ -288,6 +289,7 @@ first run 1: 芥末黃 (1×1)
 first run 1: 莓紅 (1×1)
 first run 1: 淺灰 (1×1)
 first run 2: 跳到主要內容 (1×1)
+welcome: 跳到主要內容 (1×1)
 chapter: 跳到主要內容 (1×1)
 home: 跳到主要內容 (1×1)
 moment: 跳到主要內容 (1×1)
@@ -295,20 +297,3 @@ moment: 跳到主要內容 (1×1)
 /turn: INPUT (22×22)
 /practice: 跳到主要內容 (1×1)
 /map: 跳到主要內容 (1×1)
-/map: 全部課程 (88×40)
-/map: 第一份打工 (103×40)
-/map: 準備上大學 (103×40)
-/map: 搬出去住 (88×40)
-/map: 開始存錢和投資 (133×40)
-/map: 不想被騙 (88×40)
-/map: 職涯線 (62×28)
-/map: 報稅線 (62×28)
-/map: 創業線 (62×28)
-/map: 消費線 (62×28)
-/map: 租屋線 (62×28)
-/map: 存錢線 (62×28)
-/map: 信用線 (62×28)
-/map: 學貸線 (62×28)
-/map: 投資線 (62×28)
-/map: 詐騙線 (62×28)
-/map: 保險線 (62×28)

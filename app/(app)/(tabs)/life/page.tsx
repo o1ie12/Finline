@@ -13,7 +13,7 @@ import { getCurrentStudent } from "@/lib/session";
 export const metadata: Metadata = { title: "人生" };
 
 /** 人生 home (NEXT_PUBLIC_LIFE_MAIN): one life, from 高二 on. */
-export default async function LifePage() {
+export default async function LifePage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   if (!LIFE_MAIN) notFound();
   const student = await getCurrentStudent().catch(() => null);
   // Phase 4: a guest starts the life and plays the first chapter before signing up.
@@ -27,7 +27,7 @@ export default async function LifePage() {
   const avatar = readAvatar(student.avatar) ?? skipAvatar(student.name);
   return (
     <LifeShell className={s.page}>
-      <LifeHome initial={lifeView(life.state, life.ctx, life.story)} avatar={avatar} employer={EMPLOYER} />
+      <LifeHome initial={lifeView(life.state, life.ctx, life.story)} avatar={avatar} employer={EMPLOYER} welcome={(await searchParams).welcome === "1"} />
     </LifeShell>
   );
 }
