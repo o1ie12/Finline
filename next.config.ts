@@ -28,11 +28,11 @@ const lifeSim = process.env.NEXT_PUBLIC_LIFE_SIM ?? "0";
 const player = process.env.NEXT_PUBLIC_PLAYER ?? "1";
 
 /**
- * Finline 人生 (2026-12): on for Vercel preview builds so every phase can be
- * tried on a phone, off for production until the owner switches it on.
- * NEXT_PUBLIC_LIFE_MAIN=1 or =0 wins (lib/flags.ts LIFE_MAIN).
+ * Finline 人生 (2026-12): on everywhere, production included (the owner's
+ * go-live, 2026-12-05). NEXT_PUBLIC_LIFE_MAIN=0 in Vercel and a redeploy turns
+ * it off again: the site goes back to exactly what it was (lib/flags.ts LIFE_MAIN).
  */
-const lifeMain = process.env.NEXT_PUBLIC_LIFE_MAIN ?? (process.env.VERCEL_ENV === "preview" ? "1" : "0");
+const lifeMain = process.env.NEXT_PUBLIC_LIFE_MAIN ?? "1";
 
 const nextConfig: NextConfig = {
   env: {
