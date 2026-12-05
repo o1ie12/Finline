@@ -28,6 +28,9 @@
  * characters' incomes and withholding are illustrative.
  */
 
+import { MIN_MONTHLY_WAGE } from "@/lib/payroll/brackets";
+import { payslipFor as sharedPayslip } from "@/lib/payroll/payslip";
+
 /**
  * The filing year this simulation represents, with EVERY figure that depends
  * on the year in this one object — the tax figures, the payroll rates used to
@@ -68,33 +71,10 @@ export const TAX_YEAR = {
     { upTo: 5190000, rate: 0.3, offset: 430100 },
     { upTo: Infinity, rate: 0.4, offset: 949100 },
   ],
-  /**
-   * Payroll for the INCOME year (2026), used to build the payslip in step 1.
-   *
-   * 勞保 — 12.5% of insured salary (11.5% 普通事故 + 1% 就業保險), 勞動部 FAQ
-   * updated 2026-03-17: https://www.mol.gov.tw/1607/28690/2282/2340/2344/7416/
-   * Employee pays 20% (勞工保險條例 §15; 就業保險法 §40 applies the same split):
-   * https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0050001&flno=15
-   * Insured salary is capped at the top 分級表 level, 45,800 from 2026-01-01
-   * (勞動部令 2025-11-21): https://www.bli.gov.tw/0005475.html
-   *
-   * 健保 — 5.17% (健保署 rate since 2021-01-01; 2026 confirmed only by press,
-   * 工商時報), employee pays 30% (全民健康保險法 §27):
-   * https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=L0060001&flno=27
-   *
-   * Still simplified, and labelled so on screen: the payslip uses the salary
-   * itself rather than the 投保薪資 bracket below the cap, ignores the
-   * 部分工時 brackets that apply to a part-timer like 小明 (not verified here),
-   * and counts no dependants for 健保.
-   */
-  payroll: {
-    incomeYear: 2026,
-    laborInsuranceRate: 0.125,
-    laborEmployeeShare: 0.2,
-    laborInsuredSalaryCap: 45800,
-    healthInsuranceRate: 0.0517,
-    healthEmployeeShare: 0.3,
-  },
+  // Payroll (勞保, 健保) is no longer here: the payslip in step 1 comes from
+  // the site's one pay slip, lib/payroll/payslip.ts, on the official 2026
+  // bracket tables (docs/sources.md items 29 to 32). A monthly wage under
+  // the minimum is a part-timer's (小明) and goes on the part-time brackets.
 } as const;
 
 export const PERSONAL_EXEMPTION = TAX_YEAR.personalExemption;
@@ -102,12 +82,7 @@ export const STANDARD_DEDUCTION = TAX_YEAR.standardDeduction;
 export const SALARY_DEDUCTION_CAP = TAX_YEAR.salaryDeductionCap;
 export const BRACKETS = TAX_YEAR.brackets;
 
-/** Employee shares as rates on salary: 2.5% for 勞保, 1.551% for 健保. */
-export const LABOR_INSURANCE_RATE =
-  TAX_YEAR.payroll.laborInsuranceRate * TAX_YEAR.payroll.laborEmployeeShare;
-export const HEALTH_INSURANCE_RATE =
-  TAX_YEAR.payroll.healthInsuranceRate * TAX_YEAR.payroll.healthEmployeeShare;
-export const INSURANCE_RATES_SIMPLIFIED = true;
+/** 勞保 and 健保 come from the site's one pay slip (lib/payroll/payslip.ts), on the official 2026 brackets. */
 
 export type CharacterId = "mingming" | "amei" | "hao";
 
@@ -240,10 +215,9 @@ export interface Payslip {
 
 export function payslipFor(c: TaxCharacter): Payslip {
   const monthlySalary = Math.round(c.annualIncome / 12);
-  const laborInsurance = Math.round(
-    Math.min(monthlySalary, TAX_YEAR.payroll.laborInsuredSalaryCap) * LABOR_INSURANCE_RATE,
-  );
-  const healthInsurance = Math.round(monthlySalary * HEALTH_INSURANCE_RATE);
+  const slip = sharedPayslip(monthlySalary, { partTime: monthlySalary < MIN_MONTHLY_WAGE });
+  const laborInsurance = slip.labor;
+  const healthInsurance = slip.health;
   const taxWithheld = Math.round(c.withheld / 12);
   return {
     monthlySalary,

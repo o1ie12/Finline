@@ -16,6 +16,16 @@ import { streakFrom, taipeiDay } from "@/lib/streak";
 
 export const metadata: Metadata = { title: "人生" };
 
+/**
+ * Today and the first day the streak looks back to, in Taipei time. Read
+ * once per request: this page is rendered on the server for each visit, so
+ * reading the clock here is the point, not a render side effect.
+ */
+function streakDays(): { since: string; today: string } {
+  const now = new Date();
+  return { since: taipeiDay(new Date(now.getTime() - 400 * 86400_000)), today: taipeiDay(now) };
+}
+
 /** 人生 home (NEXT_PUBLIC_LIFE_MAIN): one life, from 高二 on. */
 export default async function LifePage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   if (!LIFE_MAIN) notFound();
@@ -31,10 +41,11 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const avatar = readAvatar(student.avatar) ?? skipAvatar(student.name);
   const view = lifeView(life.state, life.ctx, life.story);
   // The streak, as the old 今天 page counted it: days with at least one action, in Taipei time.
-  const activity = await getDailyActivity(student.id, taipeiDay(new Date(Date.now() - 400 * 86400_000))).catch(() => []);
+  const days = streakDays();
+  const activity = await getDailyActivity(student.id, days.since).catch(() => []);
   const streak = streakFrom(
     activity.filter((a) => a.actions > 0).map((a) => a.day),
-    taipeiDay(new Date()),
+    days.today,
   );
   // The next chapter part's lesson length, for its card.
   const main = view.main;

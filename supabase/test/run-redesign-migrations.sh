@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..27). Builds a throwaway
+# Test harness for the redesign migrations (21..29). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -69,8 +69,10 @@ UPS=(
   migration-26-line-completions-rls.sql
   migration-27-class-room-limits.sql
   migration-28-life-context.sql
+  migration-29-rate-limits.sql
 )
 DOWNS=(
+  migration-29-rate-limits-down.sql
   migration-28-life-context-down.sql
   migration-27-class-room-limits-down.sql
   migration-26-line-completions-rls-down.sql
@@ -148,6 +150,22 @@ assert_up_state() { # assert_up_state <label>
     "select i.indpred is not null from pg_index i where i.indexrelid='public.class_rooms_host_open_idx'::regclass;"
   expect "$1: existing rooms have no host, no marks on participants" "0|0" \
     "select (select count(*) from class_rooms where host_student_id is not null), (select count(*) from class_participants where answers is not null);"
+  # migration 28 (人生 context)
+  local tbl
+  for tbl in task_results simulation_runs line_tests; do
+    expect "$1: $tbl.context text not null default 'course'" "NO|'course'::text" \
+      "select is_nullable, column_default from information_schema.columns where table_name='$tbl' and column_name='context';"
+    expect "$1: one ${tbl}_context_check" "1" "select count(*) from pg_constraint where conname='${tbl}_context_check';"
+  done
+  expect "$1: existing runs and tests read as course" "0|0" \
+    "select (select count(*) from simulation_runs where context <> 'course'), (select count(*) from line_tests where context <> 'course');"
+  # migration 29 (rate limits)
+  expect "$1: table rate_limit_hits exists" "rate_limit_hits" "select to_regclass('public.rate_limit_hits');"
+  expect "$1: RLS enabled on rate_limit_hits, no policies" "t|0" \
+    "select relrowsecurity, (select count(*) from pg_policies where tablename='rate_limit_hits') from pg_class where oid='public.rate_limit_hits'::regclass;"
+  expect "$1: rate_limit_hits primary key (key, window_start)" "key,window_start" \
+    "select string_agg(a.attname, ',' order by k.ord) from pg_constraint c cross join unnest(c.conkey) with ordinality k(attnum, ord) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.attnum where c.conrelid='public.rate_limit_hits'::regclass and c.contype='p';"
+  expect "$1: function rate_limit_hit exists" "1" "select count(*) from pg_proc where proname='rate_limit_hit';"
 }
 
 assert_down_state() { # assert_down_state <label>
@@ -164,6 +182,12 @@ assert_down_state() { # assert_down_state <label>
   expect "$1: class_rooms.last_active_at gone" "f" "select exists (select 1 from information_schema.columns where table_name='class_rooms' and column_name='last_active_at');"
   expect "$1: class_participants.answers gone" "f" "select exists (select 1 from information_schema.columns where table_name='class_participants' and column_name='answers');"
   expect "$1: table class_join_attempts gone" "" "select to_regclass('public.class_join_attempts');"
+  local tbl
+  for tbl in task_results simulation_runs line_tests; do
+    expect "$1: $tbl.context gone" "f" "select exists (select 1 from information_schema.columns where table_name='$tbl' and column_name='context');"
+  done
+  expect "$1: table rate_limit_hits gone" "" "select to_regclass('public.rate_limit_hits');"
+  expect "$1: function rate_limit_hit gone" "0" "select count(*) from pg_proc where proname='rate_limit_hit';"
 }
 
 banner "throwaway cluster in $TMP (port $PORT)"
@@ -204,7 +228,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..25"
+banner "3. up 21..29"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -271,12 +295,32 @@ expect "cascade: deleting a student removes their saves, activity and results" "
          (select count(*) from task_results where student_id='$S3');
   rollback;"
 
+# migration 29: the counter is atomic and per window.
+W1="2026-12-05 03:00:00+00"
+W2="2026-12-05 03:15:00+00"
+expect "rate_limit_hit counts 1, 2, 3 in one window" "1|2|3" \
+  "select string_agg(n::text, '|' order by i) from (select i, public.rate_limit_hit('login-ip:abc', '$W1') n from generate_series(1,3) i) t;"
+expect "a new window starts again at 1" "1" "select public.rate_limit_hit('login-ip:abc', '$W2');"
+expect "another key in the same window is its own count" "1" "select public.rate_limit_hit('signup-ip:abc', '$W1');"
+# 20 parallel sessions on one key: no lost update.
+for i in $(seq 1 20); do $PSQL -At -c "select public.rate_limit_hit('race:abc', '$W1');" >/dev/null & done
+wait
+expect "20 parallel hits on one key count 20" "20" "select hits from rate_limit_hits where key='race:abc';"
+q "insert into rate_limit_hits (key, window_start, hits) values ('old:abc', now() - interval '3 days', 9);" >/dev/null
+q "select public.rate_limit_hit('sweep:' || i, '$W1') from generate_series(1,400) i;" >/dev/null
+expect "old windows are swept by later calls" "0" "select count(*) from rate_limit_hits where key='old:abc';"
+q "create role ratelimit_probe nologin;" >/dev/null
+expect "a role without a grant cannot call rate_limit_hit" "f" \
+  "select has_function_privilege('ratelimit_probe', 'public.rate_limit_hit(text, timestamptz)', 'execute');"
+q "drop role ratelimit_probe;" >/dev/null
+q "delete from rate_limit_hits;" >/dev/null
+
 # Remove what the behaviour step added to pre-existing tables, so the
 # snapshot comparison after the down files is honest.
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 25..21"
+banner "5. down 29..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"

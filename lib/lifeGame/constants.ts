@@ -3,14 +3,14 @@
  *
  * Rules (02-LIFE-GAME §3):
  *  - Reuse the repo's existing constant objects; never restate a verified
- *    figure here. Payroll comes from TAX_YEAR, deposits from rates.ts, card
+ *    figure here. Payroll comes from lib/payroll (official brackets), deposits from rates.ts, card
  *    rules from creditCard.ts, ETF fees and tax from investing.ts.
  *  - Anything not from a primary source is `示意` and the screen labels it.
  *    `illustrative: true` on an object means every amount in it is 示意.
  */
 
 import { DEMAND_SAVINGS, TIME_DEPOSIT_1Y } from "@/lib/rates";
-import { TAX_YEAR } from "@/lib/sims/taxFiling";
+import { MIN_MONTHLY_WAGE } from "@/lib/payroll/brackets";
 import { BROKER_FEE_RATE, ETF_TAX_RATE } from "@/lib/tradingCosts";
 
 /** 2: 人生 added `story` (types.ts migrateState reads version 1 saves). */
@@ -37,16 +37,10 @@ export const LIFESTYLE_SAVE_STRESS_CAP = 15;
 // --- payroll -----------------------------------------------------------------
 
 /**
- * Payroll rates: TAX_YEAR.payroll (勞保 12.5% × 20%, cap 45,800; 健保 5.17% ×
- * 30%). Already verified in lib/sims/taxFiling.ts; read, never copied.
- */
-export const PAYROLL = TAX_YEAR.payroll;
-
-/**
  * 2026 最低工資 (monthly). 勞動部 公告: 115年1月1日起 每月最低工資 NT$29,500.
  * See docs/sources.md item 1 for the URL and quote.
  */
-export const MIN_MONTHLY_WAGE_2026 = 29_500;
+export const MIN_MONTHLY_WAGE_2026 = MIN_MONTHLY_WAGE;
 
 /**
  * 勞退自提: 0 to 6% of wage, voluntary, deductible from that year's salary

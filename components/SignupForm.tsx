@@ -17,6 +17,10 @@ function errorMessage(code: string | undefined): string {
       return "找不到這組代碼，請確認後再輸入一次。";
     case "missing_code":
       return "請輸入你的代碼。";
+    case "too_many_attempts":
+      return "試太多次了，請 15 分鐘後再試。";
+    case "too_many_signups":
+      return "這個網路這一小時已經建立太多帳號了，請稍後再試，或先用訪客身分開始你的人生。";
     default:
       return "發生了一點問題，請再試一次。";
   }

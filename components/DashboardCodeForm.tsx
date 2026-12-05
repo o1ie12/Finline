@@ -25,6 +25,10 @@ export default function DashboardCodeForm() {
         setError("找不到這組代碼，請確認後再試。");
         return;
       }
+      if (res.status === 429) {
+        setError("試太多次了，請 15 分鐘後再試。");
+        return;
+      }
       if (!res.ok) {
         setError("查詢時發生問題，請再試一次。");
         return;

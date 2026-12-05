@@ -27,14 +27,13 @@ export const MIN_HOURLY_WAGE_2026 = 196;
 /**
  * The weekend job: 10 hours a week, 示意. Under 12 hours a week and not every
  * working day, so 健保 stays with the parents (健保署's part-time rule,
- * docs/sources.md item 27). 勞保 is on the part-time bracket for pay under
- * NT$11,100 (勞保 投保薪資分級表 備註, docs/sources.md item 28: to verify for 2026).
+ * docs/sources.md item 27). 勞保 is on the 2026 table's part-time brackets
+ * (lib/payroll/brackets.ts, docs/sources.md item 28, verified 2026-12-05).
  */
 export const PART_TIME = {
   employer: "週末飲料店",
   hourly: MIN_HOURLY_WAGE_2026,
   hoursPerMonth: 40,
-  laborInsured: 11_100,
   /** The month the job offer arrives. */
   offerMonth: 1,
 } as const;

@@ -213,7 +213,7 @@ test("life game 2: saving comes out before bills, and net pay − saved = money 
 
     const cashStart = s.pending.cashStart;
     const netPay = s.pending.flows.netPay;
-    assert.equal(netPay, payslipFor(s.job.grossMonthly, s.pension.rate).net);
+    assert.equal(netPay, payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net);
     const want = save[t % save.length];
     s = step(s, { type: "saveFirst", amount: want }, ctx);
     const saved = s.pending.savedFirst;

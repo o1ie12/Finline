@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { newGame, type GameContext } from "@/lib/lifeGame/engine";
 import { LifeStateSchema } from "@/lib/lifeGame/types";
-import { STATE_VERSION, PAYROLL } from "@/lib/lifeGame/constants";
+import { STATE_VERSION } from "@/lib/lifeGame/constants";
 import { CHAPTERS, CHAPTER_PARTS, partOf } from "@/lib/lifeGame/chapters";
 import { PART_TIME, PROLOGUE_CARDS, PROLOGUE_MONTHS, ALLOWANCE, MIN_HOURLY_WAGE_2026 } from "@/lib/lifeGame/prologueCards";
 import {
@@ -23,6 +23,7 @@ import {
   type Story,
   type StoryAction,
   type StoryCtx,
+  StorySchema,
 } from "@/lib/lifeGame/story";
 import { adoptStory, adultGuard, afterAdultAction, quickQuestions } from "@/lib/lifeGame/lifeCore";
 import { lifeView } from "@/lib/lifeGame/lifeView";
@@ -115,17 +116,19 @@ test("the part-time slip: 勞保 on the part-time bracket, 健保 with the paren
   assert.equal(MIN_HOURLY_WAGE_2026, 196);
   const slip = partTimeSlip(PART_TIME.hoursPerMonth);
   assert.equal(slip.gross, 40 * 196);
-  const labor = Math.round(PART_TIME.laborInsured * PAYROLL.laborInsuranceRate * PAYROLL.laborEmployeeShare);
-  assert.equal(slip.labor, labor);
+  // 7,840 is insured at 11,100: the official 勞保局 table's employee share is 277.
+  assert.equal(slip.labor, 277);
   assert.equal(slip.health, 0);
   assert.equal(slip.taxWithheld, 0);
   assert.equal(slip.net, slip.gross - slip.labor);
+  // 自提 is on the 月提繳工資 bracket: 7,840 → 8,700, 6% = 522.
   const withPension = partTimeSlip(40, 0.06);
-  assert.equal(withPension.pensionSelf, Math.round(7_840 * 0.06));
+  assert.equal(withPension.pensionSelf, 522);
   assert.equal(withPension.net, withPension.gross - withPension.labor - withPension.pensionSelf);
-  // Over the bracket, 勞保 is on at least the monthly minimum.
-  const summer = partTimeSlip(160);
-  assert.ok(summer.labor >= labor);
+  // The summer job's 80 hours (15,680) go on the below-minimum bracket 15,840.
+  assert.equal(partTimeSlip(80).labor, 396);
+  // At or over the monthly minimum the full-time table applies: 31,360 → 31,800.
+  assert.equal(partTimeSlip(160).labor, 795);
 });
 
 test("taking the weekend job brings a pay slip from the next payday", () => {
@@ -139,6 +142,30 @@ test("taking the weekend job brings a pay slip from the next payday", () => {
   assert.ok(s.prologue!.slip);
   assert.equal(s.prologue!.income, ALLOWANCE + s.prologue!.slip!.net);
   assert.ok(s.milestones.includes("firstPay"));
+});
+
+test("an old save keeps its pay slip; only the next payday uses the 2026 brackets (fix/pre-pilot Phase 2)", () => {
+  let s = playMonth(onboarded());
+  s = clearChapters(s);
+  s = must(s, { type: "payday", save: "none" });
+  s = must(s, { type: "card", option: "take" });
+  s = must(s, { type: "endMonth" });
+  s = clearChapters(s);
+  s = must(s, { type: "payday", save: "none" });
+  // The slip as the old calculation stored it: 11,100 × 12.5% × 20% = 278.
+  const old = { ...s, prologue: { ...s.prologue!, slip: { ...s.prologue!.slip!, labor: 278, net: 7_840 - 278 } } };
+  const loaded = StorySchema.parse(JSON.parse(JSON.stringify(old)));
+  assert.equal(loaded.prologue!.slip!.labor, 278);
+  assert.equal(loaded.prologue!.slip!.net, 7_562);
+  // The next month is paid on the new table.
+  let next = loaded;
+  if (next.prologue!.phase === "card") {
+    const card = PROLOGUE_CARDS.find((c) => c.month === next.prologue!.month)!;
+    next = must(next, { type: "card", option: card.options[card.options.length - 1].id });
+  }
+  next = must(clearChapters(next), { type: "endMonth" });
+  next = must(clearChapters(next), { type: "payday", save: "none" });
+  assert.equal(next.prologue!.slip!.labor, 277);
 });
 
 test("如果當初 replays the month from a copy and never changes the real life", () => {

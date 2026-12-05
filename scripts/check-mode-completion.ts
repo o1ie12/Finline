@@ -11,7 +11,7 @@
 import { getLine } from "@/lib/lines";
 import { lineStatus } from "@/lib/progressModel";
 import { requiredStations } from "@/lib/modeModel";
-import type { ModuleProgress, SimulationRun } from "@/lib/types";
+import type { SimulationRun } from "@/lib/types";
 
 const line = getLine("zhapian")!; // 5 stations: 3 core, 2 deep
 const run = { id: "r1" } as unknown as SimulationRun;

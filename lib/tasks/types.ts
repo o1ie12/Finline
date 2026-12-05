@@ -142,7 +142,7 @@ export interface TaskSet {
 export interface PayslipData {
   company: string;
   month: string; // e.g. "2026/07"
-  /** Gross salary; the document computes 勞保/健保/net from TAX_YEAR.payroll. */
+  /** Gross salary; the document looks up 勞保/健保/net in lib/payroll (official 2026 brackets). */
   gross: number;
   overtime?: number;
   pensionRate?: number;

@@ -80,7 +80,7 @@ export function turnView(s: LifeState, ctx: GameContext): TurnView {
     calendarMonth: calendarMonth(s.turn),
     monthNumber: s.turn + 1,
     dataMonth: dataMonthAt(s.prices.startIndex, s.turn),
-    payslip: s.jobless ? null : payslipFor(s.job.grossMonthly, s.pension.rate),
+    payslip: s.jobless ? null : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }),
     unemploymentBenefit: s.jobless ? s.jobless.benefit : null,
     bills,
     billsTotal: billsTotal(bills),
