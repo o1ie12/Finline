@@ -37,6 +37,10 @@ The chunky game buttons and green read as another app's style. The 人生 screen
 
 Huninn read as childish (the site dropped it on 2026-10-24) and was one more download. It's removed from `/credits` and `docs/assets.md`. Text uses two weights (400, 700), so a phone fetches fewer font slices.
 
+### Boy or girl (owner, 2026-12-05)
+
+The character was only the artist's girl. The owner wanted to keep this character with "a simple boy and girl". The rig's hair is eight separate shapes, so 男生 hides the back curls, the side curls and the bun (alpha 0) and keeps the crown and the fringe: short hair. Nothing is drawn. 女生 is the file as drawn. It uses the avatar's existing `hair` field (短髮, 旁分 and 平頭 draw short), so there's no schema change. Test: only those five alpha bytes change, and only hair shapes can be hidden (`tests/lifeCharacter.test.ts`).
+
 ## Speed on a cheap phone
 
 `scripts/life-perf.mjs` loads each page cold (no cache) three times on a production build (`NEXT_PUBLIC_LIFE_MAIN=1 next build && next start`). It uses Lighthouse's mobile throttle: 150 ms round trip, 1.6 Mbps down, CPU slowed 4×. It reports the median.
@@ -78,6 +82,7 @@ All at 375×812, in `life-phase-5/`:
 | Shot | Screen |
 |---|---|
 | 01, 02 | first run: character, school |
+| 01b, 01c | 男生 and 女生 (short hair, or the artist's bun and curls) |
 | 03 | the welcome card on the home screen |
 | 04, 05 | chapter: first guesses, after 送出 |
 | 06 | a station opened inside the life |

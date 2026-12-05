@@ -13,7 +13,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { Avatar as AvatarData, Mood } from "@/lib/avatar";
-import { RIG, recolorRig, rigColorsFor, rigMotionFor, versioned } from "@/lib/lifeCharacter";
+import { RIG, recolorRig, rigColorsFor, rigHiddenFor, rigMotionFor, versioned } from "@/lib/lifeCharacter";
 import s from "./lifeCharacter.module.css";
 
 export interface LifeCharacterProps {
@@ -61,7 +61,7 @@ export function LifeCharacter({ avatar, mood = "calm", size = 210, title, classN
   const tap = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
   const height = Math.round((size * RIG.height) / RIG.width);
-  const { skin, hairColor, outfitColor, accessory } = avatar;
+  const { skin, hair, hairColor, outfitColor, accessory } = avatar;
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +71,7 @@ export function LifeCharacter({ avatar, mood = "calm", size = 210, title, classN
     Promise.all([loadRuntime(), loadRig()])
       .then(([rive, bytes]) => {
         if (cancelled) return;
-        const buffer = recolorRig(bytes, rigColorsFor({ skin, hairColor, outfitColor, accessory })).buffer as ArrayBuffer;
+        const buffer = recolorRig(bytes, rigColorsFor({ skin, hairColor, outfitColor, accessory }), rigHiddenFor({ hair })).buffer as ArrayBuffer;
         const still = prefersReducedMotion();
         const motion = rigMotionFor(mood);
         const r = new rive.Rive({
@@ -102,7 +102,7 @@ export function LifeCharacter({ avatar, mood = "calm", size = 210, title, classN
       tap.current = null;
       instance?.cleanup();
     };
-  }, [skin, hairColor, outfitColor, accessory, mood]);
+  }, [skin, hair, hairColor, outfitColor, accessory, mood]);
 
   const a11y = title ? ({ role: "img", "aria-label": title } as const) : ({ "aria-hidden": true } as const);
   return (

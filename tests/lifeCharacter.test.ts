@@ -17,7 +17,7 @@ import {
   SKIN_TONES,
   readAvatar,
 } from "@/lib/avatar";
-import { RIG, RIG_SLOTS, recolorRig, rigColorsFor, rigMatches, rigMotionFor } from "@/lib/lifeCharacter";
+import { RIG, RIG_SHORT_HAIR_HIDDEN, RIG_SLOTS, isShortHair, recolorRig, rigColorsFor, rigHiddenFor, rigMatches, rigMotionFor } from "@/lib/lifeCharacter";
 import { CREDITS } from "@/lib/credits";
 
 const ROOT = join(__dirname, "..");
@@ -117,4 +117,18 @@ test("every credited asset has an allowed license and appears in docs/assets.md"
     assert.doesNotMatch(c.license, /NC|ND/, c.name);
     assert.ok(doc.includes(c.source), `${c.name} missing from docs/assets.md`);
   }
+});
+
+test("boy and girl: short styles hide the curls and the bun, nothing else changes", () => {
+  const bytes = rig();
+  const longHair = recolorRig(bytes, {}, rigHiddenFor({ hair: "bun" }));
+  assert.ok(Buffer.from(longHair).equals(Buffer.from(bytes)), "long hair leaves the file as drawn");
+  const short = recolorRig(bytes, {}, rigHiddenFor({ hair: "short" }));
+  const changed = [...short.keys()].filter((i) => short[i] !== bytes[i]);
+  assert.deepEqual(changed, RIG_SHORT_HAIR_HIDDEN.map((o) => o + 3), "only the alpha byte of the five hidden shapes");
+  for (const o of RIG_SHORT_HAIR_HIDDEN) assert.equal(short[o + 3], 0);
+  assert.ok(isShortHair("sidePart") && isShortHair("buzz") && !isShortHair("ponytail"));
+  // Only hair shapes can be hidden.
+  const skinOffset = RIG_SLOTS.skin.offsets[0];
+  assert.equal(recolorRig(bytes, {}, [skinOffset])[skinOffset + 3], 0xff);
 });

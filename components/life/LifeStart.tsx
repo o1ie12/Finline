@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GUEST_PENDING } from "@/components/player/GuestSync";
 import { ACCESSORIES, AvatarSchema, HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, validateName, type Avatar } from "@/lib/avatar";
+import { isShortHair } from "@/lib/lifeCharacter";
 import { LifeCharacter } from "./LifeCharacter";
 import { Swatches } from "./Swatches";
 import { TapButton } from "./ui/TapButton";
@@ -156,6 +157,14 @@ export function LifeStart({
         <h1 className={s.stepTitle}>這是你</h1>
         <div className={s.stage}>
           <LifeCharacter avatar={a} mood="calm" size={132} title={`${a.name}的角色`} />
+        </div>
+        <div className={s.pair} role="group" aria-label="角色">
+          <TapButton small className={s.pick} aria-pressed={isShortHair(a.hair)} onClick={() => setA({ ...a, hair: "short", accessory: "none" })}>
+            男生
+          </TapButton>
+          <TapButton small className={s.pick} aria-pressed={!isShortHair(a.hair)} onClick={() => setA({ ...a, hair: "bun", accessory: "earrings" })}>
+            女生
+          </TapButton>
         </div>
         <Swatches label="膚色" options={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ ...a, skin })} />
         <Swatches label="髮色" options={HAIR_COLORS} value={a.hairColor} onChange={(hairColor) => setA({ ...a, hairColor })} />

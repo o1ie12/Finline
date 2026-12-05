@@ -84,6 +84,17 @@ export const RIG_SLOTS = {
   earringB: { from: "4D72F4", offsets: [2352, 2614, 18482, 18964, 21467, 21929, 24921, 25307] },
 } as const satisfies Record<string, Slot>;
 
+/**
+ * The hair is eight shapes: the crown (3709), the fringe (2727, 2786), two
+ * back curls (3414, 3473), two side curls (3532, 3591) and the bun (3650).
+ * Short hair hides the curls and the bun (alpha 0); nothing is drawn.
+ */
+export const RIG_SHORT_HAIR_HIDDEN = [3414, 3473, 3532, 3591, 3650] as const;
+
+/** Short styles draw short hair (the boy); the others keep the artist's long hair and bun. */
+const SHORT_HAIRS = new Set<Avatar["hair"]>(["short", "sidePart", "buzz"]);
+export const isShortHair = (hair: Avatar["hair"]) => SHORT_HAIRS.has(hair);
+
 export type RigSlot = keyof typeof RIG_SLOTS;
 export type RigColors = Partial<Record<RigSlot, string>>;
 
@@ -112,9 +123,12 @@ export function rigMatches(bytes: Uint8Array): boolean {
  * A recolored copy of the rig. Returns the bytes unchanged (copied) when the
  * file is not the one the offsets were found in.
  */
-export function recolorRig(bytes: Uint8Array, colors: RigColors): Uint8Array {
+export function recolorRig(bytes: Uint8Array, colors: RigColors, hide: readonly number[] = []): Uint8Array {
   const out = new Uint8Array(bytes);
   if (!rigMatches(bytes)) return out;
+  // Only hair shapes can be hidden; anything else is ignored.
+  const hair: readonly number[] = RIG_SLOTS.hair.offsets;
+  for (const o of hide) if (hair.includes(o)) out[o + 3] = 0;
   for (const [slot, hex] of Object.entries(colors) as [RigSlot, string | undefined][]) {
     if (!hex) continue;
     const [r, g, b] = parseHex(hex);
@@ -151,6 +165,11 @@ export function rigColorsFor(a: Pick<Avatar, "skin" | "hairColor" | "outfitColor
     colors.earringB = hair;
   }
   return colors;
+}
+
+/** The hair shapes a saved avatar hides: short styles hide the curls and the bun. */
+export function rigHiddenFor(a: Pick<Avatar, "hair">): readonly number[] {
+  return isShortHair(a.hair) ? RIG_SHORT_HAIR_HIDDEN : [];
 }
 
 /** The animation for a mood. The state machine runs while calm; tense and stressed hold a pose. */
