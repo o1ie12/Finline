@@ -9,10 +9,9 @@ import { PageFrame, PageHeader } from "@/components/page/Page";
 import { readAvatar } from "@/lib/avatar";
 import { getStudentBadges } from "@/lib/db";
 import { LIFE_MAIN } from "@/lib/flags";
-import { badgeMoment } from "@/lib/groups/badgeMoment";
+import { badgeCards } from "@/lib/groups/badgeMoment";
 import { KIND_LABEL, type GroupListItem } from "@/lib/groups/rules";
 import { GroupsUnavailableError, myGroups } from "@/lib/groups/server";
-import { badgeById } from "@/lib/ledger/rules";
 import { loadLife } from "@/lib/lifeGame/lifeServer";
 import { getCurrentStudent } from "@/lib/session";
 import type { Student } from "@/lib/types";
@@ -24,11 +23,7 @@ async function shelf(student: Student): Promise<ShelfBadge[]> {
   const rows = await getStudentBadges(student.id).catch(() => []);
   if (rows.length === 0) return [];
   const life = LIFE_MAIN ? await loadLife(student).catch(() => null) : null;
-  const story = life && !("error" in life) ? life.story : null;
-  return rows.flatMap((r) => {
-    const b = badgeById(r.badge_id);
-    return b ? [{ id: b.id, label: b.label, rarity: b.rarity, moment: badgeMoment(b.id, story) }] : [];
-  });
+  return badgeCards(rows, life && !("error" in life) ? life.story : null);
 }
 
 /**

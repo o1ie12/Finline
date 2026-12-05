@@ -8,7 +8,7 @@
 import assert from "node:assert/strict";
 import { createStudent } from "@/lib/db";
 import { ALLOWED_RESPONSE_KEYS, readJoinCode } from "@/lib/groups/rules";
-import { createGroup, groupAction, groupView, joinGroup, joinPreview, myGroups, requireGroupMember } from "@/lib/groups/server";
+import { createGroup, groupAction, groupView, joinGroup, joinPreview, myGroups, requireGroupMember, wasRemoved } from "@/lib/groups/server";
 import type { Student } from "@/lib/types";
 
 function keysOf(v: unknown, out = new Set<string>()): Set<string> {
@@ -121,6 +121,9 @@ async function main() {
   assert.deepEqual(await groupAction(mA2, "remove", eNick), { ok: true });
   assert.equal(await requireGroupMember(e, id), null);
   assert.equal(((await joinGroup(e, newCode, "code", ip)) as { outcome: string }).outcome, "removed");
+  assert.equal(await wasRemoved(e, id), true);
+  assert.equal(await wasRemoved(b, id), false);
+  assert.equal(await wasRemoved(null, id), false);
 
   // leave: out, and can come back
   assert.deepEqual(await groupAction((await requireGroupMember(b, id))!, "leave"), { ok: true, left: true });

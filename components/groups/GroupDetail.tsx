@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/Button";
 import { KIND_LABEL, NOT_LOGIN_CODE, joinPath, lineShareUrl, type GroupView } from "@/lib/groups/rules";
 import s from "./groups.module.css";
 
-type Confirm = { kind: "leave" } | { kind: "archive" } | { kind: "rotate" } | { kind: "remove"; nickname: string };
+type Confirm = { kind: "leave" } | { kind: "archive" } | { kind: "rotate" };
+
+/** Said on the row before the owner confirms a removal. */
+export const REMOVE_WARNING = "移除後，這個人不能再用組隊碼加回來。";
 
 const ERRORS: Record<string, string> = {
   owner_only: "只有開團的人可以這樣做。",
   owner_must_archive: "開團的人不能離開，可以關閉這個組隊。",
-  self: "不能把自己移出。",
+  self: "不能把自己移除。",
   not_found: "這位成員已經不在了。",
   busy: "現在有點忙，等一下再試。",
 };
@@ -20,7 +23,8 @@ const ERRORS: Record<string, string> = {
 /**
  * One group, for its members: the 組隊碼 and the link to share it, the
  * members by nickname, and the actions. The owner can change the code,
- * remove a member and close the group; each of those asks first.
+ * remove a member (confirmed inline on the member's row) and close the
+ * group (confirmed in an alert); each of those asks first.
  */
 export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl: string }) {
   const router = useRouter();
@@ -29,6 +33,7 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
   const [problem, setProblem] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   const link = (via: "copy" | "line" | "ig") => `${siteUrl}${joinPath(group.code, via)}`;
 
@@ -74,7 +79,6 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
         leave: { title: "要離開這個組隊嗎？", body: "離開之後，可以用組隊碼再加入。", action: "離開", run: () => act("leave") },
         archive: { title: "要關閉這個組隊嗎？", body: "關閉之後，所有人都會離開，組隊碼也不能再用。", action: "關閉組隊", run: () => act("archive") },
         rotate: { title: "要換一個新的組隊碼嗎？", body: "舊的碼和舊的連結會失效，已經在裡面的人不受影響。", action: "換新的組隊碼", run: () => act("rotate") },
-        remove: { title: `要把「${confirm.kind === "remove" ? confirm.nickname : ""}」移出嗎？`, body: "被移出的人不能再用組隊碼加入。", action: "移出", run: () => act("remove", confirm.kind === "remove" ? confirm.nickname : undefined) },
       }[confirm.kind]
     : null;
 
@@ -125,10 +129,31 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
                 <button type="button" className={s.small} onClick={() => void act("reroll")} aria-busy={busy === "reroll" || undefined}>
                   換一個暱稱
                 </button>
-              ) : group.youAreOwner ? (
-                <button type="button" className={`${s.small} ${s.danger}`} onClick={() => setConfirm({ kind: "remove", nickname: m.nickname })}>
-                  移出
+              ) : group.youAreOwner && removing !== m.nickname ? (
+                <button type="button" className={`${s.small} ${s.danger}`} onClick={() => setRemoving(m.nickname)}>
+                  移除
                 </button>
+              ) : null}
+              {removing === m.nickname ? (
+                <div className={s.confirm} role="group" aria-label={`確認移除「${m.nickname}」`}>
+                  <p className={s.meta}>{REMOVE_WARNING}</p>
+                  <div className={s.share}>
+                    <button
+                      type="button"
+                      className={`${s.small} ${s.danger}`}
+                      aria-busy={busy === "remove" || undefined}
+                      onClick={() => {
+                        setRemoving(null);
+                        void act("remove", m.nickname);
+                      }}
+                    >
+                      確定移除「{m.nickname}」
+                    </button>
+                    <button type="button" className={s.small} onClick={() => setRemoving(null)}>
+                      取消
+                    </button>
+                  </div>
+                </div>
               ) : null}
             </li>
           ))}

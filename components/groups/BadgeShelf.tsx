@@ -6,15 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/icons";
 import { Sheet, SheetClose } from "@/components/ui/Sheet";
 import type { Avatar } from "@/lib/avatar";
+import type { BadgeCard } from "@/lib/groups/badgeMoment";
 import s from "./groups.module.css";
 
-export interface ShelfBadge {
-  id: string;
-  label: string;
-  rarity: "common" | "uncommon" | "legendary";
-  /** The moment in the student's own life, from lib/groups/badgeMoment. */
-  moment: string;
-}
+export type ShelfBadge = BadgeCard;
 
 const RARITY: Record<ShelfBadge["rarity"], string> = { common: "常見", uncommon: "少見", legendary: "傳說" };
 const SIZE = 1080;
@@ -49,7 +44,7 @@ export function BadgeShelf({ badges, avatar }: { badges: ShelfBadge[]; avatar: A
           </li>
         ))}
       </ul>
-      {open ? <ShareSheet badge={open} avatar={avatar} onClose={() => setOpen(null)} /> : null}
+      {open ? <BadgeShareSheet badge={open} avatar={avatar} onClose={() => setOpen(null)} /> : null}
     </>
   );
 }
@@ -71,7 +66,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[
   return lines;
 }
 
-function ShareSheet({ badge, avatar, onClose }: { badge: ShelfBadge; avatar: Avatar | null; onClose: () => void }) {
+/** The 徽章 share card in a sheet: drawn here, shared or saved only on a tap. Also opened from the 人生 home's notice. */
+export function BadgeShareSheet({ badge, avatar, onClose }: { badge: BadgeCard; avatar: Avatar | null; onClose: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const art = useRef<SVGSVGElement>(null);
   const [ready, setReady] = useState(false);

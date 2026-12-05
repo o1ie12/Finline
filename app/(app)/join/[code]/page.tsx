@@ -5,7 +5,7 @@ import s from "@/components/groups/groups.module.css";
 import { PageFrame, PageHeader } from "@/components/page/Page";
 import { Button } from "@/components/ui/Button";
 import { GROUP_COPY, KIND_LABEL, NOT_LOGIN_CODE, joinPath, readJoinCode, readVia } from "@/lib/groups/rules";
-import { GroupsUnavailableError, joinPreview, requireGroupMember } from "@/lib/groups/server";
+import { GroupsUnavailableError, joinPreview, requireGroupMember, wasRemoved } from "@/lib/groups/server";
 import { currentAddress } from "@/lib/rateLimit";
 import { getCurrentStudent } from "@/lib/session";
 
@@ -28,6 +28,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
   if (found === "not_found") notFound();
   const student = await getCurrentStudent().catch(() => null);
   if (found !== "too_many" && student && (await requireGroupMember(student, found.group.id))) redirect(`/groups/${found.group.id}`);
+  const removed = found !== "too_many" && (await wasRemoved(student, found.group.id));
   const back = via === "code" ? joinPath(read.code) : joinPath(read.code, via);
   return (
     <PageFrame>
@@ -38,7 +39,9 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
           <PageHeader kicker={`${KIND_LABEL[found.preview.kind]}組隊`} title={found.preview.name} intro={`${found.preview.memberCount} 人在這個組隊裡。加入之後，大家只看得到你的暱稱。`} />
           <section className={s.section}>
             <p className={s.warn}>{NOT_LOGIN_CODE}</p>
-            {found.preview.full ? (
+            {removed ? (
+              <p className={s.problem}>{GROUP_COPY.removed}</p>
+            ) : found.preview.full ? (
               <p className={s.problem}>{GROUP_COPY.full}</p>
             ) : student ? (
               <JoinButton code={read.code} via={via} />

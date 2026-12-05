@@ -17,8 +17,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
+  flex-wrap: wrap;
   min-height: 56px;
   padding: var(--s-4) 0;
+}
+.confirm {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--s-2);
 }
 .row + .row {
   border-top: 1px solid var(--hairline);

@@ -16,6 +16,7 @@ import {
   createGroupRow,
   getGroupByCode,
   getGroupById,
+  getGroupMemberRow,
   joinGroupRow,
   listGroupMembers,
   listMyGroups,
@@ -62,6 +63,12 @@ export async function requireGroupMember(student: Student | null, groupId: strin
   const members = await listGroupMembers(group.id);
   const member = members.find((m) => m.student_id === student.id);
   return member ? { group, member, members } : null;
+}
+
+/** The owner removed this student from the group: the join page says so instead of offering to join. */
+export async function wasRemoved(student: Student | null, groupId: string): Promise<boolean> {
+  if (!student) return false;
+  return (await getGroupMemberRow(groupId, student.id))?.role === "removed";
 }
 
 // --- views (the only shapes a route returns) ----------------------------------------------

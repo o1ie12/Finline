@@ -27,9 +27,31 @@ const REFUSALS: Record<string, readonly string[]> = {
   pointsFriend: ["打電話問本人"],
 };
 
+/** A 徽章 as the shelf, the phone notice and the share card show it. */
+export interface BadgeCard {
+  id: string;
+  label: string;
+  rarity: "common" | "uncommon" | "legendary";
+  /** The moment in the student's own life (badgeMoment). */
+  moment: string;
+}
+
+type StoryLike = { decisions?: readonly (DecisionLike & { choice?: string })[] } | null | undefined;
+
+/** Badge rows as cards, unknown ids dropped. */
+export function badgeCards(rows: readonly { badge_id: string }[], story: StoryLike): BadgeCard[] {
+  return rows.flatMap((r) => {
+    const b = badgeById(r.badge_id);
+    return b ? [{ id: b.id, label: b.label, rarity: b.rarity, moment: badgeMoment(b.id, story) }] : [];
+  });
+}
+
+/** The phone notice's title. */
+export const badgeNoticeTitle = (label: string) => `你拿到徽章：${label}`;
+
 const age = (months: number) => `${Math.floor(months / 12)} 歲，`;
 
-export function badgeMoment(badgeId: string, story: { decisions?: readonly (DecisionLike & { choice?: string })[] } | null | undefined): string {
+export function badgeMoment(badgeId: string, story: StoryLike): string {
   const fallback = badgeById(badgeId)?.how ?? "";
   const decisions = story?.decisions ?? [];
   switch (badgeId) {

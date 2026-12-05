@@ -8,7 +8,9 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BadgeShareSheet } from "@/components/groups/BadgeShelf";
+import { badgeNoticeTitle, type BadgeCard } from "@/lib/groups/badgeMoment";
 import type { Avatar } from "@/lib/avatar";
 import { getLine } from "@/lib/lines";
 import { lineLetters } from "@/lib/design/lineCode";
@@ -89,6 +91,7 @@ export function LifeHome({
   streak = 0,
   nextMinutes = null,
   welcome = false,
+  badges = [],
 }: {
   initial: LifeView;
   avatar: Avatar;
@@ -98,6 +101,8 @@ export function LifeHome({
   /** The next chapter part's lesson length, when the next step is one. */
   nextMinutes?: number | null;
   welcome?: boolean;
+  /** 徽章 whose 「你拿到徽章」 notice is not opened yet (lib/ledger/server badgeNotices). */
+  badges?: BadgeCard[];
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -109,6 +114,16 @@ export function LifeHome({
     window.addEventListener("life:tour", open);
     return () => window.removeEventListener("life:tour", open);
   }, []);
+  // 徽章 notices: shown on the phone until opened; opening one marks it seen for good.
+  const [notices, setNotices] = useState(badges);
+  const opened = useRef(new Set<string>());
+  const [sharing, setSharing] = useState<BadgeCard | null>(null);
+  function openBadge(b: BadgeCard) {
+    opened.current.add(b.id);
+    setNotices((list) => list.filter((x) => x.id !== b.id));
+    setSharing(b);
+    void fetch("/api/badges/seen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ badgeId: b.id }), keepalive: true }).catch(() => undefined);
+  }
   const [credit, setCredit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +145,8 @@ export function LifeHome({
       }
       const view = data as LifeView;
       setV(view);
+      const fresh = (data as { badges?: BadgeCard[] }).badges;
+      if (Array.isArray(fresh)) setNotices(fresh.filter((b) => !opened.current.has(b.id)));
       setMoment(next ? next(view) : null);
     } catch {
       setError("連不上，檢查網路再試一次。");
@@ -369,11 +386,14 @@ export function LifeHome({
                   <span className={s.lockBig}>{v.timeLabel.split("·").pop()?.trim()}</span>
                 </p>
                 <div className={s.phone}>
-                  {v.phone.length === 0 ? <p className={s.empty}>沒有新通知</p> : null}
-                  {v.phone.slice(0, 3).map((n, i) => (
+                  {v.phone.length === 0 && notices.length === 0 ? <p className={s.empty}>沒有新通知</p> : null}
+                  {notices.slice(0, 3).map((b, i) => (
+                    <PhoneNotice key={`badge:${b.id}`} index={i} app="school" from="錢途" when="剛剛" title={badgeNoticeTitle(b.label)} body={b.moment} onOpen={() => openBadge(b)} />
+                  ))}
+                  {v.phone.slice(0, Math.max(0, 3 - notices.length)).map((n, i) => (
                     <PhoneNotice
                       key={n.id}
-                      index={i}
+                      index={notices.length + i}
                       app={n.app}
                       from={n.from ?? undefined}
                       when={n.when}
@@ -727,6 +747,7 @@ export function LifeHome({
         onSkip={() => endTour(false)}
       />
 
+      {sharing ? <BadgeShareSheet badge={sharing} avatar={avatar} onClose={() => setSharing(null)} /> : null}
       <BottomSheet open={credit} onClose={() => setCredit(false)} title="信用紀錄">
         <p className={s.muted}>像聯徵報告一樣：有沒有卡、有沒有遲繳、欠多少。</p>
         <dl className={s.dl}>

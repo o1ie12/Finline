@@ -2161,7 +2161,7 @@ export async function ledgerBadge(studentId: string, badgeId: string, when: Ledg
         events.push({ student_id: studentId, kind: "milestone", ref: badgeId, earned_at: when.earnedAt, week_start: when.weekStart, day: when.day, counts: false });
       }
       if (badges.some((x) => x.student_id === studentId && x.badge_id === badgeId)) return false;
-      badges.push({ student_id: studentId, badge_id: badgeId, earned_at: when.earnedAt });
+      badges.push({ student_id: studentId, badge_id: badgeId, earned_at: when.earnedAt, seen_at: null });
       return true;
     });
   }
@@ -2231,6 +2231,41 @@ export async function getStudentBadges(studentId: string): Promise<StudentBadge[
     throw new Error(`getStudentBadges failed: ${error.message}`);
   }
   return (data as StudentBadge[]) ?? [];
+}
+
+/**
+ * The student's 徽章 whose notice is not opened yet, oldest first. Empty
+ * when migration-30 or -31 (seen_at) is not applied: no notice, no error.
+ */
+export async function getUnseenBadges(studentId: string): Promise<StudentBadge[]> {
+  const b = backend();
+  if (b === "none") return [];
+  if (b === "dev") {
+    const data = await devRead();
+    return (data.student_badges ?? []).filter((x) => x.student_id === studentId && x.seen_at === null).sort((a, c) => a.earned_at.localeCompare(c.earned_at));
+  }
+  const { data, error } = await supabase().from("student_badges").select("student_id, badge_id, earned_at, seen_at").eq("student_id", studentId).is("seen_at", null).order("earned_at");
+  if (error) {
+    if (lacksMigration30(error)) return [];
+    throw new Error(`getUnseenBadges failed: ${error.message}`);
+  }
+  return (data as StudentBadge[]) ?? [];
+}
+
+/** The notice for this 徽章 was opened: it never shows again. */
+export async function markBadgeSeen(studentId: string, badgeId: string): Promise<void> {
+  const b = backend();
+  if (b === "none") return;
+  const at = new Date().toISOString();
+  if (b === "dev") {
+    await devMutate((data) => {
+      const row = (data.student_badges ?? []).find((x) => x.student_id === studentId && x.badge_id === badgeId);
+      if (row && !row.seen_at) row.seen_at = at;
+    });
+    return;
+  }
+  const { error } = await supabase().from("student_badges").update({ seen_at: at }).eq("student_id", studentId).eq("badge_id", badgeId).is("seen_at", null);
+  if (error && !lacksMigration30(error)) throw new Error(`markBadgeSeen failed: ${error.message}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -2335,6 +2370,14 @@ export async function listGroupMembers(groupId: string): Promise<GroupMemberRow[
   const { data, error } = await supabase().from("group_members").select().eq("group_id", groupId).is("left_at", null).order("joined_at");
   if (error) groupsFail("listGroupMembers", error);
   return (data as GroupMemberRow[]) ?? [];
+}
+
+/** The student's own row in a group, current or not (to tell a removed student so). */
+export async function getGroupMemberRow(groupId: string, studentId: string): Promise<GroupMemberRow | null> {
+  if (groupsBackend() === "dev") return ((await devRead()).group_members ?? []).find((m) => m.group_id === groupId && m.student_id === studentId) ?? null;
+  const { data, error } = await supabase().from("group_members").select().eq("group_id", groupId).eq("student_id", studentId).maybeSingle();
+  if (error) groupsFail("getGroupMemberRow", error);
+  return (data as GroupMemberRow | null) ?? null;
 }
 
 export async function countGroupMembers(groupId: string): Promise<number> {

@@ -6,6 +6,7 @@ import s from "@/components/life/home.module.css";
 import { readAvatar } from "@/lib/avatar";
 import { getDailyActivity } from "@/lib/db";
 import { LIFE_MAIN } from "@/lib/flags";
+import { badgeNotices } from "@/lib/ledger/server";
 import { loadLife } from "@/lib/lifeGame/lifeServer";
 import { CHAPTERS } from "@/lib/lifeGame/chapters";
 import { EMPLOYER, lifeView } from "@/lib/lifeGame/lifeView";
@@ -42,7 +43,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const view = lifeView(life.state, life.ctx, life.story);
   // The streak, as the old 今天 page counted it: days with at least one action, in Taipei time.
   const days = streakDays();
-  const activity = await getDailyActivity(student.id, days.since).catch(() => []);
+  const [activity, badges] = await Promise.all([getDailyActivity(student.id, days.since).catch(() => []), badgeNotices(student.id, life.story)]);
   const streak = streakFrom(
     activity.filter((a) => a.actions > 0).map((a) => a.day),
     days.today,
@@ -53,7 +54,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const minutes = nextPart ? (getModule(nextPart.station)?.minutes ?? null) : null;
   return (
     <LifeShell className={s.page}>
-      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={(await searchParams).welcome === "1"} />
+      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={(await searchParams).welcome === "1"} badges={badges} />
     </LifeShell>
   );
 }

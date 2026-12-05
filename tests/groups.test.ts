@@ -9,11 +9,12 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { badgeMoment } from "@/lib/groups/badgeMoment";
+import { badgeCards, badgeMoment, badgeNoticeTitle } from "@/lib/groups/badgeMoment";
 import { PLAIN_LINE, cardHtml, countedMembers, goalLine, isMonday, weekLabel, weeklyCard, type CardMember } from "@/lib/groups/card";
 import {
   ALLOWED_RESPONSE_KEYS,
   BANNED_NICK_PARTS,
+  GROUP_COPY,
   GROUP_NAMES,
   JOIN_CODE,
   NICKNAME_COUNT,
@@ -193,6 +194,18 @@ test("every group route goes through requireGroupMember and answers 404 otherwis
   }
 });
 
+test("removing a member: an inline confirm with the warning, never a browser confirm(); the removed student is told", () => {
+  const detail = readFileSync(path.join(ROOT, "components/groups/GroupDetail.tsx"), "utf8");
+  assert.match(detail, /REMOVE_WARNING = "移除後，這個人不能再用組隊碼加回來。"/);
+  assert.match(detail, /\{REMOVE_WARNING\}/);
+  assert.doesNotMatch(detail, /window\.confirm|\bconfirm\(/);
+  assert.doesNotMatch(detail, /kind: "remove"/, "removal is not in the alert");
+  assert.equal(GROUP_COPY.removed, "你已被移出這個隊伍");
+  const joinPage = readFileSync(path.join(ROOT, "app/(app)/join/[code]/page.tsx"), "utf8");
+  assert.match(joinPage, /wasRemoved\(student/);
+  assert.match(joinPage, /GROUP_COPY\.removed/);
+});
+
 // --- the weekly card -------------------------------------------------------------------
 
 const WEEK = "2027-01-04"; // a Monday
@@ -308,15 +321,38 @@ test("a badge's moment comes from the life, never a wrong choice", () => {
   assert.equal(badgeMoment("nope", null), "");
 });
 
+// --- 徽章 notices on the 人生 home ---------------------------------------------------
+
+test("badge notices: cards from rows, unknown ids dropped, the notice's words", () => {
+  const story = { decisions: [{ key: "card:dailyPayJob", ageMonths: 17 * 12, choice: "滑掉" }] };
+  assert.deepEqual(badgeCards([{ badge_id: "scamRefused" }, { badge_id: "gone" }], story), [
+    { id: "scamRefused", label: "不上鉤", rarity: "common", moment: "17 歲，拒絕了日領 3,000 的打字工作" },
+  ]);
+  assert.equal(badgeNoticeTitle("不上鉤"), "你拿到徽章：不上鉤");
+});
+
+test("badge notices: the home and the action route carry them; opening one marks it seen", () => {
+  const home = readFileSync(path.join(ROOT, "components/life/LifeHome.tsx"), "utf8");
+  assert.match(home, /\/api\/badges\/seen/);
+  assert.match(home, /BadgeShareSheet/);
+  assert.match(home, /<PhoneNotice key=\{`badge:/, "the notice uses the phone feed's own component");
+  assert.match(readFileSync(path.join(ROOT, "app/api/life/action/route.ts"), "utf8"), /badgeNotices\(student\.id/);
+  assert.match(readFileSync(path.join(ROOT, "app/(app)/(tabs)/life/page.tsx"), "utf8"), /badgeNotices\(student\.id/);
+  const seen = readFileSync(path.join(ROOT, "app/api/badges/seen/route.ts"), "utf8");
+  assert.match(seen, /markBadgeSeen\(student\.id/);
+  assert.match(seen, /badgeById\(badgeId\)/);
+});
+
 // --- the server flows on a dev store --------------------------------------------------
 
-test("group flows: limits, IP limits, rotate, leave, remove, archive, shapes (dev store)", () => {
+/** Run a tests/support flow in a child process with its own throwaway dev store. */
+function runFlow(file: string, done: RegExp) {
   const dir = mkdtempSync(path.join(tmpdir(), "groups-flow-"));
   try {
     mkdirSync(path.join(dir, "node_modules/server-only"), { recursive: true });
     writeFileSync(path.join(dir, "node_modules/server-only/index.js"), "module.exports = {};\n");
     writeFileSync(path.join(dir, "node_modules/server-only/package.json"), '{"name":"server-only","main":"index.js"}\n');
-    const run = spawnSync(process.execPath, ["--import", path.join(ROOT, "node_modules/tsx/dist/loader.mjs"), path.join(ROOT, "tests/support/groupsFlow.ts")], {
+    const run = spawnSync(process.execPath, ["--import", path.join(ROOT, "node_modules/tsx/dist/loader.mjs"), path.join(ROOT, file)], {
       cwd: dir,
       encoding: "utf8",
       env: {
@@ -331,8 +367,16 @@ test("group flows: limits, IP limits, rotate, leave, remove, archive, shapes (de
       timeout: 120_000,
     });
     assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-    assert.match(run.stdout, /groups flow: ok/);
+    assert.match(run.stdout, done);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+}
+
+test("group flows: limits, IP limits, rotate, leave, remove, archive, shapes (dev store)", () => {
+  runFlow("tests/support/groupsFlow.ts", /groups flow: ok/);
+});
+
+test("badge notices: one per new badge, gone once opened, not back after a reset, none when the write failed (dev store)", () => {
+  runFlow("tests/support/badgeNoticeFlow.ts", /badge notice flow: ok/);
 });

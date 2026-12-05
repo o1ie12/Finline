@@ -23,6 +23,13 @@
 --                   student, at most 3 open groups owned, and the group's
 --                   max_members.
 --
+--   student_badges.seen_at  (migration-30's table) when the student opened
+--                  the 「你拿到徽章」 notice on the 人生 home. Null = not yet. When
+--                  the column is first added, every badge already there
+--                  (migration-30's backfill) is marked seen, so nobody gets a
+--                  notice for an old achievement. Kept apart from the life
+--                  save, so a reset never brings a notice back.
+--
 -- Additive. Idempotent. RLS on with no policies: only the service role
 -- reaches these, and only the service role may call the functions. Every
 -- route checks membership itself (lib/groups/server.ts requireGroupMember).
@@ -169,6 +176,18 @@ begin
   return 'joined';
 end
 $$;
+
+-- 徽章 notices: seen_at on student_badges (needs migration-30).
+do $$
+begin
+  if to_regclass('public.student_badges') is not null
+     and not exists (select 1 from information_schema.columns
+                     where table_schema = 'public' and table_name = 'student_badges' and column_name = 'seen_at') then
+    alter table public.student_badges add column seen_at timestamptz;
+    -- Only on first add: a rerun must not mark new notices seen.
+    update public.student_badges set seen_at = earned_at;
+  end if;
+end $$;
 
 revoke all on function public.group_count_kind(uuid, text) from public;
 revoke all on function public.group_create(uuid, text, text, text, text) from public;

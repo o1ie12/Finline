@@ -210,7 +210,7 @@ export type CreateRefusal = "limit_owned" | "limit_class" | "limit_friends" | "c
 
 export const GROUP_COPY: Record<Exclude<JoinOutcome, "joined" | "already" | "nickname_taken"> | Exclude<CreateRefusal, "code_taken"> | "not_found" | "too_many", string> = {
   archived: "這個組隊已經關閉了。",
-  removed: "你已經不在這個組隊裡了。",
+  removed: "你已被移出這個隊伍",
   full: "這個組隊人數已滿。",
   limit_class: "你已經在一個班級組隊裡了。一個人最多一個班級組隊。",
   limit_friends: "你已經在兩個朋友組隊裡了。先離開一個，才能再加入。",

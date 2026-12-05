@@ -131,6 +131,29 @@ npm run board:card -- --group KPX-482 --week 2027-01-04 --plain
 
 Colours come from the page's CSS variables. **Nothing is shared without a tap:** 分享 uses the phone's share sheet when it accepts files; otherwise, and with 存下圖片, the PNG is downloaded. No name, money or score is on the card.
 
+## Follow-up fixes (same PR)
+
+**1. 「你拿到徽章」 notice on the 人生 home.**
+- **When it appears:** when `persist()` records a new 徽章, the phone feed on the home shows 「你拿到徽章：<名稱>」 with the badge's moment line. It uses the feed's own `PhoneNotice` component (app tile 學校, from 錢途). Badge notices go first, and the phone still shows at most three notices.
+- **Tapping it** opens the same share sheet as the shelf (`BadgeShareSheet`). Sharing still needs its own tap.
+- **Opening it marks it seen** through `POST /api/badges/seen`, which sets `student_badges.seen_at`, so it never shows again:
+  - not after a reload
+  - not after a life reset, because the mark lives outside the save
+  - not when the new life earns the same 徽章, because the badge row already exists
+- **Until it's opened**, it shows on every load of the home and after every action on it. `/api/life/action` now returns `badges` with the view.
+- **No notice, and no error,** for a guest, without migration 30 or the `seen_at` column, or when the ledger write failed (no row means no notice).
+- **The column is added in migration 31**, so the run order stays 30 then 31. When `seen_at` is first added, every badge already there (migration 30's backfill) is marked seen, so nobody gets a notice for an old achievement. A rerun of 31 never marks a new notice seen; the harness checks both. The down file drops the column.
+
+**2. Removing a member.**
+- **On `/groups/<id>`,** the owner's 移除 opens an inline confirm on the member's row: 「移除後，這個人不能再用組隊碼加回來。」, then 確定移除「暱稱」 or 取消. There's no browser `confirm()`, and removal is no longer in the alert dialog.
+- **A removed student who opens the join link** sees 「你已被移出這個隊伍」 instead of the join button, and the join API answers with the same line.
+
+**Checked in a browser** (local dev store, `NEXT_PUBLIC_LIFE_MAIN=1`):
+- the notice showed in the phone feed and opened the share card
+- after a reload it was gone
+- the inline confirm showed the line and removed the member
+- the removed student's join link showed 「你已被移出這個隊伍」
+
 ## Decisions made while building (owner may overrule)
 
 1. **The owner can't leave, only close the group.** A group never loses its owner.
@@ -152,7 +175,7 @@ Colours come from the page's CSS variables. **Nothing is shared without a tap:**
   - `check:names`: 0 hits
   - The build ran before three small final edits (a status code in the group route, the 404 handling on the group page, the card's CSS); tsc, eslint and the tests ran after them.
 - **The weekly card was rendered once with sample data** (1080×1080, 1080×1920, `--plain`) to check the layout: the goal line is above and larger than the ranking, the 站 column stays aligned, and the medals read 拒 投 存 債 畢 通.
-- **`tests/groups.test.ts` (17 tests):**
+- **`tests/groups.test.ts` (21 tests, including the badge-notice flow and the removal checks):**
   - the 組隊碼 format and reading, and the login-code refusal
   - `via` parsing and the LINE share URL
   - preset names
@@ -182,7 +205,7 @@ Colours come from the page's CSS variables. **Nothing is shared without a tap:**
 2. 複製連結. In a private window, open it: the name and 「1 人」 show, with no nickname. 登入或註冊後加入 → sign up as B → back on the join page → 加入. B lands in the group and sees both nicknames.
 3. On `/groups`, B types A's **access code** into 用組隊碼加入. It is refused with the warning, and the field clears.
 4. As A: 換新的組隊碼. The old link now 404s.
-5. As A: 移出 B. B's `/groups/<id>` now 404s, and B's new-code join says 「你已經不在這個組隊裡了」.
+5. As A: 移除 B (the inline confirm shows 「移除後，這個人不能再用組隊碼加回來。」). B's `/groups/<id>` now 404s, and B's join link shows 「你已被移出這個隊伍」.
 6. As A: 關閉這個組隊. The group is gone from `/groups`.
 7. Locally, with `.env.local` pointing at the database: `npm run board:card -- --group <code> --week <Monday>` and `--plain`. Open the PNGs in `board-cards/`, then delete them.
 

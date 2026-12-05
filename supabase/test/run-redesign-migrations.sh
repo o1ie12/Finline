@@ -186,6 +186,7 @@ assert_up_state() { # assert_up_state <label>
     expect "$1: RLS on $lt, no policies" "t|0" \
       "select relrowsecurity, (select count(*) from pg_policies where tablename='$lt') from pg_class where oid='public.$lt'::regclass;"
   done
+  expect "$1: student_badges.seen_at exists" "t" "select exists (select 1 from information_schema.columns where table_name='student_badges' and column_name='seen_at');"
   expect "$1: group functions exist" "4" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
   expect "$1: members cascade with group and student; groups.owner sets null" "c|c|n" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text, confrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.groups'::regclass, 'public.group_members'::regclass);"
@@ -466,6 +467,16 @@ expect "a role without a grant cannot call group_create or group_join" "f|f" \
   "select has_function_privilege('groups_probe', 'public.group_create(uuid, text, text, text, text)', 'execute'), has_function_privilege('groups_probe', 'public.group_join(uuid, uuid, text, text)', 'execute');"
 q "drop role groups_probe;" >/dev/null
 q "delete from groups; delete from students where name like 'race%';" >/dev/null
+# migration 31: 徽章 notices. Badges there when seen_at is first added are
+# marked seen; a rerun never marks a new one seen.
+q "alter table student_badges drop column seen_at; insert into student_badges (student_id, badge_id, earned_at) values ('$S1', 'ef3', '2026-11-01T00:00:00Z');" >/dev/null
+apply migration-31-groups.sql >/dev/null
+expect "a badge present when seen_at is first added is marked seen" "t" "select seen_at = earned_at from student_badges where student_id='$S1' and badge_id='ef3';"
+q "insert into student_badges (student_id, badge_id) values ('$S1', 'dca');" >/dev/null
+expect "a new badge is unseen" "t" "select seen_at is null from student_badges where student_id='$S1' and badge_id='dca';"
+apply migration-31-groups.sql >/dev/null
+expect "a rerun of 31 leaves an unseen badge unseen" "t" "select seen_at is null from student_badges where student_id='$S1' and badge_id='dca';"
+q "delete from student_badges;" >/dev/null
 
 
 # Remove what the behaviour step added to pre-existing tables, so the

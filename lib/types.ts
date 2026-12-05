@@ -188,6 +188,8 @@ export interface StudentBadge {
   student_id: string;
   badge_id: string;
   earned_at: string;
+  /** When its 「你拿到徽章」 notice was opened (migration-31); null = not yet. */
+  seen_at?: string | null;
 }
 
 /** A 組隊 (migration-31). */
