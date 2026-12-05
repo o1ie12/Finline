@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentStudent } from "@/lib/session";
 import { lifeAction } from "@/lib/lifeGame/lifeServer";
 import { lifeView } from "@/lib/lifeGame/lifeView";
+import { badgeNotices } from "@/lib/ledger/server";
 import { BAD_JSON, guarded, readJson } from "../respond";
 
 export const runtime = "nodejs";
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
     if (!student) return NextResponse.json({ error: "no_session" }, { status: 401 });
     const res = await lifeAction(student, body);
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
-    return NextResponse.json(lifeView(res.life.state, res.life.ctx, res.life.story));
+    // A 徽章 this action earned shows on the phone at once (and on every load until opened).
+    const badges = await badgeNotices(student.id, res.life.story);
+    return NextResponse.json({ ...lifeView(res.life.state, res.life.ctx, res.life.story), badges });
   });
 }

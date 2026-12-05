@@ -9,6 +9,7 @@ import "server-only";
 
 import {
   getLineCompletions,
+  getUnseenBadges,
   insertResetEvent,
   lastResetAt,
   ledgerBadge,
@@ -16,6 +17,7 @@ import {
   recordFirstAnswer,
   type LedgerWhen,
 } from "@/lib/db";
+import { badgeCards, type BadgeCard } from "@/lib/groups/badgeMoment";
 import { LINE_SLUGS } from "@/lib/lines";
 import {
   ALL_LINES_BADGE,
@@ -63,6 +65,17 @@ export function noteStationClear(studentId: string, stationId: number, at: Date)
 /** Record the 徽章 a save just reached (each one once, ever). */
 export async function noteBadges(studentId: string, badgeIds: readonly string[], at: Date): Promise<void> {
   for (const id of badgeIds) await bestEffort(ledgerBadge(studentId, id, ledgerWhen(at)), `badge ${id}`);
+}
+
+/**
+ * The 「你拿到徽章」 notices for the 人生 home: badges whose notice is not
+ * opened yet. Empty for a guest, without migration 30/31, or when the
+ * ledger can't be read; a badge whose write failed has no row, so no notice.
+ */
+export async function badgeNotices(studentId: string | null | undefined, story: Parameters<typeof badgeCards>[1]): Promise<BadgeCard[]> {
+  if (!studentId) return [];
+  const rows = await bestEffort(getUnseenBadges(studentId), "unseen badges");
+  return rows ? badgeCards(rows, story) : [];
 }
 
 /** 錢途全通: every course line in line_completions. Called after a completion is written. */

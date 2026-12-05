@@ -1,0 +1,220 @@
+/**
+ * 組隊 rules (docs/plan-groups.md, Phase 3, migration 31). Pure, shared by
+ * the routes, the pages and the tests.
+ *
+ * What a group shows is only a generated nickname per member: never a name,
+ * school, grade, access code, money, test score or a wrong answer. The
+ * shapes at the end of this file are the only ones a route may return.
+ */
+
+import { isValidAccessCodeShape } from "@/lib/accessCode";
+import type { GroupMemberRow, GroupRow } from "@/lib/types";
+
+// --- 組隊碼 ------------------------------------------------------------------------
+
+export const JOIN_CODE = /^[A-Z]{3}-[0-9]{3}$/;
+// No I or O: they read as 1 and 0 when a code is read out in class.
+const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+/** A new 組隊碼, KPX-482. `rand(n)` returns an integer in [0, n). */
+export function generateJoinCode(rand: (n: number) => number): string {
+  let s = "";
+  for (let i = 0; i < 3; i++) s += CODE_LETTERS[rand(CODE_LETTERS.length)];
+  s += "-";
+  for (let i = 0; i < 3; i++) s += String(rand(10));
+  return s;
+}
+
+/** The line every join form shows, and the answer to a login code typed there. */
+export const NOT_LOGIN_CODE = "這是組隊碼，不是你的登入碼。登入碼不要給任何人。";
+export const CODE_SHAPE_HELP = "組隊碼是三個英文字母加三個數字，像 KPX-482。";
+
+export type CodeReading = { ok: true; code: string } | { ok: false; reason: "login_code" | "shape" };
+
+/**
+ * What was typed in the join form. A 組隊碼 in any case, with or without the
+ * dash or spaces. Anything shaped like an access code is refused with
+ * NOT_LOGIN_CODE and is never looked up, counted or logged.
+ */
+export function readJoinCode(input: unknown): CodeReading {
+  if (typeof input !== "string") return { ok: false, reason: "shape" };
+  const plain = input.toUpperCase().replace(/[\s\-–—_.]/g, "");
+  const m = /^([A-Z]{3})([0-9]{3})$/.exec(plain);
+  if (m) return { ok: true, code: `${m[1]}-${m[2]}` };
+  if (isValidAccessCodeShape(plain)) return { ok: false, reason: "login_code" };
+  return { ok: false, reason: "shape" };
+}
+
+// --- kinds, names, limits --------------------------------------------------------
+
+export type GroupKind = "class" | "friends";
+export const GROUP_KINDS: readonly GroupKind[] = ["class", "friends"];
+export const KIND_LABEL: Record<GroupKind, string> = { class: "班級", friends: "朋友" };
+
+/** Names are presets, never typed: a name can't carry a school or a person. */
+export const GROUP_NAMES: Record<GroupKind, readonly string[]> = {
+  class: ["全班一起", "同班組隊", "班上的理財隊", "週會小隊"],
+  friends: ["放學後", "午休小組", "週末練功", "一起存錢", "錢途小隊", "通勤小隊"],
+};
+
+export const GROUP_LIMITS = { class: 1, friends: 2, owned: 3 } as const;
+export const DEFAULT_MAX_MEMBERS = 30;
+
+export function isGroupKind(v: unknown): v is GroupKind {
+  return v === "class" || v === "friends";
+}
+
+export function isPresetName(kind: GroupKind, name: unknown): name is string {
+  return typeof name === "string" && GROUP_NAMES[kind].includes(name);
+}
+
+// --- where the link came from ---------------------------------------------------------
+
+export type JoinVia = "line" | "ig" | "copy" | "code";
+
+export function readVia(v: unknown): JoinVia {
+  return v === "line" || v === "ig" || v === "copy" ? v : "code";
+}
+
+export function joinPath(code: string, via?: Exclude<JoinVia, "code">): string {
+  return `/join/${code}${via ? `?via=${via}` : ""}`;
+}
+
+/** LINE's own share screen: the message is the text and the link, nothing else. */
+export function lineShareUrl(link: string, groupName: string): string {
+  return `https://line.me/R/share?text=${encodeURIComponent(`來錢途和我組隊「${groupName}」：${link}`)}`;
+}
+
+// --- nicknames ---------------------------------------------------------------------------
+
+/**
+ * 形容詞 + 動物, both hand-checked: no body, weight, looks, intelligence,
+ * family or money words; no animal that is also an insult (豬, 狗, 雞, 鴨,
+ * 龜, 猴, 驢, 鼠, 蛇) or that teases (河馬, 樹懶); no colour that could be
+ * read as skin. tests/groups.test.ts checks every combination against BANNED.
+ */
+export const NICK_ADJECTIVES = [
+  "安靜", "勇敢", "認真", "好奇", "開朗", "沉穩", "溫和", "熱心", "專注", "自在", "悠閒",
+  "謹慎", "果斷", "樂觀", "耐心", "友善", "細心", "爽朗", "踏實", "從容", "堅定", "活潑",
+] as const;
+export const NICK_ANIMALS = [
+  "石虎", "穿山甲", "帝雉", "山羌", "藍鵲", "綠繡眼", "雲雀", "飛魚", "水獺", "梅花鹿",
+  "海豚", "鯨魚", "企鵝", "貓頭鷹", "刺蝟", "浣熊", "熊貓", "狐獴", "翠鳥", "雲豹",
+] as const;
+
+/** Never part of a nickname. */
+export const BANNED_NICK_PARTS = [
+  // body, weight, looks
+  "胖", "瘦", "肥", "醜", "美", "帥", "矮", "高", "壯", "腿", "臉", "胸", "毛",
+  // intelligence
+  "笨", "蠢", "傻", "呆", "聰明", "智", "憨", "廢",
+  // family
+  "爸", "媽", "爹", "娘", "兒", "孫", "爺", "奶",
+  // insults, crude
+  "豬", "狗", "雞", "鴨", "龜", "猴", "驢", "鼠", "蛇", "蟲", "屎", "賤", "騷", "色", "死", "殺", "魯", "宅",
+  // skin colour, money, losing
+  "黑", "白", "錢", "窮", "富", "輸", "懶", "慢",
+] as const;
+
+export const NICKNAME_COUNT = NICK_ADJECTIVES.length * NICK_ANIMALS.length;
+
+export function nicknameAt(i: number): string {
+  const n = ((i % NICKNAME_COUNT) + NICKNAME_COUNT) % NICKNAME_COUNT;
+  return `${NICK_ADJECTIVES[n % NICK_ADJECTIVES.length]}${NICK_ANIMALS[Math.floor(n / NICK_ADJECTIVES.length)]}`;
+}
+
+/** A nickname not taken in the group (case-free), or null if every one is. */
+export function freeNickname(taken: Iterable<string>, rand: (n: number) => number, avoid?: string): string | null {
+  const used = new Set([...taken].map((t) => t.toLowerCase()));
+  if (avoid) used.add(avoid.toLowerCase());
+  const start = rand(NICKNAME_COUNT);
+  for (let k = 0; k < NICKNAME_COUNT; k++) {
+    const nick = nicknameAt(start + k * 7919);
+    if (!used.has(nick.toLowerCase())) return nick;
+  }
+  return null;
+}
+
+// --- the shapes a route may return ------------------------------------------------------------
+
+export interface PublicMember {
+  nickname: string;
+  /** This is the student asking. */
+  you: boolean;
+  owner: boolean;
+}
+
+export interface GroupView {
+  id: string;
+  name: string;
+  kind: GroupKind;
+  code: string;
+  memberCount: number;
+  maxMembers: number;
+  youAreOwner: boolean;
+  /** You chose to stay off the weekly card's ranking (you still count in 「另外 N 人」). */
+  youOptedOut: boolean;
+  members: PublicMember[];
+}
+
+export interface GroupListItem {
+  id: string;
+  name: string;
+  kind: GroupKind;
+  memberCount: number;
+  youAreOwner: boolean;
+  yourNickname: string;
+}
+
+/** What /join/<code> shows to someone not in the group. */
+export interface JoinPreview {
+  name: string;
+  kind: GroupKind;
+  memberCount: number;
+  full: boolean;
+}
+
+/** A group as its member sees it: nicknames and the 組隊碼, never a student id. */
+export function viewOfGroup(group: GroupRow, me: GroupMemberRow, members: readonly GroupMemberRow[]): GroupView {
+  return {
+    id: group.id,
+    name: group.name,
+    kind: group.kind,
+    code: group.join_code,
+    memberCount: members.length,
+    maxMembers: group.max_members,
+    youAreOwner: me.role === "owner",
+    youOptedOut: me.board_opt_out,
+    members: members.map((x) => ({ nickname: x.nickname, you: x.student_id === me.student_id, owner: x.role === "owner" })),
+  };
+}
+
+export function listItemOf(group: GroupRow, me: GroupMemberRow, memberCount: number): GroupListItem {
+  return { id: group.id, name: group.name, kind: group.kind, memberCount, youAreOwner: me.role === "owner", yourNickname: me.nickname };
+}
+
+export function previewOf(group: GroupRow, memberCount: number): JoinPreview {
+  return { name: group.name, kind: group.kind, memberCount, full: memberCount >= group.max_members };
+}
+
+/** Every key a group response may carry, at any depth. tests/groups.test.ts holds responses to it. */
+export const ALLOWED_RESPONSE_KEYS = new Set([
+  "id", "name", "kind", "code", "memberCount", "maxMembers", "youAreOwner", "youOptedOut", "members", "nickname", "you", "owner",
+  "yourNickname", "groups", "group", "full", "preview", "error", "message", "ok", "link", "limits", "class", "friends", "owned",
+]);
+
+// --- join and create outcomes -----------------------------------------------------------------
+
+export type JoinOutcome = "joined" | "already" | "archived" | "removed" | "full" | "limit_class" | "limit_friends" | "nickname_taken";
+export type CreateRefusal = "limit_owned" | "limit_class" | "limit_friends" | "code_taken";
+
+export const GROUP_COPY: Record<Exclude<JoinOutcome, "joined" | "already" | "nickname_taken"> | Exclude<CreateRefusal, "code_taken"> | "not_found" | "too_many", string> = {
+  archived: "這個組隊已經關閉了。",
+  removed: "你已被移出這個隊伍",
+  full: "這個組隊人數已滿。",
+  limit_class: "你已經在一個班級組隊裡了。一個人最多一個班級組隊。",
+  limit_friends: "你已經在兩個朋友組隊裡了。先離開一個，才能再加入。",
+  limit_owned: "你已經開了三個組隊。先關閉一個，才能再開。",
+  not_found: "找不到這個組隊碼。檢查一下有沒有打錯。",
+  too_many: "試太多次了，請 15 分鐘後再試。",
+};

@@ -12,7 +12,8 @@
     "check:screens": "node scripts/check-screens.mjs",
     "check:names": "tsx scripts/check-names.ts",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "pilot:report": "tsx scripts/pilot-report.ts"
+    "pilot:report": "tsx scripts/pilot-report.ts",
+    "board:card": "tsx scripts/board-card.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..30). Builds a throwaway
+# Test harness for the redesign migrations (21..31). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -71,8 +71,10 @@ UPS=(
   migration-28-life-context.sql
   migration-29-rate-limits.sql
   migration-30-score-ledger.sql
+  migration-31-groups.sql
 )
 DOWNS=(
+  migration-31-groups-down.sql
   migration-30-score-ledger-down.sql
   migration-29-rate-limits-down.sql
   migration-28-life-context-down.sql
@@ -179,6 +181,15 @@ assert_up_state() { # assert_up_state <label>
   expect "$1: unique attempt index" "1" "select count(*) from pg_indexes where indexname='task_results_attempt_key' and indexdef like '%UNIQUE%';"
   expect "$1: one partial unique index on score_events" "1" "select count(*) from pg_indexes where indexname='score_events_once' and indexdef like '%WHERE%';"
   expect "$1: ledger functions exist" "2" "select count(*) from pg_proc where proname in ('ledger_station_clear','ledger_badge');"
+  # migration 31 (groups)
+  for lt in groups group_members; do
+    expect "$1: RLS on $lt, no policies" "t|0" \
+      "select relrowsecurity, (select count(*) from pg_policies where tablename='$lt') from pg_class where oid='public.$lt'::regclass;"
+  done
+  expect "$1: student_badges.seen_at exists" "t" "select exists (select 1 from information_schema.columns where table_name='student_badges' and column_name='seen_at');"
+  expect "$1: group functions exist" "4" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
+  expect "$1: members cascade with group and student; groups.owner sets null" "c|c|n" \
+    "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text, confrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.groups'::regclass, 'public.group_members'::regclass);"
   expect "$1: every ledger foreign key cascades" "c|c|c" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.task_first_answers'::regclass, 'public.score_events'::regclass, 'public.student_badges'::regclass);"
 }
@@ -206,6 +217,10 @@ assert_down_state() { # assert_down_state <label>
   for tbl in task_first_answers score_events student_badges; do
     expect "$1: table $tbl gone" "" "select to_regclass('public.$tbl');"
   done
+  for tbl in groups group_members; do
+    expect "$1: table $tbl gone" "" "select to_regclass('public.$tbl');"
+  done
+  expect "$1: group functions gone" "0" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
   expect "$1: ledger functions gone" "0" "select count(*) from pg_proc where proname in ('ledger_station_clear','ledger_badge');"
 }
 
@@ -247,7 +262,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..30"
+banner "3. up 21..31"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -401,13 +416,75 @@ expect "cascade: deleting a student removes their ledger, badges and first answe
          (select count(*) from task_first_answers where student_id='$S1');
   rollback;"
 q "delete from score_events; delete from student_badges; delete from task_first_answers;" >/dev/null
+# migration 31: groups, limits under races, the owner's deletion.
+G() { q "select public.group_create('$1', '$2', '$3', '$4', '$5');"; }
+R() { echo "44444444-0000-4000-8000-0000000000$(printf %02d "$1")"; }
+q "insert into students (id, name, school, grade, access_code) select ('44444444-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid, 'race' || i, 'x', '10', 'RACE' || lpad(i::text, 2, '0') from generate_series(1,12) i;" >/dev/null
+expect_error "a 組隊碼 must be KPX-482" 23514 "insert into groups (join_code, name, kind) values ('kpx482', '班上', 'class');"
+expect_error "max_members is 3..40" 23514 "insert into groups (join_code, name, kind, max_members) values ('AAA-111', '班上', 'class', 41);"
+GA=$(G "$S1" ABC-123 全班一起 class 安靜水獺)
+expect "group_create returns an id and makes the owner a member" "owner|安靜水獺|" \
+  "select role || '|' || nickname || '|' || coalesce(joined_via, '') from group_members where group_id='$GA';"
+expect "a taken code is refused" "code_taken" "select public.group_create('$S2', 'ABC-123', '放學後', 'friends', '勇敢石虎');"
+expect "one class group per student (create)" "limit_class" "select public.group_create('$S1', 'ABD-124', '全班一起', 'class', '認真飛魚');"
+GF1=$(G "$S1" FRA-101 放學後 friends 安靜水獺)
+GF2=$(G "$S2" FRB-102 放學後 friends 勇敢石虎)
+expect "join another's friend group" "joined" "select public.group_join('$GF2', '$S1', '安靜水獺', 'line');"
+expect "two friend groups per student (create)" "limit_friends" "select public.group_create('$S1', 'FRC-103', '放學後', 'friends', '安靜水獺');"
+expect "two friend groups per student (join)" "limit_friends" "select public.group_join(public.group_create('$(R 1)', 'FRD-104', '放學後', 'friends', '細心刺蝟')::uuid, '$S1', '安靜水獺', 'line');"
+expect "join: a taken nickname (any case) is refused" "nickname_taken" "select public.group_join('$GA', '$S2', '安靜水獺', 'line');"
+expect "join: joined, then already" "joined|already" \
+  "select public.group_join('$GA', '$S2', '勇敢石虎', 'line') || '|' || public.group_join('$GA', '$S2', '勇敢石虎', 'line');"
+GC2=$(G "$(R 2)" CLS-222 全班一起 class 認真飛魚)
+expect "join: a second class group is refused" "limit_class" "select public.group_join('$GC2', '$S2', '勇敢石虎', 'copy');"
+q "update group_members set left_at = now() where group_id='$GA' and student_id='$S2';" >/dev/null
+expect "after leaving, rejoining works and records the new source" "joined" "select public.group_join('$GA', '$S2', '勇敢石虎', 'copy');"
+expect "the rejoined row" "member|勇敢石虎|copy|" "select role || '|' || nickname || '|' || joined_via || '|' || coalesce(left_at::text, '') from group_members where group_id='$GA' and student_id='$S2';"
+q "update group_members set left_at = now(), role = 'removed' where group_id='$GA' and student_id='$S2';" >/dev/null
+expect "a removed member cannot rejoin" "removed" "select public.group_join('$GA', '$S2', '勇敢石虎', 'line');"
+q "update groups set max_members = 3 where id='$GA';" >/dev/null
+expect "a full group is refused" "joined|joined|full" \
+  "select public.group_join('$GA', '$(R 3)', '細心刺蝟', 'line') || '|' || public.group_join('$GA', '$(R 4)', '專注翠鳥', 'line') || '|' || public.group_join('$GA', '$(R 5)', '樂觀企鵝', 'line');"
+expect "an owner may own at most 3 open groups" "limit_owned" \
+  "begin; delete from group_members where student_id='$S1' and role <> 'owner'; delete from group_members where student_id='$S1' and group_id='$GA'; update groups set owner_student_id='$S1' where id='$GC2'; delete from group_members where group_id='$GC2'; select public.group_create('$S1', 'OWN-404', '放學後', 'friends', '安靜水獺'); rollback;"
+# 10 students racing for the last 2 seats of a 3-seat group: exactly 3 members.
+GR=$(G "$(R 11)" RAC-555 放學後 friends 專注翠鳥)
+q "update groups set max_members = 3 where id='$GR';" >/dev/null
+for i in 1 2 3 4 5 6 7 8 9 10; do $PSQL -At -c "select public.group_join('$GR', '$(R "$i")', '暱稱$i', 'line');" >/dev/null & done
+wait
+expect "10 joins at once into 2 free seats: 3 members" "3" "select count(*) from group_members where group_id='$GR' and left_at is null;"
+expect "the owner's account deleted: the group is archived, not lost" "t|t|1" "
+  begin;
+  delete from students where id='$(R 11)';
+  select (select owner_student_id is null from groups where id='$GR'), (select archived_at is not null from groups where id='$GR'), (select count(*) from groups where id='$GR');
+  rollback;"
+expect "an archived group cannot be joined" "archived" \
+  "begin; update groups set archived_at = now() where id='$GF2'; select public.group_join('$GF2', '$(R 12)', '從容雲豹', 'line'); rollback;"
+expect "an archived group frees its slot" "joined" \
+  "begin; update groups set archived_at = now() where id='$GF1'; select public.group_join(public.group_create('$(R 12)', 'FRE-105', '放學後', 'friends', '從容雲豹')::uuid, '$S1', '安靜水獺', 'line'); rollback;"
+q "create role groups_probe nologin;" >/dev/null
+expect "a role without a grant cannot call group_create or group_join" "f|f" \
+  "select has_function_privilege('groups_probe', 'public.group_create(uuid, text, text, text, text)', 'execute'), has_function_privilege('groups_probe', 'public.group_join(uuid, uuid, text, text)', 'execute');"
+q "drop role groups_probe;" >/dev/null
+q "delete from groups; delete from students where name like 'race%';" >/dev/null
+# migration 31: 徽章 notices. Badges there when seen_at is first added are
+# marked seen; a rerun never marks a new one seen.
+q "alter table student_badges drop column seen_at; insert into student_badges (student_id, badge_id, earned_at) values ('$S1', 'ef3', '2026-11-01T00:00:00Z');" >/dev/null
+apply migration-31-groups.sql >/dev/null
+expect "a badge present when seen_at is first added is marked seen" "t" "select seen_at = earned_at from student_badges where student_id='$S1' and badge_id='ef3';"
+q "insert into student_badges (student_id, badge_id) values ('$S1', 'dca');" >/dev/null
+expect "a new badge is unseen" "t" "select seen_at is null from student_badges where student_id='$S1' and badge_id='dca';"
+apply migration-31-groups.sql >/dev/null
+expect "a rerun of 31 leaves an unseen badge unseen" "t" "select seen_at is null from student_badges where student_id='$S1' and badge_id='dca';"
+q "delete from student_badges;" >/dev/null
+
 
 # Remove what the behaviour step added to pre-existing tables, so the
 # snapshot comparison after the down files is honest.
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 30..21"
+banner "5. down 31..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"
