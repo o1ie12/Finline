@@ -1,0 +1,70 @@
+/* A tab page in the landing's manner (2026-12-05): the paper ground, a large
+   heading in the voice face, a lede, then the content. Used by 練習 and 課程. */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+}
+.inner {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  box-sizing: border-box;
+}
+.head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.title {
+  margin: 0;
+  font: 500 2rem/1.2 var(--font-voice);
+  letter-spacing: -0.01em;
+}
+.lede {
+  max-width: 40em;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.grid > li {
+  display: grid;
+}
+.groupTitle {
+  margin: 32px 0 4px;
+  font: 500 1.375rem/1.3 var(--font-voice);
+}
+.groupBlurb {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+@media (min-width: 720px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .inner {
+    padding: 48px 40px 64px;
+  }
+  .title {
+    font-size: 2.75rem;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+}

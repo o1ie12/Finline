@@ -11,6 +11,7 @@ import type { Student, ModuleProgress, SimulationRun } from "@/lib/types";
 import { PageHeader, Panel, pageStyles as ps } from "@/components/page/Page";
 import { Icon } from "@/components/game/icons";
 import "@/components/linePage/linePage.css";
+import { Roll } from "@/components/ui/Roll";
 
 export const metadata: Metadata = pageMeta({
   title: "轉乘站",
@@ -49,7 +50,7 @@ export default async function TransferListPage() {
         intro="完成兩條相關的路線後解鎖，看見它們之間的連結。這些站不重複教新東西，只是把你已經學過的兩件事接在一起。"
         actions={
           <Link href="/map" className={ps.secondary}>
-            看路線圖
+            <Roll>看路線圖</Roll>
           </Link>
         }
       />

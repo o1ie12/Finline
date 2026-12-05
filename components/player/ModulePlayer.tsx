@@ -50,6 +50,7 @@ import { TapSort } from "./TapSort";
 import TourAutoStart from "@/components/tour/TourAutoStart";
 import { TOUR_TARGETS } from "@/lib/tour";
 import p from "./player.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 export interface Checked {
   answer: unknown;
@@ -556,15 +557,15 @@ export function ModulePlayer({
               <div className={p.actions} data-tour-id={reflective ? undefined : TOUR_TARGETS.unitCheck}>
                 {reflective ? (
                   <button type="button" className={p.primary} onClick={() => void check(null)} aria-busy={checking || undefined}>
-                    {checking ? "記下來…" : step.type === "write" ? "寫好了" : "記下來"}
+                    <Roll>{checking ? "記下來…" : step.type === "write" ? "寫好了" : "記下來"}</Roll>
                   </button>
                 ) : (
                   <>
                     <button type="button" className={p.secondary} onClick={() => void check("guess")} disabled={checking}>
-                      我是猜的
+                      <Roll>我是猜的</Roll>
                     </button>
                     <button type="button" className={p.primary} onClick={() => void check("sure")} aria-busy={checking || undefined}>
-                      {checking ? "對答案中…" : "我有把握"}
+                      <Roll>{checking ? "對答案中…" : "我有把握"}</Roll>
                     </button>
                   </>
                 )}
@@ -602,8 +603,8 @@ export function ModulePlayer({
               ) : null}
               <div className={p.actions}>
                 <button type="button" className={p.primary} onClick={next} aria-busy={sending || undefined} data-wide="">
-                  {sending ? "算成績中…" : last ? "看結果" : "下一題"}
-                  {sending ? null : <Icon name="chevron" size={18} />}
+                  <Roll>{sending ? "算成績中…" : last ? "看結果" : "下一題"}</Roll>
+                  {sending ? null : <Dock />}
                 </button>
               </div>
               {showReport() ? (

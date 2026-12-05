@@ -6,6 +6,7 @@ import type { BoardLine } from "@/lib/routeBoard";
 import { ZONES } from "@/content/zones";
 import { Icon } from "@/components/ui/icons";
 import s from "./today.module.css";
+import { Roll } from "@/components/ui/Roll";
 
 /**
  * 路線圖 on 今天 (2026-10-24 redesign): the lines the student is riding get
@@ -95,9 +96,9 @@ export function RouteBoard({ lines, stationsDone, linesDone }: { lines: BoardLin
           <div className={s.openFoot}>
             <span className={s.promise}>{opened.promise}</span>
             <span className={s.openActions}>
-              <Link href={`/line/${opened.slug}`} className={s.ghostBtn}>課程頁</Link>
+              <Link href={`/line/${opened.slug}`} className={s.ghostBtn}><Roll>課程頁</Roll></Link>
               <Link href={opened.next?.href ?? opened.stations[0]?.href ?? `/line/${opened.slug}`} className={s.inkBtn}>
-                {opened.complete ? "再走一次" : opened.started && opened.next ? `上車：${opened.next.name}` : "從第一站出發"}
+                <Roll>{opened.complete ? "再走一次" : opened.started && opened.next ? `上車：${opened.next.name}` : "從第一站出發"}</Roll>
               </Link>
             </span>
           </div>

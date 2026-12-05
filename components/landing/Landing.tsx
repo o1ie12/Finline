@@ -9,7 +9,8 @@ import { getModule } from "@/lib/modules";
 import { sampleQuestion } from "@/lib/coursePreview";
 import { lessonForStation } from "@/lib/tasks/registry";
 import { SampleQuestion } from "@/components/course/SampleQuestion";
-import { Arrow, SectionTag } from "./bits";
+import { SectionTag } from "./bits";
+import { Dock, Roll } from "@/components/ui/Roll";
 import { FareGate } from "./FareGate";
 import s from "./landing.module.css";
 
@@ -71,8 +72,8 @@ export function Landing() {
           </p>
           <div className={s.heroCta}>
             <Link href={firstModule} className={s.primary}>
-              直接做第一個單元
-              <Arrow />
+              <Roll>直接做第一個單元</Roll>
+              <Dock />
             </Link>
             <Link href="/lines" className={s.more}>
               看課程目錄

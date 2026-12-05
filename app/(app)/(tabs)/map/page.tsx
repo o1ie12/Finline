@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Catalogue } from "@/components/course/Catalogue";
+import { CourseBoard } from "@/components/course/CourseBoard";
 import { catalogueArt } from "@/lib/coursePreview";
 import { pageStyles as ps } from "@/components/page/Page";
 import { getLatestSimulationRunsByLine, getLineCompletions, getProgress } from "@/lib/db";
-import { LIFE_SIM } from "@/lib/flags";
+import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
+import { courseOutline } from "@/lib/curriculum";
 import { effectiveMode } from "@/lib/modeModel";
 import { needsOnboarding } from "@/lib/onboarding";
 import { allLineStatuses } from "@/lib/progressModel";
@@ -25,6 +27,12 @@ export default async function MapPage() {
   const [progress, runsByLine, completed] = await Promise.all([getProgress(student.id), getLatestSimulationRunsByLine(student.id), getLineCompletions(student.id)]);
   const courses = programView({ statuses: allLineStatuses(progress, runsByLine, mode, completed), progress, runsByLine, mode });
   const next = courses.find((c) => c.state === "started" && c.nextHref) ?? courses.find((c) => c.state === "new");
+  // 人生 on: the ruled board, like the home (2026-12-05).
+  if (LIFE_MAIN) {
+    const current = next ?? null;
+    const modules = current ? courseOutline(current.slug).modules.map((m) => ({ index: m.index, title: m.title, summary: m.summary, minutes: m.minutes })) : [];
+    return <CourseBoard courses={courses} current={current} modules={modules} />;
+  }
   return (
     <div className={ps.frame}>
       <Catalogue art={catalogueArt()} courses={courses} signedIn framed start={next ? { href: next.nextHref ?? `/line/${next.slug}`, label: next.state === "started" ? `繼續：${next.name}` : `開始：${next.name}` } : { href: "/today", label: "回到我的學習" }} />

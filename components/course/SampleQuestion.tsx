@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icons";
 import type { SampleQuestion as Sample, SampleResult } from "@/lib/coursePreview";
 import k from "./kit.module.css";
 import s from "./sample.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 /**
  * 試做一題 (2026-11-12): one real question from the course, on the course
@@ -92,7 +93,8 @@ export function SampleQuestion({ q, signedIn, startHref }: { q: Sample; signedIn
             <p className={s.why}>{result.explanation}</p>
             <div className={s.next}>
               <Link href={startHref} className={k.go}>
-                {signedIn ? "做完整的單元" : "開始第一個單元，不用註冊"}
+                <Roll>{signedIn ? "做完整的單元" : "開始第一個單元，不用註冊"}</Roll>
+                <Dock />
               </Link>
               <span>
                 這是單元 {q.moduleIndex}「{q.moduleTitle}」裡的一題。
@@ -102,7 +104,7 @@ export function SampleQuestion({ q, signedIn, startHref }: { q: Sample; signedIn
         ) : (
           <div className={s.next}>
             <button type="button" className={k.go} onClick={check} aria-disabled={!ready || busy} data-off={!ready || busy || undefined}>
-              {busy ? "對答案中…" : "對答案"}
+              <Roll>{busy ? "對答案中…" : "對答案"}</Roll>
             </button>
             <span role={failed ? "alert" : undefined}>{failed ? "沒有連上，請再按一次。" : ready ? "不用註冊，也不會留下紀錄。" : reasons ? "選一個答案和一個理由。" : "選一個答案。"}</span>
           </div>

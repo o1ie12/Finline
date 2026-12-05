@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import s from "./shareCard.module.css";
+import { Roll } from "@/components/ui/Roll";
 
 export interface ShareCardData {
   /** The student's nickname: the only personal detail on the card, and it can be left off. */
@@ -206,7 +207,7 @@ export function ShareCard({ data }: { data: ShareCardData }) {
       </div>
       <div className={s.side}>
         <button type="button" className={s.save} onClick={save} disabled={busy}>
-          {busy ? "準備圖片中" : "存成圖片"}
+          <Roll>{busy ? "準備圖片中" : "存成圖片"}</Roll>
         </button>
         <label className={s.toggle}>
           <input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} />

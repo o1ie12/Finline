@@ -11,6 +11,7 @@ import { reviewEligibleLines } from "@/lib/reviewModel";
 import ReviewCheck from "@/components/ReviewCheck";
 import { LinkRows } from "@/components/linePage/parts";
 import type { Student } from "@/lib/types";
+import { Roll } from "@/components/ui/Roll";
 
 export async function generateMetadata({
   params,
@@ -56,7 +57,7 @@ export default async function LineReviewPage({
         intro={`完成${line.name}一週後，這裡會出現各單元的重點和兩題快速回想。`}
         actions={
           <Link href={`/line/${line.slug}`} className={ps.secondary}>
-            回到{line.name}
+            <Roll>回到{line.name}</Roll>
           </Link>
         }
       />
@@ -77,7 +78,7 @@ export default async function LineReviewPage({
         intro="花一分鐘回顧一下重點，再看看還記得多少。"
         actions={
           <Link href={`/line/${line.slug}`} className={ps.secondary}>
-            回到{line.name}
+            <Roll>回到{line.name}</Roll>
           </Link>
         }
       />

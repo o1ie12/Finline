@@ -9,6 +9,7 @@ import s from "./catalogue.module.css";
 import { CourseBrowser } from "./CourseBrowser";
 import { DocArt } from "./DocArt";
 import k from "./kit.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 const AREA_ORDER: AreaId[] = ["income", "spending", "saving", "credit", "investing", "risk"];
 
@@ -62,11 +63,12 @@ export function Catalogue({
           </p>
           <div className={s.actions}>
             <Link href={start.href} className={k.go}>
-              {start.label}
+              <Roll>{start.label}</Roll>
+              <Dock />
             </Link>
             {!signedIn ? (
               <Link href="/signup" className={k.ghost}>
-                免費註冊
+                <Roll>免費註冊</Roll>
               </Link>
             ) : (
               <span className={s.done}>

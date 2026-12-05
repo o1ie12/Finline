@@ -1,0 +1,136 @@
+/* The landing's line card (components/landing/landing.module.css .lineCard),
+   for the app. Tokens from app/tokens.css; --line, --line-on from lineVars. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  border-radius: 24px;
+  border-top: 6px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--e2);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: var(--e3);
+    transform: translateY(-2px);
+  }
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.code {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 26px;
+  min-width: 34px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--line);
+  color: var(--line-on);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.flag {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--line-ink);
+}
+.promise {
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.track {
+  position: relative;
+  height: 18px;
+  margin-top: 4px;
+}
+.bar {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+.dots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.dots span {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 4px var(--line);
+}
+.dots span[data-done] {
+  background: var(--line);
+  box-shadow: inset 0 0 0 4px var(--line), inset 0 0 0 7px var(--surface);
+}
+.dots span[data-terminal] {
+  border-radius: 5px;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+.meta {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 4px 0 14px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--ink-inv);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.go > :last-child {
+  width: 28px;
+  height: 28px;
+  margin-right: 0;
+}

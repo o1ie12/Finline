@@ -10,6 +10,7 @@ import type { Student, ModuleProgress, SimulationRun } from "@/lib/types";
 import Link from "next/link";
 import { MistakeBox } from "@/components/linePage/parts";
 import { PageHeader, Panel, pageStyles as ps } from "@/components/page/Page";
+import { Roll } from "@/components/ui/Roll";
 
 export async function generateMetadata({
   params,
@@ -71,7 +72,7 @@ export default async function TransferStationPage({
         title={station.title}
         actions={
           <Link href="/transfer" className={ps.secondary}>
-            所有轉乘站
+            <Roll>所有轉乘站</Roll>
           </Link>
         }
       />

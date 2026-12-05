@@ -216,7 +216,6 @@ export default function PrePostTest({
           <div className="lp-actions">
             <PrimaryButton href={backHref} line={{ color, colorInk }}>
               回到{lineName}
-              <Icon name="arrow" size={18} />
             </PrimaryButton>
           </div>
         </FloatCard>

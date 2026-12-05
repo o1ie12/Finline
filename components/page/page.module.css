@@ -35,11 +35,10 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px 22px;
-  border-radius: var(--r-xl);
+  padding: 22px 24px;
+  border-radius: 28px;
   background: var(--surface);
-  border: 1px solid var(--hairline);
-  box-shadow: var(--e1);
+  box-shadow: var(--e2);
 }
 .label {
   margin: 0;
@@ -139,6 +138,19 @@
 @media (min-width: 840px) {
   .frameInner {
     padding: 34px 32px 48px 8px;
+  }
+}
+/* 2026-12-05: the tab pages read like the landing: a larger heading, wider
+   margins, the landing's 28px panels. */
+@media (min-width: 1024px) {
+  .frameInner {
+    max-width: 1200px;
+    padding: 48px 40px 64px;
+  }
+  .title {
+    font-size: 2.75rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
 }
 .frameInner > .head {

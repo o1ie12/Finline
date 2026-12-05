@@ -11,6 +11,7 @@ import { DocArt } from "./DocArt";
 import { SampleQuestion } from "./SampleQuestion";
 import k from "./kit.module.css";
 import s from "./course.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 export interface ModuleState {
   status: "done" | "current" | "next";
@@ -94,17 +95,20 @@ export function CoursePage({ v }: { v: CourseView }) {
   const cta = v.signedIn ? (
     v.next ? (
       <Link href={v.next.href} className={k.go}>
-        {started ? `繼續：單元 ${v.next.index}` : "開始課程"}
+        <Roll>{started ? `繼續：單元 ${v.next.index}` : "開始課程"}</Roll>
+        <Dock />
       </Link>
     ) : (
       <Link href={v.certificate.earned ? v.certificate.href : (v.modules[0]?.href ?? `/line/${line.slug}`)} className={k.go}>
-        {v.certificate.earned ? "查看完成紀錄" : "再上一次"}
+        <Roll>{v.certificate.earned ? "查看完成紀錄" : "再上一次"}</Roll>
+        <Dock />
       </Link>
     )
   ) : (
     // 2026-11-13: the first module plays without an account.
     <Link href={v.modules[0]?.href ?? "/signup"} className={k.go}>
-      直接開始，不用註冊
+      <Roll>直接開始，不用註冊</Roll>
+      <Dock />
     </Link>
   );
 
@@ -120,7 +124,7 @@ export function CoursePage({ v }: { v: CourseView }) {
             <Link href="/lines">課程目錄</Link>
             <Link href="/signup#login">登入</Link>
             <Link href="/signup" className={s.barCta}>
-              免費註冊
+              <Roll>免費註冊</Roll>
             </Link>
           </nav>
         </header>
@@ -153,7 +157,7 @@ export function CoursePage({ v }: { v: CourseView }) {
               <div className={s.heroActions}>
                 {cta}
                 <a href={v.sample ? "#try" : "#syllabus"} className={k.ghost}>
-                  {v.sample ? "先試做一題" : "看課程大綱"}
+                  <Roll>{v.sample ? "先試做一題" : "看課程大綱"}</Roll>
                 </a>
               </div>
             </div>
@@ -678,7 +682,7 @@ function ModuleRow({ m, st, signedIn, open, first }: { m: OutlineModule; st: Mod
           ) : null}
           {st.href || !signedIn ? (
             <Link href={signedIn || (first && st.href) ? st.href! : "/signup"} className={k.ghost}>
-              {!signedIn ? (first && st.href ? "直接開始這個單元，不用註冊" : "註冊後開始這個單元") : st.status === "done" ? "再做一次" : "開始這個單元"}
+              <Roll>{!signedIn ? (first && st.href ? "直接開始這個單元，不用註冊" : "註冊後開始這個單元") : st.status === "done" ? "再做一次" : "開始這個單元"}</Roll>
             </Link>
           ) : null}
         </div>

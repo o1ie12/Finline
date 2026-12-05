@@ -46,6 +46,7 @@ import type { StationLesson, TaskStep } from "@/lib/tasks/types";
 import { inShownOrder } from "./results";
 import { ExpertSections, ResultsHead, ResultsList, resultUnits } from "./WorkspaceResults";
 import w from "./workspace.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 export interface StationWorkspaceProps {
   lesson: StationLesson;
@@ -406,13 +407,13 @@ export function StationWorkspace({
                     {mode === "library" ? "完成" : (continueLabel ?? (LIFE_SIM ? "進入這個月" : "繼續"))}
                   </button>
                   <button type="button" className={w.primary} onClick={redoNow}>
-                    再做一次（{missed.length} 題）
+                    <Roll>再做一次（{missed.length} 題）</Roll>
                   </button>
                 </>
               ) : (
                 <button type="button" className={w.primary} onClick={onContinue}>
-                  {mode === "library" ? "完成" : (continueLabel ?? (LIFE_SIM ? "進入這個月" : "繼續"))}
-                  <Icon name="chevron" size={18} />
+                  <Roll>{mode === "library" ? "完成" : (continueLabel ?? (LIFE_SIM ? "進入這個月" : "繼續"))}</Roll>
+                  <Dock />
                 </button>
               )}
             </div>
@@ -430,7 +431,7 @@ export function StationWorkspace({
             </p>
             <button type="button" className={w.primary} onClick={() => void submit()} disabled={!hook || sending} aria-busy={sending || undefined}>
               {sending ? <span className={w.spin} aria-hidden="true" /> : null}
-              {sending ? "送出中…" : sendFailed ? "再按一次" : "送出答案"}
+              <Roll>{sending ? "送出中…" : sendFailed ? "再按一次" : "送出答案"}</Roll>
             </button>
           </>
         )}

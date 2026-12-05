@@ -25,6 +25,7 @@ import { cardText, repeats } from "@/lib/tasks/overlap";
 import type { SortStep, StationLesson, TaskStep } from "@/lib/tasks/types";
 import { ModelAnswerE, isJudgmentStep } from "./ModelAnswerE";
 import w from "./workspace.module.css";
+import { Roll } from "@/components/ui/Roll";
 
 type Mode = "station" | "terminal" | "library";
 
@@ -372,7 +373,7 @@ export function ExpertSections({
         </ul>
         {onSave ? (
           <button type="button" className={w.secondary} onClick={() => void onSave()} disabled={saved}>
-            {saved ? "已存到工具箱" : "存到工具箱"}
+            <Roll>{saved ? "已存到工具箱" : "存到工具箱"}</Roll>
           </button>
         ) : null}
       </div>

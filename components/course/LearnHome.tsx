@@ -11,6 +11,7 @@ import { CourseTile } from "./CourseTile";
 import { WeekGoal } from "./WeekGoal";
 import k from "./kit.module.css";
 import s from "./learn.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 const TRACK_ORDER: TrackId[] = ["core", "elective", "capstone"];
 
@@ -68,11 +69,12 @@ export function LearnHome({
                 <p className={s.contText}>{now.promise}</p>
                 <div className={s.contActions}>
                   <Link href={going && now.nextHref ? now.nextHref : `/line/${now.slug}`} className={k.go}>
-                    {going ? "繼續上課" : "看這門課"}
+                    <Roll>{going ? "繼續上課" : "看這門課"}</Roll>
+                    <Dock />
                   </Link>
                   {going ? (
                     <Link href={`/line/${now.slug}`} className={k.ghost}>
-                      課程大綱
+                      <Roll>課程大綱</Roll>
                     </Link>
                   ) : null}
                 </div>
@@ -150,7 +152,8 @@ export function LearnHome({
                 </p>
                 <div className={s.backActions}>
                   <Link href={review.href ?? "/review"} className={k.go}>
-                    開始複習
+                    <Roll>開始複習</Roll>
+                    <Dock />
                   </Link>
                   <Link href="/review" className={s.cardLink}>
                     看全部

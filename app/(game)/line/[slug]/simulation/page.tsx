@@ -30,6 +30,7 @@ import { lessonForPage } from "@/lib/tasks/prepare";
 import { afterLesson, lineContent } from "@/lib/tasks/registry";
 import { pickTerminal } from "@/lib/tasks/terminalPick";
 import { FLOW_V2 } from "@/lib/flags";
+import { Roll } from "@/components/ui/Roll";
 
 export async function generateMetadata({
   params,
@@ -145,7 +146,7 @@ export default async function LineSimulationPage({
         intro={line.sim.subtitle}
         actions={
           <Link href={`/line/${line.slug}`} className={ps.secondary}>
-            回到{line.name}
+            <Roll>回到{line.name}</Roll>
           </Link>
         }
       />

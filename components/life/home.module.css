@@ -69,21 +69,29 @@
   margin: 0;
   min-width: 0;
 }
-.badge {
+.stationBadge {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
+  box-sizing: border-box;
   border: 5px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--life-card);
   color: var(--life-ink);
   font-family: var(--life-num);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+.stationBadge b {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 2px;
 }
 .towardText {
   display: grid;
@@ -459,142 +467,323 @@ button.fact:focus-visible {
   }
 }
 
-/* ---------- skills: the character for each, and a meter of that skill's chapter parts ---------- */
-/* One panel for the five, not five boxes. */
-.skills {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  padding: var(--s-3) var(--s-2);
-  border-radius: var(--life-r-card);
-  background: var(--life-card);
-  box-shadow: var(--life-shadow-card);
-}
-.skill {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 0 4px;
-}
-.skill[data-skill="earn"] {
-  --skill: var(--skill-earn);
-}
-.skill[data-skill="manage"] {
-  --skill: var(--skill-manage);
-}
-.skill[data-skill="borrow"] {
-  --skill: var(--skill-borrow);
-}
-.skill[data-skill="protect"] {
-  --skill: var(--skill-protect);
-}
-.skill[data-skill="grow"] {
-  --skill: var(--skill-grow);
-}
-.skillName {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 0 1px var(--life-line-strong);
-  color: var(--life-ink);
-  font-size: 18px;
-  font-weight: 500;
-}
-.skillLevel {
-  font-family: var(--life-num);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--life-ink-2);
-}
-.meter {
-  display: flex;
-  gap: 2px;
-  width: 100%;
-  max-width: 64px;
-}
-.meter i {
-  flex: 1;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--life-bg-2);
-}
-.meter i[data-on] {
-  background: var(--life-ink-2);
+/* ---------- the pocket: the phone and the five skills (2026-12-05) ---------- */
+.pocket {
+  display: contents;
 }
 
-/* ---------- the phone: a handset with the notices on its screen ---------- */
-.device {
-  padding: 8px;
-  border-radius: 26px;
-  background: #1b1f24;
-  box-shadow: 0 10px 30px rgba(20, 23, 26, 0.16);
+/* The phone is a real handset: a titanium rim, a black bezel, the Dynamic
+   Island, the lock screen (the date, the month large), the notices as glass
+   cards stacked newest first, the home bar. The wallpaper takes the next
+   line's colour. */
+.handset {
+  position: relative;
+  width: min(100%, 320px);
+  margin: 4px auto 0;
+  padding: 3px;
+  border-radius: 52px;
+  background: linear-gradient(145deg, #d9dce1, #a9aeb6 45%, #e4e6ea 70%, #9ea3ab);
+  box-shadow:
+    0 30px 60px -20px rgba(20, 23, 26, 0.35),
+    0 12px 24px -12px rgba(20, 23, 26, 0.25);
+}
+/* the side buttons: action and volume on the left, power on the right */
+.handset::before,
+.handset::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  border-radius: 2px;
+  background: #a3a8b0;
+}
+.handset::before {
+  left: -3px;
+  top: 120px;
+  height: 56px;
+  box-shadow: 0 -34px 0 -14px #a3a8b0;
+}
+.handset::after {
+  right: -3px;
+  top: 150px;
+  height: 80px;
+}
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  padding: 0 12px 28px;
+  border: 9px solid #0b0c0e;
+  border-radius: 49px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 20% 0%, color-mix(in srgb, var(--line, var(--life-go)) 55%, #ffffff) 0%, transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--line, var(--life-go)) 40%, #0b0c0e) 0%, transparent 70%),
+    color-mix(in srgb, var(--line, var(--life-go)) 70%, #10131a);
 }
 .statusBar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 50px;
+  padding: 0 14px;
+  font-family: var(--life-num);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.island {
+  width: 96px;
+  height: 28px;
+  border-radius: 14px;
+  background: #0b0c0e;
+}
+.statusIcons {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 2px 14px 6px;
-  font-family: var(--life-num);
-  font-size: 12px;
-  font-weight: 500;
-  color: #ffffff;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.signal {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+.signal i {
+  width: 3px;
+  border-radius: 1px;
+  background: #ffffff;
+}
+.signal i:nth-child(1) {
+  height: 4px;
+}
+.signal i:nth-child(2) {
+  height: 6px;
+}
+.signal i:nth-child(3) {
+  height: 8px;
+}
+.signal i:nth-child(4) {
+  height: 11px;
 }
 .battery {
   position: relative;
-  width: 22px;
-  height: 11px;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  width: 24px;
+  height: 12px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
 }
 .battery::before {
   content: "";
   position: absolute;
-  inset: 3px 6px 3px 3px;
-  border-radius: 1px;
+  inset: 2.5px 7px 2.5px 2.5px;
+  border-radius: 2px;
   background: #ffffff;
 }
 .battery::after {
   content: "";
   position: absolute;
-  top: 3px;
+  top: 4px;
   right: -3px;
   width: 2px;
-  height: 5px;
+  height: 4px;
   border-radius: 0 1px 1px 0;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.55);
 }
-.device .phone {
-  min-height: 120px;
-  padding: 10px;
-  border-radius: 19px;
-  background: var(--life-bg-2);
+.lock {
+  display: grid;
+  justify-items: center;
+  margin: 10px 0 18px;
+  color: #ffffff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.18);
+}
+.lockDate {
+  font-size: 15px;
+  font-weight: 500;
+  opacity: 0.92;
+}
+.lockBig {
+  font-family: var(--font-voice, var(--life-num));
+  font-size: 64px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.screen .phone {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+.screen .phone > button {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+@media (hover: hover) {
+  .screen .phone > button:hover {
+    background: rgba(255, 255, 255, 0.92);
+  }
+}
+.screen .empty {
+  padding: 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.3);
+  text-align: center;
+  color: #ffffff;
+}
+.homeBar {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 120px;
+  height: 5px;
+  margin-left: -60px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.85);
 }
 /* The notices land one after another when the page opens (not on every change). */
 @media (prefers-reduced-motion: no-preference) {
-  .device .phone > * {
-    animation: notice-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  .screen .phone > * {
+    animation: notice-in 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
-  .device .phone > :nth-child(2) {
-    animation-delay: 60ms;
+  .screen .phone > :nth-child(2) {
+    animation-delay: 80ms;
   }
-  .device .phone > :nth-child(3) {
-    animation-delay: 120ms;
-  }
-  .device .phone > :nth-child(n + 4) {
-    animation-delay: 180ms;
+  .screen .phone > :nth-child(3) {
+    animation-delay: 160ms;
   }
 }
 @keyframes notice-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-10px) scale(0.98);
   }
 }
-.device .empty {
-  padding: var(--s-4) 0;
-  text-align: center;
+
+/* The five skills: a pentagon (賺 on top, then clockwise), and beside it a
+   row per skill: the character, a rank word (未起步 to 精通, by the parts
+   done), the lines that build it, the count. */
+.skills {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+}
+.skill[data-skill="earn"],
+.radarDot[data-skill="earn"] {
+  --skill: var(--skill-earn);
+}
+.skill[data-skill="manage"],
+.radarDot[data-skill="manage"] {
+  --skill: var(--skill-manage);
+}
+.skill[data-skill="borrow"],
+.radarDot[data-skill="borrow"] {
+  --skill: var(--skill-borrow);
+}
+.skill[data-skill="protect"],
+.radarDot[data-skill="protect"] {
+  --skill: var(--skill-protect);
+}
+.skill[data-skill="grow"],
+.radarDot[data-skill="grow"] {
+  --skill: var(--skill-grow);
+}
+.radar {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  overflow: visible;
+}
+.radarRing {
+  fill: none;
+  stroke: var(--life-line);
+  stroke-width: 1;
+}
+.radarRing:first-child {
+  fill: var(--life-bg);
+  stroke: var(--life-line-strong);
+}
+.radarAxis {
+  stroke: var(--life-line);
+  stroke-width: 1;
+}
+.radarShape {
+  fill: color-mix(in srgb, var(--life-go) 22%, transparent);
+  stroke: var(--life-go);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .radarShape {
+    transform-origin: 0 0;
+    animation: radar-in 600ms cubic-bezier(0.23, 1, 0.32, 1) 120ms both;
+  }
+}
+@keyframes radar-in {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+.radarDot {
+  fill: var(--life-card);
+  stroke: var(--skill);
+  stroke-width: 3;
+}
+.radarLabel {
+  font-family: var(--font-voice, inherit);
+  font-size: 17px;
+  font-weight: 600;
+  fill: var(--life-ink);
+}
+.skillList {
+  display: grid;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.skill {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--life-line);
+}
+.skillName {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--skill) 14%, var(--life-card));
+  color: var(--skill);
+  font-family: var(--font-voice, inherit);
+  font-size: 18px;
+  font-weight: 600;
+}
+.skillText {
+  display: grid;
+  min-width: 0;
+}
+.skillRank {
+  font-size: 14px;
+  font-weight: 500;
+}
+.skillLines {
+  font-size: 12px;
+  color: var(--life-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skillCount {
+  font-family: var(--life-num);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--life-ink-2);
 }
 
 /* ---------- phone ---------- */
@@ -603,10 +792,6 @@ button.fact:focus-visible {
   font-size: 15px;
   font-weight: 500;
   color: var(--life-ink-2);
-}
-.phone {
-  display: grid;
-  gap: var(--s-2);
 }
 .empty {
   margin: 0;
@@ -633,6 +818,20 @@ button.fact:focus-visible {
   height: 14px;
   border-radius: 2px;
   background: var(--line);
+}
+/* the landing's line chip (2026-12-05) */
+.lineChip {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  min-width: 32px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--line);
+  color: var(--line-on);
+  font-size: 12px;
+  font-weight: 500;
 }
 .nextTitle {
   margin: 0;
@@ -1114,56 +1313,6 @@ button.fact:focus-visible {
   padding: 0;
   list-style: none;
 }
-/* 練習: one list on one card, a row per line, the line's color as a short bar. */
-.practiceList {
-  gap: 0;
-  padding: 0 var(--s-4);
-  border-radius: var(--life-r-card);
-  background: var(--life-card);
-  box-shadow: var(--life-shadow-card);
-}
-.practiceList > li + li {
-  border-top: 1px solid var(--life-line);
-}
-.practiceItem {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: 64px;
-  color: var(--life-ink);
-  text-decoration: none;
-  font-size: 16px;
-  transition: color var(--life-dur-tap) var(--ease-out);
-}
-.practiceItem:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
-@media (hover: hover) {
-  .practiceItem:hover {
-    color: var(--life-go);
-  }
-}
-.practiceDot {
-  flex: none;
-  width: 4px;
-  height: 28px;
-  border-radius: 2px;
-  background: var(--line);
-}
-.practiceName {
-  flex: 1;
-  display: grid;
-  gap: 2px;
-  line-height: 1.4;
-}
-.practiceName strong {
-  font-weight: 500;
-}
-.practiceCaret {
-  color: var(--life-ink-3);
-}
-
 /* ---------- desktop: 人生 uses the whole screen (owner, 2026-12-05) ---------- */
 @media (min-width: 1024px) {
   .body.wide {
@@ -1172,14 +1321,6 @@ button.fact:focus-visible {
   }
   .wide > .stepTitle {
     font-size: 28px;
-  }
-  /* 練習: the replays side by side. */
-  .wide > .practiceList {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--s-7);
-  }
-  .wide > .practiceList > li:nth-child(2) {
-    border-top: 0;
   }
   /* A chapter: what this part is about stays on the left, the questions and the station on the right. */
   .body.split {
@@ -1258,12 +1399,6 @@ button.fact:focus-visible {
   background: none;
   box-shadow: none;
 }
-.dash .skills {
-  padding: var(--s-2) 0 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
 .dash .sectionTitle {
   margin: 0 0 var(--s-2);
 }
@@ -1328,10 +1463,14 @@ button.fact:focus-visible {
     min-width: 0;
     border-right: 1px solid var(--life-line);
   }
+  /* the room and the money stay beside the page as it scrolls */
   .dash .lifeCol {
     grid-area: life;
     display: block;
     min-width: 0;
+    position: sticky;
+    top: 0;
+    align-self: start;
   }
 
   /* left: the life strip, the chapter you're on, the metro */
@@ -1389,15 +1528,33 @@ button.fact:focus-visible {
     width: 195px !important;
     height: 260px !important;
   }
-  .dash .money,
-  .dash .skillsArea,
-  .dash .phoneArea {
+  .dash .money {
     padding: 20px 24px;
     border-top: 0;
     border-bottom: 1px solid var(--life-line);
   }
+  /* under the route: the phone on the left, the skills beside it */
+  .dash .pocket {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 48px;
+    padding: 32px 40px 48px;
+    border-top: 1px solid var(--life-line);
+  }
+  .dash .phoneArea,
   .dash .skillsArea {
-    border-bottom: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  .dash .handset {
+    margin: 4px 0 0;
+  }
+  .dash .skills {
+    justify-items: stretch;
+    gap: 20px;
+  }
+  .dash .radar {
+    justify-self: center;
   }
   .dash .worthHint {
     display: none;
@@ -1408,44 +1565,5 @@ button.fact:focus-visible {
   }
   .dash .legendItem {
     padding: 5px 0;
-  }
-  .dash .skills {
-    padding: 0;
-  }
-  /* On a desktop the phone is a plain list of messages, not a handset. */
-  .dash .device {
-    padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-  .dash .statusBar {
-    display: none;
-  }
-  .dash .device .phone {
-    gap: 0;
-    min-height: 0;
-    padding: 0;
-    border-radius: 0;
-    background: none;
-  }
-  .dash .device .empty {
-    padding: 0;
-    text-align: left;
-  }
-  .dash .device .phone > button {
-    padding: 12px 0;
-    border-radius: 0;
-    background: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
-    border-bottom: 1px solid var(--life-line);
-  }
-  .dash .device .phone > button:first-child {
-    padding-top: 2px;
-  }
-  .dash .device .phone > button:last-child {
-    border-bottom: 0;
   }
 }

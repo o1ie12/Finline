@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Avatar } from "@/lib/avatar";
 import { getLine } from "@/lib/lines";
+import { lineLetters } from "@/lib/design/lineCode";
+import { lineVars } from "@/lib/design/lineVars";
 import { CHAPTERS, type Skill } from "@/lib/lifeGame/chapters";
 import type { LifeView } from "@/lib/lifeGame/lifeView";
 import type { StoryAction } from "@/lib/lifeGame/story";
@@ -162,6 +164,13 @@ export function LifeHome({
   const partsAll = v.route.reduce((n, r) => n + r.parts, 0);
   const linesDone = v.route.filter((r) => r.status === "done").length;
   const nextLine = nextPart ? getLine(nextPart.slug) : undefined;
+  const skillRows = v.skills.map((k) => {
+    const total = SKILL_PARTS[k.id] ?? 0;
+    const done = Math.min(total, k.level - 1);
+    const f = total ? done / total : 0;
+    const lines = CHAPTERS.filter((c) => c.skill === k.id).map((c) => v.route.find((r) => r.slug === c.slug)?.name ?? "").filter(Boolean);
+    return { id: k.id, label: k.label, done, total, f, lines, rank: f >= 1 ? "精通" : f >= 0.66 ? "熟練" : f >= 0.33 ? "上手" : done > 0 ? "入門" : "未起步" };
+  });
   const chapterParts = nextPart ? (CHAPTERS.find((c) => c.slug === nextPart.slug)?.parts ?? []) : [];
 
   function endTour(go: boolean) {
@@ -190,8 +199,15 @@ export function LifeHome({
             <QuestionIcon size={18} aria-hidden /> 怎麼玩
           </button>
           <p className={s.toward}>
-            <span className={s.badge} aria-hidden>
-              {nextStop ? String(v.route.indexOf(nextStop) + 1).padStart(2, "0") : String(linesDone + 1).padStart(2, "0")}
+            <span className={s.stationBadge} aria-hidden>
+              {nextLine && nextPart ? (
+                <>
+                  <b>{lineLetters(nextLine)}</b>
+                  {String(nextPart.part).padStart(2, "0")}
+                </>
+              ) : (
+                String(linesDone + 1).padStart(2, "0")
+              )}
             </span>
             <span className={s.towardText}>
               <span className={s.towardKick}>{nextStop ? "下一站" : "這個月"}</span>
@@ -228,9 +244,9 @@ export function LifeHome({
 
       {/* On a phone both columns vanish (display: contents) and their parts line up by `order`. */}
       <div className={s.mainCol}>
-        <section className={s.next} data-tour="main" style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
+        <section className={s.next} data-tour="main" style={nextLine ? lineVars(nextLine) : ({ "--line": "var(--life-go)" } as React.CSSProperties)}>
           <p className={s.nextKicker}>
-            <i className={s.lineBar} aria-hidden />
+            {nextLine ? <span className={s.lineChip}>{lineLetters(nextLine)}</span> : <i className={s.lineBar} aria-hidden />}
             {nextPart && nextStop ? <>下一章</> : <>這個月 · {v.timeLabel}</>}
           </p>
           {/* A chapter: the line as the title, its parts as a path below. */}
@@ -315,7 +331,7 @@ export function LifeHome({
                   <MedalIcon size={14} weight="fill" aria-hidden /> {x.label}
                 </span>
               ))}
-            </div>
+        </div>
           ) : null}
           {v.stage !== "adult" ? null : (
             <p className={s.muted}>
@@ -323,6 +339,83 @@ export function LifeHome({
             </p>
           )}
         </section>
+        {/* The phone and the five skills, under the route (2026-12-05): a real
+            handset with the notices on its lock screen, and the skills as a
+            pentagon, one axis each, with the lines that build them. */}
+        <div className={s.pocket}>
+          <section className={s.phoneArea} aria-labelledby="phone-h">
+            <h2 id="phone-h" className={s.sectionTitle}>
+              手機
+            </h2>
+            <div className={s.handset} data-tour="phone" style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
+              <div className={s.screen}>
+                <div className={s.statusBar} aria-hidden>
+                  <span>9:41</span>
+                  <span className={s.island} />
+                  <span className={s.statusIcons}>
+                    <span className={s.signal}>
+                      <i />
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className={s.battery} />
+                  </span>
+                </div>
+                <p className={s.lock}>
+                  <span className={s.lockDate}>
+                    {v.timeLabel.split("·")[0]?.trim()} · {v.ageYears} 歲
+                  </span>
+                  <span className={s.lockBig}>{v.timeLabel.split("·").pop()?.trim()}</span>
+                </p>
+                <div className={s.phone}>
+                  {v.phone.length === 0 ? <p className={s.empty}>沒有新通知</p> : null}
+                  {v.phone.slice(0, 3).map((n, i) => (
+                    <PhoneNotice
+                      key={n.id}
+                      index={i}
+                      app={n.app}
+                      from={n.from ?? undefined}
+                      when={n.when}
+                      title={n.title}
+                      body={n.body}
+                      onOpen={() => {
+                        if (n.href) router.push(n.href);
+                        else if (n.id.startsWith("card:")) setMoment("card");
+                        else if (n.id === "pay") setMoment("payday");
+                        else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
+                      }}
+                    />
+                  ))}
+                </div>
+                <span className={s.homeBar} aria-hidden />
+              </div>
+            </div>
+          </section>
+          <section className={s.skillsArea} aria-labelledby="skills-h">
+            <h2 id="skills-h" className={s.sectionTitle}>
+              五個能力
+            </h2>
+            <div className={s.skills} data-tour="skills">
+              <SkillRadar skills={skillRows} />
+              <ol className={s.skillList}>
+                {skillRows.map((k) => (
+                  <li key={k.id} className={s.skill} data-skill={k.id}>
+                    <span className={s.skillName}>{k.label}</span>
+                    <span className={s.skillText}>
+                      <span className={s.skillRank}>{k.rank}</span>
+                      <span className={s.skillLines}>{k.lines.join("、")}</span>
+                    </span>
+                    <span className={s.skillCount}>
+                      {k.done}/{k.total}
+                      <span className="sr-only"> 段</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        </div>
       </div>
 
       <aside className={s.lifeCol} aria-label={`${avatar.name}的生活`}>
@@ -390,61 +483,6 @@ export function LifeHome({
             </button>
           </div>
         </div>
-
-        <section className={s.phoneArea} aria-labelledby="phone-h">
-          <h2 id="phone-h" className={s.sectionTitle}>
-            手機
-          </h2>
-          <div className={s.device} data-tour="phone">
-            <div className={s.statusBar} aria-hidden>
-              <span>{v.timeLabel.split("·").pop()?.trim()}</span>
-              <span className={s.battery} />
-            </div>
-            <div className={s.phone}>
-              {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
-              {v.phone.slice(0, 3).map((n, i) => (
-                <PhoneNotice
-                  key={n.id}
-                  index={i}
-                  app={n.app}
-                  from={n.from ?? undefined}
-                  when={n.when}
-                  title={n.title}
-                  body={n.body}
-                  onOpen={() => {
-                    if (n.href) router.push(n.href);
-                    else if (n.id.startsWith("card:")) setMoment("card");
-                    else if (n.id === "pay") setMoment("payday");
-                    else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className={s.skillsArea} aria-labelledby="skills-h">
-          <h2 id="skills-h" className={s.sectionTitle}>
-            五個能力
-          </h2>
-          <div className={s.skills} data-tour="skills">
-            {v.skills.map((k) => {
-              const total = SKILL_PARTS[k.id] ?? 0;
-              const done = Math.min(total, k.level - 1);
-              return (
-                <div key={k.id} className={s.skill} data-skill={k.id}>
-                  <span className={s.skillName}>{k.label}</span>
-                  <span className={s.skillLevel}>Lv {k.level}</span>
-                  <span className={s.meter} aria-hidden>
-                    {Array.from({ length: total }, (_, j) => (
-                      <i key={j} data-on={j < done ? "1" : undefined} />
-                    ))}
-                  </span>
-                  <span className="sr-only">{`，${total} 段裡完成 ${done} 段`}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
 
       </aside>
 
@@ -716,5 +754,40 @@ export function LifeHome({
         </TapButton>
       </BottomSheet>
     </div>
+  );
+}
+
+/** The five skills as a pentagon: one axis each (賺 at the top, then clockwise), rings at a quarter steps, the shape is the parts done. */
+function SkillRadar({ skills }: { skills: { id: Skill; label: string; f: number }[] }) {
+  const R = 78;
+  const pt = (i: number, r: number) => {
+    const a = (-90 + i * 72) * (Math.PI / 180);
+    return [Math.round(Math.cos(a) * r * 10) / 10, Math.round(Math.sin(a) * r * 10) / 10] as const;
+  };
+  const ring = (r: number) => skills.map((_, i) => pt(i, R * r).join(",")).join(" ");
+  const shape = skills.map((k, i) => pt(i, R * Math.max(0.2, k.f)).join(",")).join(" ");
+  return (
+    <svg className={s.radar} viewBox="-112 -104 224 212" aria-hidden>
+      {[1, 0.75, 0.5, 0.25].map((r) => (
+        <polygon key={r} className={s.radarRing} points={ring(r)} />
+      ))}
+      {skills.map((_, i) => {
+        const [x, y] = pt(i, R);
+        return <line key={i} className={s.radarAxis} x1="0" y1="0" x2={x} y2={y} />;
+      })}
+      <polygon className={s.radarShape} points={shape} />
+      {skills.map((k, i) => {
+        const [x, y] = pt(i, R * Math.max(0.2, k.f));
+        return <circle key={k.id} className={s.radarDot} data-skill={k.id} cx={x} cy={y} r="4" />;
+      })}
+      {skills.map((k, i) => {
+        const [x, y] = pt(i, R + 17);
+        return (
+          <text key={k.id} className={s.radarLabel} x={x} y={y} textAnchor="middle" dominantBaseline="central">
+            {k.label}
+          </text>
+        );
+      })}
+    </svg>
   );
 }

@@ -12,6 +12,7 @@ import type { Goal } from "@/lib/tasks/compute";
 import type { StationLesson, TaskStep } from "@/lib/tasks/types";
 import type { Checked } from "./ModulePlayer";
 import p from "./player.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 const FULL = 1 - 1e-9;
 const short = (s: string, n = 30) => ([...s].length > n ? `${[...s].slice(0, n).join("")}…` : s);
@@ -192,12 +193,12 @@ export function EndCard({
 
           <div className={p.endActions}>
             <button type="button" className={p.primary} onClick={onContinue} data-wide="">
-              {next}
-              <Icon name="chevron" size={18} />
+              <Roll>{next}</Roll>
+              <Dock />
             </button>
             {canRedo ? (
               <button type="button" className={p.secondary} onClick={() => onRedo!(missed, Object.fromEntries(Object.entries(answers).filter(([id]) => !missed.includes(id))))}>
-                把錯的再做一次（{missed.length} 題）
+                <Roll>把錯的再做一次（{missed.length} 題）</Roll>
               </button>
             ) : null}
             <button type="button" className={p.textBtn} aria-expanded={full} onClick={() => setFull((x) => !x)}>

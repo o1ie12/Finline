@@ -10,6 +10,7 @@ import { loadGameHome } from "@/lib/gameHome";
 import { needsOnboarding } from "@/lib/onboarding";
 import { getCurrentStudent } from "@/lib/session";
 import s from "@/components/status/status.module.css";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 export const metadata: Metadata = { title: "狀態" };
 
@@ -44,7 +45,8 @@ export default async function StatusPage() {
         intro="你在人生模擬裡的錢。每過一個月，這裡就跟著更新。"
         actions={
           <Link href="/turn" className={ps.primary}>
-            進入這個月
+            <Roll>進入這個月</Roll>
+            <Dock />
           </Link>
         }
       />

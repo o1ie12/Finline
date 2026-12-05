@@ -64,11 +64,13 @@
   box-shadow: none;
   cursor: not-allowed;
 }
+/* The main action is the landing's ink pill (2026-12-05). */
 .go {
-  --fill: var(--life-go);
-  --edge: var(--life-go);
-  --ink: var(--life-go-ink);
-  --hover: var(--life-go-edge);
+  --fill: var(--life-ink);
+  --edge: var(--life-ink);
+  --ink: var(--life-card);
+  --hover: color-mix(in oklab, var(--life-ink), #ffffff 14%);
+  border-radius: 999px;
 }
 .warn {
   --fill: var(--life-warn);

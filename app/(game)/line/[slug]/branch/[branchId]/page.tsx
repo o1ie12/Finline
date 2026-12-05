@@ -6,6 +6,7 @@ import Link from "next/link";
 import { MistakeBox } from "@/components/linePage/parts";
 import { PageHeader, Panel, pageStyles as ps } from "@/components/page/Page";
 import { Icon } from "@/components/ui/icons";
+import { Roll } from "@/components/ui/Roll";
 
 export async function generateMetadata({
   params,
@@ -47,7 +48,7 @@ export default async function BranchPage({
         intro="支線是選讀的延伸，不影響這門課的進度。"
         actions={
           <Link href={`/line/${line.slug}`} className={ps.secondary}>
-            回到{line.name}
+            <Roll>回到{line.name}</Roll>
           </Link>
         }
       />

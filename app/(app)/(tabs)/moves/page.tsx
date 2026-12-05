@@ -9,6 +9,7 @@ import { CARD_MOVES, MOVE_TEXT } from "@/lib/lifeGame/moveText";
 import { MOVE_LABEL } from "@/lib/lifeGame/unlocks";
 import { needsOnboarding } from "@/lib/onboarding";
 import { getCurrentStudent } from "@/lib/session";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 export const metadata: Metadata = { title: "行動" };
 
@@ -38,7 +39,8 @@ export default async function MovesPage() {
         intro="繳完帳單後，用這些行動安排剩下的錢：存起來、投資、還債或幫助別人。這裡先看有哪些，真正做是在每個月裡。"
         actions={
           <Link href="/turn" className={ps.primary}>
-            進入這個月
+            <Roll>進入這個月</Roll>
+            <Dock />
           </Link>
         }
       />

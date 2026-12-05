@@ -1,0 +1,174 @@
+/* 課程 (2026-12-05): the course to continue as one large card in the
+   landing's manner. The course grid is components/ui/TrackCard. */
+.cont {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--e2);
+}
+.contMain {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.code {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  min-width: 34px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  background: var(--line);
+  color: var(--line-on);
+  font-size: 0.75rem;
+}
+.contName {
+  margin: 0;
+  font: 500 2rem/1.2 var(--font-voice);
+}
+.contPromise {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.prog {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+.progTrack {
+  flex: 1;
+  max-width: 280px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--line) 18%, var(--surface));
+}
+.progTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--line);
+}
+.act {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 10px;
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 24px 0 26px;
+  border-radius: 26px;
+  background: var(--ink);
+  color: var(--ink-inv);
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.go:focus-visible,
+.more:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.more {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--focus);
+  text-decoration: none;
+}
+.path {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 18px;
+  bottom: 18px;
+  width: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 25%, var(--surface));
+}
+.unit {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 9px 0;
+}
+.unitDot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--line) 35%, var(--surface));
+  color: var(--line-on);
+}
+.unit[data-s="done"] .unitDot {
+  background: var(--line);
+  box-shadow: none;
+}
+.unit[data-s="now"] .unitDot {
+  box-shadow: inset 0 0 0 4px var(--line);
+}
+.unitText {
+  display: grid;
+  min-width: 0;
+}
+.unitName {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.unit[data-s="later"] .unitName {
+  color: var(--ink-2);
+}
+.unitSum {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+.unitMin {
+  padding-top: 3px;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .cont {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 48px;
+    padding: 36px 40px;
+  }
+  .contName {
+    font-size: 2.5rem;
+  }
+}

@@ -38,6 +38,7 @@ import { OrderStepView } from "./steps/OrderStepView";
 import { SortStepView } from "./steps/SortStepView";
 import { WriteStepView } from "./steps/WriteStepView";
 import s from "./tasks.module.css";
+import { Roll } from "@/components/ui/Roll";
 
 export interface FlowLine {
   slug: string;
@@ -534,12 +535,11 @@ export function StationFlow({
         <div className={s.actions}>
           {canRetry ? (
             <button type="button" className={s.secondaryBtn} onClick={onRetry}>
-              再試一次
+              <Roll>再試一次</Roll>
             </button>
           ) : null}
-          <PrimaryButton line={line} onClick={forward}>
+          <PrimaryButton forward line={line} onClick={forward}>
             看第一題
-            <Icon name="arrow" size={20} />
           </PrimaryButton>
         </div>
       </section>
@@ -572,9 +572,8 @@ export function StationFlow({
           <button type="button" className={s.textBtn} onClick={backward}>
             上一題
           </button>
-          <PrimaryButton line={line} onClick={forward}>
+          <PrimaryButton forward line={line} onClick={forward}>
             {isLast ? "繼續" : step.type === "rate" && sub + 1 < (step.items.length ?? 0) ? "下一位" : "下一題"}
-            <Icon name="arrow" size={20} />
           </PrimaryButton>
         </div>
       </div>
@@ -635,9 +634,8 @@ export function StationFlow({
                 {fullLessonLabel}
               </Link>
             ) : null}
-            <PrimaryButton line={line} onClick={forward}>
+            <PrimaryButton forward line={line} onClick={forward}>
               {last ? "開始任務" : "下一張"}
-              <Icon name="arrow" size={20} />
             </PrimaryButton>
           </div>
         </div>
@@ -669,9 +667,8 @@ export function StationFlow({
           </dl>
           <p className="g-caption">共 {task.steps.length} 題，一題一題作答。</p>
           <div className={s.actions}>
-            <PrimaryButton line={line} onClick={forward}>
+            <PrimaryButton forward line={line} onClick={forward}>
               開始
-              <Icon name="arrow" size={20} />
             </PrimaryButton>
           </div>
         </section>
@@ -694,9 +691,8 @@ export function StationFlow({
           </h2>
           <p className={s.bodyText}>{result?.answerKey.afterTip}</p>
           <div className={s.actions}>
-            <PrimaryButton line={line} onClick={forward}>
+            <PrimaryButton forward line={line} onClick={forward}>
               繼續
-              <Icon name="arrow" size={20} />
             </PrimaryButton>
           </div>
         </section>
@@ -708,9 +704,8 @@ export function StationFlow({
           <div data-screen-heading tabIndex={-1} className={s.screenAnchor} aria-label="你剛剛的選擇" />
           <RevealCard bias={lesson.reveal.bias} text={result?.reveal ?? ""} />
           <div className={s.actions}>
-            <PrimaryButton line={line} onClick={forward}>
+            <PrimaryButton forward line={line} onClick={forward}>
               繼續
-              <Icon name="arrow" size={20} />
             </PrimaryButton>
           </div>
         </div>
@@ -722,9 +717,8 @@ export function StationFlow({
           <div data-screen-heading tabIndex={-1} className={s.screenAnchor} aria-label="這一站的工具" />
           <TakeawayCard takeaway={lesson.takeaway} onSave={onSaveTool} index={0} />
           <div className={s.actions}>
-            <PrimaryButton line={line} onClick={forward}>
+            <PrimaryButton forward line={line} onClick={forward}>
               繼續
-              <Icon name="arrow" size={20} />
             </PrimaryButton>
           </div>
         </div>
@@ -740,9 +734,8 @@ export function StationFlow({
             {lesson.lifeGameTurn ? "回到你的人生，過一個月，用上剛學到的。" : "回到月台，準備下一站。"}
           </p>
           <div className={s.actions}>
-            <PrimaryButton line={line} onClick={onContinue}>
+            <PrimaryButton forward line={line} onClick={onContinue}>
               {continueLabel}
-              <Icon name="arrow" size={20} />
             </PrimaryButton>
           </div>
         </section>

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { LifeShell } from "@/components/life/ui/LifeShell";
-// Server component: Phosphor's ssr entry (no React context).
-import { CaretRightIcon } from "@phosphor-icons/react/ssr";
-import s from "@/components/life/home.module.css";
+import { TrackCard } from "@/components/ui/TrackCard";
+import b from "@/components/ui/board.module.css";
 import { FLOW_V2, LIFE_MAIN } from "@/lib/flags";
 import { CHAPTERS } from "@/lib/lifeGame/chapters";
 import { endStation, getLine } from "@/lib/lines";
+import { lineStats } from "@/lib/lineStats";
+import { getModule } from "@/lib/modules";
 import { getCurrentStudent } from "@/lib/session";
 
 export const metadata: Metadata = { title: "練習" };
@@ -23,30 +22,34 @@ export default async function PracticePage() {
   const student = await getCurrentStudent().catch(() => null);
   if (!student) redirect("/signup?next=/practice");
   return (
-    <LifeShell className={s.page}>
-      <div className={`${s.body} ${s.wide}`}>
-        <h1 className={s.stepTitle}>練習</h1>
-        <p className={s.lead}>每一章的模擬都可以在這裡重玩。每次的情況都不一樣，結果不會改變你的人生。</p>
-        <ul className={`${s.list} ${s.practiceList}`}>
+    <div className={b.page}>
+      <div className={b.inner}>
+        <header className={b.head}>
+          <h1 className={b.title}>練習</h1>
+          <p className={b.lede}>每一章的終點模擬都可以在這裡重玩。每次的情況都不一樣，結果不會改變你的人生。</p>
+        </header>
+        <ul className={b.grid}>
           {CHAPTERS.map((c) => {
             const line = getLine(c.slug)!;
             const end = endStation(line);
             const href = FLOW_V2 && line.sim.taskEnd ? `/line/${line.slug}/end?practice=1` : `/line/${line.slug}/simulation?practice=1`;
+            const { stations } = lineStats(line);
             return (
               <li key={c.slug}>
-                <Link href={href} className={s.practiceItem} style={{ "--line": line.color } as React.CSSProperties}>
-                  <span className={s.practiceDot} aria-hidden />
-                  <span className={s.practiceName}>
-                    <strong>{line.name}</strong>
-                    <span className={s.muted}>{end.title}</span>
-                  </span>
-                  <CaretRightIcon size={16} aria-hidden className={s.practiceCaret} />
-                </Link>
+                <TrackCard
+                  line={line}
+                  href={href}
+                  promise={end.title}
+                  stops={stations}
+                  ends={[getModule(line.stationModules[0])?.station ?? "", end.name]}
+                  meta={`${stations} 站，終點重玩`}
+                  action="開始練習"
+                />
               </li>
             );
           })}
         </ul>
       </div>
-    </LifeShell>
+    </div>
   );
 }

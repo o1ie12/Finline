@@ -4,6 +4,7 @@ import { useId, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/game/icons";
 import type { Takeaway } from "@/lib/tasks/types";
 import s from "./tasks.module.css";
+import { Roll } from "@/components/ui/Roll";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -69,12 +70,10 @@ export function TakeawayCard({
             {state === "saved" ? (
               <>
                 <Icon name="check" size={18} />
-                已存到工具箱
+                <Roll>已存到工具箱</Roll>
               </>
-            ) : state === "saving" ? (
-              "存檔中…"
             ) : (
-              "存到工具箱"
+              <Roll>{state === "saving" ? "存檔中…" : "存到工具箱"}</Roll>
             )}
           </button>
           <p className="g-caption" aria-live="polite">

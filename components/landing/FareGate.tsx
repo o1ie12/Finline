@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icons";
 import { useRef, useState, type PointerEvent } from "react";
-import { Arrow, SectionTag } from "./bits";
+import { SectionTag } from "./bits";
+import { Dock, Roll } from "@/components/ui/Roll";
 import s from "./landing.module.css";
 
 /** Two short beeps, like an EasyCard reader. Silent where audio is blocked. */
@@ -82,14 +83,14 @@ export function FareGate({ code = "FL06" }: { /** The section's stop number on t
         <p className={s.gateBody}>免費，沒有廣告，不收你的真實姓名、電話或金融帳號。拿一組代碼就能開始，換一台裝置也接得上。</p>
         {through ? (
           <Link href="/signup?tap=1" className={`${s.primary} ${s.rise}`}>
-            建立我的學習卡
-            <Arrow />
+            <Roll>建立我的學習卡</Roll>
+            <Dock />
           </Link>
         ) : (
           <div className={s.gateAlt}>
             <span>把卡片拖到感應區</span>
             <button type="button" className={s.secondary} onClick={tapIn}>
-              直接感應
+              <Roll>直接感應</Roll>
             </button>
           </div>
         )}

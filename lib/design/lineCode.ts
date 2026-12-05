@@ -29,6 +29,11 @@ const LETTERS: Record<string, string> = (() => {
   return out;
 })();
 
+/** The line's letters alone, e.g. 「CR」 (the chip on a line card). */
+export function lineLetters(line: Pick<LineMeta, "slug" | "enName">): string {
+  return LETTERS[line.slug] ?? line.enName[0].toUpperCase();
+}
+
 /** The code alone, e.g. 「CR01」 (the train's destination sign). */
 export function stationLetterCode(line: Pick<LineMeta, "slug" | "enName">, stationNumber: number): string {
   return `${LETTERS[line.slug] ?? line.enName[0].toUpperCase()}${String(stationNumber).padStart(2, "0")}`;

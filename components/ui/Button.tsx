@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
+import { Dock, Roll } from "./Roll";
 import s from "./ui.module.css";
 
 type Common = {
@@ -43,7 +44,8 @@ export function Button(
     return (
       <Link href={props.href} className={classes}>
         {lead}
-        {children}
+        <Roll>{children}</Roll>
+        <Dock />
       </Link>
     );
   }
@@ -57,7 +59,7 @@ export function Button(
       onClick={disabled || busy ? undefined : props.onClick}
     >
       {lead}
-      {children}
+      <Roll>{children}</Roll>
     </button>
   );
 }

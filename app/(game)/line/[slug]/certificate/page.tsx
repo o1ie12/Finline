@@ -28,6 +28,7 @@ import { Icon } from "@/components/game/icons";
 import { ShareCard } from "@/components/course/ShareCard";
 import { courseOutline } from "@/lib/curriculum";
 import type { Student, ModuleProgress, SimulationRun } from "@/lib/types";
+import { Dock, Roll } from "@/components/ui/Roll";
 
 export async function generateMetadata({
   params,
@@ -239,7 +240,8 @@ export default async function CertificatePage({
           intro={`完成${line.name}的每個單元（含期末），就會有一份完成紀錄，可以存成圖片。這是學習練習，不是真實的工作經驗。`}
           actions={
             <Link href={`/line/${line.slug}`} className={ps.primary}>
-              回到{line.name}
+              <Roll>回到{line.name}</Roll>
+              <Dock />
             </Link>
           }
         />
@@ -304,10 +306,11 @@ export default async function CertificatePage({
         actions={
           <>
             <Link href={nextLineHref} className={ps.primary}>
-              {nextLineName ? `下一門課：${nextLineName}` : "看課程目錄"}
+              <Roll>{nextLineName ? `下一門課：${nextLineName}` : "看課程目錄"}</Roll>
+              <Dock />
             </Link>
             <Link href={homeFor(student?.mode ?? null)} className={ps.secondary}>
-              回到我的學習
+              <Roll>回到我的學習</Roll>
             </Link>
           </>
         }
