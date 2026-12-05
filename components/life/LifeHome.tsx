@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Avatar } from "@/lib/avatar";
+import { getLine } from "@/lib/lines";
 import { CHAPTERS, type Skill } from "@/lib/lifeGame/chapters";
 import type { LifeView } from "@/lib/lifeGame/lifeView";
 import type { StoryAction } from "@/lib/lifeGame/story";
@@ -27,6 +28,7 @@ import {
   ArrowCounterClockwiseIcon,
   ArrowRightIcon,
   CaretRightIcon,
+  CheckIcon,
   FireIcon,
   HouseIcon,
   IdentificationCardIcon,
@@ -153,6 +155,8 @@ export function LifeHome({
   const partsDone = v.route.reduce((n, r) => n + r.partsDone, 0);
   const partsAll = v.route.reduce((n, r) => n + r.parts, 0);
   const linesDone = v.route.filter((r) => r.status === "done").length;
+  const nextLine = nextPart ? getLine(nextPart.slug) : undefined;
+  const chapterParts = nextPart ? (CHAPTERS.find((c) => c.slug === nextPart.slug)?.parts ?? []) : [];
 
   function endTour(go: boolean) {
     setTour(false);
@@ -182,6 +186,12 @@ export function LifeHome({
             )}
           </span>
         </span>
+        <span className={`${s.hud} ${s.deskOnly}`}>
+          完成 <b className={s.hudFig}>{partsDone}/{partsAll}</b> 段
+        </span>
+        <span className={`${s.hud} ${s.deskOnly}`}>
+          淨資產 <b className={`${s.hudFig} ${net < 0 ? s.down : ""}`}>{formatMoney(net).replace(" ", "")}</b>
+        </span>
         <button type="button" className={s.howTo} onClick={() => setTour(true)}>
           <QuestionIcon size={18} aria-hidden /> 怎麼玩
         </button>
@@ -194,24 +204,45 @@ export function LifeHome({
         </div>
 
         <section className={s.next} data-tour="main" style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
-          <div className={s.nextHead}>
-            <span className={s.lineBadge} aria-hidden>
-              {nextStop ? nextStop.name.slice(0, 1) : "月"}
-            </span>
-            <p className={s.nextKicker}>{nextPart && nextStop ? <>下一章 · {nextStop.name}</> : <>這個月 · {v.timeLabel}</>}</p>
-          </div>
-          <h2 className={s.nextTitle}>{nextPart ? nextPart.moment : main.label}</h2>
-          {nextPart ? <p className={s.nextLead}>{nextPart.lead}</p> : STEP_LEAD[main.kind] ? <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p> : null}
+          <p className={s.nextKicker}>
+            <i className={s.lineBar} aria-hidden />
+            {nextPart && nextStop ? <>下一章</> : <>這個月 · {v.timeLabel}</>}
+          </p>
+          {/* A chapter: the line as the title, its parts as a path below. */}
+          <h2 className={s.nextTitle}>{nextPart && nextStop ? nextStop.name : main.label}</h2>
+          {nextPart && nextLine ? (
+            <p className={s.nextLead}>{nextLine.name === nextStop?.name ? nextLine.short : "朋友和陌生人傳來的訊息，等你決定怎麼回。"}</p>
+          ) : STEP_LEAD[main.kind] ? (
+            <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p>
+          ) : null}
           {nextPart && nextStop ? (
             <div className={s.nextProg}>
               <span className={s.nextTrack} aria-hidden>
                 <i style={{ width: `${Math.round((nextStop.partsDone / nextStop.parts) * 100)}%` }} />
               </span>
               <span>
-                第 {nextPart.part} / {nextPart.of} 段
-                {nextMinutes ? ` · 約 ${nextMinutes} 分鐘` : ""} · {v.skills.find((k) => k.id === nextPart.skill)?.label} +1
+                {nextStop.partsDone} / {nextStop.parts} 段 · {v.skills.find((k) => k.id === nextPart.skill)?.label} +1
               </span>
             </div>
+          ) : null}
+          {chapterParts.length > 1 && nextStop ? (
+            <ol className={s.parts} aria-label={`${nextStop.name}的段落`}>
+              {chapterParts.map((x, i) => {
+                const st = i < nextStop.partsDone ? "done" : x.key === nextPart?.key ? "now" : "later";
+                return (
+                  <li key={x.key} className={s.partRow} data-s={st}>
+                    <span className={s.partDot} aria-hidden>
+                      {st === "done" ? <CheckIcon size={12} weight="bold" /> : null}
+                    </span>
+                    <span className={s.partText}>
+                      <span className={s.partName}>{x.moment}</span>
+                      <span className={s.partLead}>{x.lead}</span>
+                    </span>
+                    <span className={s.partState}>{st === "done" ? "完成" : st === "now" ? (nextMinutes ? `約 ${nextMinutes} 分` : "下一段") : ""}</span>
+                  </li>
+                );
+              })}
+            </ol>
           ) : null}
           {error ? (
             <p className={s.error} role="alert">
@@ -320,30 +351,6 @@ export function LifeHome({
           </div>
         </div>
 
-        <section className={s.skillsArea} aria-labelledby="skills-h">
-          <h2 id="skills-h" className={s.sectionTitle}>
-            五個能力
-          </h2>
-          <div className={s.skills} data-tour="skills">
-            {v.skills.map((k) => {
-              const total = SKILL_PARTS[k.id] ?? 0;
-              const done = Math.min(total, k.level - 1);
-              return (
-                <div key={k.id} className={s.skill} data-skill={k.id}>
-                  <span className={s.skillName}>{k.label}</span>
-                  <span className={s.skillLevel}>Lv {k.level}</span>
-                  <span className={s.meter} aria-hidden>
-                    {Array.from({ length: total }, (_, j) => (
-                      <i key={j} data-on={j < done ? "1" : undefined} />
-                    ))}
-                  </span>
-                  <span className="sr-only">{`，${total} 段裡完成 ${done} 段`}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
         <section className={s.phoneArea} aria-labelledby="phone-h">
           <h2 id="phone-h" className={s.sectionTitle}>
             手機
@@ -375,6 +382,30 @@ export function LifeHome({
             </div>
           </div>
         </section>
+        <section className={s.skillsArea} aria-labelledby="skills-h">
+          <h2 id="skills-h" className={s.sectionTitle}>
+            五個能力
+          </h2>
+          <div className={s.skills} data-tour="skills">
+            {v.skills.map((k) => {
+              const total = SKILL_PARTS[k.id] ?? 0;
+              const done = Math.min(total, k.level - 1);
+              return (
+                <div key={k.id} className={s.skill} data-skill={k.id}>
+                  <span className={s.skillName}>{k.label}</span>
+                  <span className={s.skillLevel}>Lv {k.level}</span>
+                  <span className={s.meter} aria-hidden>
+                    {Array.from({ length: total }, (_, j) => (
+                      <i key={j} data-on={j < done ? "1" : undefined} />
+                    ))}
+                  </span>
+                  <span className="sr-only">{`，${total} 段裡完成 ${done} 段`}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
       </aside>
 
       {/* ---------- payday ---------- */}

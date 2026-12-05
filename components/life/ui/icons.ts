@@ -12,6 +12,7 @@ export {
   CaretRightIcon,
   ChartLineUpIcon,
   ChatCircleIcon,
+  CheckIcon,
   CheckCircleIcon,
   ClockIcon,
   CoinsIcon,
