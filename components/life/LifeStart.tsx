@@ -8,10 +8,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GUEST_PENDING } from "@/components/player/GuestSync";
-import { ACCESSORIES, AvatarSchema, HAIR_COLORS, OUTFIT_COLORS, SKIN_TONES, validateName, type Avatar } from "@/lib/avatar";
-import { isShortHair } from "@/lib/lifeCharacter";
+import { AvatarSchema, CHARACTERS, validateName, type Avatar } from "@/lib/avatar";
+import { CharacterPicker, withCharacter } from "./CharacterPicker";
 import { LifeCharacter } from "./LifeCharacter";
-import { Swatches } from "./Swatches";
 import { TapButton } from "./ui/TapButton";
 import { ArrowRightIcon, ShuffleIcon } from "./ui/icons";
 import s from "./home.module.css";
@@ -156,33 +155,10 @@ export function LifeStart({
       <div className={s.body}>
         <h1 className={s.stepTitle}>這是你</h1>
         <div className={s.stage}>
-          <LifeCharacter avatar={a} mood="calm" size={132} title={`${a.name}的角色`} />
+          <LifeCharacter avatar={a} mood="calm" size={144} title={`${a.name}的角色`} />
         </div>
-        <div className={s.pair} role="group" aria-label="角色">
-          <TapButton small className={s.pick} aria-pressed={isShortHair(a.hair)} onClick={() => setA({ ...a, hair: "short", accessory: "none" })}>
-            男生
-          </TapButton>
-          <TapButton small className={s.pick} aria-pressed={!isShortHair(a.hair)} onClick={() => setA({ ...a, hair: "bun", accessory: "earrings" })}>
-            女生
-          </TapButton>
-        </div>
-        <Swatches label="膚色" options={SKIN_TONES} value={a.skin} onChange={(skin) => setA({ ...a, skin })} />
-        <Swatches label="髮色" options={HAIR_COLORS} value={a.hairColor} onChange={(hairColor) => setA({ ...a, hairColor })} />
-        <Swatches label="上衣" options={OUTFIT_COLORS} value={a.outfitColor} onChange={(outfitColor) => setA({ ...a, outfitColor })} />
-        <div className={s.pair}>
-          {ACCESSORIES.map((o) => (
-            <TapButton key={o.id} small className={s.pick} aria-pressed={a.accessory === o.id} onClick={() => setA({ ...a, accessory: o.id })}>
-              {o.label}
-            </TapButton>
-          ))}
-        </div>
-        <TapButton
-          small
-          icon={ShuffleIcon}
-          onClick={() =>
-            setA({ ...a, skin: randomOf(SKIN_TONES).id, hairColor: randomOf(HAIR_COLORS).id, outfitColor: randomOf(OUTFIT_COLORS).id, accessory: randomOf(ACCESSORIES).id })
-          }
-        >
+        <CharacterPicker value={a} onChange={setA} />
+        <TapButton small icon={ShuffleIcon} onClick={() => setA(withCharacter(a, randomOf(CHARACTERS).id))}>
           隨機
         </TapButton>
         <label className={s.field}>

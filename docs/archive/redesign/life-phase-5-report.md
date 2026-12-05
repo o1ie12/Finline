@@ -11,7 +11,7 @@ Branch `life/phase-5` (on top of `life/phase-4`). Everything here is behind `NEX
 - It stops when the adult month (`/turn`) is reached.
 - Each chapter's station is a full lesson of its own (5–10 minutes, played and tested in 課程). The script opens it inside the life, marks it done in the dev store and comes back. The log says so.
 
-The run is 223 taps from 16 to 22, with 0 page errors. For a real player that is roughly the first hour: about 1 to 2 minutes of taps plus ten stations. A station opens inside the life in 0.4–0.9 s on the dev server, a month takes 2 to 3 taps, and a chapter part 6 to 8. Log: `life-phase-5/playthrough-log.txt`.
+The run is 225 taps from 16 to 22, with 0 page errors. For a real player that is roughly the first hour: about 1 to 2 minutes of taps plus ten stations. A station opens inside the life in 0.4–0.9 s on the dev server, a month takes 2 to 3 taps, and a chapter part 6 to 8. Log: `life-phase-5/playthrough-log.txt`.
 
 ### Where a player waited, read too much, or didn't know what to tap: all fixed
 
@@ -37,9 +37,17 @@ The chunky game buttons and green read as another app's style. The 人生 screen
 
 Huninn read as childish (the site dropped it on 2026-10-24) and was one more download. It's removed from `/credits` and `docs/assets.md`. Text uses two weights (400, 700), so a phone fetches fewer font slices.
 
-### Boy or girl (owner, 2026-12-05)
+### Four people: two boys, two girls (owner, 2026-12-05)
 
-The character was only the artist's girl. The owner wanted to keep this character with "a simple boy and girl". The rig's hair is eight separate shapes, so 男生 hides the back curls, the side curls and the bun (alpha 0) and keeps the crown and the fringe: short hair. Nothing is drawn. 女生 is the file as drawn. It uses the avatar's existing `hair` field (短髮, 旁分 and 平頭 draw short), so there's no schema change. Test: only those five alpha bytes change, and only hair shapes can be hidden (`tests/lifeCharacter.test.ts`).
+Hiding the first character's long hair didn't make a boy, and that character read as Duolingo's style. It's replaced by four people from "Choose your character!" by anaruedalastra (Rive community, CC BY, credited on `/credits` and in `docs/assets.md`). The first screen now asks 男生 or 女生 and offers two of each: 短髮 and 毛帽眼鏡, 捲髮 and 長髮.
+
+The artist's file was changed once, before it was committed (`public/life/people.riv`, 24.9 KB, smaller than the old rig):
+
+- Only the four people are kept. The selection screen, its font (112 KB) and the other artboards are gone; one of those was a drawing of another app's mascot. A test checks for exactly these four (`tests/lifeCharacter.test.ts`).
+- Each face's bottom corners go from radius 18 to 62, so every jaw is rounder and none matches the original. The top corners stay as drawn, so the hair still sits flush.
+- The backgrounds are soft Finline tints (peach, blue, lilac, mint), and three tops are repainted: Finline blue, terracotta and green.
+
+Nothing is drawn in code, and nothing is recolored on the phone. The choice is a new optional `character` field on the avatar. A save from before it reads by its hair: short styles show the short-haired boy, the others the curly-haired girl. So no migration is needed. The portrait sits in a rounded frame on every 人生 screen. Calm plays the artist's idle loop; tense, stressed and reduced motion hold still.
 
 ## Speed on a cheap phone
 
@@ -82,7 +90,7 @@ All at 375×812, in `life-phase-5/`:
 | Shot | Screen |
 |---|---|
 | 01, 02 | first run: character, school |
-| 01b, 01c | 男生 and 女生 (short hair, or the artist's bun and curls) |
+| 01b, 01c | the four people: picking the second boy, then the second girl |
 | 03 | the welcome card on the home screen |
 | 04, 05 | chapter: first guesses, after 送出 |
 | 06 | a station opened inside the life |
@@ -97,11 +105,10 @@ All at 375×812, in `life-phase-5/`:
 
 ## Checks
 
-`NEXT_PUBLIC_LIFE_MAIN=1 npm run check`: 251 tests pass; lint, types, contrast (68 pairs), design static, content and contract checks are clean. `check:names`: 0 hits. `NEXT_PUBLIC_LIFE_MAIN=1 npm run build` passes.
+`NEXT_PUBLIC_LIFE_MAIN=1 npm run check`: 250 tests pass; lint, types, contrast (68 pairs), design static, content and contract checks are clean. `check:names`: 0 hits. `NEXT_PUBLIC_LIFE_MAIN=1 npm run build` passes.
 
 ## Known gaps
 
-- **The character is drawn in Duolingo's style.** The Rive file is a community artist's self-portrait, drawn to Duolingo's public illustration guidelines and titled "Interactive Duolingo Character". With the new course-site look the UI no longer adds to that, but the character still reads as Duolingo, and `/credits` names it. Replace it before launch: another CC0 or CC BY character with no brand ties, or a commissioned one. Only `LifeCharacter` and `lib/lifeCharacter.ts` would change.
 - 勞保 part-time bracket (sources item 28): the 備註 still needs reading on bli.gov.tw.
 - The signed-in `/life` hasn't been measured on a production build (see Speed).
 - A guest's first guesses before the first chapter aren't stored (there is no account to store them in), so the guest's first chapter has no before-and-after score.
@@ -110,7 +117,7 @@ All at 375×812, in `life-phase-5/`:
 
 ## What I'd build next
 
-1. **Replace the character**, then commission a few scene backgrounds (room, dorm, first flat) as real artwork, so the home shows where the player lives.
+1. **Commission a few scene backgrounds** (room, dorm, first flat) as real artwork, so the home shows where the player lives.
 2. **Move the adult month into the 人生 kit**: payday, bills and events as moments on the home, with `/turn` kept as a fallback.
 3. **A 20-minute playtest** with five students on cheap Android phones, using the playthrough's screens as the script. Note where they hesitate.
 4. **A teacher view of the life**: which chapters a class has reached, and the before-and-after scores per line (already in `line_tests` with `context: life`).

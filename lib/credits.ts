@@ -16,13 +16,13 @@ export interface Credit {
 
 export const CREDITS: Credit[] = [
   {
-    name: "Interactive Duolingo Character",
-    what: "人生的角色（動畫與造型）",
-    author: "baitangzi20041012（Rive 社群）",
-    source: "https://rive.app/marketplace/15790-29762-interactive-duolingo-character/",
+    name: "Choose your character!",
+    what: "人生的四個角色（動畫與造型）",
+    author: "anaruedalastra（Rive 社群）",
+    source: "https://rive.app/marketplace/22316-41815-choose-your-character/",
     license: "CC BY",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-    changes: "依學生選的膚色、髮色、上衣顏色重新上色；耳環可以不戴。角色是作者的自畫像，不是 Duolingo 的角色。",
+    changes: "只留下四個人物（選角畫面與其他圖層都拿掉）；臉的下緣改圓；背景和上衣改成 Finline 的顏色。",
   },
   {
     name: "Phosphor Icons",

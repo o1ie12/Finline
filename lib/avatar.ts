@@ -95,6 +95,19 @@ export const ACCESSORIES = [
   { id: "earrings", label: "耳環" },
 ] as const satisfies readonly PartOption[];
 
+/**
+ * 人生 (2026-12-05): the four drawn people a student picks from, two boys and
+ * two girls (public/life/people.riv, lib/lifeCharacter.ts). Optional: a save
+ * from before it reads by its hair (short styles draw the short-haired boy,
+ * the rest the curly-haired girl).
+ */
+export const CHARACTERS = [
+  { id: "juan", label: "短髮", group: "boy" },
+  { id: "ian", label: "毛帽眼鏡", group: "boy" },
+  { id: "ana", label: "捲髮", group: "girl" },
+  { id: "alicia", label: "長髮", group: "girl" },
+] as const satisfies readonly (PartOption & { group: "boy" | "girl" })[];
+
 type Ids<T extends readonly PartOption[]> = T[number]["id"];
 export type SkinId = Ids<typeof SKIN_TONES>;
 export type FaceId = Ids<typeof FACES>;
@@ -103,6 +116,7 @@ export type HairColorId = Ids<typeof HAIR_COLORS>;
 export type OutfitId = Ids<typeof OUTFITS>;
 export type OutfitColorId = Ids<typeof OUTFIT_COLORS>;
 export type AccessoryId = Ids<typeof ACCESSORIES>;
+export type CharacterId = Ids<typeof CHARACTERS>;
 
 /** Every palette, keyed by the avatar field it fills. */
 export const AVATAR_PALETTES = {
@@ -184,6 +198,7 @@ export const AvatarSchema = z.object({
   outfit: z.enum(ids(OUTFITS)),
   outfitColor: z.enum(ids(OUTFIT_COLORS)),
   accessory: z.enum(ids(ACCESSORIES)).default("none"),
+  character: z.enum(ids(CHARACTERS)).optional(),
   name: NameSchema,
 });
 export type Avatar = z.output<typeof AvatarSchema>;

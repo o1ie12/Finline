@@ -42,7 +42,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  padding: var(--s-3) var(--s-3) var(--s-2);
+  /* The place and mood tags sit in the top corners; the portrait starts below them. */
+  padding: 44px var(--s-3) var(--s-3);
   border-radius: var(--life-r-card);
   background: linear-gradient(180deg, var(--life-card) 0%, var(--life-go-soft) 100%);
   box-shadow: var(--life-shadow-card);

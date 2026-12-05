@@ -1,13 +1,14 @@
 .frame {
   position: relative;
   flex: none;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+  border-radius: 28%;
+  background: var(--life-bg-2, #eceff2);
+  box-shadow: 0 0 0 1px rgba(20, 23, 26, 0.06);
 }
 .canvas {
+  position: absolute;
   display: block;
-  width: 100%;
-  height: 100%;
   opacity: 0;
   transition: opacity var(--dur-quick, 160ms) ease-out;
 }

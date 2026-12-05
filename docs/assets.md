@@ -7,16 +7,22 @@ personal use", art taken from other games or apps. The list the site shows is
 
 | Asset | Used for | Author | Source | License | Added |
 |---|---|---|---|---|---|
-| Interactive Duolingo Character (`public/life/character.riv`) | The 人生 character | baitangzi20041012 (Rive community) | https://rive.app/marketplace/15790-29762-interactive-duolingo-character/ | CC BY (as stated on the page) | 2026-12-03 |
+| Choose your character! (`public/life/people.riv`) | The four 人生 characters | anaruedalastra (Rive community) | https://rive.app/marketplace/22316-41815-choose-your-character/ | CC BY (as stated on the page) | 2026-12-05 |
 | Phosphor Icons (`@phosphor-icons/react`) | 人生 icons, the only icon set in `components/life` | Phosphor Icons | https://github.com/phosphor-icons/react | MIT | 2026-12-04 |
 | Rive runtime (`@rive-app/canvas`, `public/life/rive*.wasm`) | Plays the character | Rive | https://github.com/rive-app/rive-wasm | MIT | 2026-12-04 |
 | Motion (`motion`) | Interface animation | Motion | https://github.com/motiondivision/motion | MIT | 2026-12-04 |
 
 ## Notes
 
-- The character is the artist's self-portrait drawn to Duolingo's public
-  illustration guidelines, not one of Duolingo's characters. We recolor it per
-  student (`lib/lifeCharacter.ts`) and credit the change on `/credits`.
+- `people.riv` is the artist's file changed once, by hand, before it was
+  committed: only the four people (Ana, Juan, Alicia, Ian) are kept; the
+  selection screen, its font and the other artboards (one of them a drawing of
+  another app's mascot) are removed; each face's bottom corners are rounder
+  (18 → 62); backgrounds and tops are repainted in Finline's colors. The
+  changes are credited on `/credits`. `tests/lifeCharacter.test.ts` checks the
+  file holds exactly those four artboards.
+- Replaced 2026-12-05: "Interactive Duolingo Character" (baitangzi20041012,
+  CC BY), which read as Duolingo's style. Its file is gone from `public/`.
 - `public/life/rive.wasm` and `rive_fallback.wasm` are copies of the installed
   `@rive-app/canvas` files so nothing loads from a CDN;
   `tests/lifeCharacter.test.ts` fails if they drift from the installed version.

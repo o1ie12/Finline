@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/life/:file(rive\\.wasm|rive_fallback\\.wasm|character\\.riv)",
+        source: "/life/:file(rive\\.wasm|rive_fallback\\.wasm|people\\.riv)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];

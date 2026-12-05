@@ -91,9 +91,19 @@ async function shot(name) {
 // --- first run ---------------------------------------------------------------
 await page.goto(BASE + "/life", { waitUntil: "networkidle" });
 note(`open /life → ${new URL(page.url()).pathname}`);
-await page.waitForTimeout(1500);
+const portraits = () =>
+  page.waitForFunction(() => [...document.querySelectorAll("[data-character]")].every((e) => e.getAttribute("data-ready") === "1"), null, { timeout: 30_000 });
+await portraits();
+await page.waitForTimeout(500);
 await auditTargets("first run 1");
 await shot("01-first-run-character");
+// The four people: two boys, two girls. Pick the second boy, then the second girl, and play as her.
+await tap(page.locator("label", { hasText: "毛帽眼鏡" }), "character: 毛帽眼鏡");
+await portraits();
+await shot("01b-character-boy-2");
+await tap(page.locator("label", { hasText: "長髮" }), "character: 長髮");
+await portraits();
+await shot("01c-character-girl-2");
 await tap(page.getByRole("button", { name: "下一步" }), "下一步");
 await auditTargets("first run 2");
 await tap(page.getByRole("button", { name: "普通高中" }), "普通高中");
