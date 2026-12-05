@@ -44,6 +44,19 @@
   --app-ink: #ffffff;
   --phone: rgba(255, 255, 255, 0.86);
 
+  /* The money bar on the home: what net worth is made of. */
+  --money-cash: #e0a526;
+  --money-savings: #1f5fb8;
+  --money-invested: #15803d;
+  --money-debt: #b3261e;
+
+  /* The five skills: one seal color each, white text on it. */
+  --skill-earn: #c2410c;
+  --skill-manage: #1f5fb8;
+  --skill-borrow: #6b4fb8;
+  --skill-protect: #0e7490;
+  --skill-grow: #15803d;
+
   --life-r-btn: 10px;
   --life-r-card: 14px;
   --life-r-sheet: 20px;

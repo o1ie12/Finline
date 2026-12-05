@@ -114,7 +114,10 @@ await page.getByRole("dialog").waitFor();
 await page.waitForTimeout(800);
 await auditTargets("welcome");
 await shot("03-welcome");
-await tap(page.getByRole("dialog").getByRole("link"), "welcome: open chapter 1");
+// The tour: seven steps, then its last button opens chapter 1.
+for (let n = 2; n <= 8; n++) await tap(page.getByRole("dialog").getByRole("button", { name: "下一步" }), `tour: step ${n}`);
+await shot("03b-tour-last");
+await tap(page.getByRole("dialog").getByRole("button").last(), "tour: open chapter 1");
 await page.waitForURL(/\/life\/chapter\//);
 
 // --- the life ----------------------------------------------------------------

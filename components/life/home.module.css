@@ -19,12 +19,41 @@
   align-content: start;
 }
 
-/* ---------- top line ---------- */
+/* ---------- top: the month, the age, the life strip ---------- */
 .top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  display: grid;
   gap: var(--s-2);
+}
+.topLine {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.howTo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: 999px;
+  background: var(--life-card);
+  box-shadow: inset 0 0 0 1px var(--life-plain-edge);
+  font: inherit;
+  font-size: 14px;
+  color: var(--life-ink-2);
+  cursor: pointer;
+}
+.howTo:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .howTo:hover {
+    color: var(--life-ink);
+    background: var(--life-bg);
+  }
 }
 .time {
   margin: 0;
@@ -33,6 +62,7 @@
 }
 .age {
   margin: 0;
+  font-family: var(--life-num);
   font-size: 14px;
   color: var(--life-ink-3);
 }
@@ -41,7 +71,9 @@
 .scene {
   position: relative;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: end;
+  gap: var(--s-2);
   padding: var(--s-3) var(--s-3) var(--s-2);
   border-radius: var(--life-r-card);
   background: linear-gradient(180deg, var(--life-card) 0%, var(--life-go-soft) 100%);
@@ -62,31 +94,177 @@
   font-size: 13px;
   color: var(--life-ink-2);
 }
-.moodWord {
+/* What the character says: a bubble whose tail points down at them. */
+.bubble {
+  position: relative;
+  max-width: 85%;
+  /* Clear of the place label in the top corner. */
+  margin: 44px 0 0;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--life-card);
+  box-shadow: 0 0 0 1px var(--life-line), 0 4px 12px rgba(20, 23, 26, 0.08);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--life-ink);
+  z-index: 1;
+  /* The art has headroom above the head: the bubble sits in it. */
+  margin-bottom: -22px;
+}
+.bubble::after {
+  content: "";
   position: absolute;
-  top: var(--s-2);
-  right: var(--s-2);
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--phone);
-  box-shadow: inset 0 0 0 1px var(--life-line);
-  font-size: 13px;
-  color: var(--life-ink-2);
+  left: 50%;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--life-card);
+  box-shadow: 1px 1px 0 0 var(--life-line);
+  transform: rotate(45deg);
+}
+.scene[data-mood="tense"] {
+  background: linear-gradient(180deg, var(--life-card) 0%, #fdf3e3 100%);
+}
+.scene[data-mood="stressed"] {
+  background: linear-gradient(180deg, var(--life-card) 0%, var(--life-down-soft) 100%);
 }
 
-/* ---------- money facts ---------- */
-.chips {
+/* ---------- money: net worth, what it is made of ---------- */
+.money {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
+}
+.worthHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.worthLabel {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--life-ink-2);
+}
+.worthHint {
+  font-size: 12px;
+  color: var(--life-ink-3);
+}
+.worth {
+  margin: 0;
+  font-family: var(--life-num);
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--life-bg-2);
+  overflow: hidden;
+}
+.barPiece {
+  flex: 0 1 0;
+  min-width: 6px;
+}
+.barPiece[data-piece="cash"],
+.swatch[data-piece="cash"] {
+  background: var(--money-cash);
+}
+.barPiece[data-piece="savings"],
+.swatch[data-piece="savings"] {
+  background: var(--money-savings);
+}
+.barPiece[data-piece="invested"],
+.swatch[data-piece="invested"] {
+  background: var(--money-invested);
+}
+.barPiece[data-piece="debt"],
+.swatch[data-piece="debt"] {
+  background: var(--money-debt);
+}
+.legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px var(--s-3);
+  margin: 0;
+}
+.legendItem {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: 4px 0;
+  font-size: 14px;
+}
+.legendItem dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--life-ink-2);
+}
+.legendItem dd {
+  margin: 0;
+  font-family: var(--life-num);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--life-line);
 }
-@media (min-width: 520px) {
-  .chips {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--life-r-btn);
+  background: var(--life-bg);
+  font: inherit;
+  font-size: 13px;
+  color: var(--life-ink-2);
+  text-align: left;
+}
+.fact strong {
+  margin-left: auto;
+  color: var(--life-ink);
+  white-space: nowrap;
+}
+button.fact {
+  cursor: pointer;
+}
+button.fact:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  button.fact:hover {
+    background: var(--life-bg-2);
   }
 }
+.factLabel {
+  white-space: nowrap;
+}
 
-/* ---------- skills ---------- */
+/* ---------- skills: a seal each, and a meter of that skill's chapter parts ---------- */
 .skills {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -95,20 +273,111 @@
 .skill {
   display: grid;
   justify-items: center;
-  gap: 0;
-  padding: 6px 0;
+  gap: 4px;
+  padding: var(--s-2) 6px;
   border-radius: var(--life-r-btn);
   background: var(--life-card);
   box-shadow: var(--life-shadow-card);
 }
+.skill[data-skill="earn"] {
+  --skill: var(--skill-earn);
+}
+.skill[data-skill="manage"] {
+  --skill: var(--skill-manage);
+}
+.skill[data-skill="borrow"] {
+  --skill: var(--skill-borrow);
+}
+.skill[data-skill="protect"] {
+  --skill: var(--skill-protect);
+}
+.skill[data-skill="grow"] {
+  --skill: var(--skill-grow);
+}
 .skillName {
-  font-size: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--skill);
+  color: #ffffff;
+  font-size: 19px;
   font-weight: 700;
+  transform: rotate(-4deg);
 }
 .skillLevel {
   font-family: var(--life-num);
   font-size: 12px;
-  color: var(--life-ink-3);
+  font-weight: 700;
+  color: var(--life-ink-2);
+}
+.meter {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  max-width: 64px;
+}
+.meter i {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--life-bg-2);
+}
+.meter i[data-on] {
+  background: var(--skill);
+}
+
+/* ---------- the phone: a handset with the notices on its screen ---------- */
+.device {
+  padding: 8px;
+  border-radius: 26px;
+  background: #1b1f24;
+  box-shadow: 0 10px 30px rgba(20, 23, 26, 0.16);
+}
+.statusBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 14px 6px;
+  font-family: var(--life-num);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.battery {
+  position: relative;
+  width: 22px;
+  height: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+.battery::before {
+  content: "";
+  position: absolute;
+  inset: 3px 6px 3px 3px;
+  border-radius: 1px;
+  background: #ffffff;
+}
+.battery::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: -3px;
+  width: 2px;
+  height: 5px;
+  border-radius: 0 1px 1px 0;
+  background: rgba(255, 255, 255, 0.85);
+}
+.device .phone {
+  min-height: 120px;
+  padding: 10px;
+  border-radius: 19px;
+  background: linear-gradient(160deg, #dfe8f6 0%, #ece6f6 55%, #f4e9e1 100%);
+}
+.device .empty {
+  padding: var(--s-4) 0;
+  text-align: center;
 }
 
 /* ---------- phone ---------- */
@@ -540,9 +809,11 @@
   }
   .dash .scene {
     grid-area: scene;
-    align-items: end;
     min-height: 440px;
-    padding-top: var(--s-6);
+  }
+  .dash .bubble {
+    margin-bottom: -52px;
+    font-size: 15px;
   }
   /* The frame's size is set inline from its size prop; the canvas redraws at its laid-out size when the art loads. */
   .dash .hero {
@@ -574,11 +845,26 @@
   .dash .sectionTitle {
     margin-top: 0;
   }
-  .dash .chips {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .dash .worth {
+    font-size: 44px;
+  }
+  .dash .legend {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dash .legendItem {
+    display: grid;
+    gap: 2px;
+  }
+  .dash .legendItem dd {
+    font-size: 17px;
   }
   .dash .skill {
-    padding: var(--s-2) 0;
+    padding: var(--s-3) var(--s-2);
+  }
+  .dash .skillName {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
   }
   .dash .mainBar {
     position: static;

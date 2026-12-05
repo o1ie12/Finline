@@ -31,6 +31,7 @@ export {
   PiggyBankIcon,
   PlantIcon,
   PlayIcon,
+  QuestionIcon,
   ReceiptIcon,
   ScalesIcon,
   ShieldCheckIcon,

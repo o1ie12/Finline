@@ -10,33 +10,54 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Avatar } from "@/lib/avatar";
+import { CHAPTERS, type Skill } from "@/lib/lifeGame/chapters";
 import type { LifeView } from "@/lib/lifeGame/lifeView";
 import type { StoryAction } from "@/lib/lifeGame/story";
 import { LifeCharacter } from "./LifeCharacter";
+import { LifeStrip } from "./LifeStrip";
+import { LifeTour, type TourStep } from "./LifeTour";
 import { Payslip } from "./Payslip";
 import { BottomSheet } from "./ui/BottomSheet";
 import { MomentCard } from "./ui/MomentCard";
 import { NumberTicker, formatMoney } from "./ui/NumberTicker";
 import { PhoneNotice } from "./ui/PhoneNotice";
-import { StatChip } from "./ui/StatChip";
 import { TapButton, TapLink } from "./ui/TapButton";
 import {
   ArrowCounterClockwiseIcon,
   ArrowRightIcon,
-  ChartLineUpIcon,
-  CreditCardIcon,
+  CaretRightIcon,
   HouseIcon,
   IdentificationCardIcon,
   LifebuoyIcon,
   MedalIcon,
-  PiggyBankIcon,
-  WalletIcon,
+  QuestionIcon,
 } from "./ui/icons";
 import s from "./home.module.css";
 
-type Moment = null | "welcome" | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap";
+type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap";
 
 const MOOD_WORD = { calm: "安心", tense: "有點緊", stressed: "很緊" } as const;
+/** What the character says, by mood. */
+const MOOD_LINE = { calm: "這個月還過得去。", tense: "這個月的錢有點緊…", stressed: "錢快不夠用了…" } as const;
+
+/** Chapter parts per skill: a skill goes up one level per part (story.ts finishPart), so this is its meter. */
+const SKILL_PARTS = CHAPTERS.reduce(
+  (acc, c) => ({ ...acc, [c.skill]: (acc[c.skill] ?? 0) + c.parts.length }),
+  {} as Partial<Record<Skill, number>>,
+);
+
+function tourSteps(v: LifeView): TourStep[] {
+  return [
+    { target: null, title: "這是你的人生", body: `${v.timeLabel}，${v.ageYears} 歲。接下來每個月都有錢要安排、有事要決定。先帶你看一下這個畫面。` },
+    { target: "strip", title: "你走到哪裡了", body: "從高中、18 到 22 歲，一直到出社會。高中一個月走一步，18 歲之後一年走一步。" },
+    { target: "scene", title: "這是你", body: "錢夠不夠用，看角色的樣子就知道。點一下會揮手。" },
+    { target: "money", title: "你的錢", body: "現金、存款、投資加起來，扣掉負債，就是淨資產。每個決定都會改變這些數字。" },
+    { target: "skills", title: "五個能力", body: "賺、管、借、守、長。每玩完一章裡的一段，對應的能力升一級。" },
+    { target: "phone", title: "手機", body: "帳單、打工、朋友的訊息都從這裡來。有些要你做決定，看清楚再選。" },
+    { target: "route", title: "章節路線", body: "每一條課程線，都會在人生裡用得到的時候出現。" },
+    { target: "main", title: "藍色按鈕永遠是下一步", body: "每一章會先問你幾題，猜錯沒關係，這不算分。玩完再答一次。" },
+  ];
+}
 
 const ERROR_TEXT: Record<string, string> = {
   cannot_afford: "錢不夠付這個選項。",
@@ -47,7 +68,8 @@ const ERROR_TEXT: Record<string, string> = {
 export function LifeHome({ initial, avatar, employer, welcome = false }: { initial: LifeView; avatar: Avatar; employer: string; welcome?: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const [moment, setMoment] = useState<Moment>(welcome ? "welcome" : initial.recap ? "recap" : null);
+  const [moment, setMoment] = useState<Moment>(initial.recap && !welcome ? "recap" : null);
+  const [tour, setTour] = useState(welcome);
   const [credit, setCredit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,44 +110,102 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
   }
 
   const m = v.money;
+  const net = m.cash + m.savings + m.invested - m.debt;
+  const pieces = [
+    { id: "cash", label: "現金", value: m.cash },
+    { id: "savings", label: "存款", value: m.savings },
+    { id: "invested", label: "投資", value: m.invested },
+    { id: "debt", label: "負債", value: m.debt },
+  ] as const;
+
+  function endTour(go: boolean) {
+    setTour(false);
+    if (go && (main.kind === "chapter" || main.kind === "onboard" || main.kind === "adult")) router.push(main.href);
+    else if (welcome) router.replace("/life");
+  }
   const p = v.prologue;
   const b = v.bridge;
 
   return (
     <div className={`${s.body} ${s.wide} ${s.dash}`}>
-      <header className={s.top}>
-        <p className={s.time}>{v.timeLabel}</p>
-        <p className={s.age}>{v.ageYears} 歲</p>
+      <header className={s.top} data-tour="strip">
+        <div className={s.topLine}>
+          <p className={s.time}>{v.timeLabel}</p>
+          <p className={s.age}>{v.ageYears} 歲</p>
+          <button type="button" className={s.howTo} onClick={() => setTour(true)}>
+            <QuestionIcon size={18} aria-hidden /> 怎麼玩
+          </button>
+        </div>
+        <LifeStrip view={v} />
       </header>
 
-      <section className={s.scene} aria-label={`${avatar.name}在${v.place}`}>
+      <section className={s.scene} aria-label={`${avatar.name}在${v.place}`} data-tour="scene" data-mood={v.mood}>
         <span className={s.place}>
           <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
         </span>
-        <span className={s.moodWord}>{MOOD_WORD[v.mood]}</span>
+        <p className={s.bubble}>{MOOD_LINE[v.mood]}</p>
         <LifeCharacter avatar={avatar} mood={v.mood} size={132} className={s.hero} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
       </section>
 
       {/* A phone shows these one under another; a desktop puts them in panels beside the character (home.module.css). */}
       <div className={s.panel}>
-        <h2 className={`${s.sectionTitle} ${s.deskOnly}`}>你的錢</h2>
-        <div className={s.chips}>
-          <StatChip tile icon={WalletIcon} label="現金" value={<NumberTicker value={m.cash} />} />
-          <StatChip tile icon={PiggyBankIcon} label="存款" value={<NumberTicker value={m.savings} />} />
-          <StatChip tile icon={CreditCardIcon} label="負債" value={<NumberTicker value={m.debt} />} />
-          <StatChip tile icon={LifebuoyIcon} label="緊急預備金" value={m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`} />
-          <StatChip tile icon={ChartLineUpIcon} label="投資" value={<NumberTicker value={m.invested} />} />
-          <StatChip tile icon={IdentificationCardIcon} label="信用紀錄" value={m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"} onOpen={() => setCredit(true)} />
+        <div className={s.money} data-tour="money">
+          <div className={s.worthHead}>
+            <span className={s.worthLabel}>淨資產</span>
+            <span className={s.worthHint}>現金＋存款＋投資−負債</span>
+          </div>
+          <p className={`${s.worth} ${net < 0 ? s.down : ""}`}>
+            <NumberTicker value={net} />
+          </p>
+          <div className={s.bar} aria-hidden>
+            {pieces.map((x) => (x.value > 0 ? <span key={x.id} className={s.barPiece} data-piece={x.id} style={{ flexGrow: x.value }} /> : null))}
+          </div>
+          <dl className={s.legend}>
+            {pieces.map((x) => (
+              <div key={x.id} className={s.legendItem}>
+                <dt>
+                  <span className={s.swatch} data-piece={x.id} aria-hidden />
+                  {x.label}
+                </dt>
+                <dd className={x.id === "debt" && x.value > 0 ? s.down : undefined}>
+                  <NumberTicker value={x.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className={s.facts}>
+            <div className={s.fact}>
+              <LifebuoyIcon size={18} weight="duotone" aria-hidden />
+              <span className={s.factLabel}>緊急預備金</span>
+              <strong>{m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`}</strong>
+            </div>
+            <button type="button" className={s.fact} onClick={() => setCredit(true)}>
+              <IdentificationCardIcon size={18} weight="duotone" aria-hidden />
+              <span className={s.factLabel}>信用紀錄</span>
+              <strong>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"}</strong>
+              <CaretRightIcon size={14} aria-hidden />
+            </button>
+          </div>
         </div>
 
         <h2 className={`${s.sectionTitle} ${s.deskOnly}`}>五個能力</h2>
-        <div className={s.skills} aria-label="五個能力">
-          {v.skills.map((k) => (
-            <div key={k.id} className={s.skill}>
-              <span className={s.skillName}>{k.label}</span>
-              <span className={s.skillLevel}>Lv {k.level}</span>
-            </div>
-          ))}
+        <div className={s.skills} aria-label="五個能力" data-tour="skills">
+          {v.skills.map((k) => {
+            const total = SKILL_PARTS[k.id] ?? 0;
+            const done = Math.min(total, k.level - 1);
+            return (
+              <div key={k.id} className={s.skill} data-skill={k.id}>
+                <span className={s.skillName}>{k.label}</span>
+                <span className={s.skillLevel}>Lv {k.level}</span>
+                <span className={s.meter} aria-hidden>
+                  {Array.from({ length: total }, (_, j) => (
+                    <i key={j} data-on={j < done ? "1" : undefined} />
+                  ))}
+                </span>
+                <span className="sr-only">{`，${total} 段裡完成 ${done} 段`}</span>
+              </div>
+            );
+          })}
         </div>
 
         {error ? (
@@ -134,7 +214,7 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
           </p>
         ) : null}
 
-        <div className={s.mainBar}>
+        <div className={s.mainBar} data-tour="main">
           {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
             <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
               {main.label}
@@ -149,25 +229,31 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
 
       <section className={s.phoneArea} aria-label="手機">
         <h2 className={s.sectionTitle}>手機</h2>
-        <div className={s.phone}>
-          {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
-          {v.phone.slice(0, 3).map((n, i) => (
-            <PhoneNotice
-              key={n.id}
-              index={i}
-              app={n.app}
-              from={n.from ?? undefined}
-              when={n.when}
-              title={n.title}
-              body={n.body}
-              onOpen={() => {
-                if (n.href) router.push(n.href);
-                else if (n.id.startsWith("card:")) setMoment("card");
-                else if (n.id === "pay") setMoment("payday");
-                else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
-              }}
-            />
-          ))}
+        <div className={s.device} data-tour="phone">
+          <div className={s.statusBar} aria-hidden>
+            <span>{v.timeLabel.split("·").pop()?.trim()}</span>
+            <span className={s.battery} />
+          </div>
+          <div className={s.phone}>
+            {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
+            {v.phone.slice(0, 3).map((n, i) => (
+              <PhoneNotice
+                key={n.id}
+                index={i}
+                app={n.app}
+                from={n.from ?? undefined}
+                when={n.when}
+                title={n.title}
+                body={n.body}
+                onOpen={() => {
+                  if (n.href) router.push(n.href);
+                  else if (n.id.startsWith("card:")) setMoment("card");
+                  else if (n.id === "pay") setMoment("payday");
+                  else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
+                }}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -187,7 +273,7 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
 
         <h2 className={s.sectionTitle}>章節路線</h2>
         {/* On a desktop the route runs down two columns (home.module.css); --rows says where the second starts. */}
-        <ol className={s.route} aria-label="章節路線" style={{ "--rows": Math.ceil(v.route.length / 2) } as React.CSSProperties}>
+        <ol className={s.route} aria-label="章節路線" data-tour="route" style={{ "--rows": Math.ceil(v.route.length / 2) } as React.CSSProperties}>
           {v.route.map((r, i) => (
             <li
               key={r.slug}
@@ -354,48 +440,6 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
         </MomentCard>
       ) : null}
 
-      {/* ---------- first visit: what this screen is ---------- */}
-      <MomentCard
-        open={moment === "welcome"}
-        kicker="歡迎"
-        title="這是你的人生"
-        lead={`${v.timeLabel}，${v.ageYears} 歲。接下來到 22 歲，每個月都有錢要安排、有事要決定。`}
-        onDismiss={() => {
-          setMoment(null);
-          router.replace("/life");
-        }}
-        actions={
-          main.kind === "chapter" ? (
-            <TapLink tone="go" block icon={ArrowRightIcon} href={main.href}>
-              {main.label}
-            </TapLink>
-          ) : (
-            <TapButton
-              tone="go"
-              block
-              onClick={() => {
-                setMoment(null);
-                router.replace("/life");
-              }}
-            >
-              開始
-            </TapButton>
-          )
-        }
-      >
-        <ol className={s.list}>
-          <li className={s.explain}>
-            <strong>首頁的數字是你的錢：</strong>現金、存款、負債，每個決定都會改變它。
-          </li>
-          <li className={s.explain}>
-            <strong>手機會跳出訊息：</strong>有些是帳單，有些要你做決定。
-          </li>
-          <li className={s.explain}>
-            <strong>藍色按鈕永遠是下一步。</strong>每一章會先問你幾題，猜錯沒關係，玩完再答一次。
-          </li>
-        </ol>
-      </MomentCard>
-
       {/* ---------- birthday ---------- */}
       {v.recap ? (
         <MomentCard
@@ -486,6 +530,14 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
           ) : null}
         </>
       ) : null}
+
+      <LifeTour
+        steps={tourSteps(v)}
+        open={tour}
+        finishLabel={main.kind === "chapter" ? main.label : "知道了"}
+        onFinish={() => endTour(true)}
+        onSkip={() => endTour(false)}
+      />
 
       <BottomSheet open={credit} onClose={() => setCredit(false)} title="信用紀錄">
         <p className={s.muted}>像聯徵報告一樣：有沒有卡、有沒有遲繳、欠多少。</p>

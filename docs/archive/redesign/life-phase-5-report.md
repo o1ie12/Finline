@@ -62,6 +62,16 @@ Both files are community art drawn in a Duolingo-like style. Neither is Duolingo
 
 The choice is a new optional `character` field on the avatar. A save from before it reads by its hair (short styles show Juan, the others Ana), so no migration is needed.
 
+### The home, less plain, and a tour (owner, 2026-12-05)
+
+- **Desktop:** from 1024 px the home is a dashboard (character left; money, skills and the main button beside it; phone and route below). Chapters put the part's intro on the left and the questions on the right; 練習 lists three across.
+- **The life strip** at the top: 高中, 18 to 22, 出社會, a notch per month or year, a pin for now.
+- **The character speaks** its mood in a bubble; the scene warms when money is tight.
+- **Money is 淨資產**: one large figure, a bar of what it is made of (現金, 存款, 投資, 負債), then 緊急預備金 and 信用紀錄.
+- **Skills are seals** (賺 管 借 守 長, one color each) with a meter of that skill's chapter parts: a skill goes up a level per part.
+- **The phone is a handset** with the notices on its screen.
+- **The tour** (`components/life/LifeTour.tsx`) replaces the welcome card: eight steps that light up each part, open on the first visit and from 「怎麼玩」; Esc or 跳過 closes it, and its last button opens chapter 1.
+
 ## Speed on a cheap phone
 
 `scripts/life-perf.mjs` loads each page cold (no cache) three times on a production build (`NEXT_PUBLIC_LIFE_MAIN=1 next build && next start`). It uses Lighthouse's mobile throttle: 150 ms round trip, 1.6 Mbps down, CPU slowed 4×. It reports the median.

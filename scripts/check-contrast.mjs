@@ -109,6 +109,9 @@ for (const [set, t] of [["light", light], ["more light", moreLight]]) {
   check("life", "ink-3 on life-bg-2", t["ink-3"], L["life-bg-2"], 4.5);
   for (const a of ["bank", "chat", "bill", "alert", "school"]) check("life", `phone icon on app-${a} (graphic)`, L["app-ink"], L[`app-${a}`], 3);
   check("life", "go ring on white (graphic)", L["life-go"], t.surface, 3);
+  // 2026-12-05: the skill seals (white character on its color), the tour's step count.
+  for (const k of ["earn", "manage", "borrow", "protect", "grow"]) check("life", `white on skill-${k} (seal)`, "#ffffff", L[`skill-${k}`], 4.5);
+  check("life", "go on white (tour step count)", L["life-go"], t.surface, 4.5);
   check("life", "right answer (good on good-soft)", t.good, t["good-soft"], 4.5);
   check("life", "wrong answer (bad on bad-soft)", t.bad, t["bad-soft"], 4.5);
 }

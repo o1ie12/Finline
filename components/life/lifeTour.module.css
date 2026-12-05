@@ -1,0 +1,123 @@
+/* The 人生 home tour: a lit hole over one part of the screen, a card beside it. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.catch {
+  position: absolute;
+  inset: 0;
+}
+.hole {
+  position: absolute;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 3px var(--life-go),
+    0 0 0 200vmax var(--life-scrim);
+  pointer-events: none;
+}
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--life-scrim);
+}
+.layer[data-moving] .hole {
+  transition:
+    top var(--life-dur-moment) ease,
+    left var(--life-dur-moment) ease,
+    width var(--life-dur-moment) ease,
+    height var(--life-dur-moment) ease;
+}
+.card {
+  position: absolute;
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--life-r-sheet);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-float);
+  color: var(--life-ink);
+}
+.count {
+  margin: 0;
+  font-family: var(--life-num);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--life-go);
+}
+.title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--life-ink-2);
+}
+.dots {
+  display: flex;
+  gap: 6px;
+  padding: 4px 0;
+}
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--life-line-strong);
+}
+.dot[data-on] {
+  width: 18px;
+  background: var(--life-go);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.skip,
+.back,
+.next {
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--life-r-btn);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.skip {
+  margin-right: auto;
+  padding: 0 var(--s-2);
+  background: none;
+  color: var(--life-ink-3);
+}
+.back {
+  background: var(--life-plain);
+  box-shadow: inset 0 0 0 1px var(--life-plain-edge);
+  color: var(--life-plain-ink);
+}
+.next {
+  background: var(--life-go);
+  color: var(--life-go-ink);
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .back:hover {
+    background: var(--life-bg);
+  }
+  .next:hover {
+    background: var(--life-go-edge);
+  }
+  .skip:hover {
+    color: var(--life-ink);
+  }
+}
+.skip:focus-visible,
+.back:focus-visible,
+.next:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
