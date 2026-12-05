@@ -14,6 +14,7 @@ import { CHAPTERS, type Skill } from "@/lib/lifeGame/chapters";
 import type { LifeView } from "@/lib/lifeGame/lifeView";
 import type { StoryAction } from "@/lib/lifeGame/story";
 import { LifeCharacter } from "./LifeCharacter";
+import { LifeRoom } from "./LifeRoom";
 import { LifeStrip } from "./LifeStrip";
 import { LifeTour, type TourStep } from "./LifeTour";
 import { Payslip } from "./Payslip";
@@ -183,6 +184,7 @@ export function LifeHome({
       </header>
 
       <section className={s.scene} aria-label={`${avatar.name}在${v.place}`} data-tour="scene" data-mood={v.mood}>
+        <LifeRoom place={v.place} month={Number(v.timeLabel.match(/(\d+)\s*月/)?.[1]) || null} mood={v.mood} />
         <span className={s.place}>
           <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
         </span>
@@ -193,15 +195,20 @@ export function LifeHome({
       {/* A phone shows these one under another; a desktop puts them in panels beside the character (home.module.css). */}
       <div className={s.panel}>
         <div className={s.next} data-tour="main" style={nextStop ? ({ "--line": nextStop.color } as React.CSSProperties) : undefined}>
-          <p className={s.nextKicker}>
-            {nextPart && nextStop ? (
-              <>
-                下一章 · {nextStop.name} · 第 {nextPart.part} / {nextPart.of} 段
-              </>
-            ) : (
-              <>這個月 · {v.timeLabel}</>
-            )}
-          </p>
+          <div className={s.nextHead}>
+            <span className={s.lineBadge} aria-hidden>
+              {nextStop ? nextStop.name.slice(0, 1) : "月"}
+            </span>
+            <p className={s.nextKicker}>
+              {nextPart && nextStop ? (
+                <>
+                  下一章 · {nextStop.name} · 第 {nextPart.part} / {nextPart.of} 段
+                </>
+              ) : (
+                <>這個月 · {v.timeLabel}</>
+              )}
+            </p>
+          </div>
           <h2 className={s.nextTitle}>{nextPart ? nextPart.moment : main.label}</h2>
           {nextPart ? <p className={s.nextLead}>{nextPart.lead}</p> : STEP_LEAD[main.kind] ? <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p> : null}
           {nextPart ? (
@@ -234,7 +241,8 @@ export function LifeHome({
             <span className={s.worthHint}>現金＋存款＋投資−負債</span>
           </div>
           <p className={`${s.worth} ${net < 0 ? s.down : ""}`}>
-            <NumberTicker value={net} />
+            <span className={s.worthUnit}>NT$</span>
+            <NumberTicker value={net} unit={false} />
           </p>
           <div className={s.bar} aria-hidden>
             {pieces.map((x) => (x.value > 0 ? <span key={x.id} className={s.barPiece} data-piece={x.id} style={{ flexGrow: x.value }} /> : null))}

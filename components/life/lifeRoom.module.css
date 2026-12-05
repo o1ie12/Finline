@@ -1,0 +1,20 @@
+/* The room behind the 人生 character: fills the scene, under everything in it. */
+.room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+/* Mood is light, not furniture: warmer when money is tight, dimmer when it's short. */
+.mood {
+  fill: transparent;
+  transition: fill var(--life-dur-moment, 280ms) ease;
+}
+.mood[data-mood="tense"] {
+  fill: rgba(255, 168, 60, 0.12);
+}
+.mood[data-mood="stressed"] {
+  fill: rgba(36, 46, 76, 0.24);
+}

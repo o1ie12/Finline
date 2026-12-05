@@ -105,11 +105,19 @@
   gap: var(--s-2);
   padding: var(--s-3) var(--s-3) var(--s-2);
   border-radius: var(--life-r-card);
-  background: linear-gradient(180deg, var(--life-card) 0%, var(--life-go-soft) 100%);
+  background: #dfe8f1;
   box-shadow: var(--life-shadow-card);
   overflow: hidden;
+  isolation: isolate;
+  /* Tall enough that a phone sees the room's window and wall pictures. */
+  min-height: 340px;
 }
-.place {
+/* Everything in the scene sits on the room (LifeRoom). */
+.scene > :not(svg) {
+  position: relative;
+  z-index: 1;
+}
+.scene > .place {
   position: absolute;
   top: var(--s-2);
   left: var(--s-2);
@@ -152,21 +160,25 @@
   box-shadow: 1px 1px 0 0 var(--life-line);
   transform: rotate(45deg);
 }
-.scene[data-mood="tense"] {
-  background: linear-gradient(180deg, var(--life-card) 0%, #fdf3e3 100%);
-}
-.scene[data-mood="stressed"] {
-  background: linear-gradient(180deg, var(--life-card) 0%, var(--life-down-soft) 100%);
-}
 
 /* ---------- money: net worth, what it is made of ---------- */
+/* Net worth as the one dark card on the page, like a bank app's balance. */
 .money {
+  position: relative;
   display: grid;
   gap: var(--s-2);
   padding: var(--s-3) var(--s-4) var(--s-4);
   border-radius: var(--life-r-card);
-  background: var(--life-card);
-  box-shadow: var(--life-shadow-card);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(120, 180, 255, 0.18) 0%, rgba(120, 180, 255, 0) 55%),
+    linear-gradient(150deg, #123462 0%, #17457f 60%, #1a4f99 100%);
+  box-shadow: 0 2px 4px rgba(18, 52, 98, 0.12), 0 14px 32px -10px rgba(18, 52, 98, 0.4);
+  color: #ffffff;
+  overflow: hidden;
+  --money-cash: #f3c34f;
+  --money-savings: #9cc9ff;
+  --money-invested: #5fd39a;
+  --money-debt: #ff8a7a;
 }
 .worthHead {
   display: flex;
@@ -177,11 +189,11 @@
 .worthLabel {
   font-size: 14px;
   font-weight: 700;
-  color: var(--life-ink-2);
+  color: rgba(255, 255, 255, 0.86);
 }
 .worthHint {
   font-size: 12px;
-  color: var(--life-ink-3);
+  color: rgba(255, 255, 255, 0.86);
 }
 .worth {
   margin: 0;
@@ -192,17 +204,25 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
+.worthUnit {
+  margin-right: 6px;
+  font-size: 0.5em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.86);
+  vertical-align: 0.42em;
+}
 .bar {
   display: flex;
   gap: 3px;
   height: 14px;
   border-radius: 999px;
-  background: var(--life-bg-2);
+  background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
 .barPiece {
   flex: 0 1 0;
   min-width: 6px;
+  border-radius: 999px;
 }
 .barPiece[data-piece="cash"],
 .swatch[data-piece="cash"] {
@@ -238,7 +258,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--life-ink-2);
+  color: rgba(255, 255, 255, 0.86);
+}
+.money .down {
+  color: #ffb4a8;
 }
 .legendItem dd {
   margin: 0;
@@ -256,7 +279,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
   padding-top: var(--s-2);
-  border-top: 1px solid var(--life-line);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 .fact {
   display: flex;
@@ -266,27 +289,27 @@
   padding: 0 var(--s-2);
   border: 0;
   border-radius: var(--life-r-btn);
-  background: var(--life-bg);
+  background: rgba(255, 255, 255, 0.1);
   font: inherit;
   font-size: 13px;
-  color: var(--life-ink-2);
+  color: rgba(255, 255, 255, 0.92);
   text-align: left;
 }
 .fact strong {
   margin-left: auto;
-  color: var(--life-ink);
+  color: #ffffff;
   white-space: nowrap;
 }
 button.fact {
   cursor: pointer;
 }
 button.fact:focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid #ffffff;
   outline-offset: 2px;
 }
 @media (hover: hover) {
   button.fact:hover {
-    background: var(--life-bg-2);
+    background: rgba(255, 255, 255, 0.18);
   }
 }
 .factLabel {
@@ -294,19 +317,21 @@ button.fact:focus-visible {
 }
 
 /* ---------- skills: a seal each, and a meter of that skill's chapter parts ---------- */
+/* One panel for the five, not five boxes. */
 .skills {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
+  padding: var(--s-3) var(--s-2);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
 }
 .skill {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: var(--s-2) 6px;
-  border-radius: var(--life-r-btn);
-  background: var(--life-card);
-  box-shadow: var(--life-shadow-card);
+  padding: 0 4px;
 }
 .skill[data-skill="earn"] {
   --skill: var(--skill-earn);
@@ -323,17 +348,31 @@ button.fact:focus-visible {
 .skill[data-skill="grow"] {
   --skill: var(--skill-grow);
 }
+/* A 印章: one cinnabar ink, a thin inner frame, each pressed at its own slight angle. */
 .skillName {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: var(--skill);
+  border-radius: 7px;
+  background: var(--seal);
+  box-shadow: inset 0 0 0 2px var(--seal), inset 0 0 0 3.5px rgba(255, 255, 255, 0.75);
   color: #ffffff;
   font-size: 19px;
   font-weight: 700;
-  transform: rotate(-4deg);
+  transform: rotate(var(--tilt, -3deg));
+}
+.skill:nth-child(2) {
+  --tilt: 2deg;
+}
+.skill:nth-child(3) {
+  --tilt: -1.5deg;
+}
+.skill:nth-child(4) {
+  --tilt: 3deg;
+}
+.skill:nth-child(5) {
+  --tilt: -2.5deg;
 }
 .skillLevel {
   font-family: var(--life-num);
@@ -354,7 +393,7 @@ button.fact:focus-visible {
   background: var(--life-bg-2);
 }
 .meter i[data-on] {
-  background: var(--skill);
+  background: var(--seal);
 }
 
 /* ---------- the phone: a handset with the notices on its screen ---------- */
@@ -404,6 +443,27 @@ button.fact:focus-visible {
   border-radius: 19px;
   background: linear-gradient(160deg, #dfe8f6 0%, #ece6f6 55%, #f4e9e1 100%);
 }
+/* The notices land one after another when the page opens (not on every change). */
+@media (prefers-reduced-motion: no-preference) {
+  .device .phone > * {
+    animation: notice-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .device .phone > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .device .phone > :nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .device .phone > :nth-child(n + 4) {
+    animation-delay: 180ms;
+  }
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
 .device .empty {
   padding: var(--s-4) 0;
   text-align: center;
@@ -433,9 +493,28 @@ button.fact:focus-visible {
   gap: 6px;
   padding: var(--s-3) var(--s-4) var(--s-4) calc(var(--s-4) + 6px);
   border-radius: var(--life-r-card);
-  background: var(--life-card);
-  box-shadow: var(--life-shadow-card);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--line, var(--life-go)) 11%, #ffffff) 0%, #ffffff 55%);
+  box-shadow: var(--life-shadow-lift);
   overflow: hidden;
+}
+.nextHead {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+/* A metro-sign badge in the line's color: the station's line at a glance. */
+.lineBadge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--line, var(--life-go));
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px var(--line, var(--life-go));
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
 }
 /* The line's stripe down the left edge, like a station sign. */
 .next::before {
@@ -479,21 +558,7 @@ button.fact:focus-visible {
 }
 .nextChip[data-skill] {
   font-weight: 700;
-}
-.nextChip[data-skill="earn"] {
-  color: var(--skill-earn);
-}
-.nextChip[data-skill="manage"] {
-  color: var(--skill-manage);
-}
-.nextChip[data-skill="borrow"] {
-  color: var(--skill-borrow);
-}
-.nextChip[data-skill="protect"] {
-  color: var(--skill-protect);
-}
-.nextChip[data-skill="grow"] {
-  color: var(--skill-grow);
+  color: var(--seal);
 }
 
 /* ---------- route: how far, then the map ---------- */
@@ -572,6 +637,11 @@ button.fact:focus-visible {
 }
 .stop[data-status="done"] .dot {
   background: var(--line);
+}
+/* The stop you're on: a bigger station with a ring, like a transfer stop on the MRT map. */
+.stop[data-status="open"] .dot {
+  transform: scale(1.3);
+  box-shadow: inset 0 0 0 4px var(--line, var(--life-go)), 0 0 0 3px #ffffff, 0 0 0 5px color-mix(in srgb, var(--line, var(--life-go)) 35%, transparent);
 }
 .stop[data-status="locked"] {
   color: var(--life-ink-3);

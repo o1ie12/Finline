@@ -72,6 +72,17 @@ The choice is a new optional `character` field on the avatar. A save from before
 - **The phone is a handset** with the notices on its screen.
 - **The tour** (`components/life/LifeTour.tsx`) replaces the welcome card: eight steps that light up each part, open on the first visit and from 「怎麼玩」; Esc or 跳過 closes it, and its last button opens chapter 1.
 
+### A room behind the character, and a second pass on the look (owner, 2026-12-05)
+
+- **The room** (`components/life/LifeRoom.tsx`) is drawn from where the player lives: their bedroom at home, the family living room, a dorm, a 雅房 or a 套房. It has floor tiles, a window with iron bars and AC units on the building across the lane, a wall calendar showing the game's month, and furniture. It is a flat background, not a character. The window follows the clock in Taipei (day, dusk, night with lit windows), and the light warms or dims with the mood. It counts as art for `check-design-static` (raw hex allowed; the emoji rule still applies).
+- **Research pass** (design write-ups from Duolingo, Copilot Money, Monzo and Brilliant, Josh Comeau on shadows, Emil Kowalski on motion, and two YouTube critiques). Applied:
+  - Shadows come from one light and are tinted blue, not grey, at two heights (`--life-shadow-card`, `--life-shadow-lift`). Only the next-step card and the money card sit high.
+  - The skills are 印章 in one cinnabar ink (`--seal`), each pressed at its own slight angle, instead of five colours.
+  - Net worth shows a small 「NT$」 beside a large figure; the bar's pieces have rounded ends. The money card is darker at its light corner, so its small text passes 4.5:1 (new pairs in `check:contrast`).
+  - The stop you're on is a bigger station with a ring, like a transfer stop on the MRT map.
+  - The phone's notices slide in a beat apart when the page opens (nothing under reduced motion).
+- Not done, for a later pass: a stamp animation when a skill goes up, and redrawing the route as one continuous line.
+
 ## Speed on a cheap phone
 
 `scripts/life-perf.mjs` loads each page cold (no cache) three times on a production build (`NEXT_PUBLIC_LIFE_MAIN=1 next build && next start`). It uses Lighthouse's mobile throttle: 150 ms round trip, 1.6 Mbps down, CPU slowed 4×. It reports the median.
