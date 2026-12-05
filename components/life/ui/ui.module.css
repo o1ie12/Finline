@@ -172,6 +172,23 @@ button.chip:focus-visible {
   line-height: 1.25;
   white-space: nowrap;
 }
+/* The 人生 home on a desktop: each money fact is a dashboard tile. */
+@media (min-width: 1024px) {
+  .chip.tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    min-height: 112px;
+    padding: var(--s-3) var(--s-4);
+  }
+  .tile .chipLabel {
+    font-size: 14px;
+  }
+  .tile .chipValue {
+    font-size: 24px;
+    line-height: 1.3;
+  }
+}
 
 /* ---------- number ticker ---------- */
 .ticker {

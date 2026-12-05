@@ -462,3 +462,135 @@
   flex: 1;
   display: grid;
 }
+
+/* ---------- desktop: 人生 uses the whole screen (owner, 2026-12-05) ---------- */
+@media (min-width: 1024px) {
+  .body.wide {
+    width: min(100%, 1280px);
+    padding: var(--s-5) var(--s-6) var(--s-6);
+  }
+  .wide > .stepTitle {
+    font-size: 28px;
+  }
+  /* 練習: the replays side by side. */
+  .wide > .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* A chapter: what this part is about stays on the left, the questions and the station on the right. */
+  .body.split {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    column-gap: var(--s-5);
+    align-items: start;
+  }
+  .split > .aside {
+    position: sticky;
+    top: var(--s-5);
+    grid-row: 1 / span 4;
+  }
+  .split > :not(.aside) {
+    grid-column: 2;
+  }
+  .split .stepTitle {
+    font-size: 26px;
+  }
+  /* Answers two by two; the explanation under them spans both. */
+  .split .q {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .split .q > .explain {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- the home as a dashboard (owner, 2026-12-05) ----------
+   On a phone the wrappers vanish (display: contents) and the home stays one
+   column. From 1024px it fills the screen: the character on the left, the
+   money, the skills and the main button beside it, the phone and the route
+   underneath. */
+.panel,
+.phoneArea,
+.routeArea {
+  display: contents;
+}
+.deskOnly {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .body.dash {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "top top"
+      "scene panel"
+      "phone route";
+    column-gap: var(--s-5);
+    row-gap: var(--s-4);
+  }
+  .dash .top {
+    grid-area: top;
+  }
+  .dash .time {
+    font-size: 28px;
+  }
+  .dash .age {
+    font-size: 16px;
+  }
+  .dash .scene {
+    grid-area: scene;
+    align-items: end;
+    min-height: 440px;
+    padding-top: var(--s-6);
+  }
+  /* The frame's size is set inline from its size prop; the canvas redraws at its laid-out size when the art loads. */
+  .dash .hero {
+    width: 285px !important;
+    height: 380px !important;
+  }
+  .dash .panel,
+  .dash .phoneArea,
+  .dash .routeArea {
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+  /* A column, so the main button sits at the bottom, level with the scene. */
+  .dash .panel {
+    grid-area: panel;
+    display: flex;
+    flex-direction: column;
+  }
+  .dash .phoneArea {
+    grid-area: phone;
+  }
+  .dash .routeArea {
+    grid-area: route;
+  }
+  .dash .deskOnly {
+    display: block;
+  }
+  .dash .sectionTitle {
+    margin-top: 0;
+  }
+  .dash .chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dash .skill {
+    padding: var(--s-2) 0;
+  }
+  .dash .mainBar {
+    position: static;
+    margin-top: auto;
+    padding-top: var(--s-3);
+  }
+  .dash .route {
+    overflow: visible;
+    padding: var(--s-4) var(--s-3);
+    border-radius: var(--life-r-card);
+    background: var(--life-card);
+    box-shadow: var(--life-shadow-card);
+  }
+  .dash .stop {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}

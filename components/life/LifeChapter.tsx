@@ -142,8 +142,8 @@ export function LifeChapter(props: {
   }
 
   return (
-    <div className={s.body} style={style}>
-      <div className={s.card}>
+    <div className={`${s.body} ${s.wide} ${s.split}`} style={style}>
+      <div className={`${s.card} ${s.aside}`}>
         <span className={s.strip} aria-hidden />
         <p className={s.kicker}>{kicker}</p>
         <h1 className={s.stepTitle}>{info.part.moment}</h1>

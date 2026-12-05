@@ -92,7 +92,7 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
   const b = v.bridge;
 
   return (
-    <div className={s.body}>
+    <div className={`${s.body} ${s.wide} ${s.dash}`}>
       <header className={s.top}>
         <p className={s.time}>{v.timeLabel}</p>
         <p className={s.age}>{v.ageYears} 歲</p>
@@ -103,90 +103,104 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
           <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
         </span>
         <span className={s.moodWord}>{MOOD_WORD[v.mood]}</span>
-        <LifeCharacter avatar={avatar} mood={v.mood} size={132} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
+        <LifeCharacter avatar={avatar} mood={v.mood} size={132} className={s.hero} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
       </section>
 
-      <div className={s.chips}>
-        <StatChip icon={WalletIcon} label="現金" value={<NumberTicker value={m.cash} />} />
-        <StatChip icon={PiggyBankIcon} label="存款" value={<NumberTicker value={m.savings} />} />
-        <StatChip icon={CreditCardIcon} label="負債" value={<NumberTicker value={m.debt} />} />
-        <StatChip icon={LifebuoyIcon} label="緊急預備金" value={m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`} />
-        <StatChip icon={ChartLineUpIcon} label="投資" value={<NumberTicker value={m.invested} />} />
-        <StatChip icon={IdentificationCardIcon} label="信用紀錄" value={m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"} onOpen={() => setCredit(true)} />
+      {/* A phone shows these one under another; a desktop puts them in panels beside the character (home.module.css). */}
+      <div className={s.panel}>
+        <h2 className={`${s.sectionTitle} ${s.deskOnly}`}>你的錢</h2>
+        <div className={s.chips}>
+          <StatChip tile icon={WalletIcon} label="現金" value={<NumberTicker value={m.cash} />} />
+          <StatChip tile icon={PiggyBankIcon} label="存款" value={<NumberTicker value={m.savings} />} />
+          <StatChip tile icon={CreditCardIcon} label="負債" value={<NumberTicker value={m.debt} />} />
+          <StatChip tile icon={LifebuoyIcon} label="緊急預備金" value={m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`} />
+          <StatChip tile icon={ChartLineUpIcon} label="投資" value={<NumberTicker value={m.invested} />} />
+          <StatChip tile icon={IdentificationCardIcon} label="信用紀錄" value={m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"} onOpen={() => setCredit(true)} />
+        </div>
+
+        <h2 className={`${s.sectionTitle} ${s.deskOnly}`}>五個能力</h2>
+        <div className={s.skills} aria-label="五個能力">
+          {v.skills.map((k) => (
+            <div key={k.id} className={s.skill}>
+              <span className={s.skillName}>{k.label}</span>
+              <span className={s.skillLevel}>Lv {k.level}</span>
+            </div>
+          ))}
+        </div>
+
+        {error ? (
+          <p className={s.error} role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        <div className={s.mainBar}>
+          {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
+            <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
+              {main.label}
+            </TapLink>
+          ) : (
+            <TapButton tone="go" block icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
+              {main.label}
+            </TapButton>
+          )}
+        </div>
       </div>
 
-      <div className={s.skills} aria-label="五個能力">
-        {v.skills.map((k) => (
-          <div key={k.id} className={s.skill}>
-            <span className={s.skillName}>{k.label}</span>
-            <span className={s.skillLevel}>Lv {k.level}</span>
-          </div>
-        ))}
-      </div>
+      <section className={s.phoneArea} aria-label="手機">
+        <h2 className={s.sectionTitle}>手機</h2>
+        <div className={s.phone}>
+          {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
+          {v.phone.slice(0, 3).map((n, i) => (
+            <PhoneNotice
+              key={n.id}
+              index={i}
+              app={n.app}
+              from={n.from ?? undefined}
+              when={n.when}
+              title={n.title}
+              body={n.body}
+              onOpen={() => {
+                if (n.href) router.push(n.href);
+                else if (n.id.startsWith("card:")) setMoment("card");
+                else if (n.id === "pay") setMoment("payday");
+                else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
+              }}
+            />
+          ))}
+        </div>
+      </section>
 
-      {error ? (
-        <p className={s.error} role="alert">
-          {error}
-        </p>
-      ) : null}
+      <section className={s.routeArea}>
+        {v.milestones.length ? (
+          <>
+            <h2 className={s.sectionTitle}>里程碑</h2>
+            <div className={s.badges}>
+              {v.milestones.map((x) => (
+                <span key={x.id} className={s.badge}>
+                  <MedalIcon size={14} weight="fill" aria-hidden /> {x.label}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : null}
 
-      <div className={s.mainBar}>
-        {main.kind === "onboard" || main.kind === "chapter" || main.kind === "adult" ? (
-          <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
-            {main.label}
-          </TapLink>
-        ) : (
-          <TapButton tone="go" block icon={ArrowRightIcon} onClick={onMain} disabled={busy}>
-            {main.label}
-          </TapButton>
+        <h2 className={s.sectionTitle}>章節路線</h2>
+        <ol className={s.route} aria-label="章節路線">
+          {v.route.map((r) => (
+            <li key={r.slug} className={s.stop} data-status={r.status} style={{ "--line": r.color } as React.CSSProperties}>
+              <span className={s.dot} aria-hidden />
+              <span>{r.name}</span>
+              <span className="sr-only">{r.status === "done" ? "完成" : r.status === "open" ? `進行中，${r.partsDone}/${r.parts}` : "還沒開始"}</span>
+            </li>
+          ))}
+        </ol>
+        {v.stage !== "adult" ? null : (
+          <p className={s.muted}>
+            每個月的細節在 <Link href="/turn">這個月</Link>。
+          </p>
         )}
-      </div>
-
-      <h2 className={s.sectionTitle}>手機</h2>
-      <div className={s.phone}>
-        {v.phone.length === 0 ? <p className={s.empty}>沒有新訊息。</p> : null}
-        {v.phone.slice(0, 3).map((n, i) => (
-          <PhoneNotice
-            key={n.id}
-            index={i}
-            app={n.app}
-            from={n.from ?? undefined}
-            when={n.when}
-            title={n.title}
-            body={n.body}
-            onOpen={() => {
-              if (n.href) router.push(n.href);
-              else if (n.id.startsWith("card:")) setMoment("card");
-              else if (n.id === "pay") setMoment("payday");
-              else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
-            }}
-          />
-        ))}
-      </div>
-
-      {v.milestones.length ? (
-        <>
-          <h2 className={s.sectionTitle}>里程碑</h2>
-          <div className={s.badges}>
-            {v.milestones.map((x) => (
-              <span key={x.id} className={s.badge}>
-                <MedalIcon size={14} weight="fill" aria-hidden /> {x.label}
-              </span>
-            ))}
-          </div>
-        </>
-      ) : null}
-
-      <h2 className={s.sectionTitle}>章節路線</h2>
-      <ol className={s.route} aria-label="章節路線">
-        {v.route.map((r) => (
-          <li key={r.slug} className={s.stop} data-status={r.status} style={{ "--line": r.color } as React.CSSProperties}>
-            <span className={s.dot} aria-hidden />
-            <span>{r.name}</span>
-            <span className="sr-only">{r.status === "done" ? "完成" : r.status === "open" ? `進行中，${r.partsDone}/${r.parts}` : "還沒開始"}</span>
-          </li>
-        ))}
-      </ol>
+      </section>
 
       {/* ---------- payday ---------- */}
       {p ? (
@@ -489,12 +503,6 @@ export function LifeHome({ initial, avatar, employer, welcome = false }: { initi
           知道了
         </TapButton>
       </BottomSheet>
-
-      {v.stage !== "adult" ? null : (
-        <p className={s.muted}>
-          每個月的細節在 <Link href="/turn">這個月</Link>。
-        </p>
-      )}
     </div>
   );
 }

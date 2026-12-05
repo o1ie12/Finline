@@ -2,7 +2,8 @@
 
 /**
  * One money fact on the 人生 home: an icon, a label, a value. With `onOpen`
- * the chip is a button that opens the fact's sheet.
+ * the chip is a button that opens the fact's sheet. With `tile` it grows into
+ * a dashboard tile on a desktop (ui.module.css); a phone shows the chip.
  */
 import type { ReactNode } from "react";
 import type { Icon } from "./icons";
@@ -14,13 +15,16 @@ export function StatChip({
   value,
   onOpen,
   className,
+  tile = false,
 }: {
   icon: Icon;
   label: string;
   value: ReactNode;
   onOpen?: () => void;
   className?: string;
+  tile?: boolean;
 }) {
+  const cls = `${s.chip} ${tile ? s.tile : ""} ${className ?? ""}`;
   const inner = (
     <>
       <span className={s.chipIcon} aria-hidden>
@@ -33,10 +37,10 @@ export function StatChip({
     </>
   );
   return onOpen ? (
-    <button type="button" className={`${s.chip} ${className ?? ""}`} onClick={onOpen}>
+    <button type="button" className={cls} onClick={onOpen}>
       {inner}
     </button>
   ) : (
-    <div className={`${s.chip} ${className ?? ""}`}>{inner}</div>
+    <div className={cls}>{inner}</div>
   );
 }

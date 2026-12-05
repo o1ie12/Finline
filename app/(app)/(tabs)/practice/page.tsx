@@ -24,7 +24,7 @@ export default async function PracticePage() {
   if (!student) redirect("/signup?next=/practice");
   return (
     <LifeShell className={s.page}>
-      <div className={s.body}>
+      <div className={`${s.body} ${s.wide}`}>
         <h1 className={s.stepTitle}>練習</h1>
         <p className={s.lead}>每一章的模擬都可以在這裡重玩。每次的情況都不一樣，結果不會改變你的人生。</p>
         <ul className={s.list}>
