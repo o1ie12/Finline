@@ -6,6 +6,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { AvatarSchema, CHARACTERS, DEFAULT_AVATAR, readAvatar } from "@/lib/avatar";
@@ -64,10 +65,11 @@ test("mood picks the motion, never a color (RULE 6)", () => {
   assert.deepEqual(keys.sort(), ["avatar", "className", "mood", "size", "title"]);
 });
 
-test("the cached URLs change with the files: runtime version and rig size", () => {
+test("the cached URLs change with the files: runtime version and rig hash", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "node_modules/@rive-app/canvas/package.json"), "utf8"));
   assert.equal(RIG.runtime, pkg.version, "RIG.runtime must match @rive-app/canvas (the wasm URL is cached for a year)");
-  assert.equal(rig().length, RIG.bytes, "RIG.bytes must match public/life/people.riv (its URL is cached for a year)");
+  const hash = createHash("sha256").update(rig()).digest("hex").slice(0, 12);
+  assert.equal(RIG.hash, hash, "RIG.hash must match public/life/people.riv (its URL is cached for a year)");
 });
 
 test("the self-hosted wasm matches the installed runtime", () => {

@@ -39,7 +39,7 @@ Huninn read as childish (the site dropped it on 2026-10-24) and was one more dow
 
 ### Four people: two boys, two girls (owner, 2026-12-05)
 
-Hiding the first character's long hair didn't make a boy. The owner wanted the full-body character kept, with a real choice of who it is. `public/life/people.riv` (83 KB) has one artboard per person, put together from two Rive community files, both CC BY and credited on `/credits` and in `docs/assets.md`:
+Hiding the first character's long hair didn't make a boy. The owner wanted the full-body character kept, with a real choice of who it is. `public/life/people.riv` (83 KB, its URL versioned by a hash of its contents) has one artboard per person, put together from two Rive community files, both CC BY and credited on `/credits` and in `docs/assets.md`:
 
 - **Body, bones and animations** (idle, wave on tap, a stressed pose): from "Interactive Duolingo Character" by baitangzi20041012. Its own head is hidden (alpha 0, including the mouth's animated color).
 - **Heads**: Ana, Juan, Alicia and Ian from "Choose your character!" by anaruedalastra. Each head (without its torso) hangs on the body's head bone, so it moves with every animation.
@@ -53,6 +53,7 @@ Changes to the art, all made once to the file:
 - **The guys:**
   - their own build: a broader, boxier chest, thicker arms and legs, straight trousers instead of flares (jeans and charcoal), and brown or dark shoes
   - a square stance: feet apart, torso upright
+  - open eyes and a level smile: the heads' heavy eyelids are hidden, and the mouth, which the artist tilted about 36° into a smirk, is levelled
   - when stressed they idle instead of the hand-to-face pose
 - **The girls** keep the artist's body and poses.
 - **Removed:** nothing else from the second file is kept. Its selection screen, font, bodies and other artboards are gone, one of them a drawing of another app's mascot. A test checks for exactly the four artboards.
@@ -75,7 +76,7 @@ Sizes are compressed, as sent. Fonts were 668 KB with four Noto weights; they're
 - **Lazy loading.**
   - Each chapter is its own route, so its code loads only when it opens.
   - The character's runtime (`@rive-app/canvas`, a dynamic import) and its art load after first paint. The page is usable before the character appears; its space is reserved, so nothing jumps.
-  - The runtime's wasm is the heaviest file on the page: 1 MB gzipped, about 5 s on slow 4G. It now has a versioned URL and a one-year immutable cache (`next.config.ts` headers; `lib/lifeCharacter.ts` `versioned`), so a phone downloads it once. A test fails if the version or the rig's size drifts from the files.
+  - The runtime's wasm is the heaviest file on the page: 1 MB gzipped, about 5 s on slow 4G. It now has a versioned URL and a one-year immutable cache (`next.config.ts` headers; `lib/lifeCharacter.ts` `versioned`), so a phone downloads it once. A test fails if the runtime version or the file's hash drifts from the files.
 
 ## Accessibility
 

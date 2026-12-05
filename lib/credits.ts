@@ -31,7 +31,7 @@ export const CREDITS: Credit[] = [
     source: "https://rive.app/marketplace/22316-41815-choose-your-character/",
     license: "CC BY",
     licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-    changes: "只用四個人物的頭（選角畫面、身體與其他圖層都拿掉）；臉的下緣改圓；背景和上衣改成 Finline 的顏色；Ian 的膚色改深一點。",
+    changes: "只用四個人物的頭（選角畫面、身體與其他圖層都拿掉）；臉的下緣改圓；背景和上衣改成 Finline 的顏色；Ian 的膚色改深一點；男生的眼皮拿掉、嘴巴擺正。",
   },
   {
     name: "Phosphor Icons",

@@ -21,7 +21,8 @@ personal use", art taken from other games or apps. The list the site shows is
   person's head from the second file on the head bone. Changes: the heads'
   jaws are rounder (corner radius 18 → 62); backgrounds, tops and hands are
   repainted to match each head; Ian's skin is a warmer tone; the two boys
-  have a broader chest, thicker arms and legs, straight trousers (jeans,
+  have open eyes (the heads' eyelids hidden) and a level smile (the tilted
+  mouth levelled), and a broader chest, thicker arms and legs, straight trousers (jeans,
   charcoal) and their own shoes, and stand square (feet apart, torso upright). Nothing else from the second file
   is kept: its selection screen, font, bodies and other artboards (one a
   drawing of another app's mascot) are gone. Both files are community art

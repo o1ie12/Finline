@@ -13,8 +13,10 @@
  *
  * One artboard per person; the hands take the face's skin and the top the
  * person's shirt color. The guys have their own build (broader chest,
- * straight trousers, their own shoes) and stand square (feet apart, torso
- * upright); the girls keep the artist's body and poses. All of this was done once, to the file,
+ * straight trousers, their own shoes), stand square (feet apart, torso
+ * upright), and have open eyes and a level smile (the artist's eyelids
+ * hidden, the tilted mouth levelled); the girls keep the artist's body,
+ * poses and faces. All of this was done once, to the file,
  * before it was committed. Nothing is recolored on the phone.
  *
  * RULE 6 (lib/avatar.ts) holds here too: the look depends on the chosen
@@ -40,7 +42,8 @@ export const RIG = {
   /** Artboard size in the file; the canvas keeps this ratio. */
   width: 300,
   height: 400,
-  bytes: 83240,
+  /** The first 12 hex digits of the file's SHA-256: its URL changes with every edit, even one that keeps the size. */
+  hash: "f511277da21b",
 } as const;
 
 /** Each person's artboard in the file. */

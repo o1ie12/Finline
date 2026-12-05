@@ -28,7 +28,7 @@ export interface LifeCharacterProps {
 
 let rigBytes: Promise<Uint8Array> | null = null;
 function loadRig(): Promise<Uint8Array> {
-  rigBytes ??= fetch(versioned(RIG.src, RIG.bytes))
+  rigBytes ??= fetch(versioned(RIG.src, RIG.hash))
     .then((r) => {
       if (!r.ok) throw new Error(`rig ${r.status}`);
       return r.arrayBuffer();
