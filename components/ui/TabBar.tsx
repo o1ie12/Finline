@@ -61,8 +61,13 @@ export function TabBar() {
           </Link>
         );
       })}
-      {/* 2026-11-23: replays the home tour (desktop side panel; on a phone it is in 設定). */}
-      <button type="button" className={`${s.tab} ${s.tabButton} ${s.tabHelp}`} onClick={() => tour?.start()} data-tour-id={TOUR_TARGETS.tabHelp}>
+      {/* 2026-11-23: replays the home tour (desktop side panel; on a phone it is in 設定). On /life it opens the 人生 tour instead (2026-12-05). */}
+      <button
+        type="button"
+        className={`${s.tab} ${s.tabButton} ${s.tabHelp}`}
+        onClick={() => (path?.startsWith("/life") ? window.dispatchEvent(new Event("life:tour")) : tour?.start())}
+        data-tour-id={TOUR_TARGETS.tabHelp}
+      >
         <Icon name="help" size={24} />
         <span>使用說明</span>
       </button>

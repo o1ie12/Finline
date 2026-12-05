@@ -8,7 +8,7 @@
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Avatar } from "@/lib/avatar";
 import { getLine } from "@/lib/lines";
 import { CHAPTERS, type Skill } from "@/lib/lifeGame/chapters";
@@ -101,6 +101,12 @@ export function LifeHome({
   const [v, setV] = useState(initial);
   const [moment, setMoment] = useState<Moment>(initial.recap && !welcome ? "recap" : null);
   const [tour, setTour] = useState(welcome);
+  // The sidebar's 使用說明 opens this tour on /life (TabBar sends the event).
+  useEffect(() => {
+    const open = () => setTour(true);
+    window.addEventListener("life:tour", open);
+    return () => window.removeEventListener("life:tour", open);
+  }, []);
   const [credit, setCredit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -168,41 +174,60 @@ export function LifeHome({
 
   return (
     <div className={`${s.body} ${s.dash}`}>
-      {/* A phone: the name, the month, the streak. A desktop: one ruled bar with the figures on the right. */}
-      <header className={s.top}>
-        <h1 className={s.helloName}>{avatar.name}的人生</h1>
-        <p className={s.when}>
-          {v.timeLabel} · {v.ageYears} 歲
-        </p>
-        <span className={s.hud} data-first="1">
-          <span className={s.streak} data-on={streak > 0 ? "1" : undefined}>
-            <FireIcon size={16} weight="fill" aria-hidden />
-            {streak > 0 ? (
-              <>
-                <b className={s.hudFig}>{streak}</b> 天連續
-              </>
-            ) : (
-              "今天開始累積"
-            )}
-          </span>
-        </span>
-        <span className={`${s.hud} ${s.deskOnly}`}>
-          完成 <b className={s.hudFig}>{partsDone}/{partsAll}</b> 段
-        </span>
-        <span className={`${s.hud} ${s.deskOnly}`}>
-          淨資產 <b className={`${s.hudFig} ${net < 0 ? s.down : ""}`}>{formatMoney(net).replace(" ", "")}</b>
-        </span>
-        <button type="button" className={s.howTo} onClick={() => setTour(true)}>
-          <QuestionIcon size={18} aria-hidden /> 怎麼玩
-        </button>
+      {/* The top as a metro station sign (2026-12-05): the player's life is the
+          station, the next line is 下一站 with its station badge (white, ringed in
+          the line's colour, as on the Taipei MRT), and the figures read like a
+          ticket gate. Under the board, the line's colour band and the life strip. */}
+      <header className={s.top} style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
+        <div className={s.board}>
+          <div className={s.station}>
+            <h1 className={s.helloName}>{avatar.name}的人生</h1>
+            <p className={s.when}>
+              {v.timeLabel} · {v.ageYears} 歲
+            </p>
+          </div>
+          <button type="button" className={s.howTo} onClick={() => setTour(true)}>
+            <QuestionIcon size={18} aria-hidden /> 怎麼玩
+          </button>
+          <p className={s.toward}>
+            <span className={s.badge} aria-hidden>
+              {nextStop ? String(v.route.indexOf(nextStop) + 1).padStart(2, "0") : String(linesDone + 1).padStart(2, "0")}
+            </span>
+            <span className={s.towardText}>
+              <span className={s.towardKick}>{nextStop ? "下一站" : "這個月"}</span>
+              <span className={s.towardName}>{nextStop ? nextStop.name : main.label}</span>
+            </span>
+            <ArrowRightIcon className={s.towardArrow} size={20} weight="bold" aria-hidden />
+          </p>
+          <dl className={s.gate}>
+            <div>
+              <dt>連續</dt>
+              <dd>
+                {streak > 0 ? <FireIcon className={s.flame} size={16} weight="fill" aria-hidden /> : null}
+                {streak}
+                <small> 天</small>
+              </dd>
+            </div>
+            <div>
+              <dt>章節</dt>
+              <dd>
+                {partsDone}
+                <small>/{partsAll}</small>
+              </dd>
+            </div>
+            <div>
+              <dt>淨資產</dt>
+              <dd className={net < 0 ? s.gateDown : undefined}>{formatMoney(net).replace(" ", "")}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className={s.stripRow} data-tour="strip">
+          <LifeStrip view={v} />
+        </div>
       </header>
 
       {/* On a phone both columns vanish (display: contents) and their parts line up by `order`. */}
       <div className={s.mainCol}>
-        <div className={s.stripRow} data-tour="strip">
-          <LifeStrip view={v} />
-        </div>
-
         <section className={s.next} data-tour="main" style={{ "--line": nextStop?.color ?? "var(--life-go)" } as React.CSSProperties}>
           <p className={s.nextKicker}>
             <i className={s.lineBar} aria-hidden />
@@ -338,15 +363,30 @@ export function LifeHome({
           </dl>
           <div className={s.facts}>
             <div className={s.fact}>
-              <LifebuoyIcon size={18} aria-hidden />
-              <span className={s.factLabel}>緊急預備金</span>
-              <strong>{m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`}</strong>
+              <span className={s.factLabel}>
+                <LifebuoyIcon size={16} aria-hidden /> 緊急預備金
+              </span>
+              <strong className={s.factFig}>{m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`}</strong>
+              {m.efMonths === null ? null : (
+                <span className={s.efMeter} aria-hidden>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <i key={i} data-on={m.efMonths !== null && m.efMonths >= i + 1 ? "1" : undefined} data-goal={i === 2 ? "1" : undefined} />
+                  ))}
+                </span>
+              )}
+              <span className={s.factNote}>
+                {m.efMonths === null ? "出社會、自己付房租以後才要存" : m.efMonths >= 3 ? "存滿三個月了，可以開始想投資" : "存滿三個月，就能開始投資"}
+              </span>
             </div>
             <button type="button" className={s.fact} onClick={() => setCredit(true)}>
-              <IdentificationCardIcon size={18} aria-hidden />
-              <span className={s.factLabel}>信用紀錄</span>
-              <strong>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "看報告"}</strong>
-              <CaretRightIcon size={14} aria-hidden />
+              <span className={s.factLabel}>
+                <IdentificationCardIcon size={16} aria-hidden /> 信用紀錄
+              </span>
+              <strong className={s.factFig}>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "有紀錄"}</strong>
+              <span className={s.factNote}>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "辦卡或借學貸以後才開始記" : m.credit.summary}</span>
+              <span className={s.factMore}>
+                看報告 <CaretRightIcon size={14} weight="bold" aria-hidden />
+              </span>
             </button>
           </div>
         </div>

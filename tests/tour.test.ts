@@ -84,9 +84,10 @@ test("tour-d: what was seen is read per tour; only the known tours are accepted"
   assert.match(api, /const version = TOURS\[tour\]\.version;/);
 });
 
-test("tour-f: the side panel has a 使用說明 button that replays the tour", () => {
+test("tour-f: the side panel has a 使用說明 button that replays the tour (on /life, the 人生 tour)", () => {
   const bar = read("components/ui/TabBar.tsx");
-  assert.match(bar, /onClick=\{\(\) => tour\?\.start\(\)\} data-tour-id=\{TOUR_TARGETS\.tabHelp\}/);
+  assert.match(bar, /onClick=\{\(\) => \(path\?\.startsWith\("\/life"\) \? window\.dispatchEvent\(new Event\("life:tour"\)\) : tour\?\.start\(\)\)\}\s*data-tour-id=\{TOUR_TARGETS\.tabHelp\}/);
+  assert.match(read("components/life/LifeHome.tsx"), /window\.addEventListener\("life:tour", open\)/);
   assert.match(bar, /<Icon name="help" size=\{24\} \/>\s*<span>使用說明<\/span>/);
   assert.match(read("components/ui/ui.module.css"), /\.tabHelp \{\s*display: flex;\s*margin-top: auto;\s*\}/);
 });
