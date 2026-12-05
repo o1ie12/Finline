@@ -169,25 +169,27 @@ end $$;
 
 -- 6. badges already reached in a solo life -----------------------------------
 
-create temporary table reached on commit drop as
-select s.student_id, ms.id as badge_id, s.updated_at as earned_at
-from public.life_game_saves s
-cross join lateral jsonb_array_elements_text(
-  case when jsonb_typeof(s.state -> 'story' -> 'milestones') = 'array'
-       then s.state -> 'story' -> 'milestones' else '[]'::jsonb end
-) as ms(id)
-where s.class_team_id is null
-  and s.student_id is not null
-  and ms.id in ('scamRefused', 'dca', 'ef3', 'debtFree', 'chapterAll');
-
-insert into public.score_events (student_id, kind, ref, earned_at, week_start, day, counts)
-select student_id, 'milestone', badge_id, earned_at,
-       date_trunc('week', earned_at at time zone 'Asia/Taipei')::date,
-       (earned_at at time zone 'Asia/Taipei')::date,
-       false
-from reached
-on conflict (student_id, kind, ref) where kind <> 'reset' do nothing;
-
+-- One statement, no temporary table: the Supabase SQL editor does not keep a
+-- temporary table from one statement to the next.
+with reached as (
+  select s.student_id, ms.id as badge_id, s.updated_at as earned_at
+  from public.life_game_saves s
+  cross join lateral jsonb_array_elements_text(
+    case when jsonb_typeof(s.state -> 'story' -> 'milestones') = 'array'
+         then s.state -> 'story' -> 'milestones' else '[]'::jsonb end
+  ) as ms(id)
+  where s.class_team_id is null
+    and s.student_id is not null
+    and ms.id in ('scamRefused', 'dca', 'ef3', 'debtFree', 'chapterAll')
+), events as (
+  insert into public.score_events (student_id, kind, ref, earned_at, week_start, day, counts)
+  select student_id, 'milestone', badge_id, earned_at,
+         date_trunc('week', earned_at at time zone 'Asia/Taipei')::date,
+         (earned_at at time zone 'Asia/Taipei')::date,
+         false
+  from reached
+  on conflict (student_id, kind, ref) where kind <> 'reset' do nothing
+)
 insert into public.student_badges (student_id, badge_id, earned_at)
 select student_id, badge_id, earned_at from reached
 on conflict (student_id, badge_id) do nothing;
