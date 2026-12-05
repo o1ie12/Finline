@@ -4,6 +4,7 @@ import {
   getLatestSimulationRunForLine,
   recordLineCompletion,
 } from "@/lib/db";
+import { noteLineCompleted } from "@/lib/ledger/server";
 import { getLine } from "@/lib/lines";
 import { effectiveMode } from "@/lib/modeModel";
 import { lineStatus, moduleDoneSet } from "@/lib/progressModel";
@@ -31,5 +32,6 @@ export async function recordCompletionIfDone(
   const status = lineStatus(line, moduleDoneSet(progress), run, effectiveMode(student.mode), false);
   if (!status.complete) return false;
   await recordLineCompletion(student.id, lineSlug);
+  await noteLineCompleted(student.id);
   return true;
 }

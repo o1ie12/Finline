@@ -4,6 +4,7 @@ import { StationRunner } from "@/components/station/StationRunner";
 import { countTaskAttempts, getTaskResults } from "@/lib/db";
 import { FLOW_V2, LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { partOf } from "@/lib/lifeGame/chapters";
+import { openTokenFor } from "@/lib/ledger/server";
 import { getLine } from "@/lib/lines";
 import { effectiveMode } from "@/lib/modeModel";
 import { getModule } from "@/lib/modules";
@@ -98,6 +99,10 @@ export default async function StationPage({
       // 2026-11-12: a module leads to the next module (the last one to the
       // course's final). With the life simulation on, a month comes between
       // (10 FLOW-4).
+      // 組隊: when the page was opened, signed for this student and task
+      // (the server works out the time on the station from it).
+      openToken={openTokenFor(student.id, lesson.task.id)}
+      lifeKey={lifeHref && lifePart ? lifePart.key : undefined}
       continueHref={lifeHref ?? (redo ? "/review" : LIFE_SIM && lesson.lifeGameTurn ? "/turn" : nextHref)}
       continueLabel={lifeHref ? "回到人生" : redo ? "回錯題夾" : LIFE_SIM ? undefined : last ? "前往期末" : "下一個單元"}
       initialRedo={redo}

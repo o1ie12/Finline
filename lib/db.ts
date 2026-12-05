@@ -8,7 +8,7 @@ import { JOIN_WINDOW_MS, generateRoomCode as roomCode, isRoomOpen } from "@/lib/
 import { isLineSlug, lineIdForSlug } from "@/lib/lines";
 import { bankVersionOf, prePostBankVersion } from "@/lib/prePostQuestions";
 import type { SimKind } from "@/lib/sims/types";
-import type { ResultContext, StudentMode } from "@/lib/types";
+import type { ResultContext, ScoreEvent, StudentBadge, StudentMode } from "@/lib/types";
 import { mergeProfile, type StudentProfile } from "@/lib/studentProfile";
 import type {
   Student,
@@ -122,6 +122,10 @@ interface DevData {
   life_game_saves: LifeGameSave[];
   task_results: TaskResultRow[];
   daily_activity: DailyActivity[];
+  /** migration-30: the score ledger. */
+  task_first_answers?: { student_id: string; task_set_id: string; step_id: string; correct: boolean; answered_at: string }[];
+  score_events?: ScoreEvent[];
+  student_badges?: StudentBadge[];
 }
 
 const DEV_FILE = path.join(process.cwd(), ".devstore.json");
@@ -1842,8 +1846,13 @@ export async function listLifeSavesForRoom(roomId: string): Promise<LifeGameSave
 
 export type InsertTaskResultInput = Omit<TaskResultRow, "id" | "created_at">;
 
-/** Record one submitted attempt. The caller works out `attempt` (see
- * countTaskAttempts) and whether the station now counts as done. */
+/**
+ * Record one submitted attempt. The caller works out `attempt` (see
+ * countTaskAttempts); when a submit at the same moment took that number
+ * (migration-30's unique index), the next free one is used and returned.
+ * Without migration-30 the new columns are left out; without migration-28,
+ * the context.
+ */
 export async function insertTaskResult(
   input: InsertTaskResultInput,
 ): Promise<TaskResultRow> {
@@ -1852,9 +1861,12 @@ export async function insertTaskResult(
 
   if (b === "dev") {
     return devMutate((data) => {
+      let attempt = input.attempt;
+      while (data.task_results.some((r) => r.student_id === input.student_id && r.task_set_id === input.task_set_id && r.attempt === attempt)) attempt++;
       const row: TaskResultRow = {
         id: randomUUID(),
         ...input,
+        attempt,
         created_at: new Date().toISOString(),
       };
       data.task_results.push(row);
@@ -1862,13 +1874,26 @@ export async function insertTaskResult(
     });
   }
 
-  const { data, error } = await supabase()
-    .from("task_results")
-    .insert(input)
-    .select()
-    .single();
-  if (error) throw new Error(`insertTaskResult failed: ${error.message}`);
-  return data as TaskResultRow;
+  const { context, ...rest } = input;
+  let row: Record<string, unknown> = { ...rest, ...(context && context !== "course" ? { context } : {}) };
+  for (let tries = 0; tries < 4; tries++) {
+    const { data, error } = await supabase().from("task_results").insert(row).select().single();
+    if (!error) return data as TaskResultRow;
+    if (error.code === "23505") {
+      row = { ...row, attempt: (row.attempt as number) + 1 };
+      continue;
+    }
+    if (lacksMigration30(error) && ("passed" in row || "clean_first_try" in row || "elapsed_ms" in row)) {
+      row = Object.fromEntries(Object.entries(row).filter(([k]) => k !== "passed" && k !== "clean_first_try" && k !== "elapsed_ms"));
+      continue;
+    }
+    if (lacksMigration27(error) && "context" in row) {
+      row = Object.fromEntries(Object.entries(row).filter(([k]) => k !== "context"));
+      continue;
+    }
+    throw new Error(`insertTaskResult failed: ${error.message}`);
+  }
+  throw new Error("insertTaskResult failed: no free attempt number");
 }
 
 /** A student's task attempts, most recent first; one task set if given. */
@@ -2038,4 +2063,169 @@ export async function rateLimitHit(key: string, windowStart: Date): Promise<numb
     return null;
   }
   return typeof data === "number" ? data : Number(data);
+}
+
+// ---------------------------------------------------------------------------
+// Score ledger (migration-30, lib/ledger). Every function here is best
+// effort for its caller: lib/ledger/server.ts catches and logs, so a ledger
+// failure never breaks a submit or a turn. `undefined` means the ledger is
+// unavailable (no Supabase backend in production, or migration-30 not
+// applied yet).
+// ---------------------------------------------------------------------------
+
+function lacksMigration30(error: { code?: string } | null): boolean {
+  return !!error && ["42P01", "42703", "42883", "PGRST202", "PGRST204", "PGRST205"].includes(error.code ?? "");
+}
+
+/** Keep the first answer to one step of a first attempt; later ones are ignored. */
+export async function recordFirstAnswer(studentId: string, taskSetId: string, stepId: string, correct: boolean): Promise<void> {
+  const b = backend();
+  if (b === "none") return;
+  if (b === "dev") {
+    await devMutate((data) => {
+      const rows = (data.task_first_answers ??= []);
+      if (!rows.some((r) => r.student_id === studentId && r.task_set_id === taskSetId && r.step_id === stepId)) {
+        rows.push({ student_id: studentId, task_set_id: taskSetId, step_id: stepId, correct, answered_at: new Date().toISOString() });
+      }
+    });
+    return;
+  }
+  const { error } = await supabase()
+    .from("task_first_answers")
+    .upsert({ student_id: studentId, task_set_id: taskSetId, step_id: stepId, correct }, { onConflict: "student_id,task_set_id,step_id", ignoreDuplicates: true });
+  if (error && !lacksMigration30(error)) throw new Error(`recordFirstAnswer failed: ${error.message}`);
+}
+
+/** The first recorded answers of a student's first attempt, by step id. */
+export async function getFirstAnswers(studentId: string, taskSetId: string): Promise<Map<string, boolean>> {
+  const b = backend();
+  if (b === "none") return new Map();
+  if (b === "dev") {
+    const data = await devRead();
+    return new Map((data.task_first_answers ?? []).filter((r) => r.student_id === studentId && r.task_set_id === taskSetId).map((r) => [r.step_id, r.correct]));
+  }
+  const { data, error } = await supabase().from("task_first_answers").select("step_id, correct").eq("student_id", studentId).eq("task_set_id", taskSetId);
+  if (error) {
+    if (lacksMigration30(error)) return new Map();
+    throw new Error(`getFirstAnswers failed: ${error.message}`);
+  }
+  return new Map(((data ?? []) as { step_id: string; correct: boolean }[]).map((r) => [r.step_id, r.correct]));
+}
+
+export interface LedgerWhen {
+  earnedAt: string;
+  day: string;
+  weekStart: string;
+}
+
+/** true: counts. false: past the day's cap. null: already cleared. undefined: no ledger. */
+export async function ledgerStationClear(studentId: string, ref: string, when: LedgerWhen, cap: number): Promise<boolean | null | undefined> {
+  const b = backend();
+  if (b === "none") return undefined;
+  if (b === "dev") {
+    return devMutate((data) => {
+      const rows = (data.score_events ??= []);
+      if (rows.some((e) => e.student_id === studentId && e.kind === "station_clear" && e.ref === ref)) return null;
+      const counts = rows.filter((e) => e.student_id === studentId && e.kind === "station_clear" && e.day === when.day && e.counts).length < cap;
+      rows.push({ student_id: studentId, kind: "station_clear", ref, earned_at: when.earnedAt, week_start: when.weekStart, day: when.day, counts });
+      return counts;
+    });
+  }
+  const { data, error } = await supabase().rpc("ledger_station_clear", {
+    p_student: studentId,
+    p_ref: ref,
+    p_earned_at: when.earnedAt,
+    p_day: when.day,
+    p_week_start: when.weekStart,
+    p_cap: cap,
+  });
+  if (error) {
+    if (lacksMigration30(error)) return undefined;
+    throw new Error(`ledgerStationClear failed: ${error.message}`);
+  }
+  return data === null ? null : Boolean(data);
+}
+
+/** true: a new 徽章. false: already had it. undefined: no ledger. */
+export async function ledgerBadge(studentId: string, badgeId: string, when: LedgerWhen): Promise<boolean | undefined> {
+  const b = backend();
+  if (b === "none") return undefined;
+  if (b === "dev") {
+    return devMutate((data) => {
+      const events = (data.score_events ??= []);
+      const badges = (data.student_badges ??= []);
+      if (!events.some((e) => e.student_id === studentId && e.kind === "milestone" && e.ref === badgeId)) {
+        events.push({ student_id: studentId, kind: "milestone", ref: badgeId, earned_at: when.earnedAt, week_start: when.weekStart, day: when.day, counts: false });
+      }
+      if (badges.some((x) => x.student_id === studentId && x.badge_id === badgeId)) return false;
+      badges.push({ student_id: studentId, badge_id: badgeId, earned_at: when.earnedAt });
+      return true;
+    });
+  }
+  const { data, error } = await supabase().rpc("ledger_badge", {
+    p_student: studentId,
+    p_badge: badgeId,
+    p_earned_at: when.earnedAt,
+    p_day: when.day,
+    p_week_start: when.weekStart,
+  });
+  if (error) {
+    if (lacksMigration30(error)) return undefined;
+    throw new Error(`ledgerBadge failed: ${error.message}`);
+  }
+  return Boolean(data);
+}
+
+/** The student's latest reset, null for none, undefined when the ledger is unavailable. */
+export async function lastResetAt(studentId: string): Promise<Date | null | undefined> {
+  const b = backend();
+  if (b === "none") return undefined;
+  if (b === "dev") {
+    const data = await devRead();
+    const last = (data.score_events ?? []).filter((e) => e.student_id === studentId && e.kind === "reset").map((e) => e.earned_at).sort().pop();
+    return last ? new Date(last) : null;
+  }
+  const { data, error } = await supabase()
+    .from("score_events")
+    .select("earned_at")
+    .eq("student_id", studentId)
+    .eq("kind", "reset")
+    .order("earned_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    if (lacksMigration30(error)) return undefined;
+    throw new Error(`lastResetAt failed: ${error.message}`);
+  }
+  return data ? new Date((data as { earned_at: string }).earned_at) : null;
+}
+
+export async function insertResetEvent(studentId: string, when: LedgerWhen): Promise<void> {
+  const b = backend();
+  if (b === "none") return;
+  const row: ScoreEvent = { student_id: studentId, kind: "reset", ref: "life", earned_at: when.earnedAt, week_start: when.weekStart, day: when.day, counts: false };
+  if (b === "dev") {
+    await devMutate((data) => {
+      (data.score_events ??= []).push(row);
+    });
+    return;
+  }
+  const { error } = await supabase().from("score_events").insert(row);
+  if (error && !lacksMigration30(error)) throw new Error(`insertResetEvent failed: ${error.message}`);
+}
+
+/** The 徽章 a student has, oldest first. */
+export async function getStudentBadges(studentId: string): Promise<StudentBadge[]> {
+  const b = backend();
+  if (b === "none") return [];
+  if (b === "dev") {
+    const data = await devRead();
+    return (data.student_badges ?? []).filter((x) => x.student_id === studentId).sort((a, c) => a.earned_at.localeCompare(c.earned_at));
+  }
+  const { data, error } = await supabase().from("student_badges").select().eq("student_id", studentId).order("earned_at");
+  if (error) {
+    if (lacksMigration30(error)) return [];
+    throw new Error(`getStudentBadges failed: ${error.message}`);
+  }
+  return (data as StudentBadge[]) ?? [];
 }

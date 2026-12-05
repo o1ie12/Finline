@@ -164,6 +164,30 @@ export interface TaskResultRow {
   attempt: number;
   result: TaskResult;
   created_at: string;
+  /** migration-28: where it was played ('course' when absent). */
+  context?: ResultContext;
+  /** migration-30: null on rows from before it. */
+  passed?: boolean | null;
+  clean_first_try?: boolean | null;
+  elapsed_ms?: number | null;
+}
+
+/** A row of the score ledger (migration-30). */
+export interface ScoreEvent {
+  student_id: string;
+  kind: "station_clear" | "milestone" | "reset";
+  ref: string;
+  earned_at: string;
+  week_start: string;
+  day: string;
+  counts: boolean;
+}
+
+/** A 徽章 a student has (migration-30). */
+export interface StudentBadge {
+  student_id: string;
+  badge_id: string;
+  earned_at: string;
 }
 
 /** Actions a student took on one Asia/Taipei calendar day (migration-23). */

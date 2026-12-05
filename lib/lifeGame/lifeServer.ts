@@ -20,6 +20,7 @@ import { LIFE_MAIN } from "@/lib/flags";
 import { getPrePostQuestions, prePostBankVersion, scoreAnswers } from "@/lib/prePostQuestions";
 import type { Student } from "@/lib/types";
 import { taipeiDay } from "@/lib/streak";
+import { noteLineCompleted } from "@/lib/ledger/server";
 import { chapterOf, partOf, type ChapterPart } from "./chapters";
 import { adoptStory, quickQuestions } from "./lifeCore";
 import { newGame } from "./engine";
@@ -174,8 +175,10 @@ export async function chapterStep(student: Student, key: string, body: unknown):
       score = scored;
       const prev = story.quick[slug];
       story.quick[slug] = { pre: prev?.pre ?? null, post: scored.score, total: scored.total };
-      // A gain over the questions before counts toward the skill too.
-      if (prev?.pre !== null && prev?.pre !== undefined && scored.score > prev.pre) story.skills[def.skill] += 1;
+      // 組隊 Phase 1: answering the questions after counts toward the skill
+      // (it used to need a gain over the questions before; a score must
+      // never pay for improving on the pre test).
+      story.skills[def.skill] += 1;
       await createLineTest({ student_id: student.id, line_slug: slug, phase: "post", score: scored.score, total: scored.total, bank_version: prePostBankVersion(slug), context: "life" });
     }
     chapterDone = finishPart(story, key, def.skill, nowIso);
@@ -187,7 +190,10 @@ export async function chapterStep(student: Student, key: string, body: unknown):
   const save = await persist(life.save, state);
   if (!save) return { ok: false, error: "stale", status: 409 };
   if (step === "finish") {
-    if (chapterDone) await recordLineCompletion(student.id, slug);
+    if (chapterDone) {
+      await recordLineCompletion(student.id, slug);
+      await noteLineCompleted(student.id);
+    }
     await bumpDailyActivity(student.id, taipeiDay(new Date()));
   }
   return { ok: true, life: { ...life, save, state, story }, score, chapterDone };

@@ -23,6 +23,8 @@ import type { LifeGameSave, Student } from "@/lib/types";
 import { newGame, syncWithContext, type GameContext } from "./engine";
 import { newSeed } from "./rng";
 import { LifeStateSchema, type LifeState } from "./types";
+import { gainedBadges } from "@/lib/ledger/rules";
+import { noteBadges, noteReset, resetCooldown } from "@/lib/ledger/server";
 
 export interface LoadedGame {
   save: LifeGameSave;
@@ -98,17 +100,23 @@ export async function loadOrCreateSolo(student: Student): Promise<LoadedGame | {
  * on an unreadable save too, which is when a reset helps most. Line
  * completions, unlocks (derived from them) and the streak are untouched.
  * Null when someone saved in between: the caller asks the student to retry.
+ * `cooldownUntil` when the last reset was under 7 days ago (組隊 Phase 1).
  */
-export async function resetSolo(student: Student): Promise<LoadedGame | null> {
+export async function resetSolo(student: Student): Promise<LoadedGame | null | { cooldownUntil: Date }> {
+  // 組隊 Phase 1: one reset per 7 days. 徽章 and the ledger are never wiped.
+  const until = await resetCooldown(student.id);
+  if (until) return { cooldownUntil: until };
   const ctx = await gameContextFor(student);
   const seed = newSeed();
   const state = newGame(seed, ctx);
   const save = await getSoloLifeSave(student.id);
   if (!save) {
     const created = await createLifeSave({ student_id: student.id, class_team_id: null, state, state_version: state.version, seed });
+    await noteReset(student.id);
     return { save: created, state, ctx };
   }
   const saved = await updateLifeSave(save.id, LifeStateSchema.parse(state), save.updated_at, state.version, seed);
+  if (saved) await noteReset(student.id);
   return saved ? { save: saved, state, ctx } : null;
 }
 
@@ -135,7 +143,24 @@ export async function loadOrCreateTeam(
   return { save, state: syncWithContext(state, ctx), ctx };
 }
 
-/** Save with optimistic concurrency; null when someone else saved first. */
+/** The milestones a stored save had reached (any shape; [] when unreadable). */
+function milestonesOf(raw: unknown): string[] {
+  const m = (raw as { story?: { milestones?: unknown } } | null)?.story?.milestones;
+  return Array.isArray(m) ? m.filter((x): x is string => typeof x === "string") : [];
+}
+
+/**
+ * Save a solo life with optimistic concurrency; null when someone else saved
+ * first. Every solo-life save goes through here (docs/plan-groups.md §4), so
+ * this is where 徽章 are recorded: the milestones the save gained, diffed
+ * against the row it replaces, after the write succeeds. A class team's
+ * save (persistClassTeam) never earns one.
+ */
 export async function persist(save: LifeGameSave, state: LifeState): Promise<LifeGameSave | null> {
-  return updateLifeSave(save.id, LifeStateSchema.parse(state), save.updated_at);
+  const saved = await updateLifeSave(save.id, LifeStateSchema.parse(state), save.updated_at);
+  if (saved && save.class_team_id === null) {
+    const gained = gainedBadges(milestonesOf(save.state), state.story?.milestones);
+    if (gained.length) await noteBadges(save.student_id, gained, new Date());
+  }
+  return saved;
 }

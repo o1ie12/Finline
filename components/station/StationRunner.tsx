@@ -37,6 +37,8 @@ export function StationRunner({
   initialRedo = null,
   unitTourSeen,
   design,
+  openToken,
+  lifeKey,
 }: {
   lesson: StationLesson;
   line: FlowLine;
@@ -58,6 +60,10 @@ export function StationRunner({
   initialRedo?: { steps: string[]; carry: Record<string, unknown> } | null;
   /** The versions of the unit tours this student has seen (lib/tour.ts). */
   unitTourSeen?: { unit?: number; check?: number };
+  /** 組隊: the signed time the station page was opened (sent back with the submit). */
+  openToken?: string;
+  /** 人生: the chapter part this station is played for (?life=). */
+  lifeKey?: string;
   /** Run the Part E flow (06 E8) instead of the older one. */
   design?: { stationName: string; kicker?: string; exitHref: string; short?: boolean; readingHref?: string | null; foldExpert?: boolean; howTo?: boolean };
 }) {
@@ -105,7 +111,7 @@ export function StationRunner({
     const res = await fetch("/api/task", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(p),
+      body: JSON.stringify(guest ? p : { ...p, openToken, life: lifeKey }),
     });
     if (!res.ok) throw new Error(`task ${res.status}`);
     if (guest) {
