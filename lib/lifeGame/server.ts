@@ -34,7 +34,7 @@ export interface LoadedGame {
 export async function completedLines(student: Student): Promise<Set<string>> {
   const [progress, runsByLine, sticky] = await Promise.all([
     getProgress(student.id),
-    getLatestSimulationRunsByLine(student.id),
+    getLatestSimulationRunsByLine(student.id, { excludePractice: true }),
     getLineCompletions(student.id),
   ]);
   const statuses = allLineStatuses(progress, runsByLine, effectiveMode(student.mode), sticky);
@@ -47,7 +47,7 @@ export async function gameContextFor(student: Student): Promise<GameContext> {
   const profile = readProfile(student.profile);
   const [completed, runsByLine] = await Promise.all([
     completedLines(student),
-    getLatestSimulationRunsByLine(student.id),
+    getLatestSimulationRunsByLine(student.id, { excludePractice: true }),
   ]);
   let studentLoanMonthly: number | null = null;
   const loanRun = runsByLine["xuedai"];

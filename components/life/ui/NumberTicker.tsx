@@ -36,16 +36,15 @@ export function NumberTicker({
   useEffect(() => {
     const start = from.current;
     from.current = value;
-    if (start === value) return;
-    if (reduce) {
-      setShown(value);
-      return;
-    }
-    setDir(value > start ? "up" : "down");
+    if (start === value || reduce) return;
+    const towards = value > start ? "up" : "down";
     const controls = animate(start, value, {
       duration: durationMs / 1000,
       ease: "easeOut",
-      onUpdate: (v) => setShown(Math.round(v)),
+      onUpdate: (v) => {
+        setDir(towards);
+        setShown(Math.round(v));
+      },
       onComplete: () => window.setTimeout(() => setDir(null), 400),
     });
     return () => controls.stop();
@@ -53,7 +52,7 @@ export function NumberTicker({
 
   return (
     <span className={`${s.ticker} ${className ?? ""}`} data-dir={dir ?? undefined}>
-      <span aria-hidden>{formatMoney(shown, { sign, unit })}</span>
+      <span aria-hidden>{formatMoney(reduce ? value : shown, { sign, unit })}</span>
       <span className="sr-only">{formatMoney(value, { sign, unit })}</span>
     </span>
   );

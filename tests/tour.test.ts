@@ -91,7 +91,7 @@ test("tour-f: the side panel has a 使用說明 button that replays the tour", (
   assert.match(read("components/ui/ui.module.css"), /\.tabHelp \{\s*display: flex;\s*margin-top: auto;\s*\}/);
 });
 
-test("tour-e: 設定 is reachable on a phone when the life simulation is off", () => {
-  assert.match(read("components/ui/TabBar.tsx"), /\$\{LIFE_SIM \? "" : s\.tabSettingsPhone\}/);
+test("tour-e: 設定 is reachable on a phone when the life simulation is off (and always under 人生)", () => {
+  assert.match(read("components/ui/TabBar.tsx"), /\$\{LIFE_SIM && !LIFE_MAIN \? "" : s\.tabSettingsPhone\}/);
   assert.match(read("components/ui/ui.module.css"), /\.tabSettingsPhone \{\s*display: flex;\s*\}/);
 });

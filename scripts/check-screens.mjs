@@ -167,6 +167,11 @@ const LIFE_SCREENS = [
   { name: "kit-phone", path: "/life-kit?s=phone" },
   { name: "kit-sheet", path: "/life-kit?s=sheet" },
   { name: "kit-moment", path: "/life-kit?s=moment" },
+  // The life itself (Phases 2 and 3). These scroll inside .life, not the page.
+  { name: "start", path: "/life/start", wait: 2500, scroll: true, onlyFirst: true },
+  { name: "home", path: "/life", wait: 2500, scroll: true, before: "onboard" },
+  { name: "chapter", path: "/life/chapter/qixin%3A1", wait: 1500, scroll: true },
+  { name: "practice", path: "/practice", wait: 1200, scroll: true },
 ];
 if (LIFE) {
   for (const [w, h] of [
@@ -180,6 +185,8 @@ if (LIFE) {
     const lp = await lctx.newPage();
     lp.on("pageerror", (e) => errors.push(String(e)));
     for (const sc of LIFE_SCREENS) {
+      if (sc.onlyFirst && w !== 390) continue;
+      if (sc.before === "onboard") await post("/api/life/action", { action: { type: "onboard", school: { track: "general", dept: null } } }, cookie);
       await lp.goto(BASE + sc.path, { waitUntil: "networkidle" });
       if (sc.click) await lp.locator(sc.click).first().click();
       await lp.waitForTimeout(sc.wait ?? 1200);

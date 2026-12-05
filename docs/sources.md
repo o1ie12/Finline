@@ -289,3 +289,23 @@ Codes checked against the TWSE ISIN listing (on 2026-10-17):
 - **URL:** https://www.moi.gov.tw/News_Content.aspx?n=4&s=340252
 - **Date checked:** 2026-10-17
 - **Note:** Per-district quartiles by rental type (整戶 / 獨立套房 / 分租套(雅)房) are published as downloads on pip.moi.gov.tw and in the 內政部租金查詢系統 (https://moisagis.moi.gov.tw/rent/). I did not open those downloads, so I am not giving a 雙北 figure. The data comes from rent-subsidy leases, not the whole market.
+
+## 人生 (life) prologue and bridge (2026-12, items 27 and 28)
+
+Figures the 人生 prologue (高二 to graduation) and the bridge (18 to 22) use. Everything not listed here is labelled 示意 on screen and in `lib/lifeGame/prologueCards.ts` / `lib/lifeGame/story.ts` (`BRIDGE`): the 零用錢 NT$3,000, the starting NT$2,000 cash and NT$5,000 savings, every card's price, the 10 hours a week, the bridge's yearly income, living costs and loan.
+
+- **Hourly minimum wage NT$196 (2026):** item 1 above. The weekend job pays exactly this. From 2027-01-01 it is NT$205 if the 116年 rate stands (item 1's caveat); `MIN_HOURLY_WAGE_2026` is named for its year.
+- **Bridge work path, monthly wage NT$29,500:** item 1; the slip uses `payslipFor`, the same as the adult game.
+
+### Item 27 — 健保 for a part-time high-school student
+
+- **Claimed:** a student working under 12 hours a week (or in a job of three months or less) may stay insured as a dependant of a parent, so the part-time slip shows 健保 NT$0.
+- **Status:** VERIFIED as a rule; 示意 that the character qualifies (10 hours a week).
+- **Source:** 衛生福利部中央健康保險署 news on part-time workers' 健保 (mohw.gov.tw / nhi.gov.tw, checked 2026-12-03 in the 人生 Phase 2 work).
+- **Date checked:** 2026-12-03
+
+### Item 28 — 勞保 bracket for part-time pay under NT$11,100
+
+- **Claimed:** part-time pay of NT$11,100 or less is insured at NT$11,100 (勞工保險投保薪資分級表, part-time brackets 11,100 and 12,540), employee share 20% of the 勞保 rate in `TAX_YEAR.payroll`.
+- **Status:** PARTLY VERIFIED. The 11,100 and 12,540 brackets appear in a university HR copy of the table effective 115年1月1日 (https://hr.cycu.edu.tw/wp-content/uploads/勞保分擔金額表_115年1月1日生效_使用版.pdf); 勞動部 says the 115年 table is updated (https://www.mol.gov.tw/1607/1632/1633/86680/). The table's own 備註 on part-time workers has not been read on bli.gov.tw yet. **To verify before launch.**
+- **Date checked:** 2026-12-04

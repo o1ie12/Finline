@@ -46,13 +46,14 @@ export default function PrePostTest({
     [answers, questions],
   );
 
-  async function save(finalScore: number) {
+  // The server scores the answers (2026-12); the score shown here is the same sum.
+  async function save() {
     setSaveState("saving");
     try {
       const res = await fetch("/api/line-test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ line_slug: lineSlug, phase, score: finalScore }),
+        body: JSON.stringify({ line_slug: lineSlug, phase, answers }),
       });
       if (res.status === 401) {
         setSaveState("no_session");
@@ -74,7 +75,7 @@ export default function PrePostTest({
     e.preventDefault();
     if (!allAnswered || submitted) return;
     setSubmitted(true);
-    void save(score);
+    void save();
   }
 
   const isPost = phase === "post";

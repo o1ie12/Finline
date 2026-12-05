@@ -68,8 +68,10 @@ UPS=(
   migration-25-class-life-rooms.sql
   migration-26-line-completions-rls.sql
   migration-27-class-room-limits.sql
+  migration-28-life-context.sql
 )
 DOWNS=(
+  migration-28-life-context-down.sql
   migration-27-class-room-limits-down.sql
   migration-26-line-completions-rls-down.sql
   migration-25-class-life-rooms-down.sql

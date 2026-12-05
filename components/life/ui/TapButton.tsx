@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The 人生 tap button: a big target that stands on a darker edge and sinks
- * onto it when pressed (CSS only, 150 ms, no motion under reduced motion).
+ * The 人生 button: flat, a hairline edge, 48 px tall; it darkens on hover
+ * and gives a little on press (CSS only).
  * `go` is the one main action on a screen; `plain` for the rest; `warn` for
  * a choice that costs something real.
  */
