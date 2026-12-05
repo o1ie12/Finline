@@ -1,4 +1,5 @@
 import { lineAccentForModule } from "@/lib/lines";
+import { payslipFor } from "@/lib/payroll/payslip";
 import {
   Section,
   P,
@@ -15,6 +16,8 @@ import { MicroCheck } from "@/components/MicroCheck";
 import { CPI_ANNUAL, TIME_DEPOSIT_1Y, pct } from "@/lib/rates";
 
 const C = lineAccentForModule(3).color;
+/** 雇主提繳 6% on NT$36,000, on the 月提繳工資 bracket (lib/payroll), never typed. */
+const PENSION_36K = payslipFor(36_000);
 
 export default function Module3() {
   return (
@@ -130,10 +133,10 @@ export default function Module3() {
         <P>
           依法，你的雇主每個月至少要提繳你月薪的{" "}
           <Term>6%</Term>{" "}
-          到你的個人退休金專戶。以月薪{" "}
+          到你的個人退休金專戶（按月提繳工資的級距算）。以月薪{" "}
           <span className="money">NT$36,000</span>{" "}
-          為例，那就是每月{" "}
-          <span className="money">NT$2,160</span>
+          為例，級距是 NT${PENSION_36K.pensionWage.toLocaleString("en-US")}，那就是每月{" "}
+          <span className="money">NT${PENSION_36K.pensionEmployer.toLocaleString("en-US")}</span>
           ，而且是雇主額外提繳、不從你的薪水裡扣。這筆錢會在你的帳戶裡一路滾幾十年。
         </P>
         <Compare

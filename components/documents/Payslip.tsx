@@ -6,13 +6,13 @@ import { KV, KVList, type DocumentProps } from "./fields";
 import s from "./documents.module.css";
 
 /**
- * 薪資單. Deductions come from payslipFor (lib/lifeGame/payroll.ts, the
- * verified 115年度 constants in TAX_YEAR.payroll), never from content.
+ * 薪資單. Deductions come from payslipFor (lib/payroll/payslip.ts, the
+ * official 2026 bracket tables), never from content.
  *
- * `gross` is the monthly salary (本薪). 勞保/健保/勞退 are computed on it;
- * 加班費 is added to 應發 and to 實發 without changing the insured amounts
- * (the game does not model brackets). With no overtime, 實發 equals
- * netPay(gross), the figure content answers use.
+ * `gross` is the monthly salary (本薪). 勞保/健保/勞退 are looked up on its
+ * brackets; 加班費 is added to 應發 and to 實發 without changing the insured
+ * amounts (an employer declares the regular wage). With no overtime, 實發
+ * equals netPay(gross), the figure content answers use.
  *
  * Field ids: company, month, base, overtime, gross, labor, health, pension, net
  */
@@ -22,7 +22,7 @@ export default function Payslip({
   highlight,
   headingLevel,
 }: { data: PayslipData } & DocumentProps) {
-  const p = payslipFor(data.gross, data.pensionRate ?? 0);
+  const p = payslipFor(data.gross, { pensionRate: data.pensionRate ?? 0 });
   const overtime = data.overtime ?? 0;
   const total = data.gross + overtime;
   const net = total - p.labor - p.health - p.pensionSelf;

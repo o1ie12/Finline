@@ -6,19 +6,23 @@
  * TPASS fare, Taipei rent ranges). No number is invented at the call site.
  */
 
+import { payslipFor } from "@/lib/payroll/payslip";
+
 // --- Fixed monthly figures (NT$) ---
 export const GROSS_SALARY = 36000; // MoL average new-graduate starting salary
 
-// Employee-side mandatory deductions (~3.9% of gross, within the 3–4% brief).
-export const LABOR_INSURANCE = 864; // 勞保 employee share ≈ 12% × 20%
-export const NHI_PREMIUM = 558; // 健保 employee share ≈ 5.17% × 30%
+// Employee-side deductions, from the site's one pay slip (lib/payroll/payslip.ts,
+// official 2026 brackets): 36,000 is insured at 36,300 for both 勞保 and 健保.
+const SLIP = payslipFor(GROSS_SALARY);
+export const LABOR_INSURANCE = SLIP.labor; // 勞保自付 908
+export const NHI_PREMIUM = SLIP.health; // 健保自付 563
 export const INCOME_TAX = 0; // ~0 at this income after standard deductions
 
-export const NET_SALARY = GROSS_SALARY - LABOR_INSURANCE - NHI_PREMIUM - INCOME_TAX; // 34,578
+export const NET_SALARY = GROSS_SALARY - LABOR_INSURANCE - NHI_PREMIUM - INCOME_TAX; // 34,529
 
-// Employer contributes 6% to your Labor Pension account ON TOP of salary.
-// Not deducted from take-home — shown as an aside that ties back to Module 3.
-export const EMPLOYER_PENSION = Math.round(GROSS_SALARY * 0.06); // 2,160
+// Employer contributes 6% to your Labor Pension account ON TOP of salary, on
+// the 月提繳工資 bracket. Not deducted from take-home.
+export const EMPLOYER_PENSION = SLIP.pensionEmployer; // 2,178
 
 // Baseline living costs (food, phone, daily necessities) excluding rent + transit.
 export const LIVING_COST = 12000;

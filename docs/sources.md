@@ -21,7 +21,7 @@ never accepted as a source. Full quotes and notes follow the summary.
 | 12 | ETF code examples | 4 verified, 1 corrected | 00980A, 00631L, 00632R, 00642U as stated. 00982B holds USD bonds, so the bond example is **00679B 元大美債20年** | TWSE product pages |
 | 13 | Lease deposit cap and model contract | Verified | ≤ 2 months' rent; 「住宅租賃契約書範本」 | 租賃住宅市場發展及管理條例 §7; 內政部地政司 |
 | 14 | 雙北 single-room rent median | Not found | Rent stays 示意 | 內政部 (national median only) |
-| 15 | 健保 bracket table | Not in repo | Game uses gross pay (no cap in its salary range), labelled | 02 §3.2 asks for this to be listed |
+| 15 | 健保 bracket table | Verified (2026-12-05) | Now in `lib/payroll/brackets.ts`; see item 30 | 健保署 投保金額分級表 |
 
 How the game uses these: `lib/lifeGame/constants.ts` cites this file by item
 number. A figure with no source here stays labelled 示意 on screen.
@@ -306,6 +306,35 @@ Figures the 人生 prologue (高二 to graduation) and the bridge (18 to 22) use
 
 ### Item 28 — 勞保 bracket for part-time pay under NT$11,100
 
-- **Claimed:** part-time pay of NT$11,100 or less is insured at NT$11,100 (勞工保險投保薪資分級表, part-time brackets 11,100 and 12,540), employee share 20% of the 勞保 rate in `TAX_YEAR.payroll`.
-- **Status:** PARTLY VERIFIED. The 11,100 and 12,540 brackets appear in a university HR copy of the table effective 115年1月1日 (https://hr.cycu.edu.tw/wp-content/uploads/勞保分擔金額表_115年1月1日生效_使用版.pdf); 勞動部 says the 115年 table is updated (https://www.mol.gov.tw/1607/1632/1633/86680/). The table's own 備註 on part-time workers has not been read on bli.gov.tw yet. **To verify before launch.**
-- **Date checked:** 2026-12-04
+- **Claimed:** part-time pay of NT$11,100 or less is insured at NT$11,100; 11,101 to 12,540 at 12,540; above 12,540 (and under the minimum wage) on the table's below-minimum brackets 13,500 to 28,590; above 28,590 on level 1 (29,500).
+- **Status:** VERIFIED 2026-12-05 against the table's own 備註 二 on 勞保局's official file (item 29). Employee share 277 at 11,100 (not 278): 勞保局 rounds 普通事故 and 就業保險 separately.
+- **Date checked:** 2026-12-05
+
+## Payroll bracket tables (2026-12, fix/pre-pilot Phase 2, items 29 to 32)
+
+All four tables are data in `lib/payroll/brackets.ts`, read by the one pay slip function `payslipFor` in `lib/payroll/payslip.ts`. Every amount was read from the official file, not a summary; `tests/payroll.test.ts` checks every premium against its rate formula, so a mistyped cell fails. 勞動部 has also published the tables for 2027-01-01 (116年); they are not used yet.
+
+### Item 29 — 勞工保險投保薪資分級表 (in force 2026-01-01)
+
+- **Value used:** 11 levels, 29,500 (「29,500元以下」) to 45,800 (「43,901元以上」); 備註 一 below-minimum brackets 13,500 to 28,590; 備註 二 part-time 11,100 and 12,540.
+- **Source:** 勞動部勞工保險局, 投保薪資分級表, 「勞工保險投保薪資分級表(115年1月1日起適用)」, 勞動部勞動保2字第1140091863號令 (114-11-21). Page https://www.bli.gov.tw/0100493.html, file https://www.bli.gov.tw/Files/25660 (odt; pdf /Files/25661).
+- **Note:** the official file prints level 2 as 「28,801元至30,300元」; read as 29,501 to 30,300 (level 1 ends at 29,500, and 健保署's and the 勞退 table both say 29,501).
+- **Date checked:** 2026-12-05
+
+### Item 30 — 全民健康保險投保金額分級表 and 負擔金額表 (in force 2026-01-01)
+
+- **Value used:** 58 levels, 29,500 to 313,000 (「303,001以上」); employee (本人, 30%, rate 5.17%) amount per level from 負擔金額表(三), e.g. 34,800 → 540.
+- **Source:** 衛生福利部中央健康保險署, 投保金額分級表(115.01.01生效) https://www.nhi.gov.tw/ch/cp-19421-f9533-2569-1.html and 保險費負擔金額表(三) 公、民營事業、機構及有一定雇主之受僱者(115.1.1生效) https://www.nhi.gov.tw/ch/cp-19418-9eefb-2576-1.html
+- **Date checked:** 2026-12-05
+
+### Item 31 — 勞工保險 + 就業保險 保險費分擔金額表 (in force 2026-01-01)
+
+- **Value used:** the employee's 30-day amount for every insured salary 11,100 to 45,800, e.g. 29,500 → 738, 34,800 → 870, 45,800 → 1,145.
+- **Source:** 勞動部勞工保險局, 一般單位保險費分擔金額表, 「勞工保險普通事故及就業保險合計之保險費分擔金額表(自115年1月1日起適用)」 https://www.bli.gov.tw/0011588.html, file https://www.bli.gov.tw/Files/25697 (ods; pdf /Files/25696). Rates printed on the file: 11.50% and 1.00%.
+- **Date checked:** 2026-12-05
+
+### Item 32 — 勞工退休金月提繳分級表 (in force 2026-01-01)
+
+- **Value used:** 62 levels, 1,500 to 150,000 (「147,901元以上」); the employer's 6% and the worker's 自提 are shares of this bracket, rounded to the yuan.
+- **Source:** 勞動部勞工保險局, 勞工退休金月提繳工資分級表, 勞動部勞動福3字第1140153598號令 (114-11-24) https://www.bli.gov.tw/0013083.html, file https://www.bli.gov.tw/Files/25708 (odt; pdf /Files/25709).
+- **Date checked:** 2026-12-05
