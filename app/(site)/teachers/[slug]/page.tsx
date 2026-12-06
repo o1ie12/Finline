@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   if (!isLineSlug(slug)) return {};
   const p = lessonPlan(slug);
-  return pageMeta({ title: `${p.name} 教案`, description: `約 ${p.minutes} 分鐘，${p.units.length} 個單元，建議 ${p.periods.length} 節課`, path: `/teachers/${slug}` });
+  return pageMeta({ title: `${p.name} 教案`, description: `${p.name}的教案和學習單：約 ${p.minutes} 分鐘，${p.units.length} 個單元，建議 ${p.periods.length} 節課，每節的單元不超過 30 分鐘。`, path: `/teachers/${slug}` });
 }
 
 const Lines = ({ n }: { n: number }) => (
@@ -87,6 +87,23 @@ export default async function LessonPlanPage({ params }: { params: Promise<{ slu
           </Link>
         </div>
       </div>
+
+      {/* Phase G3: every unit's length, including a unit the period tables leave out for a missing field. */}
+      <section className={s.section} aria-labelledby="units-h">
+        <h2 id="units-h" className={s.h2}>
+          單元和時間
+        </h2>
+        <p className={s.note}>每節課的單元加起來不超過 30 分鐘，留 5 分鐘暖身、10 分鐘討論。</p>
+        <ol className={s.list}>
+          {p.periods.flatMap((period) =>
+            period.units.map((u) => (
+              <li key={u.index} data-unit-minutes={u.minutes}>
+                單元 {u.index}：{u.title}，{u.minutes} 分鐘（第 {period.number} 節）
+              </li>
+            )),
+          )}
+        </ol>
+      </section>
 
       {p.periods.map((period) => (
         <Period key={period.number} period={period} />
@@ -165,6 +182,9 @@ function Period({ period }: { period: PlanPeriod }) {
       <h2 id={`p${period.number}`} className={s.h2}>
         第 {period.number} 節
       </h2>
+      <p className={s.note}>
+        暖身 {WARMUP_MINUTES} 分鐘＋單元 {period.unitMinutes} 分鐘＋討論 {period.wrap} 分鐘，共 {period.totalMinutes} 分鐘
+      </p>
       {period.long ? <p className={s.note}>這個單元比較長，討論可以縮短或留到下一節。</p> : null}
       <table className={s.plan}>
         <thead>

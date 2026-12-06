@@ -37,21 +37,24 @@ const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }
 
 // ---------------------------------------------------------------- periods-e
 test("periods-e: units fill a 45-minute period in order; a long unit gets its own", () => {
-  // Follow-up item 4: units may take 35 minutes; 31 to 35 leaves 5 minutes to close instead of 10.
-  assert.equal(UNIT_BUDGET, 35);
+  // Master fix Phase G3: the units in a period take at most 30 minutes of class time, with the full 10 to close.
+  assert.equal(UNIT_BUDGET, 30);
   assert.deepEqual(splitPeriods([7, 6, 8, 8]), [[0, 1, 2, 3]]);
   assert.deepEqual(splitPeriods([6, 14, 10]), [[0, 1, 2]]);
-  assert.deepEqual(splitPeriods([11, 10, 10]), [[0, 1, 2]]);
-  assert.deepEqual(splitPeriods([24, 11, 4]), [[0, 1], [2]]);
-  assert.deepEqual(splitPeriods([9, 8, 9, 9, 8, 10]), [[0, 1, 2, 3], [4, 5]]);
+  assert.deepEqual(splitPeriods([11, 10, 10]), [[0, 1], [2]]);
+  assert.deepEqual(splitPeriods([24, 11, 4]), [[0], [1, 2]]);
+  assert.deepEqual(splitPeriods([9, 8, 9, 9, 8, 10]), [[0, 1, 2], [3, 4, 5]]);
   assert.deepEqual(splitPeriods([40, 5]), [[0], [1]]);
   assert.deepEqual(splitPeriods([]), []);
   assert.deepEqual([0, 30, 31, 35].map(wrapMinutes), [10, 10, 5, 5]);
   for (const c of COURSES) {
     for (const period of lessonPlan(c.slug).periods) {
       const units = period.units.reduce((a, u) => a + u.minutes, 0);
-      assert.equal(period.wrap, units >= 31 ? 5 : 10, `${c.slug} period ${period.number}`);
-      assert.ok(period.long || 5 + units + period.wrap <= 45, `${c.slug} period ${period.number} fits 45 minutes`);
+      assert.ok(!period.long, `${c.slug} period ${period.number}: no unit is longer than 30 minutes`);
+      assert.ok(units <= 30, `${c.slug} period ${period.number}: ${units} minutes of units fit 30`);
+      assert.equal(period.wrap, 10, `${c.slug} period ${period.number}`);
+      assert.equal(period.unitMinutes, units);
+      assert.equal(period.totalMinutes, 5 + units + 10);
     }
   }
 });
@@ -61,7 +64,7 @@ test("periods-e: the spec's reference courses, and one source for the number on 
   // D13: 投資線's 準備好了嗎 and 真實的暴跌月 gained two questions each (37 minutes of units), so two periods.
   assert.equal(periods.touzi, 2);
   assert.equal(periods.zhiya, 1);
-  assert.equal(periods.cunqian, 1, "31 minutes of units is one period with a 5-minute close");
+  assert.equal(periods.cunqian, 2, "31 minutes of units no longer fit one period's 30 (Phase G3)");
   assert.ok(periods.zhapian >= 2);
   // The plan page shows the plan's own periods, which are the same split.
   for (const c of COURSES) assert.equal(lessonPlan(c.slug).periods.length, periods[c.slug], c.slug);

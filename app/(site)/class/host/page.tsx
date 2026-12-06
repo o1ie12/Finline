@@ -4,7 +4,7 @@ import { QuizHost } from "@/components/class/QuizHost";
 import { isLineSlug } from "@/lib/lines";
 import { getCurrentStudent } from "@/lib/session";
 
-export const metadata: Metadata = { title: "開一個房間", robots: { index: false } };
+export const metadata: Metadata = { title: "開一個房間", description: "老師開一個課堂房間，學生用房間代碼加入，一起做前後測的題目。", robots: { index: false } };
 
 /**
  * The teacher's quiz room (spec 12 TCH-5). Hosting needs an account: a

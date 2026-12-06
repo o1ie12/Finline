@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { readUidCookie, uidCookieValid } from "@/lib/accessCodeHash";
 import { getStudentByCode, getStudentById } from "@/lib/db";
 import { LOGIN_FAILS_PER_IP, currentAddress, hit, isLimited } from "@/lib/rateLimit";
 import type { Student } from "@/lib/types";
@@ -91,10 +92,12 @@ export async function readPendingGoogleCookie(): Promise<string | null> {
  * "not signed in" from "backend needs setup".
  */
 export async function getCurrentStudent(): Promise<Student | null> {
-  const uid = await readUid();
+  // Phase G2: fs_uid is signed with the student's session_epoch, which
+  // 換一組代碼 moves on; an older or forged cookie no longer signs in.
+  const uid = readUidCookie(await readUid());
   if (uid) {
-    const student = await getStudentById(uid);
-    if (student) return student;
+    const student = await getStudentById(uid.uid);
+    if (student && uidCookieValid(uid, student)) return student;
   }
   const code = await readAccessCode();
   if (!code) return null;

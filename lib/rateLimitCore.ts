@@ -33,6 +33,8 @@ export const COACH_PER_STUDENT: Limit = { name: "coach-student", windowMs: DAY, 
 export const GROUP_CODE_MISSES_PER_IP: Limit = { name: "group-miss-ip", windowMs: 15 * MINUTE, max: 20 };
 /** 組隊: joins per address. A whole class joins from one school address, so it is high. */
 export const GROUP_JOINS_PER_IP: Limit = { name: "group-join-ip", windowMs: HOUR, max: 120 };
+/** 換一組代碼 (Phase G2): a few a day per student is plenty; more is someone playing with the button. */
+export const CODE_CHANGES_PER_STUDENT: Limit = { name: "code-change", windowMs: DAY, max: 3 };
 /** AI coach replies for the whole site in a Taiwan day; COACH_DAILY_CAP overrides. */
 export function coachGlobal(): Limit {
   const env = Number(process.env.COACH_DAILY_CAP);

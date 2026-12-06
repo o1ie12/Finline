@@ -8,6 +8,10 @@ export interface Student {
   // Two independent, optional auth methods on one account — a student can
   // have either, or both. At least one is always present.
   access_code: string | null;
+  /** migration-33: HMAC of the code (lib/accessCodeHash.ts); the lookup key once codes are hashed. */
+  access_code_hash?: string | null;
+  /** migration-33: moves on with 「換一組代碼」; a signed fs_uid for an older epoch no longer signs in. */
+  session_epoch?: number;
   google_uid: string | null; // Supabase Auth's stable id for the linked Google identity
   google_email: string | null;
   points_total: number; // 錢途護照 progress points — a completion counter, not a currency

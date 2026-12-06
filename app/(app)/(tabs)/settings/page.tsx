@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import AccessCodeReveal from "@/components/AccessCodeReveal";
 import LinkGoogleAccount from "@/components/LinkGoogleAccount";
 import { feedbackFrom } from "@/components/home/HomePage";
 import { isGoogleAuthConfigured } from "@/lib/supabaseAuth";
 import ModeToggle from "@/components/ModeToggle";
 import { FLOW_V2 } from "@/lib/flags";
 import SignOutButton from "@/components/SignOutButton";
+import { ChangeCode } from "@/components/settings/ChangeCode";
 import { ResetGame } from "@/components/settings/ResetGame";
 import TourMenuButton from "@/components/shell/TourMenuButton";
 import { PageFrame, PageHeader } from "@/components/page/Page";
@@ -29,13 +29,22 @@ export default async function SettingsPage({
   const feedback = feedbackFrom(await searchParams);
   const student = await getCurrentStudent().catch(() => null);
   if (!student) redirect("/signup");
+  const hasCode = !!(student.access_code || student.access_code_hash);
   return (
     <PageFrame>
       <PageHeader title="設定" />
       <ul className={st.list}>
-        {student.access_code ? (
+        {/* Phase G1: the code is no longer in this page; it shows on its own page, from this device's cookie. */}
+        {hasCode ? (
           <Row title="存取碼" hint="換一台裝置時，用它登入">
-            <AccessCodeReveal code={student.access_code} />
+            <Button variant="secondary" href="/settings/code">
+              看我的代碼
+            </Button>
+          </Row>
+        ) : null}
+        {hasCode ? (
+          <Row title="換一組代碼" hint="代碼被別人看到了？換一組新的，其他手機和電腦都會登出">
+            <ChangeCode name={student.name} />
           </Row>
         ) : null}
         <Row title="使用說明" hint="再看一次每個部分怎麼用">

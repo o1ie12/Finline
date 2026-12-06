@@ -72,14 +72,15 @@ const periodsOnIndex = {};
     check(res.status === 200 && cells.length >= 12 && bad.length === 0, `lessonplan-e: ${slug} renders, ${cells.length} cells, none empty`);
     check(!/<details\b/.test(html) && !text(html).includes("建議答案"), `lessonplan-e: ${slug} has no answer key`);
     periodsOnPlan[slug] = Number(text(html).match(/建議 (\d+) 節課/)?.[1]);
-    check((text(html).match(/第 \d+ 節/g) ?? []).length === periodsOnPlan[slug] && (html.match(/<table\b/g) ?? []).length === periodsOnPlan[slug], `lessonplan-e: ${slug} has a table per period (${periodsOnPlan[slug]})`);
+    check((html.match(/<h2\b[^>]*>第 \d+ 節/g) ?? []).length === periodsOnPlan[slug] && (html.match(/<table\b/g) ?? []).length === periodsOnPlan[slug], `lessonplan-e: ${slug} has a table per period (${periodsOnPlan[slug]})`);
   }
   {
     const zhiya = text(await (await get("/teachers/zhiya")).text());
     check(zhiya.includes("同第 1 個單元的問題，請學生比較做之前和做之後的想法。"), "lessonplan-e: 職涯線's final points back to unit 1's question");
     check(zhiya.includes("職涯抉擇模擬：你做了什麼選擇？如果重來一次，你會改哪一個？為什麼？") && zhiya.includes("你的興趣地圖：你做了什麼選擇？") && zhiya.includes("比較兩份工作：大家最常選錯哪一個？為什麼會這樣想？"), "lessonplan-e: the discussion line follows whether a unit has a wrong answer");
     const cunqian = text(await (await get("/teachers/cunqian")).text());
-    check(periodsOnPlan.cunqian === 1 && /5 分鐘 討論和收尾/.test(cunqian) && !/10 分鐘 討論和收尾/.test(cunqian), "lessonplan-e: 存錢線 (31 minutes of units) is one period that closes in 5 minutes");
+    // Master fix Phase G3: at most 30 minutes of units a period, so 存錢線's 31 take two, each with the full close.
+    check(periodsOnPlan.cunqian === 2 && /10 分鐘 討論和收尾/.test(cunqian) && !/5 分鐘 討論和收尾/.test(cunqian), "lessonplan-e: 存錢線 (31 minutes of units) is two periods, each closing in 10 minutes");
     check(/10 分鐘 討論和收尾/.test(zhiya), "lessonplan-e: 職涯線 (30 minutes of units) keeps the 10-minute close");
     const privacy = text(await (await get("/privacy")).text()).replace(/ /g, "");
     check(privacy.includes("為了防止有人亂猜房間代碼，我們會暫存一組由你的網路位址轉成、無法還原的代碼，10分鐘後自動刪除。") && privacy.includes("最後更新日期：2026年11月14日"), "privacy-e: the new sentence and date are on /privacy");

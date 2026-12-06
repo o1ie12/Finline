@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { EXPORT_COPY } from "@/lib/groups/export";
 import { useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -164,6 +165,17 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
           ))}
         </ul>
         <p className={s.meta}>這裡只看得到暱稱。暱稱是系統配的，按「換一個暱稱」可以免費再抽。</p>
+        {/* Phase G3: the class group's owner (the teacher) downloads 前測/後測 by nickname. */}
+        {group.youAreOwner && group.kind === "class" ? (
+          <div className={s.share}>
+            <a className={s.small} href={`/api/groups/${group.id}/export`} download>
+              {EXPORT_COPY.button}
+            </a>
+            <p className={s.meta}>{EXPORT_COPY.owner}</p>
+          </div>
+        ) : group.kind === "class" ? (
+          <p className={s.meta}>{EXPORT_COPY.join}</p>
+        ) : null}
         <label className={s.meta} style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <input type="checkbox" checked={group.youOptedOut} disabled={busy !== null} onChange={(e) => void act(e.target.checked ? "optOut" : "optIn")} />
           不要把我的暱稱放上每週小卡的排名（還是會算進「另外 N 人本週有進度」）

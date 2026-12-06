@@ -16,15 +16,17 @@ import { lessonForStation, lineContent, terminalLesson } from "@/lib/tasks/regis
 import type { StationLesson } from "@/lib/tasks/types";
 
 /**
- * A class period is 45 minutes: 暖身 5, the units, then 討論和收尾. Units may
- * take up to 35 minutes. Up to 30 leaves the full 10 minutes to close; 31 to
- * 35 leaves 5.
+ * A class period is 45 minutes: 暖身 5, the units, then 討論和收尾 10. The
+ * units in one period take at most 30 minutes of class time (master fix
+ * Phase G3; it was 35 with a 5-minute close). Only a single unit longer than
+ * 30 minutes, which gets a period to itself, still closes in 5. No course has
+ * one today (tests/teachers.test.ts).
  */
 export const PERIOD_MINUTES = 45;
 export const WARMUP_MINUTES = 5;
 export const WRAP_MINUTES = 10;
 export const SHORT_WRAP_MINUTES = 5;
-export const UNIT_BUDGET = PERIOD_MINUTES - WARMUP_MINUTES - SHORT_WRAP_MINUTES;
+export const UNIT_BUDGET = PERIOD_MINUTES - WARMUP_MINUTES - WRAP_MINUTES;
 
 /** 討論和收尾 for a period whose units take this long. */
 export function wrapMinutes(unitMinutes: number): number {
@@ -74,10 +76,13 @@ export interface PlanUnit {
 export interface PlanPeriod {
   number: number;
   units: PlanUnit[];
-  /** 討論和收尾: 10 minutes, or 5 when the units take 31 to 35. */
+  /** 討論和收尾: 10 minutes, or 5 after a single unit longer than the budget. */
   wrap: number;
   /** One unit longer than the unit budget: the plan says discussion can shrink. */
   long: boolean;
+  /** The units' minutes, and the whole period's (暖身 + units + 討論和收尾). */
+  unitMinutes: number;
+  totalMinutes: number;
 }
 
 export interface LessonPlan {
@@ -125,12 +130,11 @@ export function lessonPlan(slug: LineSlug): LessonPlan {
     if (first < i) u.repeats = units[first].index;
   });
 
-  const periods: PlanPeriod[] = splitPeriods(units.map((u) => u.minutes)).map((at, i) => ({
-    number: i + 1,
-    units: at.map((j) => units[j]),
-    wrap: wrapMinutes(at.reduce((a, j) => a + units[j].minutes, 0)),
-    long: at.length === 1 && units[at[0]].minutes > UNIT_BUDGET,
-  }));
+  const periods: PlanPeriod[] = splitPeriods(units.map((u) => u.minutes)).map((at, i) => {
+    const unitMinutes = at.reduce((a, j) => a + units[j].minutes, 0);
+    const wrap = wrapMinutes(unitMinutes);
+    return { number: i + 1, units: at.map((j) => units[j]), wrap, long: at.length === 1 && units[at[0]].minutes > UNIT_BUDGET, unitMinutes, totalMinutes: WARMUP_MINUTES + unitMinutes + wrap };
+  });
 
   return {
     slug,

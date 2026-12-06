@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..32). Builds a throwaway
+# Test harness for the redesign migrations (21..34). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -9,7 +9,8 @@
 #   4. behaviour: unique indexes, defaults, checks, foreign keys, cascades
 #   5. every down file in reverse; all of it gone; old rows still intact
 #   6. up again, then up a second time (idempotent), then down twice
-#   7. stop the cluster and delete the temp dir (also on failure)
+#   7. migration 34 (drops the plain codes, not reversible) on its own, last
+#   8. stop the cluster and delete the temp dir (also on failure)
 #
 # Usage: supabase/test/run-redesign-migrations.sh
 # Env:   PGBIN (default /opt/homebrew/bin), PORT (default 55432)
@@ -73,8 +74,10 @@ UPS=(
   migration-30-score-ledger.sql
   migration-31-groups.sql
   migration-32-group-reports.sql
+  migration-33-access-code-hash.sql
 )
 DOWNS=(
+  migration-33-access-code-hash-down.sql
   migration-32-group-reports-down.sql
   migration-31-groups-down.sql
   migration-30-score-ledger-down.sql
@@ -199,6 +202,13 @@ assert_up_state() { # assert_up_state <label>
     "select string_agg(a.attname, ',' order by k.ord) from pg_constraint c cross join unnest(c.conkey) with ordinality k(attnum, ord) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.attnum where c.conrelid='public.group_reports'::regclass and c.contype='p';"
   expect "$1: group_reports cascades with the group and the reporter" "c|c" \
     "select string_agg(confdeltype::text, '|' order by confrelid::regclass::text) from pg_constraint where contype='f' and conrelid='public.group_reports'::regclass;"
+  # migration 33 (hashed access codes)
+  expect "$1: students.access_code_hash text, session_epoch int not null default 0" "text|YES;integer|NO|0" \
+    "select string_agg(concat_ws('|', data_type, is_nullable, column_default), ';' order by column_name) from information_schema.columns where table_name='students' and column_name in ('access_code_hash','session_epoch');"
+  expect "$1: access_code_hash unique where present" "t|t" \
+    "select i.indisunique, i.indpred is not null from pg_index i where i.indexrelid='public.students_access_code_hash_key'::regclass;"
+  expect "$1: auth-method check accepts a hash" "t" \
+    "select pg_get_constraintdef(oid) like '%access_code_hash%' from pg_constraint where conname='students_has_auth_method';"
   expect "$1: every ledger foreign key cascades" "c|c|c" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.task_first_answers'::regclass, 'public.score_events'::regclass, 'public.student_badges'::regclass);"
 }
@@ -229,6 +239,10 @@ assert_down_state() { # assert_down_state <label>
   for tbl in groups group_members group_reports; do
     expect "$1: table $tbl gone" "" "select to_regclass('public.$tbl');"
   done
+  expect "$1: students.access_code_hash and session_epoch gone" "0" \
+    "select count(*) from information_schema.columns where table_name='students' and column_name in ('access_code_hash','session_epoch');"
+  expect "$1: auth-method check is the original one" "f|1" \
+    "select bool_or(pg_get_constraintdef(oid) like '%access_code_hash%'), count(*) from pg_constraint where conname='students_has_auth_method';"
   expect "$1: group functions gone" "0" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
   expect "$1: ledger functions gone" "0" "select count(*) from pg_proc where proname in ('ledger_station_clear','ledger_badge');"
 }
@@ -271,7 +285,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..32"
+banner "3. up 21..33"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -494,13 +508,31 @@ apply migration-31-groups.sql >/dev/null
 expect "a rerun of 31 leaves an unseen badge unseen" "t" "select seen_at is null from student_badges where student_id='$S1' and badge_id='dca';"
 q "delete from student_badges;" >/dev/null
 
+# migration 33: hashes are unique; a hash alone is a way in; nothing is not.
+q "update students set access_code_hash = md5('h-' || access_code) where access_code is not null;" >/dev/null
+expect "existing students start at session epoch 0" "0" "select max(session_epoch) from students;"
+expect_error "two students cannot share a code hash" 23505 \
+  "update students set access_code_hash = (select access_code_hash from students where id='$S1') where id='$S2';"
+q "insert into students (id, name, school, grade, access_code_hash) values ('44444444-0000-0000-0000-000000000033', '只有雜湊', '測試高中', '高一', md5('only-hash'));" >/dev/null
+pass "a student with only a hashed code is allowed"
+expect_error "a student with no way in is refused" 23514 \
+  "insert into students (name, school, grade) values ('沒有登入方式', '測試高中', '高一');"
+if out="$($PSQL -f "$SUPA/migration-33-access-code-hash-down.sql" 2>&1)"; then
+  fail "33 down refuses while a student has only a hash (it ran)"
+elif printf '%s' "$out" | grep -q "only a hashed code"; then
+  pass "33 down refuses while a student has only a hash"
+else
+  fail "33 down refused for the wrong reason: $(printf '%s' "$out" | head -1)"
+fi
+expect "the refused down changed nothing" "1" "select count(*) from information_schema.columns where table_name='students' and column_name='access_code_hash';"
+q "delete from students where id='44444444-0000-0000-0000-000000000033'; update students set access_code_hash = null, session_epoch = 0;" >/dev/null
 
 # Remove what the behaviour step added to pre-existing tables, so the
 # snapshot comparison after the down files is honest.
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 32..21"
+banner "5. down 33..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"
@@ -518,6 +550,31 @@ for m in "${DOWNS[@]}"; do apply "$m"; done
 pass "second down run raised no error"
 assert_down_state "down x2"
 compare_snapshot "down x2"
+
+banner "7. migration 34: plain codes dropped once every code is hashed"
+for m in "${UPS[@]}"; do apply "$m"; done
+if out="$($PSQL -f "$SUPA/migration-34-drop-plain-access-codes.sql" 2>&1)"; then
+  fail "34 refuses while a code has no hash (it ran)"
+elif printf '%s' "$out" | grep -q "plain code and no hash"; then
+  pass "34 refuses while a code has no hash"
+else
+  fail "34 refused for the wrong reason: $(printf '%s' "$out" | head -1)"
+fi
+expect "the refused 34 changed nothing" "3" "select count(*) from students where access_code is not null;"
+q "update students set access_code_hash = md5('h-' || access_code) where access_code is not null;" >/dev/null
+apply migration-34-drop-plain-access-codes.sql
+expect "every plain code is gone; every hash stays" "0|3" "select count(*) filter (where access_code is not null), count(*) filter (where access_code_hash is not null) from students;"
+apply migration-34-drop-plain-access-codes.sql
+pass "a second run of 34 raised no error"
+apply migration-34-drop-plain-access-codes-down.sql
+expect "34 down is a no-op (the codes cannot come back)" "0" "select count(*) from students where access_code is not null;"
+if out="$($PSQL -f "$SUPA/migration-33-access-code-hash-down.sql" 2>&1)"; then
+  fail "33 down refuses after 34 (it ran)"
+elif printf '%s' "$out" | grep -q "only a hashed code"; then
+  pass "33 down refuses after 34: it would lock every code student out"
+else
+  fail "33 down refused for the wrong reason: $(printf '%s' "$out" | head -1)"
+fi
 
 banner "done"
 if [ "$FAILS" -eq 0 ]; then

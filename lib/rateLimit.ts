@@ -26,6 +26,7 @@ import { clientAddress, limitKey, windowStart, type Limit } from "@/lib/rateLimi
  */
 
 export {
+  CODE_CHANGES_PER_STUDENT,
   COACH_PER_STUDENT,
   GROUP_CODE_MISSES_PER_IP,
   GROUP_JOINS_PER_IP,

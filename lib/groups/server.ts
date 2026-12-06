@@ -18,6 +18,7 @@ import {
   getGroupById,
   getGroupMemberRow,
   joinGroupRow,
+  lineTestsForStudents,
   listGroupMembers,
   listMyGroups,
   reportGroupRow,
@@ -25,6 +26,7 @@ import {
   setGroupCode,
   updateGroupMember,
 } from "@/lib/db";
+import { beforeAfterRows, toExportCsv } from "./export";
 import { GROUP_CODE_MISSES_PER_IP, GROUP_JOINS_PER_IP, hit, isLimited } from "@/lib/rateLimit";
 import type { GroupMemberRow, GroupRow, Student } from "@/lib/types";
 import {
@@ -202,4 +204,17 @@ export async function groupAction(m: Membership, action: unknown, target?: unkno
     default:
       return { error: "invalid" };
   }
+}
+
+// --- the class group's before/after export (master fix Phase G3) -------------------------
+
+/**
+ * The CSV for the owner of a class group; null for anyone else (the route
+ * answers 404, as for a group they are not in). Nicknames only
+ * (lib/groups/export.ts).
+ */
+export async function classExportCsv(m: Membership): Promise<string | null> {
+  if (m.group.kind !== "class" || m.member.role !== "owner") return null;
+  const tests = await lineTestsForStudents(m.members.map((x) => x.student_id));
+  return toExportCsv(beforeAfterRows(m.members, tests));
 }

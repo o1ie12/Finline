@@ -4,9 +4,11 @@ import { randomInt, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { generateAccessCode } from "@/lib/accessCode";
+import { hashAccessCode, hashedOnly } from "@/lib/accessCodeHash";
 import { JOIN_WINDOW_MS, generateRoomCode as roomCode, isRoomOpen } from "@/lib/classRooms";
 import { isLineSlug, lineIdForSlug } from "@/lib/lines";
 import { bankVersionOf, prePostBankVersion } from "@/lib/prePostQuestions";
+import { EXPORT_TEST_COLUMNS, type ExportTest } from "@/lib/groups/export";
 import type { SimKind } from "@/lib/sims/types";
 import type { GroupMemberRow, GroupRow, ResultContext, ScoreEvent, StudentBadge, StudentMode } from "@/lib/types";
 import { mergeProfile, type StudentProfile } from "@/lib/studentProfile";
@@ -210,15 +212,18 @@ export async function createStudent(
   if (b === "dev") {
     return devMutate((data) => {
       let code = generateAccessCode();
-      while (data.students.some((s) => s.access_code === code)) {
+      while (data.students.some((s) => s.access_code === code || (s.access_code_hash && s.access_code_hash === hashAccessCode(code)))) {
         code = generateAccessCode();
       }
-      const student: Student & { access_code: string } = {
+      const student: Student = {
         id: randomUUID(),
         name: input.name,
         school: input.school,
         grade: input.grade,
-        access_code: code,
+        // G1: the plain code is kept only until the rollout's step 4.
+        access_code: hashedOnly() ? null : code,
+        access_code_hash: hashAccessCode(code),
+        session_epoch: 0,
         google_uid: null,
         google_email: null,
         points_total: 0,
@@ -227,25 +232,25 @@ export async function createStudent(
         created_at: new Date().toISOString(),
       };
       data.students.push(student);
-      return student;
+      // The caller shows the code once; it is not read back from the store.
+      return { ...student, access_code: code };
     });
   }
 
   // Supabase — retry a few times on the (very unlikely) access_code collision.
   const db = supabase();
   for (let attempt = 0; attempt < 6; attempt++) {
-    const access_code = generateAccessCode();
-    const { data, error } = await db
+    const code = generateAccessCode();
+    const hash = hashAccessCode(code);
+    const row: Record<string, unknown> = { name: input.name, school: input.school, grade: input.grade, access_code: hashedOnly() ? null : code };
+    let { data, error } = await db
       .from("students")
-      .insert({
-        name: input.name,
-        school: input.school,
-        grade: input.grade,
-        access_code,
-      })
+      .insert(hash ? { ...row, access_code_hash: hash } : row)
       .select()
       .single();
-    if (!error && data) return data as Student & { access_code: string };
+    // Before migration-33 there is no hash column: store the code as before.
+    if (error && hash && lacksMigration33(error)) ({ data, error } = await db.from("students").insert({ ...row, access_code: code }).select().single());
+    if (!error && data) return { ...(data as Student), access_code: code };
     // 23505 = unique_violation → regenerate code and retry
     if (error && error.code !== "23505") {
       throw new Error(`createStudent failed: ${error.message}`);
@@ -260,18 +265,108 @@ export async function getStudentByCode(
   const b = backend();
   if (b === "none") throw new BackendNotConfiguredError();
 
+  const hash = hashAccessCode(code);
   if (b === "dev") {
-    const data = await devRead();
-    return data.students.find((s) => s.access_code === code) ?? null;
+    const found = (await devRead()).students.find((s) => (hash && s.access_code_hash === hash) || (!hashedOnly() && s.access_code === code)) ?? null;
+    // G1: a row from before hashing gets its hash the first time it signs in.
+    if (found && hash && !found.access_code_hash) await setStudentCodeHash(found.id, hash);
+    return found;
   }
 
-  const { data, error } = await supabase()
-    .from("students")
-    .select()
-    .eq("access_code", code)
-    .maybeSingle();
+  // G1: by the hash first; then, until the rollout's step 4, by the plain
+  // code, and a row found that way gets its hash now.
+  const db = supabase();
+  if (hash) {
+    const { data, error } = await db.from("students").select().eq("access_code_hash", hash).maybeSingle();
+    if (error && !lacksMigration33(error)) throw new Error(`getStudentByCode failed: ${error.message}`);
+    if (data) return data as Student;
+  }
+  if (hashedOnly()) return null;
+  const { data, error } = await db.from("students").select().eq("access_code", code).maybeSingle();
   if (error) throw new Error(`getStudentByCode failed: ${error.message}`);
-  return (data as Student) ?? null;
+  const found = (data as Student) ?? null;
+  if (found && hash && !found.access_code_hash) await setStudentCodeHash(found.id, hash).catch(() => undefined);
+  return found;
+}
+
+/** migration-33 not applied yet: the hash and epoch columns are not there. */
+function lacksMigration33(error: { code?: string } | null): boolean {
+  return !!error && ["42703", "PGRST204"].includes(error.code ?? "");
+}
+
+/** Fill in one student's code hash (the lazy backfill, and scripts/hash-access-codes.ts). */
+export async function setStudentCodeHash(studentId: string, hash: string): Promise<boolean> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (b === "dev") {
+    return devMutate((data) => {
+      const row = data.students.find((s) => s.id === studentId);
+      if (!row || row.access_code_hash) return false;
+      row.access_code_hash = hash;
+      return true;
+    });
+  }
+  const { data, error } = await supabase().from("students").update({ access_code_hash: hash }).eq("id", studentId).is("access_code_hash", null).select("id");
+  if (error) {
+    if (lacksMigration33(error)) return false;
+    throw new Error(`setStudentCodeHash failed: ${error.message}`);
+  }
+  return ((data as unknown[]) ?? []).length > 0;
+}
+
+/** Students who have a plain code and no hash yet (the backfill's list). */
+export async function studentsMissingCodeHash(limit = 500): Promise<{ id: string; access_code: string }[]> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (b === "dev") {
+    return (await devRead()).students.filter((s) => s.access_code && !s.access_code_hash).slice(0, limit).map((s) => ({ id: s.id, access_code: s.access_code! }));
+  }
+  const { data, error } = await supabase().from("students").select("id, access_code").not("access_code", "is", null).is("access_code_hash", null).limit(limit);
+  if (error) throw new Error(`studentsMissingCodeHash failed: ${error.message}`);
+  return (data ?? []) as { id: string; access_code: string }[];
+}
+
+/**
+ * G2 「換一組代碼」: a new code for this student, and their session_epoch
+ * moves on, so every other session ends: a device signed in by the old code
+ * no longer finds anyone, and a signed fs_uid for the old epoch is refused.
+ * Returns the new code (shown once) and the new epoch, or null before
+ * migration-33 (no epoch to move on).
+ */
+export async function changeStudentCode(studentId: string): Promise<{ code: string; epoch: number } | null> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  const plain = !hashedOnly();
+  if (b === "dev") {
+    return devMutate((data) => {
+      const row = data.students.find((s) => s.id === studentId);
+      if (!row) return null;
+      let code = generateAccessCode();
+      while (data.students.some((s) => s.access_code === code || (s.access_code_hash && s.access_code_hash === hashAccessCode(code)))) code = generateAccessCode();
+      row.access_code = plain ? code : null;
+      row.access_code_hash = hashAccessCode(code);
+      row.session_epoch = (row.session_epoch ?? 0) + 1;
+      return { code, epoch: row.session_epoch };
+    });
+  }
+  const db = supabase();
+  const { data: cur, error: readErr } = await db.from("students").select("session_epoch").eq("id", studentId).maybeSingle();
+  if (readErr) {
+    if (lacksMigration33(readErr)) return null;
+    throw new Error(`changeStudentCode failed: ${readErr.message}`);
+  }
+  if (!cur) return null;
+  const epoch = ((cur as { session_epoch: number }).session_epoch ?? 0) + 1;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const code = generateAccessCode();
+    const { error } = await db
+      .from("students")
+      .update({ access_code: plain ? code : null, access_code_hash: hashAccessCode(code), session_epoch: epoch })
+      .eq("id", studentId);
+    if (!error) return { code, epoch };
+    if (error.code !== "23505") throw new Error(`changeStudentCode failed: ${error.message}`);
+  }
+  throw new Error("changeStudentCode failed: could not generate a unique code");
 }
 
 /**
@@ -861,6 +956,29 @@ export async function createLineTest(
   }
   if (error) throw new Error(`createLineTest failed: ${error.message}`);
   return data as LineTest;
+}
+
+/**
+ * Every course 前測/後測 row for these students, with only the columns the
+ * class group's export reads (lib/groups/export.ts, Phase G3).
+ */
+export async function lineTestsForStudents(studentIds: readonly string[]): Promise<ExportTest[]> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (studentIds.length === 0) return [];
+  if (b === "dev") {
+    const ids = new Set(studentIds);
+    return (await devRead()).line_tests
+      .filter((r) => ids.has(r.student_id))
+      .map(({ student_id, line_slug, phase, score, total, bank_version, context, created_at }) => ({ student_id, line_slug, phase, score, total, bank_version, context, created_at }));
+  }
+  const out: ExportTest[] = [];
+  for (let i = 0; i < studentIds.length; i += 100) {
+    const { data, error } = await supabase().from("line_tests").select(EXPORT_TEST_COLUMNS).in("student_id", studentIds.slice(i, i + 100)).limit(5000);
+    if (error) throw new Error(`lineTestsForStudents failed: ${error.message}`);
+    out.push(...((data ?? []) as unknown as ExportTest[]));
+  }
+  return out;
 }
 
 /** The student's most recent pre-test and post-test rows for one line, on

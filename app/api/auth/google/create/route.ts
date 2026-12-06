@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { signUidCookie } from "@/lib/accessCodeHash";
 import { homeFor } from "@/lib/modeModel";
 import { cookies } from "next/headers";
 import { createStudentWithGoogle, isNotConfigured } from "@/lib/db";
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
       name: student.name,
       destination: homeFor(student.mode),
     });
-    res.cookies.set(UID_COOKIE, student.id, accessCookieOptions());
+    res.cookies.set(UID_COOKIE, signUidCookie(student.id, student.session_epoch ?? 0), accessCookieOptions());
     res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
     res.cookies.set(PENDING_GOOGLE_COOKIE, "", { ...accessCookieOptions(), maxAge: 0 });
     return res;

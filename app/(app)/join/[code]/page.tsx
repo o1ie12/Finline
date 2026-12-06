@@ -4,6 +4,7 @@ import { JoinButton } from "@/components/groups/JoinButton";
 import s from "@/components/groups/groups.module.css";
 import { PageFrame, PageHeader } from "@/components/page/Page";
 import { Button } from "@/components/ui/Button";
+import { EXPORT_COPY } from "@/lib/groups/export";
 import { GROUP_COPY, KIND_LABEL, NOT_LOGIN_CODE, REPORTED_NAME, joinPath, readJoinCode, readVia } from "@/lib/groups/rules";
 import { GroupsUnavailableError, joinPreview, reportedBy, requireGroupMember, wasRemoved } from "@/lib/groups/server";
 import { currentAddress } from "@/lib/rateLimit";
@@ -41,6 +42,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
           <PageHeader kicker={`${KIND_LABEL[found.preview.kind]}組隊`} title={hidden ? REPORTED_NAME : found.preview.name} intro={`${found.preview.memberCount} 人在這個組隊裡。加入之後，大家只看得到你的暱稱。`} />
           <section className={s.section}>
             <p className={s.warn}>{NOT_LOGIN_CODE}</p>
+            {found.preview.kind === "class" ? <p className={s.meta}>{EXPORT_COPY.join}</p> : null}
             {removed ? (
               <p className={s.problem}>{GROUP_COPY.removed}</p>
             ) : found.preview.full ? (

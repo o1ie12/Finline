@@ -5,6 +5,8 @@
  * What a group shows is only a generated nickname per member: never a name,
  * school, grade, access code, money, test score or a wrong answer. The
  * shapes at the end of this file are the only ones a route may return.
+ * One exception, said on the class join page: the owner of a class group
+ * downloads each member's 前測/後測 by nickname (lib/groups/export.ts).
  */
 
 import { isValidAccessCodeShape } from "@/lib/accessCode";
