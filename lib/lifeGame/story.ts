@@ -159,6 +159,8 @@ export const StorySchema = z.object({
   recaps: z.array(RecapSchema),
   /** Net worth at the last birthday, for the next recap. */
   netWorthAtBirthday: money,
+  /** 要看一下畫面怎麼看嗎？ was asked (user-flow C4, STATE_VERSION 5): it is asked once. */
+  tourOffered: z.boolean(),
 });
 export type Story = z.infer<typeof StorySchema>;
 
@@ -209,12 +211,13 @@ export function newStory(): Story {
     whatIfSeen: [],
     recaps: [],
     netWorthAtBirthday: PROLOGUE_START_CASH + PROLOGUE_START_BANK,
+    tourOffered: false,
   };
 }
 
 /** A life that started before 人生: already an adult, nothing to onboard. */
 export function adultStory(netWorth: number): Story {
-  return { ...newStory(), stage: "adult", onboarded: true, prologue: null, netWorthAtBirthday: netWorth };
+  return { ...newStory(), stage: "adult", onboarded: true, prologue: null, netWorthAtBirthday: netWorth, tourOffered: true };
 }
 
 // --- time ----------------------------------------------------------------------------
@@ -283,6 +286,7 @@ export type StoryAction =
   | { type: "endMonth" }
   | { type: "whatIf" }
   | { type: "seenRecap" }
+  | { type: "tourOffer" }
   | { type: "bridgePath"; path: "university" | "work" }
   | { type: "bridgeYear"; option: string }
   | { type: "startAdult" };
@@ -294,6 +298,7 @@ export const StoryActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("endMonth") }),
   z.object({ type: z.literal("whatIf") }),
   z.object({ type: z.literal("seenRecap") }),
+  z.object({ type: z.literal("tourOffer") }),
   z.object({ type: z.literal("bridgePath"), path: z.enum(["university", "work"]) }),
   z.object({ type: z.literal("bridgeYear"), option: z.string().max(40) }),
   z.object({ type: z.literal("startAdult") }),
@@ -464,6 +469,11 @@ export function applyStoryAction(story: Story, action: StoryAction, ctx: StoryCt
   const s = structuredClone(story);
   if (action.type === "seenRecap") {
     for (const r of s.recaps) r.seen = true;
+    return { ok: true, story: s };
+  }
+  // The tour offer was answered (好 or 不用): it is not asked again. Not a turn.
+  if (action.type === "tourOffer") {
+    s.tourOffered = true;
     return { ok: true, story: s };
   }
   if (action.type === "onboard") {

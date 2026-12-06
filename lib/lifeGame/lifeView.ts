@@ -200,6 +200,8 @@ export interface LifeView {
   recent: RecentDecision[];
   /** The next two chapter parts still to open, in the order the life reaches them. */
   upcoming: UpcomingPart[];
+  /** 要看一下畫面怎麼看嗎？: once, after the first month's summary (user-flow C4). */
+  tourOffer: boolean;
 }
 
 const ZERO_CREDIT: CreditReport = { summary: "還沒有信用紀錄", cards: 0, late: false, revolving: false, owed: 0, installments: 0, studentLoan: 0 };
@@ -509,7 +511,14 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts:
     years: yearsOf(story),
     recent: recentOf(story),
     upcoming: upcomingOf(story),
+    tourOffer: tourOfferDue(story),
   };
+}
+
+/** The tour offer is due once the first month's summary is closed, until it is answered. */
+export function tourOfferDue(story: Story): boolean {
+  if (!story.onboarded || story.tourOffered) return false;
+  return story.stage !== "prologue" || (story.prologue?.month ?? 0) >= 1;
 }
 
 /** A chapter part for its page. */

@@ -12,6 +12,13 @@ import { FRAUD_CARDS, computeFraud } from "@/lib/sims/fraud";
 import { guestGame, readGuestGame, GUEST_GAME_KEY } from "@/lib/tryGame";
 import { homeHref, homeLabel } from "@/lib/home";
 import { HOME_LABEL } from "@/lib/flags";
+import { startFrom } from "@/lib/firstRun";
+import { replayGuest } from "@/lib/lifeGame/guest";
+import { newGame } from "@/lib/lifeGame/engine";
+import { tourOfferDue, lifeView } from "@/lib/lifeGame/lifeView";
+import { adultStory, newStory, type StoryAction } from "@/lib/lifeGame/story";
+import { LifeStateSchema } from "@/lib/lifeGame/types";
+import { STATE_VERSION } from "@/lib/lifeGame/constants";
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
@@ -84,4 +91,80 @@ test("B2: the hero test reads fs_v on the server; signed-in visitors see the way
   assert.equal(homeLabel("courses"), "回到課程");
   assert.equal(homeLabel("life"), HOME_LABEL);
   assert.equal(homeHref("courses"), "/map");
+});
+
+// ---------------------------------------------------------------- Phase C
+
+const CTX = { completed: new Set<string>(), profile: {}, studentLoanMonthly: null, goal: null };
+const MONTH0: StoryAction[] = [
+  { type: "onboard", school: { track: "general", dept: null } },
+  { type: "payday", save: "some" },
+  { type: "card", option: "basic" },
+];
+const MONTH1: StoryAction[] = [{ type: "payday", save: "most" }, { type: "card", option: "take" }, { type: "endMonth" }];
+
+test("C4: the tour offer is due once month 0's summary closes, and never after it is answered", () => {
+  const summary = replayGuest(MONTH0, { seed: 1 });
+  assert.ok(summary.ok);
+  assert.equal(summary.story.prologue!.phase, "summary");
+  assert.equal(tourOfferDue(summary.story), false, "not while the summary is open");
+  const after = replayGuest([...MONTH0, { type: "endMonth" }], { seed: 1 });
+  assert.ok(after.ok);
+  assert.equal(tourOfferDue(after.story), true);
+  assert.equal(lifeView({ ...newGame(1, CTX), story: after.story }, CTX, after.story, { guest: true }).tourOffer, true);
+  const answered = replayGuest([...MONTH0, { type: "endMonth" }, { type: "tourOffer" }], { seed: 1 });
+  assert.ok(answered.ok);
+  assert.equal(answered.story.tourOffered, true);
+  assert.equal(tourOfferDue(answered.story), false);
+  // later months never bring it back
+  const later = replayGuest([...MONTH0, { type: "endMonth" }, { type: "tourOffer" }, ...MONTH1], { seed: 1 });
+  assert.ok(later.ok);
+  assert.equal(tourOfferDue(later.story), false);
+  // a fresh story and a pre-人生 adult never see it before they should
+  assert.equal(newStory().tourOffered, false);
+  assert.equal(tourOfferDue(newStory()), false);
+  assert.equal(adultStory(1000).tourOffered, true);
+});
+
+test("C4: the answer survives the guest replay and the claim, even after the last guest month", () => {
+  const actions: StoryAction[] = [...MONTH0, { type: "endMonth" }, ...MONTH1, { type: "tourOffer" }];
+  const guest = replayGuest(actions, { seed: 7 });
+  assert.ok(guest.ok, "tourOffer is not a turn, so the guest limit does not refuse it");
+  assert.equal(guest.story.tourOffered, true);
+  // the claim replays the same list onto the account's own fresh story
+  const claimed = replayGuest(actions, { seed: 99, start: newStory() });
+  assert.ok(claimed.ok);
+  assert.equal(claimed.story.tourOffered, true);
+  // a turn after the limit is still refused
+  const over = replayGuest([...actions, { type: "payday", save: "some" }], { seed: 7 });
+  assert.equal(over.ok, false);
+});
+
+test("C4: an old save (version 4) reads as version 5; one past month 0 is not offered the tour", () => {
+  const at = (month: number, stage: "prologue" | "adult" = "prologue") => {
+    const story = { ...newStory(), onboarded: true, stage, prologue: stage === "prologue" ? { ...newStory().prologue!, month } : null } as Record<string, unknown>;
+    delete story.tourOffered;
+    return LifeStateSchema.parse(JSON.parse(JSON.stringify({ ...newGame(3, CTX), version: 4, story })));
+  };
+  assert.equal(STATE_VERSION, 5);
+  assert.equal(at(0).version, 5);
+  assert.equal(at(0).story!.tourOffered, false);
+  assert.equal(at(1).story!.tourOffered, true);
+  assert.equal(at(0, "adult").story!.tourOffered, true);
+});
+
+test("C1–C3: 我想先上課, where the start came from, and the dead ?welcome=1 is gone", () => {
+  assert.equal(startFrom("game"), "game");
+  assert.equal(startFrom("landing"), "landing");
+  assert.equal(startFrom(null), "direct");
+  assert.equal(startFrom("elsewhere"), "direct");
+  const start = code("components/life/LifeStart.tsx");
+  assert.match(start, /我想先上課/);
+  assert.match(start, /href="\/lines"/, "a guest goes to the catalogue");
+  assert.match(start, /\/api\/account\/home/, "a student's home becomes 課程");
+  assert.match(start, /lifeStartDone\(startFrom\(from\)\)/);
+  assert.doesNotMatch(read("app/(app)/(tabs)/life/page.tsx"), /welcome/);
+  assert.doesNotMatch(code("components/life/LifeHome.tsx"), /welcome/);
+  assert.match(code("components/life/LifeHome.tsx"), /track\("guest_wall"\)/);
+  assert.match(code("components/life/LifeHome.tsx"), /要看一下畫面怎麼看嗎？/);
 });

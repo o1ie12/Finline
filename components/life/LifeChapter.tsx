@@ -11,6 +11,7 @@
  * answers (the server sends none). After the questions after: which were
  * right, why, and the student's own before and after.
  */
+import { firstChoice } from "@/lib/firstRun";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -82,6 +83,7 @@ export function LifeChapter(props: {
         setError(data.error === "station_not_done" ? "這一站還沒完成。" : "沒有存到，再試一次。");
         return null;
       }
+      firstChoice();
       return data as { score: { score: number; total: number } | null; before: number | null; reveal: Reveal[] | null; chapterDone: boolean };
     } catch {
       setError("連不上，檢查網路再試一次。");

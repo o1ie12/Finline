@@ -44,7 +44,7 @@ export async function POST(req: Request) {
         res.cookies.set(GUEST_COOKIE, "", { ...guestCookieOptions(), maxAge: 0 });
         return res;
       }
-      if (!guestCanAct(before.story)) return NextResponse.json({ error: "guest_limit" }, { status: 409 });
+      if (parsed.data.action.type !== "tourOffer" && !guestCanAct(before.story)) return NextResponse.json({ error: "guest_limit" }, { status: 409 });
       if (stored.actions.length >= GUEST_MAX_ACTIONS) return NextResponse.json({ error: "guest_limit" }, { status: 409 });
       avatar = stored.avatar;
       actions = [...stored.actions, parsed.data.action];

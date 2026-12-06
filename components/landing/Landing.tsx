@@ -20,7 +20,7 @@ import s from "./landing.module.css";
 // The start line first (06 G5 item 3), then three more.
 const FEATURED: LineSlug[] = [START_LINE, ...(["xinyong", "cunqian", "zhapian"] as LineSlug[]).filter((s) => s !== START_LINE)].slice(0, 4) as LineSlug[];
 /** The game's first run; a guest plays the first chapter without an account. */
-const LIFE_START = "/life/start";
+const LIFE_START = "/life/start?from=landing";
 /** The no-account scam game (user-flow spec B1). */
 const GAME_START = "/try/scam";
 

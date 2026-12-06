@@ -29,7 +29,7 @@ export const GUEST_LAST_MONTH = 1;
 export const GUEST_MAX_ACTIONS = 16;
 
 /** The guest's story actions: the prologue's month steps only. */
-const GuestActionSchema = StoryActionSchema.refine((a) => ["onboard", "payday", "card", "endMonth", "whatIf", "seenRecap"].includes(a.type), "not a guest action");
+const GuestActionSchema = StoryActionSchema.refine((a) => ["onboard", "payday", "card", "endMonth", "whatIf", "seenRecap", "tourOffer"].includes(a.type), "not a guest action");
 
 export const GuestLifeSchema = z.object({
   v: z.literal(1),
@@ -72,7 +72,8 @@ export function replayGuest(actions: readonly StoryAction[], opts: { seed: numbe
   for (let i = 0; i < actions.length; i++) {
     const action = actions[i];
     if (i > 0 && action.type === "onboard") return { ok: false, error: "onboard_twice", at: i };
-    if (i > 0 && !guestCanAct(story)) return { ok: false, error: "guest_limit", at: i };
+    // The tour offer's answer is not a turn: it may come after the last guest month.
+    if (i > 0 && action.type !== "tourOffer" && !guestCanAct(story)) return { ok: false, error: "guest_limit", at: i };
     const res = applyStoryAction(story, action, storyCtxFor(opts.seed, opts.pensionRate ?? 0, story, { holdChapters: false, nowIso: opts.nowIso }));
     if (!res.ok) return { ok: false, error: res.error, at: i };
     story = res.story;
