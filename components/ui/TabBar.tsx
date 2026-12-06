@@ -7,6 +7,8 @@ import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { useTourOptional } from "@/components/tour/TourProvider";
 import { TOUR_TARGETS } from "@/lib/tour";
 import { activeTab } from "@/lib/activeTab";
+import type { Avatar as AvatarData } from "@/lib/avatar";
+import { Avatar } from "@/components/avatar/Avatar";
 import { Icon, type IconName } from "./icons";
 import s from "./ui.module.css";
 
@@ -70,7 +72,7 @@ function useSearch(): string {
 
 const TAB_HREFS = TABS.map((t) => t.href);
 
-export function TabBar() {
+export function TabBar({ profile = null }: { profile?: AvatarData | null }) {
   const path = usePathname();
   const search = useSearch();
   const active = activeTab(path, search, TAB_HREFS);
@@ -82,6 +84,15 @@ export function TabBar() {
         <span className={s.tabBrandName}>錢途</span>
         <span className={s.tabBrandEn}>Finline</span>
       </Link>
+      {/* Desktop only (2026-12-06): who is signed in, as on the 人生 home's left card. */}
+      {profile ? (
+        <span className={s.tabProfile}>
+          <span className={s.tabHead} aria-hidden>
+            <Avatar avatar={profile} size={112} />
+          </span>
+          <b>{profile.name}</b>
+        </span>
+      ) : null}
       {TABS.map((t) => {
         const on = active === t.href;
         return (

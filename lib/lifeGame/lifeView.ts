@@ -7,7 +7,7 @@
 import { LINES } from "@/lib/lines";
 import { getModule } from "@/lib/modules";
 import type { Mood } from "@/lib/avatar";
-import { CHAPTERS, partOf, SKILL_LABEL, type ChapterPart, type Skill } from "./chapters";
+import { CHAPTER_PARTS, CHAPTERS, partOf, SKILL_LABEL, type ChapterPart, type Skill, type Trigger } from "./chapters";
 import type { GameContext } from "./engine";
 import { ALLOWANCE, cardBody, PART_TIME, PROLOGUE_MONTHS, type PrologueCard } from "./prologueCards";
 import { cardBalance, efMonths, netWorth, stressLevel } from "./stats";
@@ -126,6 +126,33 @@ export interface RouteStop {
   partsDone: number;
 }
 
+/** One birthday on the home's birthday line: the year it closed (story.recaps). */
+export interface YearView {
+  age: number;
+  /** Net worth at this birthday minus at the one before. */
+  change: number;
+  netWorthStart: number;
+  netWorthEnd: number;
+  best: string | null;
+  worst: string | null;
+}
+
+/** A decision already made, newest first: faded rows under the 通知. */
+export interface RecentDecision {
+  label: string;
+  choice: string;
+  age: number;
+}
+
+/** A chapter part that hasn't opened yet, for the home's 之後 line. */
+export interface UpcomingPart {
+  key: string;
+  /** When it comes: 高三, 大三, 工作第二年, 出社會. */
+  when: string;
+  line: string;
+  moment: string;
+}
+
 export interface LifeView {
   stage: Story["stage"];
   ageYears: number;
@@ -167,6 +194,12 @@ export interface LifeView {
   } | null;
   whatIf: WhatIfView | null;
   recap: Recap | null;
+  /** Every birthday so far, oldest first. */
+  years: YearView[];
+  /** The last three decisions, newest first. */
+  recent: RecentDecision[];
+  /** The next two chapter parts still to open, in the order the life reaches them. */
+  upcoming: UpcomingPart[];
 }
 
 const ZERO_CREDIT: CreditReport = { summary: "還沒有信用紀錄", cards: 0, late: false, revolving: false, owed: 0, installments: 0, studentLoan: 0 };
@@ -231,6 +264,67 @@ function nextChapter(story: Story): { key: string; label: string } | null {
   if (!first) return null;
   const def = CHAPTERS.find((c) => c.slug === first.slug)!;
   return { key: first.key, label: def.hidden ? "看手機" : first.moment };
+}
+
+export function yearsOf(story: Story): YearView[] {
+  return story.recaps.map((r) => ({
+    age: r.age,
+    change: r.netWorthEnd - r.netWorthStart,
+    netWorthStart: r.netWorthStart,
+    netWorthEnd: r.netWorthEnd,
+    best: r.best,
+    worst: r.worst,
+  }));
+}
+
+export function recentOf(story: Story): RecentDecision[] {
+  return story.decisions
+    .slice(-3)
+    .reverse()
+    .map((d) => ({ label: d.label, choice: d.choice, age: ageYears(d.ageMonths) }));
+}
+
+const STAGE_ORDER = { prologue: 0, bridge: 1, adult: 2 } as const;
+const BRIDGE_YEAR = { university: ["大一", "大二", "大三", "大四"], work: ["工作第一年", "工作第二年", "工作第三年", "工作第四年"] } as const;
+
+/** Where a trigger sits in the life, for sorting; null when it can't come any more. */
+function triggerRank(t: Trigger, story: Story): number | null {
+  const here = STAGE_ORDER[story.stage];
+  if (STAGE_ORDER[t.stage] < here) return null; // a stage that's over: its parts stay in 課程
+  if (t.stage === "prologue") return t.month;
+  if (t.stage === "bridge") {
+    const path = story.bridge?.path ?? null;
+    if (t.path && path && t.path !== path) return null;
+    if (t.path && !path) return null;
+    return 100 + t.year;
+  }
+  if ("turn" in t) return 200 + t.turn;
+  if (t.when === "efReady") return 900;
+  return null; // optional offers are not on the way
+}
+
+function triggerWhen(t: Trigger, story: Story): string {
+  if (t.stage === "prologue") return schoolYearLabel(t.month);
+  if (t.stage === "bridge") {
+    const path = story.bridge?.path;
+    return path ? BRIDGE_YEAR[path][t.year] ?? "十八歲以後" : `${18 + t.year} 歲`;
+  }
+  if (story.stage !== "adult") return "出社會";
+  // in working life: the month it opens (an adult part opens once s.turn reaches its turn: 第 turn+1 個月)
+  return "turn" in t ? `第 ${t.turn + 1} 個月` : "預備金滿三個月";
+}
+
+/**
+ * The next two parts the life will open, after the one on the main step.
+ * 詐騙線 is never announced and an optional chapter is never on the way.
+ */
+export function upcomingOf(story: Story): UpcomingPart[] {
+  return CHAPTER_PARTS.filter((p) => !story.chapters[p.key])
+    .map((p) => ({ p, def: CHAPTERS.find((c) => c.slug === p.slug)!, rank: triggerRank(p.trigger, story) }))
+    .filter((x): x is typeof x & { rank: number } => x.rank !== null && !x.def.hidden && !x.def.optional)
+    .sort((a, b) => a.rank - b.rank || a.p.part - b.p.part)
+    .slice(0, 2)
+    .map(({ p }) => ({ key: p.key, when: triggerWhen(p.trigger, story), line: LINES.find((l) => l.slug === p.slug)!.name, moment: p.moment }));
 }
 
 export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts: { guest?: boolean; stationsDone?: ReadonlySet<number> } = {}): LifeView {
@@ -412,6 +506,9 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts:
     bridge,
     whatIf: wi,
     recap,
+    years: yearsOf(story),
+    recent: recentOf(story),
+    upcoming: upcomingOf(story),
   };
 }
 

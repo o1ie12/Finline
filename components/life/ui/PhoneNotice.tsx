@@ -4,6 +4,9 @@
  * A notification on the character's phone: the app's icon tile, its name,
  * when, a title and one or two lines. Bank alerts, a friend's message, a bill,
  * and the scams that arrive the same way. Tapping it opens the event.
+ *
+ * `variant="row"` (the desktop 通知 card, 2026-12-06): no tile, a thin stripe
+ * in the app's colour, and the meta line on one line: 「學校 · 現在 · 要你決定」.
  */
 import { motion, useReducedMotion } from "motion/react";
 import { BankIcon, ChatCircleIcon, ReceiptIcon, StudentIcon, WarningIcon, type Icon } from "./icons";
@@ -27,6 +30,8 @@ export function PhoneNotice({
   body,
   onOpen,
   index = 0,
+  variant = "tile",
+  ask = false,
 }: {
   app: PhoneApp;
   /** Shown instead of the app's name, e.g. a friend's name. */
@@ -37,10 +42,25 @@ export function PhoneNotice({
   onOpen?: () => void;
   /** Position in a stack, for a short stagger. */
   index?: number;
+  variant?: "tile" | "row";
+  /** It waits for a choice: the meta line says 要你決定. */
+  ask?: boolean;
 }) {
   const reduce = useReducedMotion();
   const a = APPS[app];
   const IconC = a.icon;
+  if (variant === "row") {
+    return (
+      <button type="button" className={s.noticeRow} onClick={onOpen} data-app={app}>
+        <span className={s.noticeMeta}>
+          {from ?? a.name} · {when}
+          {ask ? <> · 要你決定</> : null}
+        </span>
+        <span className={s.noticeRowTitle}>{title}</span>
+        {body ? <span className={s.noticeRowBody}>{body}</span> : null}
+      </button>
+    );
+  }
   return (
     <motion.button
       type="button"

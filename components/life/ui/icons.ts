@@ -9,6 +9,7 @@ export {
   BankIcon,
   BookOpenIcon,
   BriefcaseIcon,
+  CaretDownIcon,
   CaretRightIcon,
   ChartLineUpIcon,
   ChatCircleIcon,

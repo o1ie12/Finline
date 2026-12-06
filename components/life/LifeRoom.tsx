@@ -13,6 +13,11 @@
  * The viewBox runs 140 units of bare wall above the furniture and is
  * sliced from the bottom: a tall desktop scene crops wall, not furniture;
  * a wide phone scene crops the top of the wall.
+ *
+ * `fit="wide"` (the desktop home, 2026-12-06): the drawing is shown whole
+ * (meet, from the bottom) and the wall, the trim and the floor run on past
+ * both sides and above, so the room fills a screen of any shape while the
+ * furniture stays whole between the side cards.
  */
 import { useId, useSyncExternalStore } from "react";
 import type { Mood } from "@/lib/avatar";
@@ -38,16 +43,19 @@ const WALL: Record<RoomKind, { wall: string; trim: string; floor: string; grout:
 };
 
 /** Floor tiles in light perspective: rows get deeper toward the viewer. */
-function Floor({ k }: { k: RoomKind }) {
+function Floor({ k, wide }: { k: RoomKind; wide: boolean }) {
   const c = WALL[k];
   const rows = [452, 482, 520, 568];
-  const cols = Array.from({ length: 11 }, (_, i) => i - 5);
+  // Wide: the tiles go on to both edges of the screen.
+  const cols = Array.from({ length: wide ? 41 : 11 }, (_, i) => i - (wide ? 20 : 5));
+  const x0 = wide ? -BEYOND : 0;
+  const w = wide ? 600 + BEYOND * 2 : 600;
   return (
     <g>
-      <rect x="0" y="430" width="600" height="170" fill={c.floor} />
-      <rect x="0" y="424" width="600" height="8" fill={c.trim} />
+      <rect x={x0} y="430" width={w} height="170" fill={c.floor} />
+      <rect x={x0} y="424" width={w} height="8" fill={c.trim} />
       {rows.map((y) => (
-        <line key={y} x1="0" y1={y} x2="600" y2={y} stroke={c.grout} strokeWidth="2" />
+        <line key={y} x1={x0} y1={y} x2={x0 + w} y2={y} stroke={c.grout} strokeWidth="2" />
       ))}
       {cols.map((i) => (
         <line key={i} x1={300 + i * 62} y1="432" x2={300 + i * 104} y2="600" stroke={c.grout} strokeWidth="2" />
@@ -263,10 +271,10 @@ function Bunk({ x }: { x: number }) {
   );
 }
 
-function Pendant({ x }: { x: number }) {
+function Pendant({ x, top = -140 }: { x: number; top?: number }) {
   return (
     <g>
-      <line x1={x} y1="-140" x2={x} y2="70" stroke="#6b737b" strokeWidth="3" />
+      <line x1={x} y1={top} x2={x} y2="70" stroke="#6b737b" strokeWidth="3" />
       <path d={`M${x - 26} 92 Q${x} 58 ${x + 26} 92Z`} fill="#3c4650" />
       <circle cx={x} cy="94" r="9" fill="#ffe9a8" />
     </g>
@@ -287,7 +295,11 @@ function Poster({ x, y }: { x: number; y: number }) {
   );
 }
 
-export function LifeRoom({ place, month, mood }: { place: string; month: number | null; mood: Mood }) {
+/** How far the wide room's wall and floor run past the drawing, in its units. */
+const BEYOND = 2400;
+
+export function LifeRoom({ place, month, mood, fit = "slice" }: { place: string; month: number | null; mood: Mood; fit?: "slice" | "wide" }) {
+  const wide = fit === "wide";
   const k = roomFor(place);
   const c = WALL[k];
   // The clock, read in the browser only: the server and the first render
@@ -296,24 +308,32 @@ export function LifeRoom({ place, month, mood }: { place: string; month: number 
   // Ids of its own, so two rooms on one page never share a gradient.
   const id = "room" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
-    <svg className={s.room} viewBox="0 -140 600 740" preserveAspectRatio="xMidYMax slice" aria-hidden focusable="false">
+    <svg
+      className={s.room}
+      data-fit={fit}
+      viewBox="0 -140 600 740"
+      preserveAspectRatio={wide ? "xMidYMax meet" : "xMidYMax slice"}
+      overflow={wide ? "visible" : undefined}
+      aria-hidden
+      focusable="false"
+    >
       <defs>
         <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={SKY[sky].top} />
           <stop offset="1" stopColor={SKY[sky].bottom} />
         </linearGradient>
-        <radialGradient id={`${id}glow`} cx="0.5" cy="0.35" r="0.7">
+        <radialGradient id={`${id}glow`} {...(wide ? { gradientUnits: "userSpaceOnUse", cx: 300, cy: 120, r: 620 } : { cx: 0.5, cy: 0.35, r: 0.7 })}>
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.55" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <rect x="0" y="-140" width="600" height="572" fill={c.wall} />
+      {wide ? <rect x={-BEYOND} y={-140 - BEYOND} width={600 + BEYOND * 2} height={572 + BEYOND} fill={c.wall} /> : <rect x="0" y="-140" width="600" height="572" fill={c.wall} />}
       {k === "bedroom" ? (
         <>
           <Window x={372} y={92} w={168} h={168} sky={sky} fill={`url(#${id}sky)`} />
           <Poster x={56} y={120} />
           <Calendar x={448} y={318} month={month} />
-          <Floor k={k} />
+          <Floor k={k} wide={wide} />
           <Desk x={20} />
           <Plant x={470} y={248} scale={0.7} />
           <Bed x={412} w={190} blanket="#7fa7d9" low />
@@ -322,7 +342,7 @@ export function LifeRoom({ place, month, mood }: { place: string; month: number 
         <>
           <Window x={60} y={86} w={180} h={170} sky={sky} fill={`url(#${id}sky)`} />
           <Calendar x={474} y={150} month={month} />
-          <Floor k={k} />
+          <Floor k={k} wide={wide} />
           <TvCabinet x={22} />
           <Fan x={250} y={330} />
           <Sofa x={392} />
@@ -332,25 +352,35 @@ export function LifeRoom({ place, month, mood }: { place: string; month: number 
         <>
           <Window x={226} y={70} w={150} h={140} sky={sky} fill={`url(#${id}sky)`} />
           <Calendar x={64} y={130} month={month} />
-          <Floor k={k} />
+          <Floor k={k} wide={wide} />
           <Desk x={14} />
           <Bunk x={388} />
         </>
       ) : (
         <>
           <Window x={396} y={96} w={140} h={140} sky={sky} fill={`url(#${id}sky)`} />
-          <Pendant x={300} />
+          <Pendant x={300} top={wide ? -140 - BEYOND : -140} />
           <Calendar x={150} y={140} month={month} />
-          <Floor k={k} />
+          <Floor k={k} wide={wide} />
           <Bed x={-10} w={190} blanket={k === "studio" ? "#8fb3a1" : "#a9b4c2"} low />
           {k === "studio" ? <Fridge x={500} /> : <Box x={470} y={392} />}
           <Box x={510} y={436} />
         </>
       )}
-      <rect x="0" y="-140" width="600" height="740" fill={`url(#${id}glow)`} />
-      {/* Under the character's feet. */}
-      <ellipse cx="300" cy="586" rx="92" ry="12" fill="#000" opacity="0.1" />
-      <rect className={s.mood} data-mood={mood} x="0" y="-140" width="600" height="740" />
+      {wide ? (
+        <>
+          <rect x={-BEYOND} y={-140 - BEYOND} width={600 + BEYOND * 2} height={740 + BEYOND} fill={`url(#${id}glow)`} />
+          {/* The character stands further back on a desktop; its shadow comes with it (dash.module.css). */}
+          <rect className={s.mood} data-mood={mood} x={-BEYOND} y={-140 - BEYOND} width={600 + BEYOND * 2} height={740 + BEYOND} />
+        </>
+      ) : (
+        <>
+          <rect x="0" y="-140" width="600" height="740" fill={`url(#${id}glow)`} />
+          {/* Under the character's feet. */}
+          <ellipse cx="300" cy="586" rx="92" ry="12" fill="#000" opacity="0.1" />
+          <rect className={s.mood} data-mood={mood} x="0" y="-140" width="600" height="740" />
+        </>
+      )}
     </svg>
   );
 }

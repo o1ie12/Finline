@@ -48,3 +48,9 @@
 - **Kept class codes** (migration-35, `class_rooms.keep_until`, applied by hand): quiz rooms only, 120 days (`KEEP_DAYS`), still counted toward the 3 open rooms. `/api/class/keep`, `/api/class/again`, `/api/class/mine`; `lacksMigration35()` falls back.
 - **本週看板** (groups spec Phase 4): `groups.board_enabled`, owner switches it (`boardOn` / `boardOff`); `boardOf` in `lib/groups/server.ts` uses the weekly card's rules (`lib/groups/card.ts`) on `score_events` and `student_badges`.
 - Report: `docs/archive/redesign/master-fix-phase-h-report.md`. Tests: `tests/phaseH.test.ts`.
+
+## 人生 home: the room as the page (2026-12-06, branch `feat/life-home-room`)
+
+- `/life` on desktop is the room (`LifeRoom fit="wide"`) with floating cards: the left card (`data-life-side`; the shell sidebar steps aside via `:has`), wall text with the birthday line, 通知 + 錢 on the right, the next-step bar at the bottom. Styles: `components/life/dash.module.css`.
+- `lifeView` gains `years`, `recent`, `upcoming`; stations in `lib/lifeGame/birthdayLine.ts`. Birthday changes are plain ink, never red or green. Tests: `tests/lifeHome.test.ts`.
+- Report and screenshots: `docs/archive/redesign/life-home-room/`.
