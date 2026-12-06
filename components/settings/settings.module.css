@@ -80,3 +80,32 @@
     align-items: flex-end;
   }
 }
+
+/* 打開錢途時先到 (user-flow E2): two options side by side; the chosen one is filled and bold. */
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.segOption {
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: calc(var(--r-sm) - 3px);
+  background: transparent;
+  font: 500 0.9375rem/1.25rem var(--font-ui);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.segOption[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--ink-inv);
+  font-weight: 700;
+}
+.segOption:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

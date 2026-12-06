@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Catalogue } from "@/components/course/Catalogue";
 import { CourseBoard } from "@/components/course/CourseBoard";
 import { RouteHub } from "@/components/route/RouteHub";
+import { LifeResume } from "@/components/route/LifeResume";
+import { peekLife } from "@/lib/lifeGame/lifeServer";
 import { readRouteView } from "@/lib/routeMap";
 import { catalogueArt } from "@/lib/coursePreview";
 import { pageStyles as ps } from "@/components/page/Page";
@@ -33,8 +35,10 @@ export default async function MapPage({ searchParams }: { searchParams: Promise<
   // 人生 on: the ruled board, like the home (2026-12-05).
   if (LIFE_MAIN) {
     const current = next ?? null;
+    // user-flow E: a course-home student sees where their life stands; a life-home student does not.
+    const aside = student.home === "courses" ? <LifeResume timeLabel={(await peekLife(student).catch(() => null))?.timeLabel ?? null} /> : null;
     const modules = current ? courseOutline(current.slug).modules.map((m) => ({ index: m.index, title: m.title, summary: m.summary, minutes: m.minutes })) : [];
-    return <RouteHub path="/map" view={view} courses={courses} framed fit="board" list={<CourseBoard courses={courses} current={current} modules={modules} />} />;
+    return <RouteHub path="/map" view={view} courses={courses} framed fit="board" aside={aside} list={<CourseBoard courses={courses} current={current} modules={modules} />} />;
   }
   return (
     <div className={ps.frame}>

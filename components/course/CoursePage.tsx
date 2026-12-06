@@ -82,7 +82,7 @@ export function CoursePage({ v }: { v: CourseView }) {
       : v.signedIn && v.complete
         ? { label: "已完成", module: o.modules[o.modules.length - 1] }
         : { label: "第一個單元", module: o.modules[0] };
-  const startHref = v.signedIn ? (v.next?.href ?? v.modules[0]?.href ?? `/line/${line.slug}`) : (v.modules[0]?.href ?? "/signup");
+  const startHref = v.signedIn ? (v.next?.href ?? v.modules[0]?.href ?? `/line/${line.slug}`) : (v.modules[0]?.href ?? `/signup?next=/line/${line.slug}`);
   const sections = [
     { id: "about", label: "課程介紹" },
     ...(v.sample ? [{ id: "try", label: "試做一題" }] : []),
@@ -106,7 +106,7 @@ export function CoursePage({ v }: { v: CourseView }) {
     )
   ) : (
     // 2026-11-13: the first module plays without an account.
-    <Link href={v.modules[0]?.href ?? "/signup"} className={k.go}>
+    <Link href={v.modules[0]?.href ?? `/signup?next=/line/${line.slug}`} className={k.go}>
       <Roll>直接開始，不用註冊</Roll>
       <Dock />
     </Link>
@@ -123,7 +123,7 @@ export function CoursePage({ v }: { v: CourseView }) {
           <nav className={s.barNav} aria-label="網站">
             <Link href="/lines">課程目錄</Link>
             <Link href="/signup#login">登入</Link>
-            <Link href="/signup" className={s.barCta}>
+            <Link href={`/signup?next=/line/${line.slug}`} className={s.barCta}>
               <Roll>免費註冊</Roll>
             </Link>
           </nav>
@@ -307,7 +307,7 @@ export function CoursePage({ v }: { v: CourseView }) {
               </p>
               <ol className={s.modules}>
                 {o.modules.map((m, i) => (
-                  <ModuleRow key={m.code} m={m} st={v.modules[i]} signedIn={v.signedIn} open={v.signedIn ? v.modules[i].status === "current" : i === 0} first={i === 0} />
+                  <ModuleRow key={m.code} m={m} st={v.modules[i]} signedIn={v.signedIn} open={v.signedIn ? v.modules[i].status === "current" : i === 0} first={i === 0} signupHref={`/signup?next=/line/${line.slug}`} />
                 ))}
               </ol>
 
@@ -625,7 +625,7 @@ export function CoursePage({ v }: { v: CourseView }) {
   );
 }
 
-function ModuleRow({ m, st, signedIn, open, first }: { m: OutlineModule; st: ModuleState; signedIn: boolean; open: boolean; first: boolean }) {
+function ModuleRow({ m, st, signedIn, open, first, signupHref }: { m: OutlineModule; st: ModuleState; signedIn: boolean; open: boolean; first: boolean; signupHref: string }) {
   const inc = includes(m);
   const label = m.simulation ? "期末模擬" : m.final ? "期末任務" : st.optional ? "選修" : null;
   const grade = signedIn ? moduleGrade(m, st.status === "done", st.best) : null;
@@ -686,7 +686,7 @@ function ModuleRow({ m, st, signedIn, open, first }: { m: OutlineModule; st: Mod
             </div>
           ) : null}
           {st.href || !signedIn ? (
-            <Link href={signedIn || (first && st.href) ? st.href! : "/signup"} className={k.ghost}>
+            <Link href={signedIn || (first && st.href) ? st.href! : signupHref} className={k.ghost}>
               <Roll>{!signedIn ? (first && st.href ? "直接開始這個單元，不用註冊" : "註冊後開始這個單元") : grade?.retry ? "再試一次" : st.status === "done" ? "再做一次" : "開始這個單元"}</Roll>
             </Link>
           ) : null}

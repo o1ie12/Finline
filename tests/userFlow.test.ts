@@ -6,12 +6,15 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { FRAUD_CARDS, computeFraud } from "@/lib/sims/fraud";
 import { guestGame, readGuestGame, GUEST_GAME_KEY } from "@/lib/tryGame";
 import { homeHref, homeLabel } from "@/lib/home";
-import { HOME_LABEL } from "@/lib/flags";
+import { HOME_HREF, HOME_LABEL } from "@/lib/flags";
+import { homeFor } from "@/lib/modeModel";
 import { startFrom } from "@/lib/firstRun";
 import { replayGuest } from "@/lib/lifeGame/guest";
 import { newGame } from "@/lib/lifeGame/engine";
@@ -243,4 +246,74 @@ test("D: the 練習 page reads the save without creating one, and the shelf logs
   assert.match(shelf, /track\("practice_play"/);
   assert.match(shelf, /你的人生還沒開始/);
   assert.match(shelf, /<button\s+type="button"\s+className=\{p\.locked\}/);
+});
+
+// ---------------------------------------------------------------- Phase E
+
+test("E1: homeFor takes the stored home, both values", () => {
+  assert.equal(homeFor("life"), HOME_HREF);
+  assert.equal(homeFor("courses"), "/map");
+  assert.equal(homeFor(null), HOME_HREF);
+});
+
+test("E2: POST /api/account/home is signed in only, rate limited, logs home_set, and mirrors fs_home", () => {
+  const route = code("app/api/account/home/route.ts");
+  assert.match(route, /if \(!student\) return NextResponse\.json\(\{ error: "no_session" \}, \{ status: 401 \}\)/);
+  assert.match(route, /isLimited\(HOME_CHANGES_PER_STUDENT, student\.id\)/);
+  assert.match(route, /logEvent\("home_set", \{ home \}, \{ studentId: student\.id \}\)/);
+  assert.match(route, /res\.cookies\.set\(HOME_COOKIE, home/);
+  const settings = code("app/(app)/(tabs)/settings/page.tsx");
+  assert.match(settings, /<Row title="打開錢途時先到" hint="兩邊的進度會互相算。">/);
+  const choice = code("components/settings/HomeChoice.tsx");
+  assert.match(choice, /role="radiogroup"/);
+  assert.match(choice, /label: "人生"[\s\S]*label: "課程"/);
+});
+
+test("E2: sign-up from a course page carries ?next=, so the home becomes 課程", () => {
+  const course = code("components/course/CoursePage.tsx");
+  assert.doesNotMatch(course, /"\/signup"/, "no bare /signup link on the course page");
+  assert.match(course, /`\/signup\?next=\/line\/\$\{line\.slug\}`/);
+  assert.match(code("components/course/Catalogue.tsx"), /href="\/signup\?next=\/lines"/);
+});
+
+test("E: /map shows a course-home student where their life stands, and nothing to a life-home student", () => {
+  const map = code("app/(app)/(tabs)/map/page.tsx");
+  assert.match(map, /student\.home === "courses" \? <LifeResume/);
+  const card = code("components/route/LifeResume.tsx");
+  assert.match(card, /你的人生停在 \{timeLabel\}/);
+  assert.match(card, /href="\/life"/);
+  assert.match(card, /也可以用人生的方式學/);
+  assert.match(card, /href="\/life\/start"/);
+  // read only: peekLife never creates a save
+  const server = code("lib/lifeGame/lifeServer.ts");
+  const peek = server.slice(server.indexOf("export async function peekLife"), server.indexOf("export async function loadLife"));
+  assert.doesNotMatch(peek, /loadOrCreateSolo|persist\(|createLifeSave/);
+});
+
+test("E3: a station played in 人生 shows as done on /map and /line/{slug} (dev store)", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "life-course-flow-"));
+  try {
+    mkdirSync(path.join(dir, "node_modules/server-only"), { recursive: true });
+    writeFileSync(path.join(dir, "node_modules/server-only/index.js"), "module.exports = {};\n");
+    writeFileSync(path.join(dir, "node_modules/server-only/package.json"), '{"name":"server-only","main":"index.js"}\n');
+    const run = spawnSync(process.execPath, ["--import", path.join(ROOT, "node_modules/tsx/dist/loader.mjs"), path.join(ROOT, "tests/support/lifeToCourseFlow.ts")], {
+      cwd: dir,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        NODE_PATH: path.join(dir, "node_modules"),
+        NODE_ENV: "test",
+        USE_DEV_STORE: "1",
+        NEXT_PUBLIC_LIFE_MAIN: "1",
+        SUPABASE_URL: "",
+        SUPABASE_SERVICE_ROLE_KEY: "",
+        TSX_TSCONFIG_PATH: path.join(ROOT, "tsconfig.json"),
+      },
+      timeout: 120_000,
+    });
+    assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+    assert.match(run.stdout, /life to course flow: ok/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -8,6 +8,7 @@ import { FLOW_V2 } from "@/lib/flags";
 import SignOutButton from "@/components/SignOutButton";
 import { ChangeCode } from "@/components/settings/ChangeCode";
 import { ResetGame } from "@/components/settings/ResetGame";
+import { HomeChoice } from "@/components/settings/HomeChoice";
 import TourMenuButton from "@/components/shell/TourMenuButton";
 import { PageFrame, PageHeader } from "@/components/page/Page";
 import { Button } from "@/components/ui/Button";
@@ -47,6 +48,9 @@ export default async function SettingsPage({
             <ChangeCode name={student.name} />
           </Row>
         ) : null}
+        <Row title="打開錢途時先到" hint="兩邊的進度會互相算。">
+          <HomeChoice initial={student.home ?? "life"} />
+        </Row>
         <Row title="使用說明" hint="再看一次每個部分怎麼用">
           <TourMenuButton />
         </Row>
