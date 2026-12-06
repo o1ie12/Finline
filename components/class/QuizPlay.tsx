@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import k from "@/components/course/kit.module.css";
 import { getLine, isLineSlug } from "@/lib/lines";
-import { getPrePostQuestions } from "@/lib/prePostQuestions";
+import type { PublicQuestion } from "@/lib/prePostQuestions";
 import { CLASS_COPY } from "@/lib/classRooms";
 import type { ClassRoomStatus } from "@/lib/types";
 import { GuideLink } from "./OpenRooms";
@@ -22,6 +22,8 @@ export function QuizPlay() {
   const [participantId, setParticipantId] = useState<string | null>(null);
   const [lineSlug, setLineSlug] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  // Master fix Phase D: from the join, without answers; the server scores.
+  const [questions, setQuestions] = useState<PublicQuestion[]>([]);
   const [result, setResult] = useState<{ score: number; total: number } | null>(null);
   const pollRef = useRef<number | null>(null);
 
@@ -69,6 +71,7 @@ export function QuizPlay() {
       }
       setParticipantId(data.participant_id);
       setLineSlug(data.line_slug);
+      setQuestions(Array.isArray(data.questions) ? data.questions : []);
       setPhase(data.status === "active" ? "playing" : "waiting");
     } catch {
       setError("網路連線出了問題，請再試一次。");
@@ -79,23 +82,20 @@ export function QuizPlay() {
 
   async function submitAll(finalAnswers: Record<string, number>) {
     if (!participantId || !lineSlug) return;
-    const questions = isLineSlug(lineSlug) ? getPrePostQuestions(lineSlug) : [];
-    const score = questions.reduce(
-      (acc, q) => acc + (finalAnswers[q.id] === q.answer ? 1 : 0),
-      0,
-    );
-    // Correct answers only: no time is measured or sent.
-    setResult({ score, total: questions.length });
     setPhase("submitted");
     try {
-      await fetch("/api/class/submit", {
+      // The server scores the answers against the room's line (master fix
+      // Phase D); correct answers only, no time is measured or sent.
+      const res = await fetch("/api/class/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Right or wrong per question, for the room's percent correct (spec 12 TCH-5).
-        body: JSON.stringify({ participant_id: participantId, score, correct: questions.map((q) => finalAnswers[q.id] === q.answer) }),
+        body: JSON.stringify({ participant_id: participantId, answers: finalAnswers }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.score === "number") setResult({ score: data.score, total: data.total ?? questions.length });
+      else setError("送出時發生問題，請跟老師說一聲。");
     } catch {
-      /* the score is already shown locally; a failed write just won't reach the class results */
+      setError("網路連線出了問題，請跟老師說一聲。");
     }
   }
 
@@ -162,7 +162,6 @@ export function QuizPlay() {
 
   if (phase === "playing" && lineSlug) {
     const line = isLineSlug(lineSlug) ? getLine(lineSlug) : undefined;
-    const questions = isLineSlug(lineSlug) ? getPrePostQuestions(lineSlug) : [];
     const answeredCount = Object.keys(answers).length;
     const allAnswered = answeredCount === questions.length;
 
@@ -230,6 +229,14 @@ export function QuizPlay() {
         >
           回到課堂模式
         </Link>
+      </div>
+    );
+  }
+
+  if (phase === "submitted") {
+    return (
+      <div className="mx-auto max-w-sm px-4 py-14 text-center sm:px-6" aria-live="polite">
+        <p className="text-[15px] leading-relaxed text-ink-soft">{error ?? "送出中…"}</p>
       </div>
     );
   }

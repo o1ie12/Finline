@@ -6,7 +6,7 @@ import { PageHeader, Panel, pageStyles as ps } from "@/components/page/Page";
 import { getLine, lineModules } from "@/lib/lines";
 import { getPrePostQuestions } from "@/lib/prePostQuestions";
 import { getCurrentStudent } from "@/lib/session";
-import { getLatestSimulationRunForLine } from "@/lib/db";
+import { getLatestSimulationRunForLine, getLineTests } from "@/lib/db";
 import { reviewEligibleLines } from "@/lib/reviewModel";
 import ReviewCheck from "@/components/ReviewCheck";
 import { LinkRows } from "@/components/linePage/parts";
@@ -35,6 +35,10 @@ export default async function LineReviewPage({
 
   let student: Student | null = null;
   let eligible = false;
+  // D4 (master fix Phase D): these two recall questions come from the
+  // pre/post bank with their answers, so they show only once the student
+  // has taken the post on the current bank.
+  let postTaken = false;
   try {
     student = await getCurrentStudent();
     if (student) {
@@ -42,6 +46,7 @@ export default async function LineReviewPage({
       if (run) {
         eligible = reviewEligibleLines([line], { [line.slug]: run }).length > 0;
       }
+      if (eligible) postTaken = !!(await getLineTests(student.id, line.slug)).post;
     }
   } catch {
     /* not configured */
@@ -65,7 +70,7 @@ export default async function LineReviewPage({
   }
 
   const mods = lineModules(line);
-  const questions = getPrePostQuestions(line.slug).slice(0, 2);
+  const questions = postTaken ? getPrePostQuestions(line.slug).slice(0, 2) : [];
 
   return (
     <div

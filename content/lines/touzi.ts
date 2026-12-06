@@ -75,7 +75,7 @@ const taskA: StationLesson = {
           from: PERSONA.touzi,
           message: "三個朋友都說想開始投資。先看看他們的狀況，誰準備好了？",
           learn: "開始投資之前要先準備好什麼。",
-          do: "看三個人的狀況，選出準備好的人。",
+          do: "看三個人的狀況，選出準備好的人，再答兩題。",
           minutes: 6,
         },
     materials: [
@@ -139,6 +139,31 @@ const taskA: StationLesson = {
         ],
         correctReason: "r1",
         explanation: "小安有三個多月的預備金，也沒有高利息的債。",
+      },
+      // D13: two more scored steps, from 進場前四件事 and 阿德's snapshot.
+      {
+        id: "s2",
+        type: "choice",
+        prompt: "阿德有存款，也有一筆卡債在循環。他想開始投資，先做什麼比較好？",
+        options: [
+          { id: "a", label: "存款全拿去投資" },
+          { id: "b", label: "卡債慢慢還，先投資" },
+          { id: "c", label: "先把卡債還掉" },
+        ],
+        correct: "c",
+        explanation: "卡債的利息很高，年利率最高到 15%。先還掉它，等於穩穩賺到這個利率。",
+      },
+      {
+        id: "s3",
+        type: "choice",
+        prompt: "朋友說：「先借一筆錢來投資，賺了再還，比慢慢存快。」你怎麼看？",
+        options: [
+          { id: "a", label: "好，賺了再還就好" },
+          { id: "b", label: "先存錢，不借錢投資" },
+          { id: "c", label: "只借一半，風險比較小" },
+        ],
+        correct: "b",
+        explanation: "投資的本要靠存錢。沒想清楚就借錢投資，比較像是賭，不是理財。",
       },
     ],
     passScore: 0.6,
@@ -278,7 +303,7 @@ const taskC: StationLesson = {
           from: PERSONA.touzi,
           message: "你每月定期定額大盤 ETF，已經投入 NT$50,000。這個月台股大跌，你會怎麼做？",
           learn: "大跌時為什麼不要急著賣。",
-          do: "看真實的一個月，做一個決定。",
+          do: "看真實的一個月，做一個決定，再答兩題。",
           minutes: 6,
         },
     materials: [
@@ -322,6 +347,31 @@ const taskC: StationLesson = {
         ],
         correctReason: "r1",
         explanation: "長期投資本來就會遇到大跌，賣掉就把帳面虧損變成真的虧損。",
+      },
+      // D13: two more scored steps, from the 帳面虧損 card and the 預備金 note above.
+      {
+        id: "s2",
+        type: "choice",
+        prompt: "你的 ETF 跌了，但你還沒賣。現在的虧損是？",
+        options: [
+          { id: "a", label: "已經真的虧掉了" },
+          { id: "b", label: "還只是帳面上的數字" },
+          { id: "c", label: "下個月一定會漲回來" },
+        ],
+        correct: "b",
+        explanation: "還沒賣，虧損就只在帳面上；賣掉的那一刻才變成真的。會不會漲回來，沒有人能保證。",
+      },
+      {
+        id: "s3",
+        type: "choice",
+        prompt: "大跌的時候，你想用緊急預備金多買一些。這樣做的問題是？",
+        options: [
+          { id: "a", label: "跌的時候本來就不該買" },
+          { id: "b", label: "預備金是留給意外用的" },
+          { id: "c", label: "預備金放著利息比較多" },
+        ],
+        correct: "b",
+        explanation: "緊急預備金要留給意外。拿去加碼，萬一這時候真的出事，就沒有錢可以用了。",
       },
     ],
     passScore: 0.6,

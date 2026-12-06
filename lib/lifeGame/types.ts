@@ -3,8 +3,9 @@ import { StorySchema } from "./story";
 
 /**
  * The life game's saved state (02-LIFE-GAME §2), validated on every read and
- * write. STATE_VERSION 3 (人生 added `story` in 2; Phase C added each chapter
- * entry's `openedMonth` in 3; migrateState reads versions 1 and 2).
+ * write. STATE_VERSION 4 (人生 added `story` in 2; Phase C added each chapter
+ * entry's `openedMonth` in 3; Phase D added each quick score's `bank` in 4;
+ * migrateState reads versions 1 to 3).
  * All money is whole NT$.
  *
  * Additions beyond the spec's sketch, each needed to run the spec's rules:
@@ -193,7 +194,7 @@ export const PendingSchema = z.object({
 export type Pending = z.infer<typeof PendingSchema>;
 
 const LifeStateObject = z.object({
-  version: z.literal(3),
+  version: z.literal(4),
   seed: z.number().int().nonnegative(),
   turn: nonNeg,
   startCalendarMonth: z.literal(7),
@@ -290,13 +291,27 @@ const LifeStateObject = z.object({
  *     to where the save is now (the prologue month, the bridge year or the
  *     adult turn), so a part already open gets its full 2 months from the
  *     release before it holds the month.
+ *   - 3 → 4 (Phase D, 2026-12-06): each quick score gets `bank: null`. Those
+ *     answers were given while the answers were shown after the questions
+ *     before, on the old bank, so they are never paired with a score after.
  */
 export function migrateState(raw: unknown): unknown {
   if (!raw || typeof raw !== "object") return raw;
   let r = raw as Record<string, unknown>;
   if (r.version === 1) r = { ...r, version: 2, story: null };
   if (r.version === 2) r = { ...r, version: 3, story: withOpenedMonth(r.story, r.turn) };
+  if (r.version === 3) r = { ...r, version: 4, story: withQuickBank(r.story) };
   return r;
+}
+
+function withQuickBank(story: unknown): unknown {
+  if (!story || typeof story !== "object") return story;
+  const s = story as Record<string, unknown> & { quick?: Record<string, Record<string, unknown>> };
+  if (!s.quick || typeof s.quick !== "object") return story;
+  const quick = Object.fromEntries(
+    Object.entries(s.quick).map(([slug, q]) => [slug, q && typeof q === "object" && !("bank" in q) ? { ...q, bank: null } : q]),
+  );
+  return { ...s, quick };
 }
 
 function withOpenedMonth(story: unknown, turn: unknown): unknown {

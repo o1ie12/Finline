@@ -128,13 +128,13 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-qixin-v2-2",
       q: "為了湊到 990 元免運，多買了一樣原本沒打算買的東西，結果多花了好幾百元。這最接近哪一種心理陷阱？",
-      options: ["即時滿足", "社會消費壓力", "損失規避", "沒有陷阱，這樣比較省"],
+      options: ["想馬上擁有的衝動", "看到別人有，自己也想跟上", "怕沒湊到免運，覺得自己虧了", "沒有陷阱，這樣比較省"],
       answer: 2,
       explain: "損失規避是太怕「虧到」：為了不「白付」60 元運費，反而多花了更多錢。",
     },
     {
       id: "pp-qixin-v2-3",
-      q: "收到一大筆紅包，最能對抗「即時滿足」的做法是？",
+      q: "收到一大筆紅包，最能擋住「想馬上全部花掉」的做法是？",
       options: [
         "全部先放著不動，等真的想買什麼的時候再拿出來用",
         "一拿到就先分成「可以花的」和「先存起來的」兩份",
@@ -147,7 +147,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-qixin-v2-4",
       q: "在群組看到好幾個同學都換了同一款新耳機，你默默點開了購物網頁，但你原本的耳機還很好用。推你一把的主要是什麼？",
-      options: ["損失規避", "即時滿足", "耳機壞了的需要", "社會消費壓力"],
+      options: ["怕優惠錯過就虧了", "想馬上擁有的衝動", "耳機壞了的需要", "身邊的人都有，自己也想跟上"],
       answer: 3,
       explain: "社會消費壓力會讓人把「別人有」當成「我需要」。想融入群體很正常，但不需要每一次都照單全收。",
     },
@@ -228,7 +228,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-cunqian-1",
       q: "複利效果最主要跟什麼因素有關？",
-      options: ["存款使用的幣別種類", "往來銀行的規模大小", "帳戶開在哪一家分行", "投入的時間長短"],
+      options: ["存的是台幣還是外幣", "往來銀行的規模大小", "帳戶開在哪一家分行", "投入的時間長短"],
       answer: 3,
       explain: "複利的關鍵是時間，越早開始，滾動的時間越長，差距越大。",
     },
@@ -349,7 +349,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-xinyong-8",
       q: "年輕族群（18-25歲）日常消費更偏好使用什麼支付工具？",
-      options: ["簽帳金融卡", "信用卡正卡", "現金卡", "銀行本票"],
+      options: ["簽帳金融卡", "信用卡正卡", "向銀行借現金用的卡", "紙本支票"],
       answer: 0,
       explain: "調查顯示這個年齡層偏好簽帳金融卡，因為能避免超出能力範圍的消費。",
     },
@@ -363,7 +363,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-xinyong-10",
       q: "台灣曾發生的「卡債風暴」，主要成因是什麼？",
-      options: ["股市崩盤造成大量投資人虧損", "多家銀行倒閉引發的擠兌潮", "大量民眾陷入循環利息的債務螺旋", "物價快速上漲造成的通貨膨脹"],
+      options: ["股市崩盤造成大量投資人虧損", "多家銀行倒閉，大家搶著領錢", "大量民眾陷入循環利息的債務螺旋", "東西的價格一直快速上漲"],
       answer: 2,
       explain: "大量民眾因不了解循環利息而陷入債務螺旋，是卡債風暴的主因。",
     },
@@ -379,7 +379,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-touzi-2",
       q: "0050 跟 0056 的差異主要在於？",
-      options: ["兩者成分股和選股策略完全相同", "0056 追蹤大盤，0050 篩選高股息公司", "0050 追蹤大盤，0056 篩選高股息公司", "兩者都不追蹤股市，而是追蹤債券"],
+      options: ["兩者買的公司和挑選方式完全相同", "0056 追蹤大盤，0050 篩選高股息公司", "0050 追蹤大盤，0056 篩選高股息公司", "兩者都不追蹤股市，而是追蹤債券"],
       answer: 2,
       explain: "0050 追蹤台灣大盤整體表現，0056 專門篩選高股息的公司。",
     },
@@ -406,8 +406,8 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     },
     {
       id: "pp-touzi-6",
-      q: "台灣個人股票交易的資本利得如何課稅？",
-      options: ["跟美國一樣，獲利部分課資本利得稅", "不課資本利得稅，改課證交稅", "完全免稅，買賣都不用繳任何稅", "併入綜合所得，依最高級距課稅"],
+      q: "在台灣買賣股票賺到的價差，怎麼課稅？",
+      options: ["賺到的價差要另外繳一筆所得稅", "價差不課稅，但賣出時要繳證交稅", "完全免稅，買賣都不用繳任何稅", "價差併進一年的收入，用最高稅率算"],
       answer: 1,
       explain: "台股不課資本利得稅，改以賣出時的證交稅計算，跟美式稅制不同。",
     },
@@ -421,21 +421,21 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-touzi-8",
       q: "市場下跌時，定期定額投資人比較好的做法是？",
-      options: ["立刻停止扣款，等反彈再說", "全部贖回，避免繼續虧損", "改成一次把錢全部投入", "繼續扣款"],
+      options: ["立刻停止扣款，等反彈再說", "全部賣掉，避免繼續虧損", "改成一次把錢全部投入", "繼續扣款"],
       answer: 3,
       explain: "繼續扣款能在低點買到更多單位，中途停扣反而失去這個優勢。",
     },
     {
       id: "pp-touzi-9",
       q: "新股上市可以透過什麼方式參與？",
-      options: ["直接向上市公司購買", "只有法人機構可以買", "散戶不能參與", "公開申購抽籤"],
+      options: ["直接向上市公司購買", "只有大型投資機構可以買", "一般人不能參與", "先登記申購，再抽籤"],
       answer: 3,
       explain: "新股上市可透過「公開申購」抽籤參與，中籤率通常不高。",
     },
     {
       id: "pp-touzi-10",
-      q: "主動投資與被動投資，長期研究顯示什麼？",
-      options: ["多數主動投資能穩定打敗大盤", "兩者長期報酬幾乎完全相同", "多數主動投資難以穩定打敗大盤指數", "被動投資風險比主動投資高"],
+      q: "挑股票想贏過市場（主動），和直接買下整個市場（被動），長期研究顯示什麼？",
+      options: ["多數挑股票的人能穩定贏過整個市場", "兩者長期報酬幾乎完全相同", "多數挑股票的人難以穩定贏過整個市場", "買下整個市場，風險比挑股票高"],
       answer: 2,
       explain: "多數研究顯示，扣除管理費後，主動投資長期穩定打敗大盤的比例並不高。",
     },
@@ -603,7 +603,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-baoshui-3",
       q: "免稅額與標準扣除額的作用是什麼？",
-      options: ["從應繳稅額中直接退還一筆固定金額", "只有收入超過一定金額的人才能使用", "讓所得越高的人扣除得越多", "從所得中先扣除，降低要課稅的所得淨額"],
+      options: ["從應繳稅額中直接退還一筆固定金額", "只有收入超過一定金額的人才能使用", "讓所得越高的人扣除得越多", "先從所得扣掉，要算稅的錢就變少"],
       answer: 3,
       explain: "免稅額與標準扣除額先從所得中扣除，剩下的才是要課稅的所得淨額。",
     },
@@ -697,14 +697,14 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-zuwu-6",
       q: "內政部住宅租賃定型化契約的作用是什麼？",
-      options: ["規範應記載與不得記載事項，保障房客權益", "只是參考範本，房東可以自由選擇是否遵守", "只適用於店面辦公室等商業用途的租賃", "主要用來保障房東收租權益，房客較少受惠"],
+      options: ["規定合約一定要寫和不能寫的事，保障房客", "只是參考範本，房東可以自由選擇是否遵守", "只適用於店面辦公室等商業用途的租賃", "主要用來保障房東收租權益，房客較少受惠"],
       answer: 0,
       explain: "定型化契約規範哪些條款必須有、哪些條款不能有，用來保障房客權益。",
     },
     {
       id: "pp-zuwu-7",
-      q: "合約上寫了牴觸法定應記載事項的條款，是否有效？",
-      options: ["只要雙方都簽名了，條款就一定有效", "牴觸法定規定的部分不當然有效", "合約整份都會因此直接失效", "只要房東事先口頭說明過就有效"],
+      q: "合約裡有一條違反內政部規定的條款，那一條算數嗎？",
+      options: ["只要雙方都簽名了，就一定算數", "違反規定的那幾條不算數", "整份合約都會直接作廢", "只要房東事先口頭說明過就算數"],
       answer: 1,
       explain: "牴觸法定應記載及不得記載事項的條款，即使簽名也不當然有效。",
     },
@@ -797,7 +797,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     },
     {
       id: "pp-baoxian-10",
-      q: "保單健檢的用途是什麼？",
+      q: "定期把自己的保單拿出來檢查一次（保單健檢），用途是什麼？",
       options: ["定期檢視保障是否足夠、有無重複投保", "確認保費有沒有變便宜，以便換更便宜的保單", "發生事故申請理賠時才需要做的檢查", "每年把舊保單解約、換成最新商品"],
       answer: 0,
       explain: "人生階段改變後，過去買的保單可能不再符合需求，定期健檢很有必要。",
@@ -849,15 +849,15 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     },
     {
       id: "pp-chuangye-7",
-      q: "群眾募資成功後，接下來的挑戰通常是？",
+      q: "在網路上先向支持者收錢、之後再做出產品寄出（群眾募資），募到錢之後的挑戰通常是？",
       options: ["款項已到手，專案基本上就完成了", "最大的挑戰是再發起下一輪募資", "後續出貨與履約才是真正挑戰", "支持者已付款，出貨延遲也沒關係"],
       answer: 2,
       explain: "募資成功只是開始，後續出貨、履約才是真正的挑戰。",
     },
     {
       id: "pp-chuangye-8",
-      q: "品牌名稱與 Logo 若沒有申請商標註冊，可能發生什麼風險？",
-      options: ["品牌一使用就自動受到保護，沒有風險", "只有大公司才需要擔心被人搶註", "只要先在網路上公開使用就能主張權利", "可能被他人搶先註冊，自己反而不能用"],
+      q: "品牌名稱與 Logo 沒有向政府登記成商標，可能發生什麼事？",
+      options: ["品牌一使用就自動受到保護，沒有風險", "只有大公司才需要擔心被人搶註", "只要先在網路上公開使用就能主張權利", "可能被別人先登記走，自己反而不能用"],
       answer: 3,
       explain: "沒有註冊商標，品牌名稱可能被他人搶先註冊，自己反而不能用。",
     },
@@ -923,6 +923,21 @@ export function getPrePostQuestions(slug: LineSlug): QuizQuestion[] {
   return PRE_POST_QUESTIONS[slug] ?? [];
 }
 
+/** A question as the browser may see it before it is answered: no answer, no explanation (D4). */
+export interface PublicQuestion {
+  id: string;
+  q: string;
+  options: string[];
+}
+
+/**
+ * D4 (master fix Phase D): what a page may hand the browser. The bank itself
+ * must never be imported by a client component (tests/phaseD.test.ts).
+ */
+export function publicQuestions(questions: QuizQuestion[]): PublicQuestion[] {
+  return questions.map((q) => ({ id: q.id, q: q.q, options: [...q.options] }));
+}
+
 /**
  * The version of each line's bank. line_tests stores only score/total, so a
  * stored score means "N right on THIS version's questions". Bump a line's
@@ -944,20 +959,26 @@ export function getPrePostQuestions(slug: LineSlug): QuizQuestion[] {
  * release; the rest 2).
  * baoshui → 3 (2026-10): pp-baoshui-10's correct option called 健保 a
  * 「醫療保險」 as if it were not social insurance; both are.
+ * Every line +1 (master fix Phase D, D5, 2026-12-06): until now the answers
+ * and explanations were shown right after the questions before (in 課程 and
+ * in 人生), and sat in the page, so a score after could be a remembered
+ * answer key. From these versions on, the answers come only after the
+ * questions after, and some options are reworded in plain words. A pre on
+ * an older version is never paired with a post on these.
  */
 export const PRE_POST_BANK_VERSION: Record<LineSlug, number> = {
-  zhiya: 2,
-  qixin: 3,
-  cunqian: 2,
-  xinyong: 3,
-  touzi: 2,
-  zhapian: 2,
-  xuedai: 2,
-  baoshui: 3,
-  zuwu: 2,
-  baoxian: 2,
-  chuangye: 2,
-  caiwujuece: 2,
+  zhiya: 3,
+  qixin: 4,
+  cunqian: 3,
+  xinyong: 4,
+  touzi: 3,
+  zhapian: 3,
+  xuedai: 3,
+  baoshui: 4,
+  zuwu: 3,
+  baoxian: 3,
+  chuangye: 3,
+  caiwujuece: 3,
 };
 
 export function prePostBankVersion(slug: LineSlug): number {

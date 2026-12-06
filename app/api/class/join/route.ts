@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { isLineSlug } from "@/lib/lines";
+import { getPrePostQuestions, publicQuestions } from "@/lib/prePostQuestions";
 import { refuseIfBlocked, roomClosed, wrongCode } from "@/lib/classGuard";
 import { isRoomOpen } from "@/lib/classRooms";
 import { getClassRoomByCode, joinClassRoom, isNotConfigured, touchClassRoom } from "@/lib/db";
@@ -41,6 +43,8 @@ export async function POST(req: Request) {
       room_id: room.id,
       line_slug: room.line_slug,
       status: room.status,
+      // Master fix Phase D: the questions without answers; /submit scores them.
+      questions: isLineSlug(room.line_slug) ? publicQuestions(getPrePostQuestions(room.line_slug)) : [],
     });
     // Binds this browser to the participant it just created, so /submit can
     // refuse a score posted for anyone else. Short-lived: a class is a

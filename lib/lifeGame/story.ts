@@ -142,8 +142,13 @@ export const StorySchema = z.object({
   bridge: BridgeSchema.nullable(),
   /** Chapter parts by key (`qixin:1`): open, playing, done. Absent = not yet. */
   chapters: z.record(z.string(), ChapterStateSchema),
-  /** Chapter quick questions: score before and after, by line. */
-  quick: z.record(z.string(), z.object({ pre: nonNeg.nullable(), post: nonNeg.nullable(), total: nonNeg })),
+  /**
+   * Chapter quick questions: score before and after, by line. `bank` is the
+   * pre/post bank version the questions before were answered on (Phase D);
+   * null for answers from before versions were kept here, which are never
+   * compared with a score after.
+   */
+  quick: z.record(z.string(), z.object({ pre: nonNeg.nullable(), post: nonNeg.nullable(), total: nonNeg, bank: nonNeg.nullable() })),
   skills: z.object({ earn: nonNeg, manage: nonNeg, borrow: nonNeg, protect: nonNeg, grow: nonNeg }),
   /** Milestones reached (cosmetic badges, never money). */
   milestones: z.array(z.string()),

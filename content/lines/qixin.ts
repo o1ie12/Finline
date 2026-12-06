@@ -207,7 +207,7 @@ export const content: LineContent = {
           from: PERSONA.qixin,
           message: "想買的東西很多，錢只有一份。先幫自己把需要和想要分開。",
           learn: "需要和想要怎麼分。",
-          do: "把東西分成需要和想要，再做一個決定。",
+          do: "把東西分成需要和想要，再做兩個決定。",
           minutes: 9,
         },
         materials: [],
@@ -261,6 +261,19 @@ export const content: LineContent = {
             ],
             correctReason: "r1",
             explanation: "緊急預備金就是為這種事存的。用完再慢慢補回來。",
+          },
+          {
+            // D13: a third scored step, from the 特價的陷阱 card above.
+            id: "s3",
+            type: "choice",
+            prompt: "一樣東西原價 1,990 元、特價 990 元，但你本來就不需要。買下它，你是？",
+            options: [
+              { id: "a", label: "省了 1,000 元" },
+              { id: "b", label: "花了 990 元" },
+              { id: "c", label: "沒省也沒花" },
+            ],
+            correct: "b",
+            explanation: "特價只是比原價便宜。本來就不需要的東西，省下的 1,000 不是賺到，付出去的 990 才是真的。",
           },
         ],
         passScore: 0.6,

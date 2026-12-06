@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import type { QuizQuestion } from "@/lib/modules";
+import type { PublicQuestion } from "@/lib/prePostQuestions";
 import type { CSSProperties } from "react";
 import { FloatCard } from "@/components/game/FloatCard";
 import { PageHeader } from "@/components/page/Page";
@@ -10,8 +10,27 @@ import { PrimaryButton } from "@/components/game/PrimaryButton";
 import { Icon } from "@/components/game/icons";
 import "@/components/linePage/linePage.css";
 
-type SaveState = "idle" | "saving" | "saved" | "no_session" | "error";
+type SaveState = "idle" | "saving" | "saved" | "no_session" | "post_taken" | "error";
 
+interface Result {
+  id: string;
+  answer: number;
+  explain?: string;
+}
+interface Outcome {
+  score: number;
+  total: number;
+  /** The student's own pre on the same bank, or null. */
+  before: number | null;
+  results: Result[];
+}
+
+/**
+ * A course's pre or post test. D4 (master fix Phase D): the page gets the
+ * questions without answers or explanations. The server scores them; a pre
+ * gets nothing back about itself, and a post gets the answers, why, and the
+ * student's own before and after.
+ */
 export default function PrePostTest({
   lineSlug,
   lineName,
@@ -19,7 +38,6 @@ export default function PrePostTest({
   color,
   colorInk,
   questions,
-  priorPreScore,
   backHref,
 }: {
   lineSlug: string;
@@ -27,26 +45,18 @@ export default function PrePostTest({
   phase: "pre" | "post";
   color: string;
   colorInk: string;
-  questions: QuizQuestion[];
-  priorPreScore: number | null; // pre-test score, only meaningful when phase === "post"
+  questions: PublicQuestion[];
   backHref: string;
 }) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [delta, setDelta] = useState<number | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
 
   const total = questions.length;
   const answeredCount = Object.keys(answers).length;
   const allAnswered = answeredCount === total;
 
-  const score = useMemo(
-    () =>
-      questions.reduce((acc, q) => acc + (answers[q.id] === q.answer ? 1 : 0), 0),
-    [answers, questions],
-  );
-
-  // The server scores the answers (2026-12); the score shown here is the same sum.
   async function save() {
     setSaveState("saving");
     try {
@@ -55,16 +65,15 @@ export default function PrePostTest({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ line_slug: lineSlug, phase, answers }),
       });
-      if (res.status === 401) {
-        setSaveState("no_session");
-        return;
-      }
-      if (!res.ok) {
-        setSaveState("error");
-        return;
-      }
       const data = await res.json().catch(() => ({}));
-      if (typeof data.delta === "number") setDelta(data.delta);
+      if (res.status === 401) return setSaveState("no_session");
+      if (res.status === 409 && data.error === "post_taken") return setSaveState("post_taken");
+      if (!res.ok) return setSaveState("error");
+      if (phase === "post" && Array.isArray(data.results)) {
+        setOutcome({ score: data.score, total: data.total, before: typeof data.before === "number" ? data.before : null, results: data.results });
+        setSaveState(data.saved === false ? "no_session" : "saved");
+        return;
+      }
       setSaveState("saved");
     } catch {
       setSaveState("error");
@@ -91,19 +100,19 @@ export default function PrePostTest({
       aria-label={`${lineName}${eyebrow}`}
       style={{ "--line-color": color, "--line-ink": colorInk } as CSSProperties}
     >
-      {/* 2026-11-03: the shared page header. */}
       <PageHeader
         kicker={`${lineName} · ${eyebrow}`}
         title={title}
         intro={
           isPost
-            ? `同樣的 ${total} 題，這次答對幾題不是重點，看見自己的進步幅度才是。`
-            : "答錯完全沒關係，這只是幫你看見「現在的自己」，完成這門課後會再測一次。"
+            ? `同樣的 ${total} 題，這次答對幾題不是重點，看見自己的進步幅度才是。送出後會看到每一題的答案和解析。`
+            : "答錯完全沒關係，這只是幫你看見「現在的自己」。完成這門課後會再測一次，答案和解析那時一起看。"
         }
       />
 
       {questions.map((q, qi) => {
         const chosen = answers[q.id];
+        const r = outcome?.results.find((x) => x.id === q.id);
         return (
           <fieldset key={q.id} className="g-card lp-q">
             {/* A native <legend> always renders straddling the <fieldset>'s
@@ -118,9 +127,9 @@ export default function PrePostTest({
             <div className="lp-options">
               {q.options.map((opt, oi) => {
                 const selected = chosen === oi;
-                const isCorrect = oi === q.answer;
+                const isCorrect = r ? oi === r.answer : false;
                 let state = "";
-                if (submitted) {
+                if (r) {
                   if (isCorrect) state = "lp-option--right";
                   else if (selected) state = "lp-option--wrong";
                   else state = "lp-option--dim";
@@ -129,10 +138,7 @@ export default function PrePostTest({
                 }
 
                 return (
-                  <label
-                    key={oi}
-                    className={`lp-option ${state}${submitted ? " lp-option--locked" : ""}`}
-                  >
+                  <label key={oi} className={`lp-option ${state}${submitted ? " lp-option--locked" : ""}`}>
                     <input
                       type="radio"
                       name={q.id}
@@ -142,13 +148,13 @@ export default function PrePostTest({
                       onChange={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
                     />
                     <span className="lp-option-text">{opt}</span>
-                    {submitted && isCorrect && (
+                    {r && isCorrect && (
                       <span className="lp-option-flag lp-option-flag--right">
                         <Icon name="check" size={14} />
                         正解
                       </span>
                     )}
-                    {submitted && selected && !isCorrect && (
+                    {r && selected && !isCorrect && (
                       <span className="lp-option-flag lp-option-flag--wrong">
                         <Icon name="close" size={14} />
                         你的選擇
@@ -159,12 +165,12 @@ export default function PrePostTest({
               })}
             </div>
 
-            {submitted && (
+            {r && (
               <p className="lp-explain" role="note">
-                <Icon name={answers[q.id] === q.answer ? "check" : "info"} size={16} />
+                <Icon name={chosen === r.answer ? "check" : "info"} size={16} />
                 <span>
-                  {answers[q.id] === q.answer ? "答對了。" : "重點："}
-                  {q.explain}
+                  {chosen === r.answer ? "答對了。" : "重點："}
+                  {r.explain}
                 </span>
               </p>
             )}
@@ -182,36 +188,32 @@ export default function PrePostTest({
           </span>
         </div>
       ) : (
-        <FloatCard as="section" strong title="結果">
-          <p className="lp-score">
-            <span className="g-hero-number">{score}</span>
-            <span className="lp-score-of"> / {total}</span>
-          </p>
-          {isPost && (delta !== null || priorPreScore !== null) && (
-            <p className="lp-lead">
-              {(() => {
-                const preScore = delta !== null ? score - delta : priorPreScore;
-                const gain = delta !== null ? delta : preScore !== null ? score - preScore : null;
-                if (gain === null) return "這門課還沒有前測紀錄可以比較。";
-                if (gain > 0) return `比前測進步了 ${gain} 題。這門課的內容真的留下來了。`;
-                if (gain === 0) return "跟前測分數一樣，代表這些內容你本來就掌握得不錯。";
-                return "這次分數比前測低，可能是題目剛好比較刁鑽，可以回頭看看不熟的站再試一次。";
-              })()}
-            </p>
-          )}
+        <FloatCard as="section" strong title={isPost ? "結果" : "前測完成"}>
+          {outcome ? (
+            <>
+              <p className="lp-score">
+                <span className="g-hero-number">{outcome.score}</span>
+                <span className="lp-score-of"> / {outcome.total}</span>
+              </p>
+              <p className="lp-lead">{progressLine(outcome)}</p>
+            </>
+          ) : !isPost && saveState === "saved" ? (
+            <p className="lp-lead">記下來了。上完這門課再做一次後測，那時會一起看答案和你的進步。</p>
+          ) : null}
           <p className="lp-caption" aria-live="polite">
             {saveState === "saving" && "儲存中…"}
-            {saveState === "saved" && "已記錄。"}
+            {saveState === "saved" && isPost && "已記錄。這是你自己的紀錄，只有你看得到。"}
+            {saveState === "post_taken" && "你已經做過這門課的後測了，前測只在開始上課前做一次。"}
             {saveState === "no_session" && (
               <>
-                想儲存這次結果嗎？{" "}
+                {isPost ? "這次結果沒有存下來。" : "前測要登入才會記下來。"}
                 <Link href="/signup" style={{ color: "var(--ink)", fontWeight: 500, textDecoration: "underline" }}>
                   建立帳號或輸入代碼
                 </Link>
                 。
               </>
             )}
-            {saveState === "error" && "儲存時發生問題，這次分數僅顯示在畫面上。"}
+            {saveState === "error" && "儲存時發生問題，再送一次看看。"}
           </p>
           <div className="lp-actions">
             <PrimaryButton href={backHref} line={{ color, colorInk }}>
@@ -222,4 +224,12 @@ export default function PrePostTest({
       )}
     </form>
   );
+}
+
+/** D4: the student's own before and after, worded as progress. */
+function progressLine({ score, before }: Outcome): string {
+  if (before === null) return "這門課還沒有同一份題目的前測紀錄可以比較。";
+  if (score > before) return `前測答對 ${before} 題，這次多懂了 ${score - before} 題。這門課的內容真的留下來了。`;
+  if (score === before) return `跟前測一樣答對 ${before} 題，代表這些內容你本來就掌握得不錯。`;
+  return `前測答對 ${before} 題。這次少了一點，看看上面的解析，再回頭看不熟的單元。`;
 }

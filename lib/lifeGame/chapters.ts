@@ -230,5 +230,20 @@ export function partOf(key: string): ChapterPart | undefined {
   return CHAPTER_PARTS.find((p) => p.key === key);
 }
 
+/**
+ * D7 (master fix Phase D): the part that asks the quick questions after. It
+ * is the line's last part inside the stage of its first part (prologue,
+ * bridge or adult), where the questions before were asked, so a 4-week club
+ * test in the prologue gets its pair instead of waiting years for 詐騙線's
+ * last part in adult life.
+ */
+export function isPostPart(p: ChapterPart): boolean {
+  const def = chapterOf(p.slug);
+  if (!def) return false;
+  const stage = def.parts[0].trigger.stage;
+  const inStage = def.parts.filter((x) => x.trigger.stage === stage);
+  return inStage[inStage.length - 1].key === p.key;
+}
+
 /** The chapter's quick questions: three from the line's pre/post bank, the same before and after. */
 export const QUICK_QUESTION_COUNT = 3;

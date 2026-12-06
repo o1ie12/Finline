@@ -138,8 +138,8 @@ test("an old save (version 2) with an open, waiting chapter loads and plays, wit
   v2.story.chapters["cunqian:2"] = { status: "open", openedAt: "2026-12-01T00:00:00.000Z", doneAt: null };
   for (const c of Object.values(v2.story.chapters)) delete c.openedMonth;
   const parsed = LifeStateSchema.parse(v2);
-  assert.equal(STATE_VERSION, 3);
-  assert.equal(parsed.version, 3);
+  assert.ok(STATE_VERSION >= 3);
+  assert.equal(parsed.version, STATE_VERSION);
   assert.equal(parsed.story!.chapters["cunqian:2"]?.openedMonth, 5);
   assert.ok(Object.values(parsed.story!.chapters).every((c) => c.openedMonth === 5));
   // It plays: months 5 and 6 end; month 7's end waits for the part; played, it goes on.
@@ -150,10 +150,10 @@ test("an old save (version 2) with an open, waiting chapter loads and plays, wit
   if (s.prologue!.phase === "card") s = play(s, [{ type: "card", option: lastOption(s) }]);
   assert.deepEqual(applyStoryAction(s, { type: "endMonth" }, sctx()), { ok: false, error: "chapter_waiting" });
   assert.equal(play(clear(s), [{ type: "endMonth" }]).prologue!.month, 8);
-  // A version 1 save still reads (as before), now as version 3.
+  // A version 1 save still reads (as before), now as the current version.
   const v1 = { ...newGame(12, CTX), version: 1 } as Record<string, unknown>;
   delete v1.story;
-  assert.equal(LifeStateSchema.parse(v1).version, 3);
+  assert.equal(LifeStateSchema.parse(v1).version, STATE_VERSION);
 });
 
 test("a student with 消費線 done in 課程 sees recaps, not units (dev store)", () => {

@@ -58,7 +58,8 @@ test("periods-e: units fill a 45-minute period in order; a long unit gets its ow
 
 test("periods-e: the spec's reference courses, and one source for the number on all three pages", () => {
   const periods = Object.fromEntries(COURSES.map((c) => [c.slug, coursePeriods(courseOutline(c.slug))]));
-  assert.equal(periods.touzi, 1);
+  // D13: 投資線's 準備好了嗎 and 真實的暴跌月 gained two questions each (37 minutes of units), so two periods.
+  assert.equal(periods.touzi, 2);
   assert.equal(periods.zhiya, 1);
   assert.equal(periods.cunqian, 1, "31 minutes of units is one period with a 5-minute close");
   assert.ok(periods.zhapian >= 2);
@@ -297,7 +298,8 @@ test("classroom-e: a quiz counts correct answers only: no speed, no ranked list,
   assert.ok(!/score: p\.score|total_ms/.test(board));
   assert.ok(!/p\.score|i \+ 1\}<\/span>/.test(host), "the host screen shows no student's score or place");
   assert.match(host, /全班結果/);
-  assert.match(read("app/api/class/submit/route.ts"), /submitClassResult\(participantId, score, null, answers\)/);
+  // No time is stored (null); since master fix Phase D the server scores the answers itself.
+  assert.match(read("app/api/class/submit/route.ts"), /submitClassResult\(participantId, scored\.score, null, marks\)/);
 });
 
 test("privacy-e: the technical-data paragraph says what the wrong-code limit keeps, and the date moved", () => {

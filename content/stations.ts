@@ -122,7 +122,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "教育部 112 年資料：私立大專一年學雜費平均比公立多將近 5 萬元。113 年起私立每學期可減免 1.75 萬元，差距變小，但還在。",
       },
     ],
-    doLine: "算出四年的真實總價，答兩題",
+    doLine: "算出四年的真實總價，答三題",
   },
 
   // 住宿站：住宿 vs 租屋 vs 通勤
@@ -147,7 +147,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "押金通常是 1 到 2 個月租金，還有水電雜費，通勤花掉的時間也是成本。只看月租，最容易低估。",
       },
     ],
-    doLine: "比一比三種住法，答兩題",
+    doLine: "比一比三種住法，答三題",
   },
 
   // 打工站：打工的機會成本
@@ -172,7 +172,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "長期來看，實習經驗和成績對起薪的影響，可能比打工存下的錢大得多。",
       },
     ],
-    doLine: "算算打工的機會成本，答兩題",
+    doLine: "算算打工的機會成本，答三題",
   },
 
   // 獎學金站：獎助學金與校內資源
@@ -197,7 +197,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "很多助學金看的是家庭經濟狀況或特定條件。開學後花 10 分鐘查一次校內公告，很值得。",
       },
     ],
-    doLine: "找出你能申請的錢，答兩題",
+    doLine: "找出你能申請的錢，答三題",
   },
 
   // 薪資單站：你的薪水被扣了什麼
@@ -222,7 +222,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "勞保、健保是保險。勞退自提存進你自己的退休金專戶，最後還是你的錢。雇主另外還要提繳，不得低於 6%，不能從你的薪水扣。",
       },
     ],
-    doLine: "看懂薪資單的扣款，答兩題",
+    doLine: "看懂薪資單的扣款，答三題",
   },
 
   // 級距站：免稅額、扣除額、級距
@@ -253,7 +253,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "綜所稅分 5%、12%、20%、30%、40% 五個級距。每一段各課自己的稅率，跳上新級距，前面那幾段的稅率不會變。",
       },
     ],
-    doLine: "搞懂累進稅率怎麼算，答兩題",
+    doLine: "搞懂累進稅率怎麼算，答三題",
   },
 
   // 憑單站：打工學生的扣繳憑單
@@ -278,7 +278,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "所得類別、給付總額、扣繳稅額、給付單位統一編號。看不懂很正常，先確認姓名、身分證字號和金額沒有錯。",
       },
     ],
-    doLine: "看懂扣繳憑單，答兩題",
+    doLine: "看懂扣繳憑單，答三題",
   },
 
   // 扶養站：扶養與家庭申報
@@ -303,7 +303,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "各自申報又沒溝通，同一個人可能被重複列報，或該報的漏掉。每年報稅前，家人先說好由誰申報哪些項目。",
       },
     ],
-    doLine: "搞懂家裡怎麼報稅，答兩題",
+    doLine: "搞懂家裡怎麼報稅，答三題",
   },
 
   // 補充保費站：二代健保補充保費
@@ -342,7 +342,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         note: "繳了一般健保費，不代表不會再有其他健保扣款。",
       },
     ],
-    doLine: "分清兩種健保費，答兩題",
+    doLine: "分清兩種健保費，答三題",
   },
 
   // 看房站：看房檢查表與房仲費
@@ -373,7 +373,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "房仲可以向房東、房客一方或雙方收費。內政部規定，雙方合計最多一個半月租金。這是上限，還可以議價。",
       },
     ],
-    doLine: "照著檢查表看房，答兩題",
+    doLine: "照著檢查表看房，答三題",
   },
 
   // 契約站：內政部定型化契約，哪些條款無效
@@ -398,7 +398,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "押金不能超過 2 個月租金，房客也不用預先放棄終止租約的權利。合約寫了相反的內容，那部分依法無效。",
       },
     ],
-    doLine: "認識租約的底線，答兩題",
+    doLine: "認識租約的底線，答三題",
   },
 
   // 報稅爭議站：房東說「報稅就漲租金」怎麼辦
@@ -423,7 +423,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "房屋租金支出已經從列舉扣除額改成特別扣除額，上限由財政部公告。怕起衝突就放棄，等於白白放掉節稅。",
       },
     ],
-    doLine: "認識租金扣除額，答兩題",
+    doLine: "認識租金扣除額，答三題",
   },
 
   // 修繕站：修繕責任歸屬
@@ -462,7 +462,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "東西壞了，自己默默花錢修，可能付了本該房東負擔的錢。先跟房東反應，確認是誰的責任。",
       },
     ],
-    doLine: "分清修繕責任，答兩題",
+    doLine: "分清修繕責任，答三題",
   },
 
   // 退租站：退租與押金爭議
@@ -487,7 +487,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "入住和退租都拍照存證。沒有照片，房東說有損壞時，你很難證明不是自己弄的。",
       },
     ],
-    doLine: "學會保住押金，答兩題",
+    doLine: "學會保住押金，答三題",
   },
 
   // 職災站：勞保、勞退、職災的差別
@@ -517,7 +517,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "從 111 年 5 月 1 日起，職災保險從勞保獨立出來，單獨立法。受僱於登記有案事業單位的勞工，不論公司人數多少，都要投保。",
       },
     ],
-    doLine: "分清勞保、勞退、職災，答兩題",
+    doLine: "分清勞保、勞退、職災，答三題",
   },
 
   // 儲蓄險站：儲蓄險為什麼一直被推銷
@@ -547,7 +547,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "問業務員：第 6 年或第 10 年解約，報酬率（IRR）是多少？請他給你看解約金表，再拿去跟定存比。",
       },
     ],
-    doLine: "拆解儲蓄險的說法，答兩題",
+    doLine: "拆解儲蓄險的說法，答三題",
   },
 
   // 團保站：學生團保
@@ -572,7 +572,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "很多人不知道自己有團保，受傷後沒去申請，白白放棄已經繳過保費的保障。先問學校保單保了什麼。",
       },
     ],
-    doLine: "查清楚學生團保，答兩題",
+    doLine: "查清楚學生團保，答三題",
   },
 
   // 成本站：固定成本 vs 變動成本
@@ -611,7 +611,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "生意不好的日子，固定成本照樣要付。那時候撐住你的，就是手上留著、沒拿去進貨的週轉金。",
       },
     ],
-    doLine: "把攤位成本分兩類，答兩題",
+    doLine: "把攤位成本分兩類，答三題",
   },
 
   // 定價站：定價與毛利
@@ -636,7 +636,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "定價要看市場、對手和客群，但先算清楚自己的成本。照抄別人的售價，抄不到別人的成本優勢。",
       },
     ],
-    doLine: "算一杯飲料的毛利，答兩題",
+    doLine: "算一杯飲料的毛利，答三題",
   },
 
   // 兩平站：損益兩平點
@@ -661,7 +661,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "損益兩平點＝固定成本 ÷ 每單位毛利。每杯的毛利先拿去抵固定成本，抵完了，之後每一杯才是賺的。",
       },
     ],
-    doLine: "算出要賣幾杯才打平，答兩題",
+    doLine: "算出要賣幾杯才打平，答三題",
   },
 
   // 現金流站：現金流 vs 獲利
@@ -691,7 +691,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "開店前除了算成本，還要留一筆不拿去進貨、專門應付意外的現金。颱風天沒客人，攤位費還是照付。",
       },
     ],
-    doLine: "分清獲利和現金，答兩題",
+    doLine: "分清獲利和現金，答三題",
   },
 
   // 登記站：商業登記與發票
@@ -716,7 +716,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
         body: "覺得擺攤什麼都不用管？不辦商業登記，不代表不用管稅。等規模變大才補辦，反而更麻煩。提早了解規則，比較安全。",
       },
     ],
-    doLine: "認識商業登記，答兩題",
+    doLine: "認識商業登記，答三題",
   },
 
   // 決策站：買房 vs 租屋，三個關卡

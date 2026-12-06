@@ -3,8 +3,13 @@
 /**
  * A 人生 chapter part (Phase 3): the life moment, a few quick questions
  * before (the line's pre-test, part 1), the line's own station, and the same
- * questions after (post-test, last part). The browser sends the chosen
- * options; the server scores them and writes line_tests.
+ * questions after (post-test, the line's last part in the stage). The browser
+ * sends the chosen options; the server scores them and writes line_tests.
+ *
+ * D7 (master fix Phase D): one question at a time as quick taps. After the
+ * questions before there is only 「好，玩完這一章再看答案」: no score, no
+ * answers (the server sends none). After the questions after: which were
+ * right, why, and the student's own before and after.
  */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,8 +47,11 @@ export function LifeChapter(props: {
   const { info } = props;
   const router = useRouter();
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [at, setAt] = useState(0);
   const [reveal, setReveal] = useState<Reveal[] | null>(null);
   const [score, setScore] = useState<{ score: number; total: number } | null>(null);
+  const [before, setBefore] = useState<number | null>(null);
+  const [preSent, setPreSent] = useState(false);
   const [phase, setPhase] = useState<"intro" | "done">(info.status === "done" ? "done" : "intro");
   const [preDone, setPreDone] = useState(!info.needsPre);
   const [chapterDone, setChapterDone] = useState(false);
@@ -51,14 +59,14 @@ export function LifeChapter(props: {
   const [error, setError] = useState<string | null>(null);
   const asking = (info.needsPre && !preDone) || (info.stationDone && info.needsPost && phase !== "done");
   const allAnswered = props.questions.every((q) => answers[q.id] !== undefined);
-  const next = useRef<HTMLDivElement>(null);
+  const ask = useRef<HTMLDivElement>(null);
 
-  // After the first guesses, the score and the next step sit below the explanations: bring them up.
+  // Each new question starts at the top of its card.
   useEffect(() => {
-    if (!reveal || !next.current) return;
+    if (at === 0 || !ask.current) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    next.current.scrollIntoView({ block: "end", behavior: still ? "auto" : "smooth" });
-  }, [reveal]);
+    ask.current.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [at]);
 
   async function post(body: object) {
     setBusy(true);
@@ -74,7 +82,7 @@ export function LifeChapter(props: {
         setError(data.error === "station_not_done" ? "這一站還沒完成。" : "沒有存到，再試一次。");
         return null;
       }
-      return data as { score: { score: number; total: number } | null; reveal: Reveal[] | null; chapterDone: boolean };
+      return data as { score: { score: number; total: number } | null; before: number | null; reveal: Reveal[] | null; chapterDone: boolean };
     } catch {
       setError("連不上，檢查網路再試一次。");
       return null;
@@ -85,9 +93,7 @@ export function LifeChapter(props: {
 
   async function submitPre() {
     const d = await post({ step: "pre", answers });
-    if (!d) return;
-    setScore(d.score);
-    setReveal(d.reveal);
+    if (d) setPreSent(true);
   }
 
   async function startStation() {
@@ -99,6 +105,7 @@ export function LifeChapter(props: {
     const d = await post({ step: "finish", answers: info.needsPost ? answers : undefined });
     if (!d) return;
     setScore(d.score);
+    setBefore(d.before);
     setReveal(d.reveal);
     setChapterDone(d.chapterDone);
     setPhase("done");
@@ -151,11 +158,7 @@ export function LifeChapter(props: {
           <h1 className={s.stepTitle}>
             <CheckCircleIcon size={26} weight="fill" aria-hidden /> 這一段完成了
           </h1>
-          {score ? (
-            <p className={s.lead}>
-              同樣的問題，這次答對 {score.score} / {score.total} 題。
-            </p>
-          ) : null}
+          {score ? <p className={s.lead}>{progressLine(score, before)}</p> : null}
           {reveal ? <Explanations questions={props.questions} reveal={reveal} answers={answers} /> : null}
           {chapterDone ? (
             <p className={s.lead}>{props.hidden ? "這些訊息你都看穿了。" : `${props.name}整條完成了。`}能力升級了一點。</p>
@@ -196,63 +199,40 @@ export function LifeChapter(props: {
       </div>
 
       {asking ? (
-        <div className={s.card}>
-          <p className={s.kicker}>{info.needsPre && !preDone ? "先猜猜看" : "同樣的問題，再答一次"}</p>
-          {info.needsPre && !preDone && !reveal ? <p className={s.muted}>猜錯沒關係，這不算分。玩完這一章會再問一次。</p> : null}
-          {props.questions.map((q, qi) => {
-            const r = reveal?.find((x) => x.id === q.id);
-            return (
-              <fieldset key={q.id} className={s.q} style={{ border: 0, padding: 0, margin: 0 }}>
-                <legend className={s.qText}>
-                  {qi + 1}. {q.q}
-                </legend>
-                {q.options.map((o, i) => (
-                  <TapButton
-                    key={i}
-                    block
-                    className={s.opt}
-                    aria-pressed={answers[q.id] === i}
-                    disabled={!!reveal}
-                    data-right={r && r.answer === i ? "1" : undefined}
-                    data-wrong={r && answers[q.id] === i && r.answer !== i ? "1" : undefined}
-                    onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: i }))}
-                  >
-                    {o}
-                  </TapButton>
-                ))}
-                {r?.explain ? <p className={s.explain}>{r.explain}</p> : null}
-              </fieldset>
-            );
-          })}
-          {error ? <p className={s.error}>{error}</p> : null}
-          {info.needsPre && !preDone ? (
-            reveal ? (
-              <div ref={next} className={s.card} style={{ padding: 0, boxShadow: "none" }}>
-                {score ? <p className={s.lead}>答對 {score.score} / {score.total} 題。玩完這一章再答一次。</p> : null}
-                <TapButton
-                  tone="go"
-                  block
-                  icon={info.stationDone ? ArrowRightIcon : PlayIcon}
-                  disabled={busy}
-                  onClick={() => {
-                    setPreDone(true);
-                    setReveal(null);
-                    setAnswers({});
-                    if (!info.stationDone) void startStation();
-                  }}
-                >
-                  {info.stationDone ? "繼續" : `開始：${props.stationName}`}
-                </TapButton>
-              </div>
-            ) : (
-              <TapButton tone="go" block disabled={!allAnswered || busy} onClick={submitPre}>
-                送出
-              </TapButton>
-            )
-          ) : (
-            <TapButton tone="go" block disabled={!allAnswered || busy} onClick={finish}>
-              送出，完成這一段
+        <div className={s.card} ref={ask}>
+          {info.needsPre && !preDone && preSent ? (
+            <TapButton
+              tone="go"
+              block
+              icon={info.stationDone ? ArrowRightIcon : PlayIcon}
+              disabled={busy}
+              onClick={() => {
+                setPreDone(true);
+                setAnswers({});
+                setAt(0);
+                if (!info.stationDone) void startStation();
+              }}
+            >
+              好，玩完這一章再看答案
             </TapButton>
+          ) : (
+            <Asking
+              kicker={info.needsPre && !preDone ? "先猜猜看" : "同樣的問題，再答一次"}
+              note={info.needsPre && !preDone ? "猜錯沒關係，這不算分。玩完這一章會再問一次。" : null}
+              questions={props.questions}
+              at={at}
+              answers={answers}
+              busy={busy}
+              error={error}
+              sendLabel={info.needsPre && !preDone ? "送出" : "送出，完成這一段"}
+              allAnswered={allAnswered}
+              onPick={(id, i) => {
+                setAnswers((prev) => ({ ...prev, [id]: i }));
+                if (at < props.questions.length - 1) setAt(at + 1);
+              }}
+              onBack={() => setAt(Math.max(0, at - 1))}
+              onSend={info.needsPre && !preDone ? submitPre : finish}
+            />
           )}
         </div>
       ) : info.stationDone ? (
@@ -279,6 +259,62 @@ export function LifeChapter(props: {
       )}
     </div>
   );
+}
+
+/** D7: one question at a time; a tap picks and goes on; the last one waits for 送出. */
+function Asking(props: {
+  kicker: string;
+  note: string | null;
+  questions: Q[];
+  at: number;
+  answers: Record<string, number>;
+  busy: boolean;
+  error: string | null;
+  sendLabel: string;
+  allAnswered: boolean;
+  onPick: (id: string, i: number) => void;
+  onBack: () => void;
+  onSend: () => void;
+}) {
+  const q = props.questions[props.at];
+  if (!q) return null;
+  const last = props.at === props.questions.length - 1;
+  return (
+    <>
+      <p className={s.kicker}>
+        {props.kicker} · {props.at + 1} / {props.questions.length}
+      </p>
+      {props.note && props.at === 0 ? <p className={s.muted}>{props.note}</p> : null}
+      <fieldset key={q.id} className={s.q} style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className={s.qText}>{q.q}</legend>
+        {q.options.map((o, i) => (
+          <TapButton key={i} block className={s.opt} aria-pressed={props.answers[q.id] === i} disabled={props.busy} onClick={() => props.onPick(q.id, i)}>
+            {o}
+          </TapButton>
+        ))}
+      </fieldset>
+      {props.error ? <p className={s.error}>{props.error}</p> : null}
+      {last ? (
+        <TapButton tone="go" block disabled={!props.allAnswered || props.busy} onClick={props.onSend}>
+          {props.sendLabel}
+        </TapButton>
+      ) : null}
+      {props.at > 0 ? (
+        <TapButton block onClick={props.onBack} disabled={props.busy}>
+          上一題
+        </TapButton>
+      ) : null}
+    </>
+  );
+}
+
+/** D7: the student's own before and after, worded as progress. Only on their screen. */
+function progressLine(score: { score: number; total: number }, before: number | null): string {
+  const now = `這次答對 ${score.score} / ${score.total} 題`;
+  if (before === null) return `${now}。`;
+  if (score.score > before) return `開始前答對 ${before} 題，${now}，多懂了 ${score.score - before} 題。`;
+  if (score.score === before) return `開始前答對 ${before} 題，${now}，這些你本來就有概念。`;
+  return `開始前答對 ${before} 題，${now}。下面的解析看一下，下次就更穩。`;
 }
 
 function Explanations({ questions, reveal, answers }: { questions: Q[]; reveal: Reveal[]; answers: Record<string, number> }) {

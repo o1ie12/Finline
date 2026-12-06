@@ -1262,6 +1262,19 @@ export async function joinClassRoom(
   return data as ClassParticipant;
 }
 
+/** One class participant by id (master fix Phase D: the quiz is scored on the server, against its room's line). */
+export async function getClassParticipant(participantId: string): Promise<ClassParticipant | null> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (b === "dev") {
+    const data = await devRead();
+    return data.class_participants.find((p) => p.id === participantId) ?? null;
+  }
+  const { data, error } = await supabase().from("class_participants").select().eq("id", participantId).maybeSingle();
+  if (error) throw new Error(`getClassParticipant failed: ${error.message}`);
+  return (data as ClassParticipant) ?? null;
+}
+
 export async function submitClassResult(
   participantId: string,
   score: number,

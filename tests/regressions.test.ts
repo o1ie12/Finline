@@ -364,7 +364,7 @@ test("詐騙線: statistics come from the 警政署 bulletin, not unsourced figu
     readFileSync("components/lessons/Module11.tsx", "utf8"),
   ].join("\n");
   assert.doesNotMatch(text, /900 ?億|受理案件數最多|財損金額最高/);
-  assert.equal(PRE_POST_BANK_VERSION.zhapian, 2);
+  assert.ok(PRE_POST_BANK_VERSION.zhapian >= 2, "re-sourced in version 2 (3 since master fix Phase D)");
 });
 
 // ---------------------------------------------------------------------------

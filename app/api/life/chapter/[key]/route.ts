@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getCurrentStudent } from "@/lib/session";
-import { chapterInfo, chapterStep, loadLife, quickQuestions } from "@/lib/lifeGame/lifeServer";
+import { chapterInfo, chapterReply, chapterStep, loadLife } from "@/lib/lifeGame/lifeServer";
 import { BAD_JSON, guarded, readJson } from "../../respond";
 
 export const runtime = "nodejs";
 
 /**
  * A 人生 chapter part. POST { step: "pre", answers } scores the quick
- * questions before; { step: "start" } marks it being played;
+ * questions before and answers with nothing about them (D7); { step: "start" } marks it being played;
  * { step: "finish", answers? } after the station, with the same questions
  * on the chapter's last part; { step: "recap" } when the unit was already
  * done in 課程 (Phase C). Scores are worked out here from the answers.
@@ -21,13 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
     if (!student) return NextResponse.json({ error: "no_session" }, { status: 401 });
     const res = await chapterStep(student, decodeURIComponent(key), body);
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
-    const info = chapterInfo(res.life, decodeURIComponent(key));
-    // After answering, the right answers and why (the score is already stored).
-    const reveal =
-      res.score && info
-        ? quickQuestions(res.life.state.seed, info.part.slug).map((q) => ({ id: q.id, answer: q.answer, explain: q.explain }))
-        : null;
-    return NextResponse.json({ info, score: res.score ?? null, reveal, chapterDone: res.chapterDone });
+    return NextResponse.json(chapterReply(body, res, decodeURIComponent(key)));
   });
 }
 

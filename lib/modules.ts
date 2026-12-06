@@ -639,6 +639,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 3,
         explain: "很多人只看單學期學費做決定，卻沒把四年總額、住宿、交通一起算進去。",
       },
+      {
+        id: "m14q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "113 年起，私立大專學士班每學期可以減免一部分學雜費。這代表什麼？",
+        options: ["公私立的學費從此完全一樣了", "差距變小了，但兩者還是有差", "公立大學的學費跟著調漲", "只有成績好的學生才能減免"],
+        answer: 1,
+        explain: "政府從 113 年 2 月起，私立大專學士班每學期可減免 1.75 萬元。差距變小了，但還在；實際要繳多少，以學校公告為準。",
+      },
     ],
   },
   {
@@ -696,6 +704,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 0,
         explain: "只看每月租金數字，沒把押金、水電、交通時間成本一起算進去，容易低估真實負擔。",
       },
+      {
+        id: "m16q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "選擇從家裡通勤，省下了房租。比較成本時，還要把什麼算進去？",
+        options: ["什麼都不用算，通勤沒有其他花費", "宿舍要先繳的押金", "交通費和每天花在路上的時間", "在外租屋的水電雜費"],
+        answer: 2,
+        explain: "通勤省下住宿費，但交通費和通勤花掉的時間都是成本。比較三種住法時，要一起算進去。",
+      },
     ],
   },
   {
@@ -721,6 +737,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 1,
         explain: "打好基礎的關鍵時期若被過多打工佔用，長期來看實習經驗跟成績對起薪的影響可能遠大於打工存下的金額。",
       },
+      {
+        id: "m17q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "說到打工的機會成本，哪一句最正確？",
+        options: ["有賺到錢，就沒有任何代價", "打工不好，大學生都不該打工", "機會成本就是打工賺到的時薪", "要知道自己在用時間換什麼"],
+        answer: 3,
+        explain: "機會成本不是叫你別打工。打工的時薪，要跟同一段時間拿去讀書、準備實習或參加社團的價值比一比，再決定。",
+      },
     ],
   },
   {
@@ -745,6 +769,14 @@ export const MODULES: ModuleMeta[] = [
         options: ["不知道有這些管道，或覺得申請麻煩", "真的沒有資源可以申請，名額很早就被分完", "獎學金金額太少，花時間準備資料不值得", "學校規定同時有打工的學生不能申請"],
         answer: 0,
         explain: "很多學生因為不知道或覺得麻煩而沒有申請，等於白白放棄免費的錢——多留意校內資源中心公告很值得。",
+      },
+      {
+        id: "m18q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "想知道自己能申請哪些獎助學金，第一步比較好的做法是？",
+        options: ["等老師主動來通知我", "開學後查一次學校的公告", "成績拿到第一名再說", "上網找其他學校的申請辦法"],
+        answer: 1,
+        explain: "各校的管道不一樣，要看自己學校資源中心的公告。開學後花 10 分鐘查一次很值得，申請時間在開學前、期中、期末都可能有。",
       },
     ],
   },
@@ -785,6 +817,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 2,
         explain: "扣掉的部分其實是勞保費、健保費跟自己的退休金提撥，不是公司「少給」，是先幫你處理該繳的項目。",
       },
+      {
+        id: "m19q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "勞工退休金裡，雇主每月要提繳至少 6%。這筆錢是誰出的？",
+        options: ["從你的薪水裡扣", "雇主自己全額負擔", "你和雇主各出一半", "由政府全額補助"],
+        answer: 1,
+        explain: "雇主提繳不得低於 6%，是雇主的法定義務，由雇主全額負擔，不能從你的薪水扣。只有你自願的勞退自提，才會從薪水扣。",
+      },
     ],
   },
   {
@@ -816,6 +856,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 0,
         explain: "很多人誤以為「超過某個級距，全部所得都用那個高稅率算」，但其實只有超過該級距的部分才適用較高稅率。",
       },
+      {
+        id: "m20q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "綜所稅的稅率，是拿哪一個數字來算的？",
+        options: ["一年賺到的全部所得總和", "繳完稅之後實際拿到的錢", "扣完免稅額和扣除額的淨額", "每月薪資單上的實領金額"],
+        answer: 2,
+        explain: "一年的所得先扣掉免稅額，再扣掉標準扣除額，剩下的才是所得淨額。稅是用所得淨額分段算出來的。",
+      },
     ],
   },
   {
@@ -842,6 +890,14 @@ export const MODULES: ModuleMeta[] = [
         options: ["直接丟掉，反正所得沒到門檻，之後也用不到", "留存下來，之後申報或查詢所得時可能用得到", "交還給雇主，由公司統一保管到報稅季結束", "沒繳稅的人不會拿到，所以不用另外處理"],
         answer: 1,
         explain: "留存憑證是好習慣，即使當年不用繳稅，很多申請文件仍會要求提供扣繳憑單。",
+      },
+      {
+        id: "m21q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "第一次拿到扣繳憑單，看不太懂。最該先確認什麼？",
+        options: ["公司的地址和聯絡電話號碼", "雇主這一年賺了多少錢", "明年報稅要繳多少錢", "姓名、身分證字號和金額"],
+        answer: 3,
+        explain: "看不懂很正常。先確認姓名、身分證字號和金額有沒有錯；所得類別、給付總額、扣繳稅額這幾格，之後再慢慢看懂。",
       },
     ],
   },
@@ -873,6 +929,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 2,
         explain: "家庭成員各自申報卻沒溝通，容易重複列報扶養親屬或漏報，建議每年報稅前先討論由誰申報哪些項目。",
       },
+      {
+        id: "m22q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "你還在念書，列在爸媽的申報裡。每年報稅前，家裡最好先做什麼？",
+        options: ["各自報各自的，不用討論", "先說好由誰申報哪些項目", "每個人都把你列進去比較保險", "等國稅局寄通知再說"],
+        answer: 1,
+        explain: "先講好分工，才不會兩個人都把你列進去，或大家都以為別人報了而漏掉。",
+      },
     ],
   },
   {
@@ -897,6 +961,14 @@ export const MODULES: ModuleMeta[] = [
         options: ["不是，兩者計算方式跟課徵對象不同", "是，補充保費只是一般健保費的新名稱", "是，兩者都按月薪計算，只是分開扣", "不是，補充保費已取代一般健保費"],
         answer: 0,
         explain: "兩者是不同的制度，計算方式跟課徵對象都不同，常被混淆為同一件事。",
+      },
+      {
+        id: "m23q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "以後你投資股票，領到一筆超過一定金額的股利。這筆股利還可能被扣什麼？",
+        options: ["勞工退休金自提", "二代健保補充保費", "學生團體保險費", "什麼都不會再扣"],
+        answer: 1,
+        explain: "股利、獎金、租金這類額外所得，達到一定金額就會另外扣二代健保補充保費。每月從薪資扣的一般健保費，是另一件事。",
       },
     ],
   },
@@ -932,6 +1004,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 3,
         explain: "只看照片跟白天看房容易漏掉晚上的噪音跟治安狀況，也該實際測試水壓跟網路訊號。",
       },
+      {
+        id: "m24q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "房仲說：「房仲費是固定的，一毛都不能少。」這句話對嗎？",
+        options: ["對，房仲費是政府定的固定價格", "對，而且只能由房客全部付", "不對，那是上限，還可以議價", "不對，房仲費一律由房東付"],
+        answer: 2,
+        explain: "內政部規定，房東和房客合計最多付一個半月租金。這是上限，不是固定價格，可以議價。",
+      },
     ],
   },
   {
@@ -958,6 +1038,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 2,
         explain: "牴觸內政部應記載及不得記載事項的條款，即使雙方簽名，也不當然有效，可以主張依法認定。",
       },
+      {
+        id: "m25q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "合約上寫「房客預先放棄終止租約的權利」，你也簽了名。這一條算數嗎？",
+        options: ["算，簽了名就要遵守", "要等房東同意才不算", "算，只是可以再商量", "不算，那部分依法無效"],
+        answer: 3,
+        explain: "內政部的規定保障房客不用預先放棄終止租約的權利。合約寫了相反的內容，就算簽了名，那一部分也依法無效。",
+      },
     ],
   },
   {
@@ -982,6 +1070,14 @@ export const MODULES: ModuleMeta[] = [
         options: ["列舉扣除額", "標準扣除額", "特別扣除額", "免稅額"],
         answer: 2,
         explain: "房屋租金支出已從列舉扣除額改為特別扣除額，上限金額由財政部公告。",
+      },
+      {
+        id: "m26q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "因為怕跟房東吵架，就不申報租金扣除額，結果會怎樣？",
+        options: ["房東會退你一部分房租", "白白放掉自己可以節的稅", "國稅局會幫你自動申報", "明年就不能再租這間房子"],
+        answer: 1,
+        explain: "申報租金扣除額是你自己的節稅權益。怕起衝突就放棄，等於白白放掉可以少繳的稅；先了解自己的權利，再決定怎麼跟房東溝通。",
       },
     ],
   },
@@ -1008,6 +1104,14 @@ export const MODULES: ModuleMeta[] = [
         options: ["沒有問題，自己修比較快也比較省事", "沒有差別，房東之後都會照單把錢全額還給房客", "房客自己找人修繕，會被記在個人的信用紀錄上", "可能是房東本該負責的項目，白白多花了錢"],
         answer: 3,
         explain: "很多損壞其實屬於房東該負責的正常修繕範圍，不敢反應、自己花錢修，等於白白吃虧。",
+      },
+      {
+        id: "m27q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "你不小心把房間的門把弄壞了。修理的錢通常由誰付？",
+        options: ["房東，因為門把是他的", "仲介，因為是他介紹的", "你，因為是使用不當弄壞的", "沒有人要付，算自然損壞"],
+        answer: 2,
+        explain: "使用不當造成的損壞，通常由房客負責；非人為的正常損壞，像老舊管線漏水，才通常是房東修。簽約時把修繕分工寫清楚，比較不會吵。",
       },
     ],
   },
@@ -1039,6 +1143,14 @@ export const MODULES: ModuleMeta[] = [
         ],
         answer: 3,
         explain: "房東不能無故扣留押金，只能就實際損壞（超出正常使用磨損範圍）扣除修復費用。",
+      },
+      {
+        id: "m28q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "房東說押金要收 3 個月的租金，這樣可以嗎？",
+        options: ["可以，押金最多到 6 個月租金", "可以，只要退租時全部退還", "不行，押金最多 2 個月租金", "不行，押金最多 1 個月租金"],
+        answer: 2,
+        explain: "押金的上限是 2 個月租金，房東要收 3 個月已經超過了。",
       },
     ],
   },
@@ -1104,6 +1216,14 @@ export const MODULES: ModuleMeta[] = [
         // 自111年5月1日施行，制定專法整合勞保條例的職災保險; verified 2026-10-18.
         explain: "「勞工職業災害保險及保護法」自 111 年 5 月 1 日起施行，把職災保險從勞保獨立出來，單獨立法。受僱於登記有案事業單位的勞工，不論公司人數多少，都要強制投保。",
       },
+      {
+        id: "m30q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "你受僱於一家登記有案的小公司，全公司只有 3 個人。職災保險要不要保？",
+        options: ["不用，職災算在勞保裡就好", "不用，只有大公司才要保", "要看老闆願不願意", "要，不管公司多小都要保"],
+        answer: 3,
+        explain: "職災保險從 111 年 5 月 1 日起單獨立法。受僱於登記有案事業單位的勞工，不論公司人數多少，都要投保。",
+      },
     ],
   },
   {
@@ -1156,6 +1276,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 3,
         explain: "儲蓄險常被包裝成「存錢又有保障」，但保障部分通常很低，業務員的佣金通常較高。",
       },
+      {
+        id: "m32q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "業務員拿出試算表說：「照這個宣告利率，以後可以領很多。」你該知道什麼？",
+        options: ["宣告利率簽約後就固定不變", "宣告利率會變動，不保證", "試算表上的數字一定領得到", "宣告利率一定比定存利率高"],
+        answer: 1,
+        explain: "宣告利率是保險公司定期公告的，會變動、不保證；簽約時就固定的是預定利率。試算用宣告利率算，未來不一定照著走。",
+      },
     ],
   },
   {
@@ -1185,6 +1313,14 @@ export const MODULES: ModuleMeta[] = [
         ],
         answer: 3,
         explain: "很多學生完全不知道自己有學生團保，白白放棄了已經繳過保費的保障。",
+      },
+      {
+        id: "m33q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "在學校運動時扭傷腳，去看了醫生。關於學生團保，比較好的做法是？",
+        options: ["團保保額不高，不用申請", "等學校主動通知再說", "先問學校保了什麼，再去申請", "自己有買保險，學校的就不用管"],
+        answer: 2,
+        explain: "學生團保保的多是意外傷害醫療。先問學校保單保了什麼、怎麼申請，別白白放棄已經繳過保費的保障。",
       },
     ],
   },
@@ -1218,6 +1354,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 2,
         explain: "把所有支出混在一起算，容易忽略成本結構，導致「賣越多賠越多」都沒發現。",
       },
+      {
+        id: "m34q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "生意很差、一杯都沒賣出去的那天，哪一筆錢還是要付？",
+        options: ["珍珠、茶葉這些原料", "每杯要用的杯子", "封膜和吸管這些包材", "店租和基本人事費"],
+        answer: 3,
+        explain: "店租和基本人事費是固定成本，不管賣幾杯都要付；原料和包材是變動成本，沒賣就不用花。這種日子撐住你的，是手上留著的週轉金。",
+      },
     ],
   },
   {
@@ -1248,6 +1392,14 @@ export const MODULES: ModuleMeta[] = [
         ],
         answer: 0,
         explain: "定價要考慮市場能接受的價格、競爭對手定價，但前提是先算清楚自己的成本結構。",
+      },
+      {
+        id: "m35q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "一杯飲料賣 45 元、原料 15 元。一杯的毛利是多少？",
+        options: ["15 元", "30 元", "45 元", "60 元"],
+        answer: 1,
+        explain: "毛利＝售價－成本：45 － 15 ＝ 30 元，這是每一杯扣掉原料後賺的錢。換成比例，就是毛利率。",
       },
     ],
   },
@@ -1280,6 +1432,14 @@ export const MODULES: ModuleMeta[] = [
         answer: 3,
         explain: "沒算過損益兩平點，很容易高估自己能賺錢的把握，開始做了才發現數量不現實。",
       },
+      {
+        id: "m36q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "擺攤一天的固定成本是 800 元，每杯毛利 20 元。一天要賣幾杯才打平？",
+        options: ["20 杯", "40 杯", "80 杯", "160 杯"],
+        answer: 1,
+        explain: "損益兩平點＝固定成本 ÷ 每單位毛利：800 ÷ 20 ＝ 40 杯。賣到第 40 杯，固定成本才抵完，之後每一杯才是賺的。",
+      },
     ],
   },
   {
@@ -1304,6 +1464,14 @@ export const MODULES: ModuleMeta[] = [
         options: ["商品根本不賺錢，從一開始就在賠", "定價太便宜，毛利不夠支付成本", "員工請太多，人事成本壓垮生意", "現金流斷裂，手上沒錢付當下該付的帳"],
         answer: 3,
         explain: "很多小生意不是死於「不賺錢」，是死於「手上沒有現金支付當下該付的錢」，也就是現金流斷裂。",
+      },
+      {
+        id: "m37q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "開店前除了算成本，還要留一筆週轉金。它是用來做什麼的？",
+        options: ["全部拿去多進一點貨", "當作老闆每個月的薪水", "應付意外，例如颱風天", "等生意變好再拿去投資"],
+        answer: 2,
+        explain: "週轉金是留在手上、不拿去進貨的現金。遇到颱風天這種沒客人的日子，攤位費照樣要付，就靠它撐過去。",
       },
     ],
   },
@@ -1337,6 +1505,14 @@ export const MODULES: ModuleMeta[] = [
         ],
         answer: 2,
         explain: "商業登記法讓攤販可以不辦商業登記，但財政部規定，有固定地點的攤販還是要設立稅籍。規模擴大後才補辦，反而更麻煩。",
+      },
+      {
+        id: "m38q3",
+        // D13: a third question, from this station's cards (content/stations.ts) and article.
+        q: "擺攤生意越來越好。登記和稅的規則，什麼時候開始了解比較好？",
+        options: ["趁現在就先弄清楚", "等被國稅局通知再說", "等賺到很多錢再處理", "畢業以後再來處理"],
+        answer: 0,
+        explain: "等規模變大才補辦，反而更麻煩。提早弄清楚哪些可以不辦、哪些一定要辦（像固定攤位要設立稅籍），比較安全。",
       },
     ],
   },

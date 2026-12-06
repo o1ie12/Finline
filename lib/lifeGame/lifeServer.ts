@@ -22,7 +22,7 @@ import { getPrePostQuestions, prePostBankVersion, scoreAnswers } from "@/lib/pre
 import type { Student } from "@/lib/types";
 import { taipeiDay } from "@/lib/streak";
 import { noteLineCompleted } from "@/lib/ledger/server";
-import { chapterOf, partOf, type ChapterPart } from "./chapters";
+import { chapterOf, isPostPart, partOf, type ChapterPart } from "./chapters";
 import { adoptStory, quickQuestions, storyCtxFor } from "./lifeCore";
 import { newGame } from "./engine";
 import { loadOrCreateSolo, persist, type LoadedGame } from "./server";
@@ -168,12 +168,20 @@ export function chapterInfo(life: LoadedLife, key: string): ChapterInfo | null {
     isLast,
     stationDone: life.stationsDone.has(part.station),
     needsPre: hasQuestions && isFirst && c.status !== "done" && (q?.pre ?? null) === null,
-    needsPost: hasQuestions && isLast && c.status !== "done",
+    // D7: on the line's last part inside the stage of its first part, once.
+    needsPost: hasQuestions && isPostPart(part) && c.status !== "done" && (q?.post ?? null) === null,
   };
 }
 
 export type ChapterStepResult =
-  | { ok: true; life: LoadedLife; score?: { score: number; total: number }; chapterDone: boolean }
+  | {
+      ok: true;
+      life: LoadedLife;
+      score?: { score: number; total: number };
+      /** After the post: the score before, when it was on the same bank (D5); null otherwise. */
+      before?: number | null;
+      chapterDone: boolean;
+    }
   | { ok: false; error: string; status: number };
 
 /**
@@ -194,6 +202,7 @@ export async function chapterStep(student: Student, key: string, body: unknown):
   const slug = info.part.slug;
   const def = chapterOf(slug)!;
   let score: { score: number; total: number } | undefined;
+  let before: number | null | undefined;
   let chapterDone = false;
   const nowIso = new Date().toISOString();
 
@@ -201,8 +210,9 @@ export async function chapterStep(student: Student, key: string, body: unknown):
     if (!info.needsPre) return { ok: false, error: "no_pre", status: 409 };
     const scored = scoreAnswers(quickQuestions(life.state.seed, slug), b.answers);
     if (!scored) return { ok: false, error: "invalid_answers", status: 400 };
+    // D7: the score is stored, and the browser is told nothing about it.
     score = scored;
-    story.quick[slug] = { pre: scored.score, post: null, total: scored.total };
+    story.quick[slug] = { pre: scored.score, post: null, total: scored.total, bank: prePostBankVersion(slug) };
     await createLineTest({ student_id: student.id, line_slug: slug, phase: "pre", score: scored.score, total: scored.total, bank_version: prePostBankVersion(slug), context: "life" });
   } else if (step === "start") {
     if (info.status === "done") return { ok: false, error: "done", status: 409 };
@@ -216,7 +226,11 @@ export async function chapterStep(student: Student, key: string, body: unknown):
       if (!scored) return { ok: false, error: "invalid_answers", status: 400 };
       score = scored;
       const prev = story.quick[slug];
-      story.quick[slug] = { pre: prev?.pre ?? null, post: scored.score, total: scored.total };
+      const bank = prePostBankVersion(slug);
+      // A pair only on one bank version and size: a pre answered before
+      // Phase D (bank null) or on an older bank is never compared.
+      before = prev && prev.pre !== null && prev.bank === bank && prev.total === scored.total ? prev.pre : null;
+      story.quick[slug] = { pre: prev?.pre ?? null, post: scored.score, total: scored.total, bank: prev?.bank ?? null };
       // 組隊 Phase 1: answering the questions after counts toward the skill
       // (it used to need a gain over the questions before; a score must
       // never pay for improving on the pre test).
@@ -246,5 +260,25 @@ export async function chapterStep(student: Student, key: string, body: unknown):
     }
     await bumpDailyActivity(student.id, taipeiDay(new Date()));
   }
-  return { ok: true, life: { ...life, save, state, story }, score, chapterDone };
+  return { ok: true, life: { ...life, save, state, story }, score, before, chapterDone };
+}
+
+/**
+ * What the browser gets back from a chapter step. D7 (master fix Phase D):
+ * the questions before get nothing back, not the score, the answers or why.
+ * Those come after the questions after, with the score before when it is on
+ * the same bank.
+ */
+export function chapterReply(body: unknown, res: Extract<ChapterStepResult, { ok: true }>, key: string) {
+  const info = chapterInfo(res.life, key);
+  const isPost = (body as { step?: unknown } | null)?.step === "finish" && !!res.score;
+  const reveal =
+    isPost && info ? quickQuestions(res.life.state.seed, info.part.slug).map((q) => ({ id: q.id, answer: q.answer, explain: q.explain })) : null;
+  return {
+    info,
+    score: isPost ? (res.score ?? null) : null,
+    before: isPost ? (res.before ?? null) : null,
+    reveal,
+    chapterDone: res.chapterDone,
+  };
 }

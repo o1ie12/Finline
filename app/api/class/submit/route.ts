@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { CLASS_PARTICIPANT_COOKIE } from "@/lib/session";
-import { submitClassResult, isNotConfigured, touchClassRoom } from "@/lib/db";
+import { getClassParticipant, getClassRoom, submitClassResult, isNotConfigured, touchClassRoom } from "@/lib/db";
+import { isLineSlug } from "@/lib/lines";
+import { getPrePostQuestions, scoreAnswers } from "@/lib/prePostQuestions";
 
 export const runtime = "nodejs";
 
@@ -15,7 +17,6 @@ export async function POST(req: Request) {
 
   const b = (body ?? {}) as Record<string, unknown>;
   const participantId = b.participant_id;
-  const score = Number(b.score);
 
   if (typeof participantId !== "string") {
     return NextResponse.json({ error: "invalid_participant" }, { status: 400 });
@@ -27,25 +28,30 @@ export async function POST(req: Request) {
   if (store.get(CLASS_PARTICIPANT_COOKIE)?.value !== participantId) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
-  if (!Number.isFinite(score) || score < 0 || score > 10) {
-    return NextResponse.json({ error: "invalid_score" }, { status: 400 });
-  }
   // 2026-11-14: a quiz counts correct answers only. A time an older page
   // still sends is ignored, and none is stored.
 
-  // spec 12 TCH-5: right or wrong per question, for the room's percent
-  // correct. Optional, and only its shape is trusted: true/false, at most
-  // 20, and as many trues as the score.
-  const marks = Array.isArray(b.correct) && b.correct.length <= 20 && b.correct.every((x) => typeof x === "boolean") ? (b.correct as boolean[]) : null;
-  const answers = marks && marks.filter(Boolean).length === score ? marks : null;
-
   try {
-    const participant = await submitClassResult(participantId, score, null, answers);
+    // Master fix Phase D: the browser sends the chosen options and the
+    // server scores them against the room's line; the answer key never
+    // reaches the browser. Right or wrong per question is kept for the
+    // room's percent correct (spec 12 TCH-5).
+    const found = await getClassParticipant(participantId);
+    if (!found) return NextResponse.json({ error: "participant_not_found" }, { status: 404 });
+    const room = await getClassRoom(found.room_id);
+    const questions = room && isLineSlug(room.line_slug) ? getPrePostQuestions(room.line_slug) : [];
+    const scored = questions.length ? scoreAnswers(questions, b.answers) : null;
+    if (!scored) return NextResponse.json({ error: "invalid_answers" }, { status: 400 });
+    const picks = b.answers as Record<string, number>;
+    const marks = questions.map((q) => picks[q.id] === q.answer);
+
+    const participant = await submitClassResult(participantId, scored.score, null, marks);
     if (!participant) {
       return NextResponse.json({ error: "participant_not_found" }, { status: 404 });
     }
     await touchClassRoom(participant.room_id);
-    return NextResponse.json({ participant });
+    // A second submit keeps the first score (submitClassResult): show that one.
+    return NextResponse.json({ participant, score: participant.score, total: questions.length });
   } catch (e) {
     if (isNotConfigured(e)) {
       return NextResponse.json({ error: "backend_not_configured" }, { status: 503 });

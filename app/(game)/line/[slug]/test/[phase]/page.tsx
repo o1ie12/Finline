@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLine } from "@/lib/lines";
-import { getPrePostQuestions } from "@/lib/prePostQuestions";
+import { getPrePostQuestions, publicQuestions } from "@/lib/prePostQuestions";
 import { getCurrentStudent } from "@/lib/session";
-import { getLineTests } from "@/lib/db";
 import PrePostTest from "@/components/PrePostTest";
 import { FloatCard } from "@/components/game/FloatCard";
 import type { Student } from "@/lib/types";
@@ -24,6 +23,11 @@ export async function generateMetadata({
   return { title: `${line.name}${phase === "pre" ? "前測" : "後測"}` };
 }
 
+/**
+ * A course's pre or post test. D4 (master fix Phase D): the page hands the
+ * browser the questions only; the server scores them and sends the answers
+ * back after a post (app/api/line-test).
+ */
 export default async function LineTestPage({
   params,
 }: {
@@ -37,15 +41,8 @@ export default async function LineTestPage({
   if (questions.length === 0) notFound();
 
   let student: Student | null = null;
-  let priorPreScore: number | null = null;
   try {
     student = await getCurrentStudent();
-    if (student && phase === "post") {
-      // `pre` is already on the current bank version; the total check guards
-      // the post about to be taken against a bank that changed size.
-      const { pre } = await getLineTests(student.id, line.slug);
-      priorPreScore = pre && pre.total === questions.length ? pre.score : null;
-    }
   } catch {
     /* not configured — the test still works, just won't save */
   }
@@ -70,8 +67,7 @@ export default async function LineTestPage({
         phase={phase}
         color={line.color}
         colorInk={line.colorInk}
-        questions={questions}
-        priorPreScore={priorPreScore}
+        questions={publicQuestions(questions)}
         backHref={`/line/${line.slug}`}
       />
     </div>
