@@ -272,7 +272,6 @@ export default function RouteNetworkView({
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="money text-lg font-medium">{student.points_total} 點</span>
               <span className="text-sm font-medium text-line-2">查看護照 →</span>
             </div>
           </Link>

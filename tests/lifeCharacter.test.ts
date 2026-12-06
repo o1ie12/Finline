@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { AvatarSchema, CHARACTERS, DEFAULT_AVATAR, readAvatar } from "@/lib/avatar";
 import { CHARACTER_ARTBOARD, CHARACTER_HAIR, RIG, characterOf, rigMotionFor } from "@/lib/lifeCharacter";
@@ -67,18 +67,28 @@ test("mood picks the motion, never a color (RULE 6)", () => {
   assert.deepEqual(keys.sort(), ["avatar", "className", "mood", "size", "title"]);
 });
 
-test("the cached URLs change with the files: runtime version and rig hash", () => {
+test("A4.5: every cached file's name carries its own content hash, and only hashed names are immutable", () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, "node_modules/@rive-app/canvas/package.json"), "utf8"));
-  assert.equal(RIG.runtime, pkg.version, "RIG.runtime must match @rive-app/canvas (the wasm URL is cached for a year)");
-  const hash = createHash("sha256").update(rig()).digest("hex").slice(0, 12);
-  assert.equal(RIG.hash, hash, "RIG.hash must match public/life/people.riv (its URL is cached for a year)");
+  assert.equal(RIG.runtime, pkg.version, "RIG.runtime must match @rive-app/canvas");
+  for (const url of [RIG.src, RIG.wasm, RIG.wasmFallback]) {
+    const m = /\.([0-9a-f]{12})\.(riv|wasm)$/.exec(url);
+    assert.ok(m, `${url} has no content hash in its name`);
+    const hash = createHash("sha256").update(readFileSync(join(ROOT, "public", url))).digest("hex").slice(0, 12);
+    assert.equal(m![1], hash, `${url} is named for other bytes: rename it to its hash`);
+  }
+  // Nothing else under public/life: an old name left behind would still be served.
+  const files = readdirSync(join(ROOT, "public/life")).sort();
+  assert.deepEqual(files, [RIG.src, RIG.wasm, RIG.wasmFallback].map((u) => u.replace("/life/", "")).sort());
+  const config = readFileSync(join(ROOT, "next.config.ts"), "utf8");
+  assert.match(config, /people\\\\\.\[0-9a-f\]\+/, "immutable only on hashed names");
+  assert.doesNotMatch(config, /people\\\\\.riv\)/, "the fixed name is not immutable any more");
 });
 
 test("the self-hosted wasm matches the installed runtime", () => {
-  for (const f of ["rive.wasm", "rive_fallback.wasm"]) {
-    const shipped = readFileSync(join(ROOT, "public/life", f));
+  for (const [url, f] of [[RIG.wasm, "rive.wasm"], [RIG.wasmFallback, "rive_fallback.wasm"]]) {
+    const shipped = readFileSync(join(ROOT, "public", url));
     const installed = readFileSync(join(ROOT, "node_modules/@rive-app/canvas", f));
-    assert.ok(shipped.equals(installed), `public/life/${f} differs from node_modules; copy it again`);
+    assert.ok(shipped.equals(installed), `public${url} differs from node_modules; copy it again under its new hash name`);
   }
 });
 

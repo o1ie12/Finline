@@ -70,7 +70,6 @@ export default function CareerSim({
         colorInk={colorInk}
         onReset={handleReset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -189,7 +188,6 @@ function CareerOutcomeView({
   colorInk,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: CareerChoiceOutcome;
   runId: string;
@@ -197,7 +195,6 @@ function CareerOutcomeView({
   colorInk: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   // Sourcing lives on the path, not on the outcome: the outcome records what
   // the student chose, while how well-evidenced the figures are is a fact
@@ -218,7 +215,7 @@ function CareerOutcomeView({
             ? `前面大約 ${outcome.monthsWithoutIncome} 個月幾乎沒有收入，之後起薪約 ${formatNT(outcome.startingIncome)}，五年後成長到約 ${formatNT(outcome.laterIncome)}。`
             : `幾乎可以馬上開始賺錢，起薪約 ${formatNT(outcome.startingIncome)}，五年後成長到約 ${formatNT(outcome.laterIncome)}。`}
         </p>
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <section className="rounded-2xl border border-hairline bg-surface p-5">

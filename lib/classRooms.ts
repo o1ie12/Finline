@@ -21,7 +21,8 @@ export function generateRoomCode(randomIndex: (n: number) => number): string {
 }
 
 export const MAX_OPEN_ROOMS = 3;
-export const ROOM_IDLE_MS = 12 * 60 * 60 * 1000;
+/** D16 (2026-12-06): 48 hours idle, so a code made the night before still works in class. */
+export const ROOM_IDLE_MS = 48 * 60 * 60 * 1000;
 
 type RoomClock = Pick<ClassRoom, "status" | "created_at" | "started_at" | "last_active_at">;
 
@@ -31,7 +32,7 @@ export function roomLastActive(room: RoomClock): number {
   return times.length ? Math.max(...times) : 0;
 }
 
-/** Open: not ended by its host, and used within the last 12 hours. */
+/** Open: not ended by its host, and used within the last 48 hours. */
 export function isRoomOpen(room: RoomClock, now: Date): boolean {
   return room.status !== "finished" && now.getTime() - roomLastActive(room) <= ROOM_IDLE_MS;
 }

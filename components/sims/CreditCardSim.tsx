@@ -77,7 +77,6 @@ export default function CreditCardSim({
         colorInk={colorInk}
         onReset={handleReset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -212,7 +211,6 @@ function CreditCardOutcomeView({
   colorInk,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: CreditCardOutcome;
   runId: string;
@@ -220,7 +218,6 @@ function CreditCardOutcomeView({
   colorInk: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const remainingBalance =
     outcome.rounds[outcome.rounds.length - 1].carryOut;
@@ -277,7 +274,6 @@ function CreditCardOutcomeView({
         )}
         <StampReveal
           outcomeTitle={outcomeTitle}
-          pointsAwarded={pointsAwarded}
         />
       </PlatformPanel>
 

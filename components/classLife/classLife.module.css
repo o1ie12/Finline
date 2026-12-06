@@ -347,3 +347,19 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* D15: the host's 隱藏排名 switch above the board. */
+.hideRank {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.hideRank input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}

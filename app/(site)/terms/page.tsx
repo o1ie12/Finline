@@ -20,6 +20,9 @@ export default function TermsPage() {
         錢途服務條款
       </h1>
       <p className="mt-3 text-sm text-ink-faint">最後更新日期：{LEGAL_UPDATED_AT}</p>
+      <p className="mt-4 rounded-xl border border-line bg-surface px-4 py-3 text-sm leading-relaxed text-ink-soft">
+        本頁為一般說明，正式版本將經法律專業人士審閱。
+      </p>
 
       <div className="mt-8 space-y-8 text-[16px] leading-[1.85] text-ink/90">
         <p>
@@ -49,7 +52,7 @@ export default function TermsPage() {
             三、誰可以使用
           </h2>
           <p className="mt-3">
-            錢途主要設計給台灣高中階段的學生使用。若您未滿 13 歲，建議您在家長或監護人的同意與陪同下使用本平台。
+            錢途主要設計給台灣高中階段的學生使用。未滿 18 歲的使用者，請在家長或老師知情的情況下使用錢途。老師在課堂上使用錢途時，請告知學生的家長。
           </p>
         </section>
 

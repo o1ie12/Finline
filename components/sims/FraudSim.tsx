@@ -95,7 +95,7 @@ export default function FraudSim({
               : "詐騙手法一直在變，多練幾次，你的直覺會越來越準。"}
             {o.timedOut > 0 ? `還有 ${o.timedOut} 則來不及判讀。` : ""}
           </p>
-          <StampReveal outcomeTitle={result.outcomeTitle} pointsAwarded={result.pointsAwarded} />
+          <StampReveal outcomeTitle={result.outcomeTitle} />
         </PlatformPanel>
 
         {o.wrong.length > 0 && (

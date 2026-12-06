@@ -70,7 +70,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
               : "簽約前逐條看清楚是很花時間的事，多練幾次，抓問題條款會越來越快。"}
             {o.falseFlags.length > 0 ? `另外標記了 ${o.falseFlags.length} 條其實沒問題的條款。` : ""}
           </p>
-          <StampReveal outcomeTitle={result.outcomeTitle} pointsAwarded={result.pointsAwarded} />
+          <StampReveal outcomeTitle={result.outcomeTitle} />
         </PlatformPanel>
 
         {o.missed.length > 0 && (

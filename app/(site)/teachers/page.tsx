@@ -118,7 +118,7 @@ export default function TeachersPage() {
             人生賽局
           </Link>
         </div>
-        <p className={s.note}>開房間要先登入。房間在最後一次使用後 12 小時自動關閉。</p>
+        <p className={s.note}>開房間要先登入。房間在最後一次使用後 48 小時自動關閉，前一晚開好的房間隔天上課也能用。</p>
       </section>
 
       <section className={s.section} aria-labelledby="data-h">

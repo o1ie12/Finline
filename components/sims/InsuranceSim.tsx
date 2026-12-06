@@ -72,7 +72,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
               ? "今天什麼都沒買——先搞懂再決定，是很好的開始，不買也是一種完整的選擇。"
               : `你選擇了：${o.bought.map((id) => PRODUCTS.find((p) => p.id === id)?.name).join("、")}。每個決定都可以之後重新評估。`}
           </p>
-          <StampReveal outcomeTitle={result.outcomeTitle} pointsAwarded={result.pointsAwarded} />
+          <StampReveal outcomeTitle={result.outcomeTitle} />
         </PlatformPanel>
 
         <section aria-labelledby="recap-heading">

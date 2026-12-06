@@ -52,7 +52,6 @@ export default function SavingsSim({
         color={color}
         onReset={reset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -295,14 +294,12 @@ function SavingsOutcomeView({
   color,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: SavingsOutcome;
   runId: string;
   color: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const { user, resistAll, giveInAll, goal } = outcome;
   const diff = resistAll.finalAmount - giveInAll.finalAmount;
@@ -317,7 +314,7 @@ function SavingsOutcomeView({
           你為「{goal.label}」（{formatNT(goal.amount)}）努力存錢，照你的選擇，最後大約存到這麼多。
           {user.reachedGoal ? "你達成目標了。" : `離目標還差 ${formatNT(Math.abs(user.gap))}。`}
         </p>
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <section aria-labelledby="cmp-heading">

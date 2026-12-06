@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { useTourOptional } from "@/components/tour/TourProvider";
 import { TOUR_TARGETS } from "@/lib/tour";
+import { activeTab } from "@/lib/activeTab";
 import { Icon, type IconName } from "./icons";
 import s from "./ui.module.css";
 
@@ -67,26 +68,12 @@ function useSearch(): string {
   );
 }
 
-/**
- * Which tab a page belongs to (A3, 2026-12-06). A practice run
- * (/line/<slug>/simulation?practice=1) is 練習, not 課程; a course page is
- * 課程, and so is 轉乘站 (/transfer); a join link is 組隊.
- */
-export function activeTab(path: string, search: string): string | null {
-  const practice = /^\/line\/[^/]+\/simulation\/?$/.test(path) && new URLSearchParams(search).get("practice") === "1";
-  for (const t of TABS) {
-    if (path === t.href || path.startsWith(`${t.href}/`)) return t.href;
-  }
-  if (practice && TABS.some((t) => t.href === "/practice")) return "/practice";
-  if ((path.startsWith("/line/") || path === "/transfer" || path.startsWith("/transfer/")) && TABS.some((t) => t.href === "/map")) return "/map";
-  if (path.startsWith("/join/") && TABS.some((t) => t.href === "/groups")) return "/groups";
-  return null;
-}
+const TAB_HREFS = TABS.map((t) => t.href);
 
 export function TabBar() {
   const path = usePathname();
   const search = useSearch();
-  const active = activeTab(path, search);
+  const active = activeTab(path, search, TAB_HREFS);
   const tour = useTourOptional();
   return (
     <nav className={s.tabbar} aria-label="主要分頁">

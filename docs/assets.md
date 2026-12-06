@@ -18,7 +18,7 @@ personal use", art taken from other games or apps. The list the site shows is
 
 ## Notes
 
-- `people.riv` combines the two files above, once, before it was committed.
+- `people.<hash>.riv` (`lib/lifeCharacter.ts` RIG.src) combines the two files above, once, before it was committed.
   It has one artboard per person (Ana, Juan, Alicia, Ian). Each is the first
   file's body, bones and animations with its own head hidden, and that
   person's head from the second file on the head bone. Changes: the heads'
@@ -33,6 +33,6 @@ personal use", art taken from other games or apps. The list the site shows is
   character"; its page address is the artist's own and is linked as is.
   `tests/lifeCharacter.test.ts` checks the file holds exactly the four
   artboards.
-- `public/life/rive.wasm` and `rive_fallback.wasm` are copies of the installed
+- `public/life/rive.<hash>.wasm` and `rive_fallback.<hash>.wasm` (names carry a content hash, A4.5) are copies of the installed
   `@rive-app/canvas` files so nothing loads from a CDN;
   `tests/lifeCharacter.test.ts` fails if they drift from the installed version.

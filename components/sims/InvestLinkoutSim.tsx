@@ -65,7 +65,6 @@ export default function InvestLinkoutSim({
         colorInk={colorInk}
         onReset={handleReset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -244,7 +243,6 @@ function ReflectionOutcomeView({
   colorInk,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: InvestReflectionOutcome;
   runId: string;
@@ -252,7 +250,6 @@ function ReflectionOutcomeView({
   colorInk: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const surpriseLabel = SURPRISE_OPTIONS.find((o) => o.id === outcome.surprise)?.label;
 
@@ -288,7 +285,7 @@ function ReflectionOutcomeView({
             </p>
           </>
         )}
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <section>

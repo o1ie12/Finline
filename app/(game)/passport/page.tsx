@@ -11,7 +11,7 @@ import type { Student, SimulationRun } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "錢途護照",
-  description: "你的累積點數，以及每條線終點模擬的紀念戳章。",
+  description: "每條線終點模擬的紀念戳章。",
 };
 
 export default async function PassportPage() {
@@ -45,14 +45,14 @@ export default async function PassportPage() {
       <PageHeader
         kicker="錢途護照"
         title={`${student.name} 的護照`}
-        intro={`每完成一站都會累積點數；走完一條線的每一站（含最後一站），就會拿到那條線的紀念戳章。目前 ${earned} / ${stamps.length} 個戳章。`}
+        intro={`走完一條線的每一站（含最後一站），就會拿到那條線的紀念戳章。目前 ${earned} / ${stamps.length} 個戳章。`}
         actions={
           <Link href="/map" className={s.secondary}>
             看路線圖
           </Link>
         }
       />
-      <Passport studentName={student.name} pointsTotal={student.points_total} stamps={stamps} />
+      <Passport studentName={student.name} stamps={stamps} />
     </>
   );
 }

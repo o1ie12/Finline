@@ -69,7 +69,6 @@ export default function SpendingSim({
         colorInk={colorInk}
         onReset={handleReset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -171,7 +170,6 @@ function SpendingOutcomeView({
   colorInk,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: SpendingOutcome;
   runId: string;
@@ -179,7 +177,6 @@ function SpendingOutcomeView({
   colorInk: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const buffer = outcome.savings + outcome.unallocated;
 
@@ -209,7 +206,7 @@ function SpendingOutcomeView({
             </p>
           </>
         )}
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <section>

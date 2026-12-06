@@ -1,14 +1,18 @@
 import type { MetadataRoute } from "next";
 import { LINES } from "@/lib/lines";
 import { SITE_URL } from "@/lib/site";
+import { LEGAL_CHANGES } from "@/lib/legal";
 
 /**
  * 11 DOM-1: the public pages and the 12 line pages (plus each station's
  * optional article). Nothing that needs a sign-in: no 今天, no stations.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const page = (path: string, priority: number) => ({ url: `${SITE_URL}${path}`, lastModified: now, priority });
+  // A4.6 (2026-12-06): no "modified now" on every request. Only the two legal
+  // pages carry a date, the date of their last recorded change; the rest leave
+  // it out rather than guess.
+  const legal = new Date(`${LEGAL_CHANGES[0].date}T00:00:00+08:00`);
+  const page = (path: string, priority: number, lastModified?: Date) => ({ url: `${SITE_URL}${path}`, priority, ...(lastModified ? { lastModified } : {}) });
   return [
     page("/", 1),
     page("/lines", 0.9),
@@ -18,8 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...LINES.map((line) => page(`/teachers/${line.slug}`, 0.6)),
     page("/transfer", 0.5),
     page("/signup", 0.7),
-    page("/privacy", 0.3),
-    page("/terms", 0.3),
+    page("/privacy", 0.3, legal),
+    page("/terms", 0.3, legal),
     ...LINES.map((line) => page(`/line/${line.slug}`, 0.9)),
     ...LINES.flatMap((line) => line.stationModules.map((n) => page(`/line/${line.slug}/course/${n}?read=1`, 0.5))),
   ];

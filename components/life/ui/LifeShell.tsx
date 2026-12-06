@@ -2,17 +2,14 @@
 
 /**
  * Wraps every 人生 screen: the .life tokens (the site's own fonts, nothing
- * extra to download) and motion that follows the system's reduced-motion
- * setting.
+ * extra to download). Reduced motion is set once for the whole site in the
+ * root layout (components/MotionRoot.tsx, A4.7).
  */
-import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import "./life.css";
 
 export function LifeShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <MotionConfig reducedMotion="user">
-      <div className={`life ${className ?? ""}`}>{children}</div>
-    </MotionConfig>
+    <div className={`life ${className ?? ""}`}>{children}</div>
   );
 }

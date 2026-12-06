@@ -41,7 +41,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
               ? `30 天下來，總營收 ${formatNT(o.totalRevenue)}，總損益 ${o.totalProfit >= 0 ? "+" : ""}${formatNT(o.totalProfit)}。每天損益兩平的門檻是賣出 ${o.breakEvenCups} 杯。`
               : `現金撐不到第 30 天就見底了——每天損益兩平的門檻是賣出 ${o.breakEvenCups} 杯，跟你備料的規模與定價策略有關，換個組合再試一次看看。`}
           </p>
-          <StampReveal outcomeTitle={result.outcomeTitle} pointsAwarded={result.pointsAwarded} />
+          <StampReveal outcomeTitle={result.outcomeTitle} />
         </PlatformPanel>
 
         <section aria-labelledby="days-heading">

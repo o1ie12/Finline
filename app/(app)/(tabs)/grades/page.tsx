@@ -133,7 +133,7 @@ export default async function GradesPage() {
                               {LEVEL_NAME[r.grade.level]}
                             </span>
                           </td>
-                          <td>{r.href ? <Link href={r.href}>{r.done || r.best ? "重做" : "開始"}</Link> : null}</td>
+                          <td>{r.href ? <Link href={r.href}>{r.grade.retry ? "再試一次" : r.done || r.best ? "重做" : "開始"}</Link> : null}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -141,7 +141,7 @@ export default async function GradesPage() {
                 </div>
               </section>
             ))}
-            <p className={s.fine}>程度看最高分：達到及格標準是「達標」，90% 以上是「精熟」，還沒到是「練習中」。第二次作答後沒達標，單元會記為完成並標示「未達標」，讓你可以繼續往下上。</p>
+            <p className={s.fine}>程度看最高分：達到及格標準是「達標」，90% 以上是「精熟」，還沒到是「練習中」。第二次作答後沒達標，單元會記為完成並標示「已完成 · 待加強」，讓你可以繼續往下上，也隨時可以再試一次。</p>
           </>
         ) : (
           <section className={s.emptyCard}>

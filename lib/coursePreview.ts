@@ -56,20 +56,6 @@ export interface SampleQuestion {
   materials: Material[];
 }
 
-/**
- * The documents grouped by job: a pay slip starts a job, and the documents
- * after it (its bill sheet) belong to it. Two or more groups are shown as
- * 工作 A / 工作 B; otherwise one group holds everything.
- */
-export function jobGroups(materials: readonly Material[]): Material[][] {
-  const groups: Material[][] = [];
-  for (const m of materials) {
-    if (m.kind === "payslip" || groups.length === 0) groups.push([m]);
-    else groups[groups.length - 1].push(m);
-  }
-  return groups.length >= 2 && groups.every((g) => g[0].kind === "payslip") ? groups : [materials.slice()];
-}
-
 export function sampleQuestion(slug: LineSlug): SampleQuestion | null {
   const p = pick(slug);
   if (!p) return null;

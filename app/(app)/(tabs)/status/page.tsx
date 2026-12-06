@@ -82,7 +82,7 @@ export default async function StatusPage() {
           </Link>
           <Link href="/passport" className={ps.linkRow}>
             <span>
-              護照<small>點數和每條線的紀念戳章</small>
+              護照<small>每條線的紀念戳章</small>
             </span>
             <Icon name="chevron" size={20} />
           </Link>

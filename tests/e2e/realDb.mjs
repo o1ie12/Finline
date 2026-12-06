@@ -78,9 +78,9 @@ export function createTracker({ base, out }) {
       if (hit) devices.add(hit);
       return hit ? `fs_class_device=${hit}` : "";
     },
-    /** Make a room look unused for a little over 12 hours. */
+    /** Make a room look unused for a little over 48 hours (D16). */
     async ageRoom(roomId) {
-      const at = new Date(Date.now() - 12.1 * 3600 * 1000).toISOString();
+      const at = new Date(Date.now() - 48.1 * 3600 * 1000).toISOString();
       if (!REAL) {
         const file = path.join(process.cwd(), ".devstore.json");
         const store = JSON.parse(readFileSync(file, "utf8"));

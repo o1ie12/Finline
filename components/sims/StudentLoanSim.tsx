@@ -56,7 +56,6 @@ export default function StudentLoanSim({
         color={color}
         onReset={reset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -169,14 +168,12 @@ function StudentLoanOutcomeView({
   color,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: StudentLoanOutcome;
   runId: string;
   color: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   return (
     <div className="space-y-8">
@@ -190,7 +187,7 @@ function StudentLoanOutcomeView({
             ? `其中 ${formatNT(outcome.loanAmount)} 靠就學貸款支付，畢業後大約要背這筆負債。`
             : "這次沒有動用就學貸款，畢業時沒有這筆負債。"}
         </p>
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <section aria-labelledby="breakdown-heading">

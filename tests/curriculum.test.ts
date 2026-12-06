@@ -84,8 +84,13 @@ test("grades: the best attempt counts; a second-attempt completion is never a pa
   assert.equal(moduleGrade(m, true, best.get("a")!).text, "通過 · 75%");
   const low = moduleGrade(m, true, { score: 1, total: 4, attempts: 2 });
   assert.equal(low.passed, false);
-  assert.match(low.text, /^已完成，未達標/);
-  assert.match(moduleGrade(m, false, { score: 1, total: 4, attempts: 1 }).text, /^未達標，可重做/);
+  // D12: done on the second try under the pass mark reads 已完成 · 待加強, with 再試一次.
+  assert.match(low.text, /^已完成 · 待加強/);
+  assert.equal(low.retry, true);
+  assert.doesNotMatch(low.text, /未達標/);
+  const first = moduleGrade(m, false, { score: 1, total: 4, attempts: 1 });
+  assert.match(first.text, /^待加強，可以再試一次/);
+  assert.equal(first.retry, false);
   assert.equal(moduleGrade(m, false, null).text, "尚未作答");
   assert.equal(moduleGrade({ pass: null, simulation: true }, true, null).text, "已完成");
   // 3 of 5 is exactly the pass mark.

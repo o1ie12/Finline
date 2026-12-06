@@ -107,11 +107,9 @@ export function buildStamps(
 
 export default function Passport({
   studentName,
-  pointsTotal,
   stamps,
 }: {
   studentName: string;
-  pointsTotal: number;
   stamps: PassportStamp[];
 }) {
   const earnedCount = stamps.filter((s) => s.earned).length;
@@ -141,11 +139,8 @@ export default function Passport({
             </span>
           </div>
 
+          {/* D11: no points on the card; the stamps are the record. */}
           <div className="lp-pass-row lp-pass-row--end">
-            <div>
-              <p className="lp-pass-kicker">累積點數</p>
-              <p className="lp-pass-points">{pointsTotal.toLocaleString("en-US")}</p>
-            </div>
             <p className="lp-pass-count">
               {earnedCount}/{stamps.length} 站戳章
             </p>

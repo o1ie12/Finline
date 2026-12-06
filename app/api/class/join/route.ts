@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     // A 人生賽局 room (kind 'life') has its own join route; its code must
     // never start a quiz here.
     if (!room || (room.kind ?? "quiz") !== "quiz") return wrongCode(req);
-    // Ended by the host, or unused for 12 hours.
+    // Ended by the host, or unused for 48 hours.
     if (!isRoomOpen(room, new Date())) return roomClosed();
 
     const participant = await joinClassRoom(room.id, displayName);

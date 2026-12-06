@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     if (!room) return wrongCode(req);
     // A quiz room's code is for /class/play, not here.
     if (!isLifeRoom(room)) return NextResponse.json({ error: "not_life_room" }, { status: 409 });
-    // Ended by the host, or unused for 12 hours.
+    // Ended by the host, or unused for 48 hours.
     if (!isRoomOpen(room, new Date())) return roomClosed();
 
     // Joining again from the same browser into the same team reuses the row,

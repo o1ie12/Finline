@@ -116,7 +116,7 @@ export interface ClassRoom {
   seed?: number | null; // the shared life-game seed every team plays (life rooms only)
   // migration-27 (spec 12 TCH-5). Optional: rows and databases from before it lack them.
   host_student_id?: string | null; // who opened the room; the 3-open-rooms limit counts these
-  last_active_at?: string | null; // last create / join / start / submit; closed 12 hours after it
+  last_active_at?: string | null; // last create / join / start / submit; closed 48 hours after it (D16)
   created_at: string;
 }
 

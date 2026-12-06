@@ -171,7 +171,7 @@ test("teachers-e: /teachers has the spec's sections in order, its copy, and is i
     "做任務：學生一人或兩人一組，在自己的裝置上做單元。",
     "討論和收尾 10 分鐘：用教案裡的討論題，請學生說說一開始怎麼想、後來為什麼改，最後每個人寫下一件帶走的事。",
     "想讓全班一起作答？開一個房間，學生輸入代碼就能加入。題目來自每門課的前後測題庫。",
-    "開房間要先登入。房間在最後一次使用後 12 小時自動關閉。",
+    "開房間要先登入。房間在最後一次使用後 48 小時自動關閉，前一晚開好的房間隔天上課也能用。",
     "學生只需要暱稱，學校和年級選填。我們不收真實姓名、電話、email 或任何金融帳號。課堂模式的排名看財務健康分，不比誰最有錢。",
     "想在班上試用、需要協助，或發現內容有錯，寫信給我們。",
     "?subject=錢途課堂使用&body=學校：%0A年級和班級人數：%0A想用的課程：%0A預計日期：",
@@ -223,19 +223,21 @@ test("classroom-e: room codes are 6 characters from the unambiguous alphabet, fr
   assert.match(read("supabase/migration-06-class-mode.sql"), /code\s+text not null unique/);
 });
 
-test("classroom-e: a room closes 12 hours after its last activity (clock passed in), or when its host ends it", () => {
+test("classroom-e: a room closes 48 hours after its last activity (D16) (clock passed in), or when its host ends it", () => {
   const t0 = new Date("2026-11-14T00:00:00Z");
   const room = { status: "waiting" as const, created_at: t0.toISOString(), started_at: null, last_active_at: t0.toISOString() };
   const after = (ms: number) => new Date(t0.getTime() + ms);
-  assert.equal(ROOM_IDLE_MS, 12 * 60 * 60 * 1000);
+  assert.equal(ROOM_IDLE_MS, 48 * 60 * 60 * 1000);
+  // A room made at 21:00 the night before is still open for an 08:00 class.
+  assert.equal(isRoomOpen(room, after(11 * 3600_000)), true);
   assert.equal(isRoomOpen(room, after(ROOM_IDLE_MS)), true);
   assert.equal(isRoomOpen(room, after(ROOM_IDLE_MS + 1)), false);
   // Activity moves the clock.
-  assert.equal(isRoomOpen({ ...room, last_active_at: after(11 * 3600_000).toISOString() }, after(20 * 3600_000)), true);
+  assert.equal(isRoomOpen({ ...room, last_active_at: after(11 * 3600_000).toISOString() }, after(58 * 3600_000)), true);
   assert.equal(isRoomOpen({ ...room, status: "finished" }, after(1)), false);
   // A room from before migration-27 has no last_active_at: its start, then its creation, count.
-  assert.equal(isRoomOpen({ status: "active", created_at: t0.toISOString(), started_at: after(3600_000).toISOString() }, after(12.5 * 3600_000)), true);
-  assert.equal(isRoomOpen({ status: "active", created_at: t0.toISOString(), started_at: null }, after(12.5 * 3600_000)), false);
+  assert.equal(isRoomOpen({ status: "active", created_at: t0.toISOString(), started_at: after(3600_000).toISOString() }, after(48.5 * 3600_000)), true);
+  assert.equal(isRoomOpen({ status: "active", created_at: t0.toISOString(), started_at: null }, after(48.5 * 3600_000)), false);
 });
 
 test("classroom-e: 3 open rooms per account; wrong codes: 10 per device and 50 per address in 10 minutes; the fixed messages", () => {

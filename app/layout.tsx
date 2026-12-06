@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import TourProvider from "@/components/tour/TourProvider";
+import MotionRoot from "@/components/MotionRoot";
 import FontLink from "@/components/FontLink";
 import { SITE_URL } from "@/lib/site";
 
@@ -104,7 +105,9 @@ export default function RootLayout({
             lives in the site header and in the game shell's settings menu,
             so the engine has to sit above both. Header and footer belong to
             app/(site)/layout.tsx; the game shell (app/(game)) has neither. */}
-        <TourProvider>{children}</TourProvider>
+        <MotionRoot>
+          <TourProvider>{children}</TourProvider>
+        </MotionRoot>
       </body>
     </html>
   );

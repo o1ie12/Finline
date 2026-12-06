@@ -66,7 +66,6 @@ export default function TaxSim({ color }: { color: string }) {
         color={color}
         onReset={handleReset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -292,14 +291,12 @@ function TaxOutcomeView({
   color,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: TaxFilingOutcome;
   runId: string;
   color: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const methodDef = METHOD_OPTIONS.find((m) => m.id === outcome.method);
   const coincided = !outcome.methodCorrect && outcome.taxGap === 0;
@@ -318,7 +315,7 @@ function TaxOutcomeView({
           實際應納稅額是 {formatNT(outcome.taxOwed)}。三關你答對了{" "}
           {outcome.stepsCorrect} 關。
         </p>
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <StepResult n={1} label="薪水單" correct={outcome.payslipCorrect}>

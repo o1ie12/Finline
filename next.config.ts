@@ -43,12 +43,13 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_LIFE_MAIN: lifeMain,
   },
   // 人生's character: the Rive runtime (1 MB gzipped) and the rig load once
-  // and then come from the phone's cache. Their URLs carry a version
-  // (lib/lifeCharacter.ts `versioned`), so a new file gets a new URL.
+  // and then come from the phone's cache. A4.5: only names that carry a
+  // content hash (lib/lifeCharacter.ts RIG) are immutable, so a new file
+  // always gets a new name.
   async headers() {
     return [
       {
-        source: "/life/:file(rive\\.wasm|rive_fallback\\.wasm|people\\.riv)",
+        source: "/life/:file(rive\\.[0-9a-f]+\\.wasm|rive_fallback\\.[0-9a-f]+\\.wasm|people\\.[0-9a-f]+\\.riv)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];

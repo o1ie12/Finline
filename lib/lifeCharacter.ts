@@ -26,14 +26,18 @@
 
 import { CHARACTERS, type Avatar, type CharacterId, type Mood } from "@/lib/avatar";
 
-/** A URL that changes whenever the file does, so it can be cached for a year. */
-export const versioned = (path: string, v: string | number) => `${path}?v=${v}`;
-
+/**
+ * A4.5 (2026-12-06): each file's name carries the first 12 hex digits of its
+ * SHA-256, so a changed file gets a new name and only these hashed names are
+ * cached for a year (next.config.ts). tests/lifeCharacter.test.ts checks every
+ * name against its bytes. To ship a new file: copy it in under its new hash
+ * name, delete the old one, and change the name here.
+ */
 export const RIG = {
-  src: "/life/people.riv",
-  wasm: "/life/rive.wasm",
-  wasmFallback: "/life/rive_fallback.wasm",
-  /** @rive-app/canvas's version: the wasm URLs carry it so they can be cached for a year (next.config.ts). */
+  src: "/life/people.f511277da21b.riv",
+  wasm: "/life/rive.7acfa4bed058.wasm",
+  wasmFallback: "/life/rive_fallback.180675221662.wasm",
+  /** @rive-app/canvas's version; the wasm files must be that version's (the test compares them). */
   runtime: "2.57.1",
   /** Idle, and a wave when the character is tapped. */
   stateMachine: "State Machine 1",
@@ -42,8 +46,6 @@ export const RIG = {
   /** Artboard size in the file; the canvas keeps this ratio. */
   width: 300,
   height: 400,
-  /** The first 12 hex digits of the file's SHA-256: its URL changes with every edit, even one that keeps the size. */
-  hash: "f511277da21b",
 } as const;
 
 /** Each person's artboard in the file. */

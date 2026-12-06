@@ -42,6 +42,14 @@ const STATUS_TEXT: Record<ClassRoomStatus, string> = {
   finished: "已結束：各隊不能再前進，排行榜停在最後的結果。",
 };
 
+/** D15: places and scores for the top 3 only. */
+const TOP_PLACES = 3;
+
+/** The teams shown without a place: all of them when places are hidden, else everyone after the top 3, by name. */
+function unplaced(standings: Leaderboard["standings"], hideRank: boolean) {
+  return (hideRank ? standings : standings.slice(TOP_PLACES)).slice().sort((a, b) => a.team.localeCompare(b.team, "zh-Hant"));
+}
+
 /**
  * The teacher's screen for a class 人生賽局 (02 §8): open a room, project
  * the code, start and finish the round, and watch the leaderboard. The
@@ -54,6 +62,8 @@ export function ClassLifeHost() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [openRooms, setOpenRooms] = useState<OpenRoom[] | null>(null);
+  // D15 (2026-12-06): the class screen names only the top 3; the host can hide places altogether.
+  const [hideRank, setHideRank] = useState(false);
 
   useEffect(() => {
     const stored = readStored();
@@ -192,9 +202,15 @@ export function ClassLifeHost() {
             <p className={`g-body ${s.muted}`}>還沒有隊伍加入。</p>
           ) : null}
           {board && board.standings.length > 0 ? (
+            <label className={s.hideRank}>
+              <input type="checkbox" checked={hideRank} onChange={(e) => setHideRank(e.target.checked)} />
+              隱藏排名
+            </label>
+          ) : null}
+          {board && !hideRank && board.standings.length > 0 ? (
             <div className={s.tableWrap}>
               <table className={s.table}>
-                <caption>依財務健康分排名。分數由伺服器從各隊的存檔算出。</caption>
+                <caption>前三名，依財務健康分。分數由伺服器從各隊的存檔算出。</caption>
                 <thead>
                   <tr>
                     <th scope="col">名次</th>
@@ -206,7 +222,7 @@ export function ClassLifeHost() {
                   </tr>
                 </thead>
                 <tbody>
-                  {board.standings.map((r) => (
+                  {board.standings.slice(0, TOP_PLACES).map((r) => (
                     <tr key={r.team}>
                       <td className={s.rank}>{r.rank}</td>
                       <th scope="row" className={s.teamCell}>
@@ -225,6 +241,19 @@ export function ClassLifeHost() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          ) : null}
+          {board && unplaced(board.standings, hideRank).length > 0 ? (
+            <div className={s.stack}>
+              <p className="g-label">{hideRank ? "進行中的隊伍" : "其他隊伍"}</p>
+              {/* No places, no scores: listed by name, so nobody is shown in last place. */}
+              <ul className={s.waitingList}>
+                {unplaced(board.standings, hideRank).map((t) => (
+                  <li key={t.team}>
+                    {t.team} · {t.members} 人 · 走了 {t.turn} 個月
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : null}
           {board && board.waitingTeams.length > 0 ? (

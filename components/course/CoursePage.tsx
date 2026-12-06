@@ -363,7 +363,7 @@ export function CoursePage({ v }: { v: CourseView }) {
                 </div>
                 <div>
                   <dt>可以重做</dt>
-                  <dd>成績表顯示最高分。第二次作答後，就算沒達標，單元也會記為完成，並標示「未達標」。</dd>
+                  <dd>成績表顯示最高分。第二次作答後，就算沒達標，單元也會記為完成，標示「已完成 · 待加強」，隨時可以再試一次。</dd>
                 </div>
                 <div>
                   <dt>完成課程</dt>
@@ -401,6 +401,11 @@ export function CoursePage({ v }: { v: CourseView }) {
                                 {g.text}
                               </span>
                               {v.modules[i].best && v.modules[i].best!.attempts > 1 ? <small>作答 {v.modules[i].best!.attempts} 次</small> : null}
+                              {g.retry && v.modules[i].href ? (
+                                <Link href={v.modules[i].href!} className={s.textLink}>
+                                  再試一次
+                                </Link>
+                              ) : null}
                             </td>
                           ) : null}
                         </tr>
@@ -682,7 +687,7 @@ function ModuleRow({ m, st, signedIn, open, first }: { m: OutlineModule; st: Mod
           ) : null}
           {st.href || !signedIn ? (
             <Link href={signedIn || (first && st.href) ? st.href! : "/signup"} className={k.ghost}>
-              <Roll>{!signedIn ? (first && st.href ? "直接開始這個單元，不用註冊" : "註冊後開始這個單元") : st.status === "done" ? "再做一次" : "開始這個單元"}</Roll>
+              <Roll>{!signedIn ? (first && st.href ? "直接開始這個單元，不用註冊" : "註冊後開始這個單元") : grade?.retry ? "再試一次" : st.status === "done" ? "再做一次" : "開始這個單元"}</Roll>
             </Link>
           ) : null}
         </div>

@@ -59,7 +59,6 @@ export default function InvestingSim({
         colorInk={colorInk}
         onReset={reset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -180,7 +179,6 @@ function InvestOutcomeView({
   colorInk,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: InvestOutcome;
   runId: string;
@@ -188,7 +186,6 @@ function InvestOutcomeView({
   colorInk: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const c = outcome.chosen;
   const isSpend = c.id === "spend";
@@ -229,7 +226,7 @@ function InvestOutcomeView({
             </p>
           </>
         )}
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       {outcome.historical && (

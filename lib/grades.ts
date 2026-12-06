@@ -3,9 +3,11 @@
  * module's row says on the grades table. One rule for the course page and
  * the transcript:
  *   - at or over the pass mark: 通過;
- *   - done on the second attempt without reaching it: 已完成，未達標
- *     (lib/tasks/submit.ts marks the station done then; it is never shown
- *     as a pass);
+ *   - done on the second attempt without reaching it: 已完成 · 待加強, with
+ *     a 再試一次 button (D12, 2026-12-06). lib/tasks/submit.ts marks the
+ *     station done then, so it counts for progress; it is never shown as a
+ *     pass and never counts as a clean clear;
+ *   - tried once without reaching it: 待加強，可以再試一次;
  *   - a module with nothing scored (a simulation, a reflection): 已完成.
  */
 import type { TaskResultRow } from "@/lib/types";
@@ -31,6 +33,8 @@ export interface Grade {
   /** 0..1 of the best attempt; null when nothing was scored or tried. */
   ratio: number | null;
   passed: boolean;
+  /** Done without reaching the pass mark: show 「再試一次」 (D12). */
+  retry: boolean;
 }
 
 const ratioOf = (b: { score: number; total: number }) => (b.total ? b.score / b.total : 0);
@@ -50,9 +54,9 @@ export function bestAttempts(results: Pick<TaskResultRow, "task_set_id" | "score
 export function moduleGrade(m: { pass: number | null; simulation: boolean }, done: boolean, best: Best | null): Grade {
   if (m.simulation || m.pass === null || !best) {
     const waiting = m.simulation || m.pass === null ? "尚未完成" : "尚未作答";
-    return done ? { text: "已完成", level: "passed", tone: "good", ratio: null, passed: true } : { text: waiting, level: "none", tone: "none", ratio: null, passed: false };
+    return done ? { text: "已完成", level: "passed", tone: "good", ratio: null, passed: true, retry: false } : { text: waiting, level: "none", tone: "none", ratio: null, passed: false, retry: false };
   }
   const ratio = ratioOf(best);
-  if (ratio + 1e-9 >= m.pass) return { text: `通過 · ${percent(ratio)}`, level: ratio + 1e-9 >= MASTERY ? "mastered" : "passed", tone: "good", ratio, passed: true };
-  return { text: `${done ? "已完成，未達標" : "未達標，可重做"} · ${percent(ratio)}`, level: "practicing", tone: "warn", ratio, passed: false };
+  if (ratio + 1e-9 >= m.pass) return { text: `通過 · ${percent(ratio)}`, level: ratio + 1e-9 >= MASTERY ? "mastered" : "passed", tone: "good", ratio, passed: true, retry: false };
+  return { text: `${done ? "已完成 · 待加強" : "待加強，可以再試一次"} · ${percent(ratio)}`, level: "practicing", tone: "warn", ratio, passed: false, retry: done };
 }

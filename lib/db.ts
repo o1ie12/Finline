@@ -1109,7 +1109,7 @@ export async function setClassRoomStatus(
   return { ok: true, room: data as ClassRoom };
 }
 
-/** spec 12 TCH-5: the rooms this account has open (not ended, used within 12 hours), newest first. */
+/** spec 12 TCH-5: the rooms this account has open (not ended, used within 48 hours), newest first. */
 export async function listOpenClassRoomsForHost(studentId: string, now: Date = new Date()): Promise<ClassRoom[]> {
   const b = backend();
   if (b === "none") throw new BackendNotConfiguredError();
@@ -1145,7 +1145,7 @@ export async function closeClassRoomAsHost(roomId: string, studentId: string): P
   return (data ?? []).length > 0;
 }
 
-/** Something happened in the room: the 12-hour clock starts again. Never fails a request. */
+/** Something happened in the room: the 48-hour clock starts again. Never fails a request. */
 export async function touchClassRoom(roomId: string, now: Date = new Date()): Promise<void> {
   const b = backend();
   if (b === "none") return;

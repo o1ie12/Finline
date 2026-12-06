@@ -82,7 +82,7 @@ export function roomClosed(): NextResponse {
   return NextResponse.json({ error: "room_closed", message: CLASS_COPY.roomClosed }, { status: 410 });
 }
 
-/** A life round is used for a whole period: restart the 12-hour clock at most every ten minutes. */
+/** A life round is used for a whole period: restart the 48-hour clock at most every ten minutes. */
 export async function touchIfStale(room: ClassRoom): Promise<void> {
   const last = room.last_active_at ? new Date(room.last_active_at).getTime() : 0;
   if (Date.now() - last > 10 * 60 * 1000) await touchClassRoom(room.id);

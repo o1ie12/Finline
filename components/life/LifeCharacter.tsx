@@ -13,7 +13,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { Avatar as AvatarData, Mood } from "@/lib/avatar";
-import { CHARACTER_ARTBOARD, RIG, characterOf, rigMotionFor, versioned } from "@/lib/lifeCharacter";
+import { CHARACTER_ARTBOARD, RIG, characterOf, rigMotionFor } from "@/lib/lifeCharacter";
 import s from "./lifeCharacter.module.css";
 
 export interface LifeCharacterProps {
@@ -28,7 +28,7 @@ export interface LifeCharacterProps {
 
 let rigBytes: Promise<Uint8Array> | null = null;
 function loadRig(): Promise<Uint8Array> {
-  rigBytes ??= fetch(versioned(RIG.src, RIG.hash))
+  rigBytes ??= fetch(RIG.src)
     .then((r) => {
       if (!r.ok) throw new Error(`rig ${r.status}`);
       return r.arrayBuffer();
@@ -44,8 +44,8 @@ function loadRig(): Promise<Uint8Array> {
 let runtime: Promise<typeof import("@rive-app/canvas")> | null = null;
 function loadRuntime() {
   runtime ??= import("@rive-app/canvas").then((rive) => {
-    rive.RuntimeLoader.setWasmUrl(versioned(RIG.wasm, RIG.runtime));
-    rive.RuntimeLoader.setWasmFallbackUrl(versioned(RIG.wasmFallback, RIG.runtime));
+    rive.RuntimeLoader.setWasmUrl(RIG.wasm);
+    rive.RuntimeLoader.setWasmFallbackUrl(RIG.wasmFallback);
     rive.RuntimeLoader.setWasmThreadsUrl(null);
     return rive;
   });

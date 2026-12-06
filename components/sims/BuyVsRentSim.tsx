@@ -95,7 +95,6 @@ export default function BuyVsRentSim({
         colorInk={colorInk}
         onReset={handleReset}
         outcomeTitle={result.outcomeTitle}
-        pointsAwarded={result.pointsAwarded}
       />
     );
   }
@@ -245,7 +244,6 @@ function BuyVsRentOutcomeView({
   colorInk,
   onReset,
   outcomeTitle,
-  pointsAwarded,
 }: {
   outcome: BuyVsRentOutcome;
   runId: string;
@@ -253,7 +251,6 @@ function BuyVsRentOutcomeView({
   colorInk: string;
   onReset: () => void;
   outcomeTitle: OutcomeTitle | null;
-  pointsAwarded: number;
 }) {
   const bought = outcome.choice === "buy";
   // A field is a stand-in unless the stored row says it was the student's.
@@ -316,7 +313,7 @@ function BuyVsRentOutcomeView({
             </p>
           </>
         )}
-        <StampReveal outcomeTitle={outcomeTitle} pointsAwarded={pointsAwarded} />
+        <StampReveal outcomeTitle={outcomeTitle} />
       </PlatformPanel>
 
       <section>
