@@ -38,6 +38,10 @@ export default function ClassLandingPage() {
           <p className="mt-1 text-sm text-ink-soft">全班分隊，每隊經營同一個人生，看誰的財務最健康。</p>
         </Link>
       </div>
+      {/* user-flow F: what each course covers, for a teacher matching it to the 課綱 */}
+      <Link href="/lines" className="mt-4 inline-flex min-h-11 items-center text-[15px] font-medium text-ink underline underline-offset-4">
+        看全部課程和對應課綱
+      </Link>
       {/* spec 12 TCH-2.5 */}
       <p className="mt-5 text-sm text-ink-soft">
         第一次用？看{" "}

@@ -317,3 +317,13 @@ test("E3: a station played in 人生 shows as done on /map and /line/{slug} (dev
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ---------------------------------------------------------------- Phase F
+
+test("F: /class links to the whole catalogue; fs_v is only ever set on /", () => {
+  assert.match(code("app/(site)/class/page.tsx"), /href="\/lines"[^>]*>\s*看全部課程和對應課綱/);
+  const proxy = code("proxy.ts");
+  assert.match(proxy, /pathname === "\/"/);
+  const matcher = proxy.slice(proxy.indexOf("matcher"));
+  assert.doesNotMatch(matcher, /class|teachers/);
+});
