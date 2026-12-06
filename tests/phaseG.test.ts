@@ -163,7 +163,7 @@ test("G3: the export carries nicknames and scores only, and is safe in a spreads
 test("G4: every public page has a Traditional Chinese title and description", () => {
   const cjk = /[一-鿿]/;
   const walk = (dir: string): string[] => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : e.name === "page.tsx" ? [`${dir}/${e.name}`] : []));
-  const pages = [...walk("app/(site)"), "app/(game)/transfer/page.tsx", "app/(app)/line/[slug]/page.tsx", "app/(game)/line/[slug]/course/[n]/page.tsx"];
+  const pages = [...walk("app/(site)"), "app/(app)/line/[slug]/page.tsx", "app/(game)/line/[slug]/course/[n]/page.tsx"];
   assert.ok(pages.length >= 17);
   for (const f of pages) {
     const src = read(f);

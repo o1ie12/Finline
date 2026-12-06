@@ -5,7 +5,8 @@ import Link from "next/link";
 import k from "@/components/course/kit.module.css";
 import { LINES } from "@/lib/lines";
 import type { LineSlug } from "@/lib/lines";
-import type { RoomResults } from "@/lib/classRooms";
+import { CLASS_COPY, type RoomResults } from "@/lib/classRooms";
+import { Alert } from "@/components/ui/Alert";
 import type { ClassRoomStatus } from "@/lib/types";
 
 /** A student on the class screen: a nickname and whether they have handed in. No score. */
@@ -22,7 +23,11 @@ interface RoomState {
   host_token: string;
   line_slug: string;
   status: ClassRoomStatus;
+  /** Phase H: kept for the term until then. */
+  keep_until?: string | null;
 }
+
+const dateText = (iso: string) => new Intl.DateTimeFormat("zh-TW", { timeZone: "Asia/Taipei", year: "numeric", month: "numeric", day: "numeric" }).format(new Date(iso));
 
 /**
  * The teacher's quiz room (spec 12 TCH-5): pick a course (preselected from
@@ -41,6 +46,52 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const pollRef = useRef<number | null>(null);
+  const [kept, setKept] = useState<RoomState[]>([]);
+  const [asking, setAsking] = useState(false);
+  const [keepProblem, setKeepProblem] = useState<string | null>(null);
+
+  // Phase H: the host's kept rooms, to open one again on another day.
+  useEffect(() => {
+    if (room) return;
+    let live = true;
+    fetch("/api/class/mine")
+      .then((r) => (r.ok ? r.json() : { rooms: [] }))
+      .then((d: { rooms?: RoomState[] }) => live && setKept(d.rooms ?? []))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [room]);
+
+  async function setKeep(keep: boolean) {
+    if (!room) return;
+    setKeepProblem(null);
+    try {
+      const res = await fetch("/api/class/keep", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room_id: room.room_id, keep }) });
+      const data = (await res.json().catch(() => ({}))) as { keep_until?: string | null; message?: string };
+      if (!res.ok) {
+        setKeepProblem(data.message ?? "沒有成功，請再試一次。");
+        return;
+      }
+      setRoom({ ...room, keep_until: data.keep_until ?? null });
+    } catch {
+      setKeepProblem("網路連線出了問題，請再試一次。");
+    }
+  }
+
+  async function again() {
+    if (!room) return;
+    setAsking(false);
+    try {
+      const res = await fetch("/api/class/again", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room_id: room.room_id }) });
+      if (!res.ok) throw new Error(String(res.status));
+      setStatus("waiting");
+      setParticipants([]);
+      setResults(null);
+    } catch {
+      setKeepProblem("沒有成功，請再試一次。");
+    }
+  }
 
   useEffect(() => {
     if (!room) return;
@@ -138,6 +189,36 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
           ))}
         </fieldset>
 
+        {kept.length ? (
+          <section aria-labelledby="kept-heading" className="mt-6">
+            <h2 id="kept-heading" className="text-sm font-medium text-ink-soft">
+              {CLASS_COPY.myRooms}
+            </h2>
+            <ul className="mt-2 space-y-2">
+              {kept.map((r) => (
+                <li key={r.room_id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-3 py-2">
+                  <span className="min-w-0 text-sm">
+                    <b className="money">{r.code}</b>
+                    <span className="ml-2 text-ink-soft">{LINES.find((l) => l.slug === r.line_slug)?.name}</span>
+                    {r.keep_until ? <span className="ml-2 text-ink-faint">{`${CLASS_COPY.keptUntil} ${dateText(r.keep_until)}`}</span> : null}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRoom(r);
+                      setStatus(r.status);
+                      if (LINES.some((l) => l.slug === r.line_slug)) setLineSlug(r.line_slug as LineSlug);
+                    }}
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-hairline bg-surface px-3 text-sm font-medium hover:border-ink"
+                  >
+                    {CLASS_COPY.open}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {error && <p className="mt-4 text-sm text-negative">{error}</p>}
         {openRooms?.length ? <OpenRooms rooms={openRooms} onChange={(left) => setOpenRooms(left.length ? left : null)} /> : null}
 
@@ -194,7 +275,28 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
           {status === "active" && "進行中"}
           {status === "finished" && "已結束"}
         </span>
+        {status === "finished" && room.keep_until ? (
+          <button type="button" onClick={() => setAsking(true)} className={k.go} aria-haspopup="dialog">
+            {CLASS_COPY.again}
+          </button>
+        ) : null}
       </div>
+
+      {/* Phase H: keep this code for the term. */}
+      <div className="mt-4 rounded-xl border border-hairline bg-surface px-4 py-3">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+          <input type="checkbox" checked={!!room.keep_until} onChange={(e) => void setKeep(e.target.checked)} />
+          {CLASS_COPY.keep}
+          {room.keep_until ? <span className="font-normal text-ink-soft">{`（${CLASS_COPY.keptUntil} ${dateText(room.keep_until)}）`}</span> : null}
+        </label>
+        <p className="mt-1 text-sm text-ink-soft">{CLASS_COPY.keepHint}</p>
+        {keepProblem ? (
+          <p className="mt-1 text-sm text-negative" role="alert">
+            {keepProblem}
+          </p>
+        ) : null}
+      </div>
+      {asking ? <Alert title={CLASS_COPY.againAsk} body={CLASS_COPY.againBody} action={CLASS_COPY.again} onAction={() => void again()} onCancel={() => setAsking(false)} /> : null}
 
       {/* spec 12 TCH-5: the room's results by question, then who has handed in. */}
       {results && results.submitted > 0 ? (

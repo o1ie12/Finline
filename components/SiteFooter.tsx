@@ -5,7 +5,7 @@ import { MY_HOME } from "@/lib/flags";
 const LINKS = [
   { href: "/lines", label: "課程目錄" },
   { href: "/teachers", label: "給老師" },
-  { href: "/transfer", label: "轉乘站" },
+  { href: "/lines#transfer", label: "轉乘站" },
   { href: "/about", label: "關於我們" },
   { href: "/partnerships", label: "合作夥伴" },
   { href: "/privacy", label: "隱私權政策" },

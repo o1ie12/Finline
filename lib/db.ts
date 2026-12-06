@@ -5,7 +5,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { generateAccessCode } from "@/lib/accessCode";
 import { hashAccessCode, hashedOnly } from "@/lib/accessCodeHash";
-import { JOIN_WINDOW_MS, generateRoomCode as roomCode, isRoomOpen } from "@/lib/classRooms";
+import { JOIN_WINDOW_MS, generateRoomCode as roomCode, isKept, isRoomOpen } from "@/lib/classRooms";
 import { isLineSlug, lineIdForSlug } from "@/lib/lines";
 import { bankVersionOf, prePostBankVersion } from "@/lib/prePostQuestions";
 import { EXPORT_TEST_COLUMNS, type ExportTest } from "@/lib/groups/export";
@@ -1237,21 +1237,34 @@ export async function setClassRoomStatus(
   return { ok: true, room: data as ClassRoom };
 }
 
-/** spec 12 TCH-5: the rooms this account has open (not ended, used within 48 hours), newest first. */
+/**
+ * spec 12 TCH-5: the rooms this account has open (not ended, used within 48
+ * hours), newest first. Phase H: a kept room counts too, between rounds as
+ * well, so keeping codes cannot get around the 3-room limit.
+ */
 export async function listOpenClassRoomsForHost(studentId: string, now: Date = new Date()): Promise<ClassRoom[]> {
   const b = backend();
   if (b === "none") throw new BackendNotConfiguredError();
-  const open = (rows: ClassRoom[]) => rows.filter((r) => isRoomOpen(r, now)).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const open = (rows: ClassRoom[]) => rows.filter((r) => isRoomOpen(r, now) || isKept(r, now)).sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   if (b === "dev") {
     const data = await devRead();
     return open(data.class_rooms.filter((r) => r.host_student_id === studentId));
   }
-  const { data, error } = await supabase().from("class_rooms").select().eq("host_student_id", studentId).neq("status", "finished");
+  const { data, error } = await supabase().from("class_rooms").select().eq("host_student_id", studentId).or(`status.neq.finished,keep_until.gt.${now.toISOString()}`);
+  if (lacksMigration35(error)) return listOpenUnkept(studentId, now);
   // Before migration-27 no room has a host: nothing to count.
   if (lacksMigration27(error)) return [];
   if (error) throw new Error(`listOpenClassRoomsForHost failed: ${error.message}`);
   return open((data as ClassRoom[]) ?? []);
+}
+
+/** Before migration-35: the open rooms, as before Phase H. */
+async function listOpenUnkept(studentId: string, now: Date): Promise<ClassRoom[]> {
+  const { data, error } = await supabase().from("class_rooms").select().eq("host_student_id", studentId).neq("status", "finished");
+  if (lacksMigration27(error)) return [];
+  if (error) throw new Error(`listOpenClassRoomsForHost failed: ${error.message}`);
+  return ((data as ClassRoom[]) ?? []).filter((r) => isRoomOpen(r, now)).sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 /** The host closes one of their own rooms. False when it is not theirs. */
@@ -1264,16 +1277,73 @@ export async function closeClassRoomAsHost(roomId: string, studentId: string): P
       const row = data.class_rooms.find((r) => r.id === roomId && r.host_student_id === studentId);
       if (!row) return false;
       row.status = "finished";
+      row.keep_until = null;
       return true;
     });
   }
-  const { data, error } = await supabase().from("class_rooms").update({ status: "finished" }).eq("id", roomId).eq("host_student_id", studentId).select("id");
+  // Phase H: closing a room also stops keeping its code.
+  let { data, error } = await supabase().from("class_rooms").update({ status: "finished", keep_until: null }).eq("id", roomId).eq("host_student_id", studentId).select("id");
+  if (lacksMigration35(error)) ({ data, error } = await supabase().from("class_rooms").update({ status: "finished" }).eq("id", roomId).eq("host_student_id", studentId).select("id"));
   if (lacksMigration27(error)) return false;
   if (error) throw new Error(`closeClassRoomAsHost failed: ${error.message}`);
   return (data ?? []).length > 0;
 }
 
 /** Something happened in the room: the 48-hour clock starts again. Never fails a request. */
+/** migration-35 not applied yet: class_rooms has no keep_until. */
+function lacksMigration35(error: { code?: string } | null): boolean {
+  return !!error && ["42703", "PGRST204"].includes(error.code ?? "");
+}
+
+/**
+ * Phase H: the host keeps (or stops keeping) one of their own open quiz
+ * rooms for the term. "unavailable" before migration-35.
+ */
+export async function setClassRoomKeep(roomId: string, studentId: string, until: string | null): Promise<"ok" | "not_found" | "unavailable"> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (b === "dev") {
+    return devMutate((data) => {
+      const row = data.class_rooms.find((r) => r.id === roomId && r.host_student_id === studentId && r.status !== "finished" && (r.kind ?? "quiz") === "quiz");
+      if (!row) return "not_found" as const;
+      row.keep_until = until;
+      return "ok" as const;
+    });
+  }
+  const { data, error } = await supabase().from("class_rooms").update({ keep_until: until }).eq("id", roomId).eq("host_student_id", studentId).eq("kind", "quiz").neq("status", "finished").select("id");
+  if (lacksMigration35(error) || lacksMigration27(error)) return "unavailable";
+  if (error) throw new Error(`setClassRoomKeep failed: ${error.message}`);
+  return (data ?? []).length > 0 ? "ok" : "not_found";
+}
+
+/**
+ * Phase H: another round on a kept room's code. The room goes back to
+ * waiting and the last round's participants are removed (the host saw the
+ * results first). Only the host, only a kept room.
+ */
+export async function restartKeptClassRoom(roomId: string, studentId: string, now: Date = new Date()): Promise<ClassRoom | null> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  const patch = { status: "waiting" as const, started_at: null, last_active_at: now.toISOString() };
+  if (b === "dev") {
+    return devMutate((data) => {
+      const row = data.class_rooms.find((r) => r.id === roomId && r.host_student_id === studentId);
+      if (!row || !row.keep_until || new Date(row.keep_until).getTime() <= now.getTime()) return null;
+      Object.assign(row, patch);
+      data.class_participants = data.class_participants.filter((p) => p.room_id !== roomId);
+      return { ...row };
+    });
+  }
+  const db = supabase();
+  const { data, error } = await db.from("class_rooms").update(patch).eq("id", roomId).eq("host_student_id", studentId).gt("keep_until", now.toISOString()).select().maybeSingle();
+  if (lacksMigration35(error)) return null;
+  if (error) throw new Error(`restartKeptClassRoom failed: ${error.message}`);
+  if (!data) return null;
+  const del = await db.from("class_participants").delete().eq("room_id", roomId);
+  if (del.error) throw new Error(`restartKeptClassRoom failed: ${del.error.message}`);
+  return data as ClassRoom;
+}
+
 export async function touchClassRoom(roomId: string, now: Date = new Date()): Promise<void> {
   const b = backend();
   if (b === "none") return;
@@ -2581,6 +2651,51 @@ export async function setGroupCode(groupId: string, code: string): Promise<boole
     groupsFail("setGroupCode", error);
   }
   return true;
+}
+
+/** Phase H: the owner turns the in-app weekly board on or off (groups.board_enabled, migration-31). */
+export async function setGroupBoard(groupId: string, on: boolean): Promise<void> {
+  if (groupsBackend() === "dev") {
+    await devMutate((data) => {
+      const g = (data.groups ?? []).find((x) => x.id === groupId);
+      if (g) g.board_enabled = on;
+    });
+    return;
+  }
+  const { error } = await supabase().from("groups").update({ board_enabled: on }).eq("id", groupId);
+  if (error) groupsFail("setGroupBoard", error);
+}
+
+/**
+ * The week's counted station clears and 徽章 per student, for the in-app
+ * board (Phase H). The same rows scripts/board-card.ts reads: counted
+ * station_clear events of the week, and badges earned inside it. Empty
+ * without migration-30.
+ */
+export async function weekLedger(studentIds: readonly string[], week: string, start: Date, end: Date): Promise<{ clears: Map<string, number>; badges: Map<string, string[]> }> {
+  const clears = new Map<string, number>();
+  const badges = new Map<string, string[]>();
+  if (studentIds.length === 0) return { clears, badges };
+  let events: { student_id: string }[] = [];
+  let earned: { student_id: string; badge_id: string }[] = [];
+  if (groupsBackend() === "dev") {
+    const data = await devRead();
+    const ids = new Set(studentIds);
+    events = (data.score_events ?? []).filter((e) => ids.has(e.student_id) && e.kind === "station_clear" && e.counts && e.week_start === week);
+    earned = (data.student_badges ?? []).filter((b) => ids.has(b.student_id) && b.earned_at >= start.toISOString() && b.earned_at < end.toISOString());
+  } else {
+    const [ev, bd] = await Promise.all([
+      supabase().from("score_events").select("student_id").in("student_id", [...studentIds]).eq("kind", "station_clear").eq("counts", true).eq("week_start", week),
+      supabase().from("student_badges").select("student_id, badge_id").in("student_id", [...studentIds]).gte("earned_at", start.toISOString()).lt("earned_at", end.toISOString()),
+    ]);
+    if (ev.error && !lacksMigration30(ev.error)) throw new Error(`weekLedger failed: ${ev.error.message}`);
+    if (bd.error && !lacksMigration30(bd.error)) throw new Error(`weekLedger failed: ${bd.error.message}`);
+    events = (ev.data ?? []) as typeof events;
+    earned = (bd.data ?? []) as typeof earned;
+  }
+  for (const e of events) clears.set(e.student_id, (clears.get(e.student_id) ?? 0) + 1);
+  for (const b of earned) badges.set(b.student_id, [...(badges.get(b.student_id) ?? []), b.badge_id]);
+  return { clears, badges };
 }
 
 export async function archiveGroupRow(groupId: string): Promise<void> {

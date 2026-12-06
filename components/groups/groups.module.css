@@ -210,3 +210,44 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* Phase H: the weekly board. The goal line is larger than the ranking, as on the card. */
+.boardWeek {
+  margin-left: var(--s-2);
+  font: 500 0.875rem/1.4 var(--font-ui);
+  color: var(--ink-3);
+}
+.board {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--hairline), var(--e1);
+}
+.boardGoal {
+  margin: 0;
+  font: 700 1.375rem/1.4 var(--font-voice);
+  color: var(--ink);
+}
+.rank {
+  display: grid;
+  gap: var(--s-2);
+  margin: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.rank li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: var(--s-3);
+  align-items: baseline;
+}
+.rank li .meta {
+  grid-column: 2;
+}
+.place {
+  font: 700 1.125rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}

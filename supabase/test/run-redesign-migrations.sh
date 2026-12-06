@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..34). Builds a throwaway
+# Test harness for the redesign migrations (21..35). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -75,8 +75,10 @@ UPS=(
   migration-31-groups.sql
   migration-32-group-reports.sql
   migration-33-access-code-hash.sql
+  migration-35-class-room-keep.sql
 )
 DOWNS=(
+  migration-35-class-room-keep-down.sql
   migration-33-access-code-hash-down.sql
   migration-32-group-reports-down.sql
   migration-31-groups-down.sql
@@ -209,6 +211,10 @@ assert_up_state() { # assert_up_state <label>
     "select i.indisunique, i.indpred is not null from pg_index i where i.indexrelid='public.students_access_code_hash_key'::regclass;"
   expect "$1: auth-method check accepts a hash" "t" \
     "select pg_get_constraintdef(oid) like '%access_code_hash%' from pg_constraint where conname='students_has_auth_method';"
+  # migration 35 (kept class codes)
+  expect "$1: class_rooms.keep_until timestamptz null" "timestamp with time zone|YES" \
+    "select data_type, is_nullable from information_schema.columns where table_name='class_rooms' and column_name='keep_until';"
+  expect "$1: kept-rooms index is partial" "t" "select indpred is not null from pg_index where indexrelid='public.class_rooms_host_kept_idx'::regclass;"
   expect "$1: every ledger foreign key cascades" "c|c|c" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.task_first_answers'::regclass, 'public.score_events'::regclass, 'public.student_badges'::regclass);"
 }
@@ -243,6 +249,7 @@ assert_down_state() { # assert_down_state <label>
     "select count(*) from information_schema.columns where table_name='students' and column_name in ('access_code_hash','session_epoch');"
   expect "$1: auth-method check is the original one" "f|1" \
     "select bool_or(pg_get_constraintdef(oid) like '%access_code_hash%'), count(*) from pg_constraint where conname='students_has_auth_method';"
+  expect "$1: class_rooms.keep_until gone" "f" "select exists (select 1 from information_schema.columns where table_name='class_rooms' and column_name='keep_until');"
   expect "$1: group functions gone" "0" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
   expect "$1: ledger functions gone" "0" "select count(*) from pg_proc where proname in ('ledger_station_clear','ledger_badge');"
 }
@@ -285,7 +292,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..33"
+banner "3. up 21..35 (34 runs alone, in section 7)"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -527,12 +534,16 @@ fi
 expect "the refused down changed nothing" "1" "select count(*) from information_schema.columns where table_name='students' and column_name='access_code_hash';"
 q "delete from students where id='44444444-0000-0000-0000-000000000033'; update students set access_code_hash = null, session_epoch = 0;" >/dev/null
 
+# migration 35: a room from before it is an ordinary room; a kept one carries its date.
+expect "an existing room is not kept" "t" "select bool_and(keep_until is null) from class_rooms;"
+expect "a kept room carries its date" "t" "begin; update class_rooms set keep_until = now() + interval '120 days' where code='ROOM01'; select keep_until > now() from class_rooms where code='ROOM01'; rollback;"
+
 # Remove what the behaviour step added to pre-existing tables, so the
 # snapshot comparison after the down files is honest.
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 33..21"
+banner "5. down 35..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"

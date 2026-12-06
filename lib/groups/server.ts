@@ -23,10 +23,14 @@ import {
   listMyGroups,
   reportGroupRow,
   reportedGroupIds,
+  setGroupBoard,
   setGroupCode,
   updateGroupMember,
+  weekLedger,
 } from "@/lib/db";
+import { countedMembers, weekStartsAt, weeklyCard, type CardMember } from "./card";
 import { beforeAfterRows, toExportCsv } from "./export";
+import { badgeById, taipeiWeekStart } from "@/lib/ledger/rules";
 import { GROUP_CODE_MISSES_PER_IP, GROUP_JOINS_PER_IP, hit, isLimited } from "@/lib/rateLimit";
 import type { GroupMemberRow, GroupRow, Student } from "@/lib/types";
 import {
@@ -39,6 +43,7 @@ import {
   previewOf,
   viewOfGroup,
   type CreateRefusal,
+  type GroupBoard,
   type GroupListItem,
   type GroupView,
   type JoinOutcome,
@@ -56,6 +61,8 @@ export interface Membership {
   members: GroupMemberRow[];
   /** Phase F3: this member reported the group; its name is hidden for them. */
   reported: boolean;
+  /** Phase H: this week's board, when the owner turned it on. */
+  board: GroupBoard | null;
 }
 
 /**
@@ -69,7 +76,19 @@ export async function requireGroupMember(student: Student | null, groupId: strin
   if (!group || group.archived_at !== null) return null;
   const members = await listGroupMembers(group.id);
   const member = members.find((m) => m.student_id === student.id);
-  return member ? { group, member, members, reported: (await reportedGroupIds(student.id)).has(group.id) } : null;
+  if (!member) return null;
+  return { group, member, members, reported: (await reportedGroupIds(student.id)).has(group.id), board: group.board_enabled ? await boardOf(group, members) : null };
+}
+
+/** This week's board for a group (Phase H): the weekly card's rules on the ledger's week. */
+export async function boardOf(group: GroupRow, members: readonly GroupMemberRow[], now: Date = new Date()): Promise<GroupBoard> {
+  const week = taipeiWeekStart(now);
+  const start = weekStartsAt(week);
+  const end = new Date(start.getTime() + 7 * 86400_000);
+  const { clears, badges } = await weekLedger(members.map((m) => m.student_id), week, start, end);
+  const rows: CardMember[] = members.map((m) => ({ nickname: m.nickname, role: m.role, joined_at: m.joined_at, left_at: m.left_at, board_opt_out: m.board_opt_out, clears: clears.get(m.student_id) ?? 0, badges: badges.get(m.student_id) ?? [] }));
+  const card = weeklyCard({ name: group.name, kind: group.kind, week, members: rows });
+  return { weekLabel: card.weekLabel, goal: card.goal, counted: countedMembers(rows, week).length, ranking: card.ranking?.map((r) => ({ ...r, badges: r.badges.map((b) => badgeById(b)?.label ?? b) })) ?? null, others: card.others };
 }
 
 /** Phase F3: this student reported the group (its name stays hidden for them). */
@@ -86,7 +105,7 @@ export async function wasRemoved(student: Student | null, groupId: string): Prom
 // --- views (the only shapes a route returns) ----------------------------------------------
 
 export function groupView(m: Membership): GroupView {
-  return viewOfGroup(m.group, m.member, m.members, m.reported);
+  return viewOfGroup(m.group, m.member, m.members, m.reported, m.board);
 }
 
 export async function myGroups(student: Student): Promise<GroupListItem[]> {
@@ -151,7 +170,7 @@ export async function joinGroup(student: Student, code: string, via: JoinVia, ad
 
 // --- a member's actions --------------------------------------------------------------------------
 
-export type GroupAction = "leave" | "reroll" | "optOut" | "optIn" | "rotate" | "remove" | "archive" | "report";
+export type GroupAction = "leave" | "reroll" | "optOut" | "optIn" | "rotate" | "remove" | "archive" | "report" | "boardOn" | "boardOff";
 export type ActionResult = { ok: true; left?: boolean } | { error: "owner_only" | "owner_must_archive" | "not_found" | "self" | "busy" | "invalid" | "unavailable" };
 
 /** One action by a member who already passed requireGroupMember. */
@@ -197,6 +216,12 @@ export async function groupAction(m: Membership, action: unknown, target?: unkno
       if ((await reportGroupRow(m.group.id, m.member.student_id, m.group.name)) === "unavailable") return { error: "unavailable" };
       return { ok: true };
     }
+    case "boardOn":
+    case "boardOff":
+      // Phase H: the owner decides whether the group sees a weekly board.
+      if (!owner) return { error: "owner_only" };
+      await setGroupBoard(m.group.id, action === "boardOn");
+      return { ok: true };
     case "archive":
       if (!owner) return { error: "owner_only" };
       await archiveGroupRow(m.group.id);

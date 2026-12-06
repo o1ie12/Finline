@@ -20,7 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/partnerships", 0.4),
     page("/teachers", 0.8),
     ...LINES.map((line) => page(`/teachers/${line.slug}`, 0.6)),
-    page("/transfer", 0.5),
     page("/signup", 0.7),
     page("/privacy", 0.3, legal),
     page("/terms", 0.3, legal),

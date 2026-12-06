@@ -121,6 +121,7 @@ export interface ClassRoom {
   // migration-27 (spec 12 TCH-5). Optional: rows and databases from before it lack them.
   host_student_id?: string | null; // who opened the room; the 3-open-rooms limit counts these
   last_active_at?: string | null; // last create / join / start / submit; closed 48 hours after it (D16)
+  keep_until?: string | null; // migration-35 (Phase H): a kept code stays open until then, however idle
   created_at: string;
 }
 

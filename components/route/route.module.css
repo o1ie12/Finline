@@ -1,0 +1,187 @@
+/*
+  The one 路線 page (master fix Phase H): a two-way view switch, the list or
+  the network, then 轉乘站. Quiet chrome; the line colors live on the map
+  and the two-color bar of each transfer.
+*/
+.hub {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-4) 0 var(--s-8);
+  /* the catalogue's own width and inset (catalogue.module.css .page) */
+  --route-max: 1140px;
+  --route-pad: var(--gutter);
+}
+.hub[data-fit="board"] {
+  /* the board's (components/ui/board.module.css .inner) */
+  --route-max: 1200px;
+  --route-pad: 16px;
+}
+.hub[data-framed] {
+  padding-top: 0;
+}
+/* In the signed-in frame the board was its own scroll box; wrapped here,
+   the hub takes that role (the frame clips at the viewport). */
+.hub[data-framed][data-fit="board"] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  grid-auto-rows: max-content;
+  background: var(--paper);
+}
+/* one scroller: the board's own box (flex: 1, min-height: 0, its own
+   scroll) is its full height here, or the grid row shrinks to nothing */
+.hub[data-framed][data-fit="board"] > :not(.band) {
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+}
+@media (min-width: 840px) {
+  .hub {
+    --route-pad: 32px;
+  }
+  /* the framed catalogue sits close to the sidebar (catalogue.module.css) */
+  .hub[data-framed][data-fit="catalogue"] .band {
+    padding-left: 8px;
+  }
+}
+@media (min-width: 1024px) {
+  .hub[data-fit="board"] {
+    --route-pad: 40px;
+  }
+}
+/* The switch, the map and 轉乘站 share the list's left edge. */
+.band {
+  width: 100%;
+  max-width: var(--route-max);
+  margin: 0 auto;
+  padding-inline: var(--route-pad);
+  box-sizing: border-box;
+}
+.views {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.view {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  background: var(--surface);
+  font: 500 0.9375rem/1 var(--font-ui);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.view[aria-current="page"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--surface);
+}
+.view:focus-visible,
+.jump:focus-visible,
+.row:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--s-2);
+  font: 500 0.9375rem/1 var(--font-ui);
+  color: var(--ink-2);
+  text-underline-offset: 4px;
+}
+.mapArea {
+  display: grid;
+  gap: var(--s-2);
+}
+.h1 {
+  margin: 0;
+  font: 700 1.75rem/1.3 var(--font-voice);
+  color: var(--ink);
+}
+.h2 {
+  margin: 0;
+  font: 700 1.25rem/1.4 var(--font-voice);
+  color: var(--ink);
+}
+.note {
+  margin: 0;
+  font: 500 0.9375rem/1.6 var(--font-ui);
+  color: var(--ink-3);
+}
+/* The map is built to fill a region; here it gets one. */
+.mapFrame {
+  display: flex;
+  flex-direction: column;
+  height: min(640px, 72vh);
+  margin-top: var(--s-2);
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  box-shadow: 0 0 0 1px var(--hairline), var(--e1);
+}
+.transfer {
+  display: grid;
+  gap: var(--s-2);
+  scroll-margin-top: var(--s-8);
+}
+.rows {
+  margin: var(--s-2) 0 0;
+  padding: 0 var(--s-4);
+  list-style: none;
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--hairline), var(--e1);
+}
+.rows li + li {
+  border-top: 1px solid var(--hairline);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 64px;
+  padding: var(--s-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+.pair {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  width: 6px;
+  height: 36px;
+  flex: none;
+}
+.pair span {
+  border-radius: 3px;
+}
+.rowText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.rowTitle {
+  font: 700 1rem/1.4 var(--font-ui);
+  color: var(--ink);
+}
+.rowSub {
+  font: 500 0.875rem/1.4 var(--font-ui);
+  color: var(--ink-3);
+}
+.rowEnd {
+  flex: none;
+  font: 500 0.875rem/1 var(--font-ui);
+  color: var(--ink-2);
+}
+.row[data-locked] .rowEnd {
+  color: var(--ink-3);
+}

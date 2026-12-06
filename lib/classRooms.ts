@@ -24,7 +24,21 @@ export const MAX_OPEN_ROOMS = 3;
 /** D16 (2026-12-06): 48 hours idle, so a code made the night before still works in class. */
 export const ROOM_IDLE_MS = 48 * 60 * 60 * 1000;
 
-type RoomClock = Pick<ClassRoom, "status" | "created_at" | "started_at" | "last_active_at">;
+/**
+ * Phase H: a teacher keeps a quiz room's code for the term. A kept room
+ * stays open until keep_until (migration-35) however long it sits unused,
+ * and can run another round on the same code. 120 days covers a semester.
+ */
+export const KEEP_DAYS = 120;
+export const KEEP_MS = KEEP_DAYS * 24 * 60 * 60 * 1000;
+export function keepUntil(now: Date): string {
+  return new Date(now.getTime() + KEEP_MS).toISOString();
+}
+export function isKept(room: Pick<ClassRoom, "keep_until">, now: Date): boolean {
+  return !!room.keep_until && new Date(room.keep_until).getTime() > now.getTime();
+}
+
+type RoomClock = Pick<ClassRoom, "status" | "created_at" | "started_at" | "last_active_at" | "keep_until">;
 
 /** The last time anything happened in the room. Rooms from before migration-27 fall back to when they started or were made. */
 export function roomLastActive(room: RoomClock): number {
@@ -32,9 +46,10 @@ export function roomLastActive(room: RoomClock): number {
   return times.length ? Math.max(...times) : 0;
 }
 
-/** Open: not ended by its host, and used within the last 48 hours. */
+/** Open: not ended by its host, and used within the last 48 hours, or kept for the term (Phase H). */
 export function isRoomOpen(room: RoomClock, now: Date): boolean {
-  return room.status !== "finished" && now.getTime() - roomLastActive(room) <= ROOM_IDLE_MS;
+  if (room.status === "finished") return false;
+  return isKept(room, now) || now.getTime() - roomLastActive(room) <= ROOM_IDLE_MS;
 }
 
 export const JOIN_WINDOW_MS = 10 * 60 * 1000;
@@ -79,4 +94,13 @@ export const CLASS_COPY = {
   roomClosed: "這個房間已經關閉，請跟老師要新的代碼。",
   tooManyTries: "試太多次了，請 10 分鐘後再試。",
   guide: "課堂使用說明",
+  keep: "整學期保留這個代碼",
+  keepHint: "保留之後，同一組代碼可以用到學期結束，每次上課再開一輪。沒保留的房間 48 小時沒人用就會關閉。",
+  keptUntil: "保留到",
+  again: "用同一組代碼再開一輪",
+  againAsk: "再開一輪嗎？",
+  againBody: "這一輪的作答會清掉，學生用同一組代碼重新加入。",
+  myRooms: "保留中的房間",
+  open: "打開",
+  keepUnavailable: "現在還不能保留代碼。",
 } as const;

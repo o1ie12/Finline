@@ -41,3 +41,10 @@
 - **Class tests on a real database:** `E2E_REAL_DB=1` makes `tests/e2e/teachers-e.mjs` and `class-e.mjs` use one test account and delete what they create (`tests/e2e/realDb.mjs`). Never edit `.env.local` to point at production.
 - Report and open questions: `docs/archive/redesign/12-teachers-report.md`. Tests: `tests/teachers.test.ts`, `tests/e2e/teachers-e.mjs`.
 
+
+## 路線, kept class codes, the weekly board (master fix Phase H, 2026-12-06)
+
+- **One 路線 page.** `/lines` and `/map` both render `components/route/RouteHub.tsx`: 清單 (the catalogue, or the 課程 board with 人生 on) or 路線圖 (`?view=map`, `lib/routeMap.ts` + `MetroMap`), with 轉乘站 under both. `/transfer` only redirects to `#transfer`; `/transfer/[id]` is unchanged. In the signed-in frame the hub is the scroll box (`fit="board"`).
+- **Kept class codes** (migration-35, `class_rooms.keep_until`, applied by hand): quiz rooms only, 120 days (`KEEP_DAYS`), still counted toward the 3 open rooms. `/api/class/keep`, `/api/class/again`, `/api/class/mine`; `lacksMigration35()` falls back.
+- **本週看板** (groups spec Phase 4): `groups.board_enabled`, owner switches it (`boardOn` / `boardOff`); `boardOf` in `lib/groups/server.ts` uses the weekly card's rules (`lib/groups/card.ts`) on `score_events` and `student_badges`.
+- Report: `docs/archive/redesign/master-fix-phase-h-report.md`. Tests: `tests/phaseH.test.ts`.

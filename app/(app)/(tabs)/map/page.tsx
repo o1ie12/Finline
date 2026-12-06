@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Catalogue } from "@/components/course/Catalogue";
 import { CourseBoard } from "@/components/course/CourseBoard";
+import { RouteHub } from "@/components/route/RouteHub";
+import { readRouteView } from "@/lib/routeMap";
 import { catalogueArt } from "@/lib/coursePreview";
 import { pageStyles as ps } from "@/components/page/Page";
 import { getLatestSimulationRunsByLine, getLineCompletions, getProgress } from "@/lib/db";
@@ -13,13 +15,14 @@ import { allLineStatuses } from "@/lib/progressModel";
 import { programView } from "@/lib/programView";
 import { getCurrentStudent } from "@/lib/session";
 
-export const metadata: Metadata = { title: "課程目錄" };
+export const metadata: Metadata = { title: "路線" };
 
 /**
  * 課程 (2026-11-12): the course catalogue with the student's progress, the
  * same page as /lines inside the signed-in frame.
  */
-export default async function MapPage() {
+export default async function MapPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const view = readRouteView((await searchParams).view);
   const student = await getCurrentStudent().catch(() => null);
   if (!student) redirect("/lines");
   if (LIFE_SIM && needsOnboarding(student)) redirect("/onboarding/goal");
@@ -31,11 +34,11 @@ export default async function MapPage() {
   if (LIFE_MAIN) {
     const current = next ?? null;
     const modules = current ? courseOutline(current.slug).modules.map((m) => ({ index: m.index, title: m.title, summary: m.summary, minutes: m.minutes })) : [];
-    return <CourseBoard courses={courses} current={current} modules={modules} />;
+    return <RouteHub path="/map" view={view} courses={courses} framed fit="board" list={<CourseBoard courses={courses} current={current} modules={modules} />} />;
   }
   return (
     <div className={ps.frame}>
-      <Catalogue art={catalogueArt()} courses={courses} signedIn framed start={next ? { href: next.nextHref ?? `/line/${next.slug}`, label: next.state === "started" ? `繼續：${next.name}` : `開始：${next.name}` } : { href: HOME_HREF, label: HOME_LABEL }} />
+      <RouteHub path="/map" view={view} courses={courses} framed list={<Catalogue art={catalogueArt()} courses={courses} signedIn framed start={next ? { href: next.nextHref ?? `/line/${next.slug}`, label: next.state === "started" ? `繼續：${next.name}` : `開始：${next.name}` } : { href: HOME_HREF, label: HOME_LABEL }} />} />
     </div>
   );
 }

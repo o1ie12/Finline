@@ -217,7 +217,35 @@ export interface GroupView {
   /** You reported it: the name is hidden for you. */
   youReported: boolean;
   members: PublicMember[];
+  /** Phase H: the owner turned the weekly board on. */
+  boardOn: boolean;
+  /** This week's board when it is on; null otherwise. */
+  board: GroupBoard | null;
 }
+
+/**
+ * The in-app weekly board (Phase H): the weekly card's rules
+ * (lib/groups/card.ts) for the current Taipei week. Nicknames, counted
+ * station clears and 徽章 only.
+ */
+export interface GroupBoard {
+  weekLabel: string;
+  goal: string;
+  /** Members the week counts (in the group since before Monday). */
+  counted: number;
+  /** badges: the 徽章 names earned this week (labels, not ids). */
+  ranking: { place: number; nickname: string; clears: number; badges: string[] }[] | null;
+  others: number | null;
+}
+
+export const BOARD_COPY = {
+  title: "本週看板",
+  on: "打開每週看板",
+  off: "關掉每週看板",
+  ownerOff: "打開之後，每個成員都會在這裡看到本週的進度：幾個人過了一站，五人以上再列前三名。只用暱稱和過了幾站。",
+  newWeek: "這週才加入的人，從下週一開始算。",
+  rule: "每週一重新開始。只算計分的站，一天最多三站。",
+} as const;
 
 export interface GroupListItem {
   id: string;
@@ -237,7 +265,7 @@ export interface JoinPreview {
 }
 
 /** A group as its member sees it: nicknames and the 組隊碼, never a student id. */
-export function viewOfGroup(group: GroupRow, me: GroupMemberRow, members: readonly GroupMemberRow[], reported = false): GroupView {
+export function viewOfGroup(group: GroupRow, me: GroupMemberRow, members: readonly GroupMemberRow[], reported = false, board: GroupBoard | null = null): GroupView {
   return {
     id: group.id,
     name: reported ? REPORTED_NAME : group.name,
@@ -250,6 +278,8 @@ export function viewOfGroup(group: GroupRow, me: GroupMemberRow, members: readon
     canReport: group.kind === "friends" && me.role !== "owner",
     youReported: reported,
     members: members.map((x) => ({ nickname: x.nickname, you: x.student_id === me.student_id, owner: x.role === "owner" })),
+    boardOn: group.board_enabled,
+    board: group.board_enabled ? board : null,
   };
 }
 
@@ -265,6 +295,8 @@ export function previewOf(group: GroupRow, memberCount: number): JoinPreview {
 export const ALLOWED_RESPONSE_KEYS = new Set([
   "id", "name", "kind", "code", "memberCount", "maxMembers", "youAreOwner", "youOptedOut", "canReport", "youReported", "members", "nickname", "you", "owner",
   "yourNickname", "groups", "group", "full", "preview", "error", "message", "ok", "link", "limits", "class", "friends", "owned",
+  // Phase H: the weekly board.
+  "boardOn", "board", "weekLabel", "goal", "counted", "ranking", "place", "clears", "badges", "others",
 ]);
 
 // --- join and create outcomes -----------------------------------------------------------------

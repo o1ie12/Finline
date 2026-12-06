@@ -5,7 +5,7 @@ import { EXPORT_COPY } from "@/lib/groups/export";
 import { useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { KIND_LABEL, NOT_LOGIN_CODE, REPORT_COPY, joinPath, lineShareUrl, type GroupView } from "@/lib/groups/rules";
+import { BOARD_COPY, KIND_LABEL, NOT_LOGIN_CODE, REPORT_COPY, joinPath, lineShareUrl, type GroupView } from "@/lib/groups/rules";
 import s from "./groups.module.css";
 
 type Confirm = { kind: "leave" } | { kind: "archive" } | { kind: "rotate" } | { kind: "report" };
@@ -117,6 +117,46 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
         </div>
       </section>
 
+      {/* Phase H: the weekly board, when the owner turned it on. */}
+      {group.board || group.youAreOwner ? (
+        <section className={s.section} aria-labelledby="g-board">
+          <h2 id="g-board" className={s.sectionTitle}>
+            {BOARD_COPY.title}
+            {group.board ? <span className={s.boardWeek}>{group.board.weekLabel}</span> : null}
+          </h2>
+          {group.board ? (
+            <div className={s.board}>
+              <p className={s.boardGoal}>{group.board.goal}</p>
+              {group.board.ranking?.length ? (
+                <ol className={s.rank}>
+                  {group.board.ranking.map((r) => (
+                    <li key={r.nickname}>
+                      <span className={s.place}>{r.place}</span>
+                      <span className={s.name}>{r.nickname}</span>
+                      <span className={s.meta}>
+                        {r.clears} 站{r.badges.length ? `，${r.badges.join("、")}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {group.board.others ? <p className={s.meta}>另外 {group.board.others} 人本週有進度</p> : null}
+              {group.board.counted < group.memberCount ? <p className={s.meta}>{BOARD_COPY.newWeek}</p> : null}
+              <p className={s.meta}>{BOARD_COPY.rule}</p>
+            </div>
+          ) : (
+            <p className={s.meta}>{BOARD_COPY.ownerOff}</p>
+          )}
+          {group.youAreOwner ? (
+            <div className={s.share}>
+              <button type="button" className={s.small} onClick={() => void act(group.boardOn ? "boardOff" : "boardOn")} aria-busy={busy === "boardOn" || busy === "boardOff" || undefined}>
+                {group.boardOn ? BOARD_COPY.off : BOARD_COPY.on}
+              </button>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className={s.section} aria-labelledby="g-members">
         <h2 id="g-members" className={s.sectionTitle}>
           成員 {group.memberCount} / {group.maxMembers}
@@ -178,7 +218,7 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
         ) : null}
         <label className={s.meta} style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <input type="checkbox" checked={group.youOptedOut} disabled={busy !== null} onChange={(e) => void act(e.target.checked ? "optOut" : "optIn")} />
-          不要把我的暱稱放上每週小卡的排名（還是會算進「另外 N 人本週有進度」）
+          不要把我的暱稱放上本週看板的排名（還是會算進「另外 N 人本週有進度」）
         </label>
       </section>
 
