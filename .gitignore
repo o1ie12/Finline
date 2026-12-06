@@ -62,4 +62,6 @@ docs/archive/design/private/
 
 # 組隊 pilot report output (scripts/pilot-report.ts): about minors, never committed
 /pilot-reports/
+# landing test funnel output (scripts/funnel-report.ts)
+/funnel-reports/
 /board-cards/

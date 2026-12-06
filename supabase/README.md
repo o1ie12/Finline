@@ -57,6 +57,12 @@ Production, as checked on 2026-11-14: it has the tables and columns from
 migrations 20 to 27. Whether `migration-09` (`line_id` NOT NULL) is applied
 there was not checked. `schema.sql` includes it.
 
+## Monthly
+
+- Run `select delete_old_product_events();` in the SQL editor once a month
+  (after migration-36). It deletes product events older than 120 days, as
+  `/privacy` promises, and returns how many it deleted.
+
 ## Adding a migration
 
 1. Add `migration-NN-short-name.sql` with the next number. Say at the top

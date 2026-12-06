@@ -401,9 +401,11 @@ test("mode: no component links to /dashboard by name; home resolves through home
   assert.deepEqual(offenders, []);
   // The Part E switch: both modes land on 今天; the old homes redirect there.
   // A3 (2026-12-06): home is HOME_HREF, /life when 人生 is on, so no hop through /today.
-  assert.equal(homeFor("sim_first"), HOME_HREF);
-  assert.equal(homeFor("full"), HOME_HREF);
+  // User-flow spec E (2026-12-06): the home is the student's choice, not the mode.
+  assert.equal(homeFor("life"), HOME_HREF);
+  assert.equal(homeFor("courses"), "/map");
   assert.equal(homeFor(null), HOME_HREF);
+  assert.equal(homeFor(undefined), HOME_HREF, "a row read before migration-37");
   assert.match(readFileSync("components/home/HomePage.tsx", "utf8"), /redirect\(HOME_HREF\)/);
   assert.match(readFileSync("app/(game)/play/page.tsx", "utf8"), /\/turn/);
   // The character is out of the main flow (2026-10-24): onboarding starts at the goal.

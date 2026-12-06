@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { signUidCookie } from "@/lib/accessCodeHash";
 import { homeFor } from "@/lib/modeModel";
+import { HOME_COOKIE } from "@/lib/home";
+import { logEvent } from "@/lib/eventsServer";
+import { GUEST_COOKIE } from "@/lib/lifeGame/guest";
 import { cookies } from "next/headers";
 import { createStudentWithGoogle, isNotConfigured } from "@/lib/db";
 import { verifyPendingGoogleIdentity } from "@/lib/googleAccount";
@@ -54,10 +57,12 @@ export async function POST(req: Request) {
     const res = NextResponse.json({
       ok: true,
       name: student.name,
-      destination: homeFor(student.mode),
+      destination: homeFor(student.home),
     });
     res.cookies.set(UID_COOKIE, signUidCookie(student.id, student.session_epoch ?? 0), accessCookieOptions());
     res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
+    res.cookies.set(HOME_COOKIE, student.home ?? "life", hasSessionCookieOptions());
+    await logEvent("signup_done", { had_guest_life: store.has(GUEST_COOKIE) }, { studentId: student.id });
     res.cookies.set(PENDING_GOOGLE_COOKIE, "", { ...accessCookieOptions(), maxAge: 0 });
     return res;
   } catch (e) {

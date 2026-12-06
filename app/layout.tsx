@@ -4,6 +4,7 @@ import "./globals.css";
 import TourProvider from "@/components/tour/TourProvider";
 import MotionRoot from "@/components/MotionRoot";
 import FontLink from "@/components/FontLink";
+import { SessionPing } from "@/components/events/SessionPing";
 import { SITE_URL } from "@/lib/site";
 
 // 2026-11-03: one type system: Barlow for Latin and numbers (the metro
@@ -107,6 +108,7 @@ export default function RootLayout({
             app/(site)/layout.tsx; the game shell (app/(game)) has neither. */}
         <MotionRoot>
           <TourProvider>{children}</TourProvider>
+          <SessionPing />
         </MotionRoot>
       </body>
     </html>

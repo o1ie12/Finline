@@ -10,7 +10,7 @@ import { isLineSlug, lineIdForSlug } from "@/lib/lines";
 import { bankVersionOf, prePostBankVersion } from "@/lib/prePostQuestions";
 import { EXPORT_TEST_COLUMNS, type ExportTest } from "@/lib/groups/export";
 import type { SimKind } from "@/lib/sims/types";
-import type { GroupMemberRow, GroupRow, ResultContext, ScoreEvent, StudentBadge, StudentMode } from "@/lib/types";
+import type { GroupMemberRow, GroupRow, ProductEvent, ResultContext, ScoreEvent, StudentBadge, StudentHome, StudentMode } from "@/lib/types";
 import { mergeProfile, type StudentProfile } from "@/lib/studentProfile";
 import type {
   Student,
@@ -133,6 +133,8 @@ interface DevData {
   group_members?: GroupMemberRow[];
   /** migration-32: 「檢舉這個組隊」. */
   group_reports?: GroupReportRow[];
+  /** migration-36: the anonymous product event log. */
+  product_events: ProductEvent[];
 }
 
 /** migration-32: one member's report of a friend group's name. */
@@ -161,6 +163,9 @@ async function devRead(): Promise<DevData> {
     parsed.life_game_saves = parsed.life_game_saves ?? [];
     parsed.task_results = parsed.task_results ?? [];
     parsed.daily_activity = parsed.daily_activity ?? [];
+    parsed.product_events = parsed.product_events ?? [];
+    // migration-37: everyone lands on 人生 until they choose 課程.
+    for (const st of parsed.students ?? []) st.home = st.home ?? "life";
     return parsed;
   } catch {
     return {
@@ -177,6 +182,7 @@ async function devRead(): Promise<DevData> {
       life_game_saves: [],
       task_results: [],
       daily_activity: [],
+      product_events: [],
     };
   }
 }
@@ -2748,4 +2754,69 @@ export async function reportedGroupIds(studentId: string): Promise<Set<string>> 
     throw new Error(`reportedGroupIds failed: ${error.message}`);
   }
   return new Set(((data ?? []) as { group_id: string }[]).map((r) => r.group_id));
+}
+
+// ---------------------------------------------------------------------------
+// Product events (migration-36, user-flow spec Phase A)
+// ---------------------------------------------------------------------------
+/** Before migration-36 there is no table: events are dropped quietly. */
+function lacksMigration36(error: { code?: string } | null): boolean {
+  return !!error && ["42P01", "PGRST205"].includes(error.code ?? "");
+}
+let warned36 = false;
+
+/**
+ * Write one event. Never throws for a missing table (the event is dropped
+ * with one warning) so a page or route never fails because of the log.
+ * Returns false when nothing was stored.
+ */
+export async function insertProductEvent(e: Omit<ProductEvent, "id" | "created_at"> & { created_at?: string }): Promise<boolean> {
+  const b = backend();
+  if (b === "none") return false;
+  const row = { ...e, created_at: e.created_at ?? new Date().toISOString() };
+  if (b === "dev") {
+    await devMutate((data) => {
+      data.product_events.push({ id: data.product_events.length + 1, ...row });
+    });
+    return true;
+  }
+  const { error } = await supabase().from("product_events").insert(row);
+  if (lacksMigration36(error)) {
+    if (!warned36) console.warn("[events] no product_events table (is migration-36 applied?): events are dropped");
+    warned36 = true;
+    return false;
+  }
+  if (error) throw new Error(`insertProductEvent failed: ${error.message}`);
+  return true;
+}
+
+/** Dev store only (scripts/funnel-report.ts reads Supabase itself): every event, oldest first. */
+export async function devProductEvents(): Promise<ProductEvent[]> {
+  if (backend() !== "dev") return [];
+  return (await devRead()).product_events;
+}
+
+// ---------------------------------------------------------------------------
+// Home preference (migration-37, user-flow spec Phase E)
+// ---------------------------------------------------------------------------
+function lacksMigration37(error: { code?: string } | null): boolean {
+  return !!error && ["42703", "PGRST204"].includes(error.code ?? "");
+}
+
+/** Set where a student lands. "unavailable" before migration-37. */
+export async function setStudentHome(studentId: string, home: StudentHome): Promise<"ok" | "not_found" | "unavailable"> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (b === "dev") {
+    return devMutate((data) => {
+      const st = data.students.find((x) => x.id === studentId);
+      if (!st) return "not_found" as const;
+      st.home = home;
+      return "ok" as const;
+    });
+  }
+  const { data, error } = await supabase().from("students").update({ home }).eq("id", studentId).select("id");
+  if (lacksMigration37(error)) return "unavailable";
+  if (error) throw new Error(`setStudentHome failed: ${error.message}`);
+  return data && data.length ? "ok" : "not_found";
 }

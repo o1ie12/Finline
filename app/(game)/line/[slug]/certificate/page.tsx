@@ -310,7 +310,7 @@ export default async function CertificatePage({
               <Roll>{nextLineName ? `下一門課：${nextLineName}` : "看課程目錄"}</Roll>
               <Dock />
             </Link>
-            <Link href={homeFor(student?.mode ?? null)} className={ps.secondary}>
+            <Link href={homeFor(student?.home)} className={ps.secondary}>
               <Roll>{HOME_LABEL}</Roll>
             </Link>
           </>

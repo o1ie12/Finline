@@ -40,3 +40,12 @@ export const HOME_HREF = LIFE_MAIN ? "/life" : "/today";
 export const HOME_LABEL = LIFE_MAIN ? "回到我的人生" : "回到我的學習";
 /** The header's and footer's link home (master fix Phase F1). */
 export const MY_HOME = LIFE_MAIN ? "我的人生" : "我的學習";
+
+/**
+ * The landing test (user-flow spec, Phase B, 2026-12-06): with this on, the
+ * landing hero's main button is 先玩一局：60 秒抓詐騙 for half the visitors
+ * (the fs_v cookie, proxy.ts) and 開始你的人生 for the rest. Off (default):
+ * everyone sees today's hero and no variant is assigned. On in production
+ * only for the club test week.
+ */
+export const LANDING_SPLIT = process.env.NEXT_PUBLIC_LANDING_SPLIT === "1";

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..35). Builds a throwaway
+# Test harness for the redesign migrations (21..37). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -76,8 +76,12 @@ UPS=(
   migration-32-group-reports.sql
   migration-33-access-code-hash.sql
   migration-35-class-room-keep.sql
+  migration-36-product-events.sql
+  migration-37-student-home.sql
 )
 DOWNS=(
+  migration-37-student-home-down.sql
+  migration-36-product-events-down.sql
   migration-35-class-room-keep-down.sql
   migration-33-access-code-hash-down.sql
   migration-32-group-reports-down.sql
@@ -215,6 +219,16 @@ assert_up_state() { # assert_up_state <label>
   expect "$1: class_rooms.keep_until timestamptz null" "timestamp with time zone|YES" \
     "select data_type, is_nullable from information_schema.columns where table_name='class_rooms' and column_name='keep_until';"
   expect "$1: kept-rooms index is partial" "t" "select indpred is not null from pg_index where indexrelid='public.class_rooms_host_kept_idx'::regclass;"
+  # migration 36 (product events)
+  expect "$1: RLS on product_events, no policies" "t|0" \
+    "select relrowsecurity, (select count(*) from pg_policies where tablename='product_events') from pg_class where oid='public.product_events'::regclass;"
+  expect "$1: product_events indexes" "2" "select count(*) from pg_indexes where indexname in ('product_events_name_time','product_events_anon');"
+  expect "$1: product_events.student_id sets null" "n" "select confdeltype from pg_constraint where contype='f' and conrelid='public.product_events'::regclass;"
+  expect "$1: function delete_old_product_events exists" "1" "select count(*) from pg_proc where proname='delete_old_product_events';"
+  # migration 37 (home preference)
+  expect "$1: students.home text not null default 'life'" "NO|'life'::text" \
+    "select is_nullable, column_default from information_schema.columns where table_name='students' and column_name='home';"
+  expect "$1: existing students land on life" "0" "select count(*) from students where home <> 'life';"
   expect "$1: every ledger foreign key cascades" "c|c|c" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.task_first_answers'::regclass, 'public.score_events'::regclass, 'public.student_badges'::regclass);"
 }
@@ -249,6 +263,10 @@ assert_down_state() { # assert_down_state <label>
     "select count(*) from information_schema.columns where table_name='students' and column_name in ('access_code_hash','session_epoch');"
   expect "$1: auth-method check is the original one" "f|1" \
     "select bool_or(pg_get_constraintdef(oid) like '%access_code_hash%'), count(*) from pg_constraint where conname='students_has_auth_method';"
+  expect "$1: table product_events gone, its function too" "|0" \
+    "select to_regclass('public.product_events'), (select count(*) from pg_proc where proname='delete_old_product_events');"
+  expect "$1: students.home gone, its check too" "f|0" \
+    "select exists (select 1 from information_schema.columns where table_name='students' and column_name='home'), (select count(*) from pg_constraint where conname='students_home_check');"
   expect "$1: class_rooms.keep_until gone" "f" "select exists (select 1 from information_schema.columns where table_name='class_rooms' and column_name='keep_until');"
   expect "$1: group functions gone" "0" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
   expect "$1: ledger functions gone" "0" "select count(*) from pg_proc where proname in ('ledger_station_clear','ledger_badge');"
@@ -292,7 +310,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..35 (34 runs alone, in section 7)"
+banner "3. up 21..37 (34 runs alone, in section 7)"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -538,12 +556,27 @@ q "delete from students where id='44444444-0000-0000-0000-000000000033'; update 
 expect "an existing room is not kept" "t" "select bool_and(keep_until is null) from class_rooms;"
 expect "a kept room carries its date" "t" "begin; update class_rooms set keep_until = now() + interval '120 days' where code='ROOM01'; select keep_until > now() from class_rooms where code='ROOM01'; rollback;"
 
+# migration 36: allowed names and sizes; a student's events outlive them (set null); the cleanup deletes only old rows.
+expect_error "an event name over 40 characters is refused" 23514 "insert into product_events (anon_id, name) values (gen_random_uuid(), repeat('x', 41));"
+expect_error "a variant outside game/life is refused" 23514 "insert into product_events (anon_id, name, variant) values (gen_random_uuid(), 'landing_view', 'other');"
+expect_error "props over 1 KB are refused" 23514 "insert into product_events (anon_id, name, props) values (gen_random_uuid(), 'x', jsonb_build_object('a', repeat('y', 2000)));"
+expect "an event keeps its row when the student goes; old rows are cleaned" $'1\nt|1' "begin;
+  insert into students (id, name, school, grade, access_code) values ('44444444-0000-0000-0000-000000000036', 'ev', '', '高二', 'EV0036');
+  insert into product_events (anon_id, student_id, name, created_at) values (gen_random_uuid(), '44444444-0000-0000-0000-000000000036', 'signup_done', now()), (gen_random_uuid(), null, 'landing_view', now() - interval '121 days');
+  delete from students where id='44444444-0000-0000-0000-000000000036';
+  select delete_old_product_events();
+  select (select student_id is null from product_events where name='signup_done'), (select count(*) from product_events);
+  rollback;"
+# migration 37: only life and courses.
+expect_error "a home outside life/courses is refused" 23514 "update students set home = 'map';"
+expect "a student can land on courses" "courses" "begin; update students set home = 'courses' where id = (select id from students limit 1); select home from students where home = 'courses' limit 1; rollback;"
+
 # Remove what the behaviour step added to pre-existing tables, so the
 # snapshot comparison after the down files is honest.
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 35..21"
+banner "5. down 37..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"

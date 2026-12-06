@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { homeFor } from "@/lib/modeModel";
+import { homeHref } from "@/lib/home";
 import { readHomeHref } from "@/lib/clientCookies";
 
 /**
@@ -26,7 +26,7 @@ export default function HomeLink({
   className?: string;
   children: React.ReactNode;
 }) {
-  const [href, setHref] = useState(homeFor(null));
+  const [href, setHref] = useState(homeHref(null));
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHref(readHomeHref());

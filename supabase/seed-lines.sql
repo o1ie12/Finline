@@ -28,18 +28,18 @@ SET row_security = off;
 -- Data for Name: lines; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (2, 'cunqian', '存錢線', 2, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (3, 'xinyong', '信用線', 3, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (4, 'touzi', '投資線', 4, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (5, 'zhapian', '詐騙線', 5, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (6, 'xuedai', '學貸線', 6, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (7, 'baoshui', '報稅線', 7, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (8, 'zuwu', '租屋線', 8, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (9, 'baoxian', '保險線', 9, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (10, 'chuangye', '創業線', 10, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (11, 'zhiya', '職涯線', 11, true, '2026-11-17 12:16:15.98263+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (1, 'qixin', '消費線', 1, true, '2026-11-17 12:16:15.90785+08');
-INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (12, 'caiwujuece', '財務決策線', 12, true, '2026-11-17 12:16:16.014932+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (2, 'cunqian', '存錢線', 2, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (3, 'xinyong', '信用線', 3, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (4, 'touzi', '投資線', 4, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (5, 'zhapian', '詐騙線', 5, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (6, 'xuedai', '學貸線', 6, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (7, 'baoshui', '報稅線', 7, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (8, 'zuwu', '租屋線', 8, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (9, 'baoxian', '保險線', 9, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (10, 'chuangye', '創業線', 10, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (11, 'zhiya', '職涯線', 11, true, '2026-12-06 23:07:14.563963+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (1, 'qixin', '消費線', 1, true, '2026-12-06 23:07:14.480602+08');
+INSERT INTO public.lines (id, slug, title_zh, sort_order, active, created_at) VALUES (12, 'caiwujuece', '財務決策線', 12, true, '2026-12-06 23:07:14.598409+08');
 
 
 --

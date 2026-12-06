@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { signUidCookie } from "@/lib/accessCodeHash";
 import { homeFor } from "@/lib/modeModel";
+import { HOME_COOKIE } from "@/lib/home";
 import { isGoogleAuthConfigured, supabaseAuthRoute } from "@/lib/supabaseAuth";
 import { isEmailDomainAllowed, signPendingGoogleIdentity } from "@/lib/googleAccount";
 import {
@@ -69,9 +70,10 @@ export async function GET(req: Request) {
     // intent === "signin"
     const existing = await getStudentByGoogleUid(googleUid);
     if (existing) {
-      const res = NextResponse.redirect(`${origin}${homeFor(existing.mode)}`);
+      const res = NextResponse.redirect(`${origin}${homeFor(existing.home)}`);
       res.cookies.set(UID_COOKIE, signUidCookie(existing.id, existing.session_epoch ?? 0), accessCookieOptions());
       res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
+      res.cookies.set(HOME_COOKIE, existing.home ?? "life", hasSessionCookieOptions());
       return res;
     }
 

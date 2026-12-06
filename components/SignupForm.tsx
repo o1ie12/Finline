@@ -43,6 +43,8 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState<string | null>(null);
+  // Where the code card's button goes: the server's answer (人生, or 課程 after a sign-up from a course page).
+  const [destination, setDestination] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   // returning student
@@ -59,7 +61,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, school, grade }),
+        body: JSON.stringify({ name, school, grade, next }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -67,6 +69,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
         return;
       }
       setCode(data.access_code as string);
+      if (typeof data?.destination === "string") setDestination(data.destination);
       emitSessionChange();
     } catch {
       setError("網路連線出了問題，請再試一次。");
@@ -144,7 +147,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
         {/* A new account sets a goal once (今天 sends it to the goal step),
             then rides on to 今天. */}
         <Link
-          href={next ?? HOME_HREF}
+          href={next ?? destination ?? HOME_HREF}
           className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-3.5 text-base font-medium text-white transition-opacity hover:opacity-90"
         >
           {SIGNUP_WORDS.done}
