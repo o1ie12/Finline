@@ -19,6 +19,9 @@ import { tourOfferDue, lifeView } from "@/lib/lifeGame/lifeView";
 import { adultStory, newStory, type StoryAction } from "@/lib/lifeGame/story";
 import { LifeStateSchema } from "@/lib/lifeGame/types";
 import { STATE_VERSION } from "@/lib/lifeGame/constants";
+import { CHAPTERS, lineMeetsAt } from "@/lib/lifeGame/chapters";
+import { prologueCalendarMonth, schoolYearLabel } from "@/lib/lifeGame/story";
+import { practiceShelf, runScore } from "@/lib/practiceShelf";
 
 const ROOT = path.resolve(__dirname, "..");
 const read = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
@@ -167,4 +170,77 @@ test("C1–C3: 我想先上課, where the start came from, and the dead ?welcome
   assert.doesNotMatch(code("components/life/LifeHome.tsx"), /welcome/);
   assert.match(code("components/life/LifeHome.tsx"), /track\("guest_wall"\)/);
   assert.match(code("components/life/LifeHome.tsx"), /要看一下畫面怎麼看嗎？/);
+});
+
+// ---------------------------------------------------------------- Phase D
+
+test("D: lineMeetsAt names when the life first reaches each of the 12 lines", () => {
+  const expected: Record<string, string> = {
+    qixin: "高二 · 9 月",
+    zhapian: "高二 · 12 月",
+    cunqian: "高二 · 1 月",
+    baoshui: "高二 · 5 月",
+    zhiya: "高二 · 10 月",
+    xinyong: "大一",
+    xuedai: "十八歲",
+    zuwu: "十八歲",
+    baoxian: "出社會",
+    touzi: "出社會",
+    chuangye: "出社會",
+    caiwujuece: "出社會",
+  };
+  assert.equal(CHAPTERS.length, 12);
+  assert.deepEqual(Object.fromEntries(CHAPTERS.map((c) => [c.slug, lineMeetsAt(c.slug)])), expected);
+  // the prologue labels are the story's own
+  for (const c of CHAPTERS) {
+    const t = c.parts[0].trigger;
+    if (t.stage === "prologue") assert.equal(lineMeetsAt(c.slug), `${schoolYearLabel(t.month)} · ${prologueCalendarMonth(t.month)} 月`);
+  }
+  assert.equal(lineMeetsAt("nope"), null);
+});
+
+test("D: a line is met through the life, 課程 or an earlier run; met lines sort by last played", () => {
+  const none = practiceShelf({ route: null, stationsDone: new Set(), completedLines: new Set(), runs: [] });
+  assert.equal(none.met.length, 0, "a new student with no life has met nothing");
+  assert.deepEqual(none.locked.map((l) => l.slug), CHAPTERS.map((c) => c.slug), "locked lines keep chapter order");
+
+  const shelf = practiceShelf({
+    route: { qixin: "done", zhiya: "open", cunqian: "locked" },
+    stationsDone: new Set([4]), // 信用線's first station, finished in 課程
+    completedLines: new Set(["zuwu"]),
+    runs: [
+      { line_slug: "touzi", created_at: "2026-12-01T00:00:00Z", outcome_summary: { score: 3, total: 5 } },
+      { line_slug: "touzi", created_at: "2026-11-01T00:00:00Z", outcome_summary: { score: 4, total: 5 } },
+      { line_slug: "zhiya", created_at: "2026-12-03T00:00:00Z", outcome_summary: { kind: "no score" } },
+      { line_slug: "zhapian", created_at: "2026-11-20T00:00:00Z", outcome_summary: { correct: 12, total: 20 } },
+    ],
+  });
+  assert.deepEqual(
+    shelf.met.map((l) => l.slug),
+    ["zhiya", "touzi", "zhapian", "qixin", "xinyong", "zuwu"],
+    "played lines by last played, then the rest in chapter order",
+  );
+  assert.ok(!shelf.met.some((l) => l.slug === "cunqian"), "a locked route stop alone is not met");
+  assert.deepEqual(shelf.met.find((l) => l.slug === "touzi")!.best, { score: 4, total: 5 }, "the best run, not the last");
+  assert.equal(shelf.met.find((l) => l.slug === "zhiya")!.best, null, "no score stored, none shown");
+  assert.deepEqual(shelf.met.find((l) => l.slug === "zhapian")!.best, { score: 12, total: 20 });
+  assert.equal(shelf.locked.find((l) => l.slug === "cunqian")!.when, "高二 · 1 月");
+  assert.equal(runScore({ score: 6, total: 5 }), null);
+  assert.equal(runScore({ score: 1, total: 0 }), null);
+});
+
+test("D: the 練習 page reads the save without creating one, and the shelf logs its taps", () => {
+  const page = code("app/(app)/(tabs)/practice/page.tsx");
+  assert.match(page, /getSoloLifeSave/);
+  assert.doesNotMatch(page, /loadLife|loadOrCreateSolo|persist\(/);
+  assert.match(page, /你在人生裡遇過的遊戲，都可以在這裡重玩。每次情況都不一樣，結果不會改變你的人生。/);
+  const shelf = code("components/practice/PracticeShelf.tsx");
+  assert.match(shelf, /在人生裡遇到才會開 · \{l\.when\}/);
+  assert.match(shelf, /想現在就玩？/);
+  assert.match(shelf, /這一條也可以在課程裡先上，上完就會解鎖。/);
+  assert.match(shelf, /href=\{`\/line\/\$\{askingLine\.slug\}`\}>去課程/);
+  assert.match(shelf, /track\("practice_locked_tap"/);
+  assert.match(shelf, /track\("practice_play"/);
+  assert.match(shelf, /你的人生還沒開始/);
+  assert.match(shelf, /<button\s+type="button"\s+className=\{p\.locked\}/);
 });

@@ -857,6 +857,19 @@ export async function getLatestSimulationRunsByLine(
   return byLine;
 }
 
+/** Every simulation run of a student, any context (練習 reads when each line was last played, user-flow D). */
+export async function getSimulationRunsForStudent(studentId: string): Promise<SimulationRun[]> {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  if (b === "dev") {
+    const data = await devRead();
+    return data.simulation_runs.map(withLineSlug).filter((r) => r.student_id === studentId);
+  }
+  const { data, error } = await supabase().from("simulation_runs").select().eq("student_id", studentId);
+  if (error) throw new Error(`getSimulationRunsForStudent failed: ${error.message}`);
+  return ((data as SimulationRun[]) ?? []).map(withLineSlug);
+}
+
 export async function addCoachMessage(
   runId: string,
   message: string,

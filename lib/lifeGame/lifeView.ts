@@ -230,7 +230,7 @@ function placeFor(state: LifeState, story: Story): string {
  * The route. A part whose unit is already done in 課程 counts as done here
  * too (Phase C), so /map and /life agree; its moment still brings a recap.
  */
-function routeFor(story: Story, stationsDone: ReadonlySet<number>): RouteStop[] {
+export function routeFor(story: Story, stationsDone: ReadonlySet<number>): RouteStop[] {
   return CHAPTERS.map((c) => {
     const line = LINES.find((l) => l.slug === c.slug)!;
     const partsDone = c.parts.filter((p) => story.chapters[p.key]?.status === "done" || stationsDone.has(p.station)).length;

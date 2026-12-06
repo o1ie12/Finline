@@ -1,0 +1,82 @@
+/* 練習's locked lines and the no-life card (user-flow spec D). Tokens from app/tokens.css; --line from lineVars. */
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 96px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.locked:focus-visible,
+.noLife:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .locked:hover {
+    box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  }
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+/* The line's colour, as a ring: the station is there, the train has not come. */
+.ring {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 4px solid var(--line);
+  border-radius: 50%;
+}
+.when {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.noLife {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--e2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.noLifeTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.noLifeTitle::after {
+  content: " →";
+}
+.sheetTitle {
+  margin: var(--s-3) 0 var(--s-2);
+  font: 700 1.0625rem/1.5rem var(--font-ui);
+}
+.sheetBody {
+  margin: 0 0 var(--s-4);
+  font: 400 1.0625rem/1.75rem var(--font-ui);
+  color: var(--ink-2);
+}
+.sheetActions {
+  display: grid;
+  gap: var(--s-2);
+  padding-bottom: var(--s-4);
+}
