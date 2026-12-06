@@ -40,6 +40,7 @@ export function EndCard({
   foldExpert,
   hookAnswer,
   guest,
+  brief = false,
 }: {
   lesson: StationLesson;
   head: string;
@@ -57,6 +58,13 @@ export function EndCard({
   foldExpert: boolean;
   hookAnswer: string | null;
   guest: boolean;
+  /**
+   * D6 (master fix spec Phase C): in 人生's first chapter the module ends on
+   * its score and the way on, without the closing review (what was right,
+   * what to practise, the takeaway, the full review). Each answer was already
+   * explained when it was checked; 課程 keeps the whole card.
+   */
+  brief?: boolean;
 }) {
   const task = lesson.task;
   const [full, setFull] = useState(false);
@@ -128,7 +136,7 @@ export function EndCard({
             </div>
           </div>
 
-          {good.length || again.length ? (
+          {!brief && (good.length || again.length) ? (
             <div className={p.endLists}>
               {good.length ? (
                 <div>
@@ -163,6 +171,7 @@ export function EndCard({
             </div>
           ) : null}
 
+          {brief ? null : (
           <div className={p.take}>
             <span className={p.takeStripe} aria-hidden="true" />
             <div>
@@ -190,6 +199,7 @@ export function EndCard({
               ) : null}
             </div>
           </div>
+          )}
 
           <div className={p.endActions}>
             <button type="button" className={p.primary} onClick={onContinue} data-wide="">
@@ -201,9 +211,11 @@ export function EndCard({
                 <Roll>把錯的再做一次（{missed.length} 題）</Roll>
               </button>
             ) : null}
-            <button type="button" className={p.textBtn} aria-expanded={full} onClick={() => setFull((x) => !x)}>
-              {full ? "收起完整解析" : "看完整解析和專家怎麼想"}
-            </button>
+            {brief ? null : (
+              <button type="button" className={p.textBtn} aria-expanded={full} onClick={() => setFull((x) => !x)}>
+                {full ? "收起完整解析" : "看完整解析和專家怎麼想"}
+              </button>
+            )}
           </div>
         </section>
 

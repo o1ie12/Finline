@@ -3,7 +3,8 @@ import { StorySchema } from "./story";
 
 /**
  * The life game's saved state (02-LIFE-GAME §2), validated on every read and
- * write. STATE_VERSION 2 (人生 added `story`; migrateState reads version 1).
+ * write. STATE_VERSION 3 (人生 added `story` in 2; Phase C added each chapter
+ * entry's `openedMonth` in 3; migrateState reads versions 1 and 2).
  * All money is whole NT$.
  *
  * Additions beyond the spec's sketch, each needed to run the spec's rules:
@@ -192,7 +193,7 @@ export const PendingSchema = z.object({
 export type Pending = z.infer<typeof PendingSchema>;
 
 const LifeStateObject = z.object({
-  version: z.literal(2),
+  version: z.literal(3),
   seed: z.number().int().nonnegative(),
   turn: nonNeg,
   startCalendarMonth: z.literal(7),
@@ -283,14 +284,36 @@ const LifeStateObject = z.object({
 });
 
 /**
- * Old saves keep working: a version 1 save reads as version 2 with no story
- * (an adult life that started before 人生). Every read goes through this.
+ * Old saves keep working. Every read goes through this.
+ *   - 1 → 2: no story (an adult life that started before 人生).
+ *   - 2 → 3 (Phase C, 2026-12-06): each chapter entry gets `openedMonth`, set
+ *     to where the save is now (the prologue month, the bridge year or the
+ *     adult turn), so a part already open gets its full 2 months from the
+ *     release before it holds the month.
  */
 export function migrateState(raw: unknown): unknown {
   if (!raw || typeof raw !== "object") return raw;
-  const r = raw as Record<string, unknown>;
-  if (r.version === 1) return { ...r, version: 2, story: null };
-  return raw;
+  let r = raw as Record<string, unknown>;
+  if (r.version === 1) r = { ...r, version: 2, story: null };
+  if (r.version === 2) r = { ...r, version: 3, story: withOpenedMonth(r.story, r.turn) };
+  return r;
+}
+
+function withOpenedMonth(story: unknown, turn: unknown): unknown {
+  if (!story || typeof story !== "object") return story;
+  const s = story as Record<string, unknown> & {
+    stage?: unknown;
+    prologue?: { month?: unknown } | null;
+    bridge?: { year?: unknown } | null;
+    chapters?: Record<string, Record<string, unknown>>;
+  };
+  if (!s.chapters || typeof s.chapters !== "object") return story;
+  const int = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0);
+  const now = s.stage === "prologue" ? int(s.prologue?.month) : s.stage === "bridge" ? int(s.bridge?.year) : int(turn);
+  const chapters = Object.fromEntries(
+    Object.entries(s.chapters).map(([key, c]) => [key, c && typeof c === "object" && !("openedMonth" in c) ? { ...c, openedMonth: now } : c]),
+  );
+  return { ...s, chapters };
 }
 
 export const LifeStateSchema = z.preprocess(migrateState, LifeStateObject);

@@ -22,6 +22,6 @@ export async function POST(req: Request) {
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
     // A 徽章 this action earned shows on the phone at once (and on every load until opened).
     const badges = await badgeNotices(student.id, res.life.story);
-    return NextResponse.json({ ...lifeView(res.life.state, res.life.ctx, res.life.story), badges });
+    return NextResponse.json({ ...lifeView(res.life.state, res.life.ctx, res.life.story, { stationsDone: res.life.stationsDone }), badges });
   });
 }

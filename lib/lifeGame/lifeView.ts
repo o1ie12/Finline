@@ -5,8 +5,9 @@
  */
 
 import { LINES } from "@/lib/lines";
+import { getModule } from "@/lib/modules";
 import type { Mood } from "@/lib/avatar";
-import { CHAPTERS, partOf, SKILL_LABEL, type Skill } from "./chapters";
+import { CHAPTERS, partOf, SKILL_LABEL, type ChapterPart, type Skill } from "./chapters";
 import type { GameContext } from "./engine";
 import { ALLOWANCE, cardBody, PART_TIME, PROLOGUE_MONTHS, type PrologueCard } from "./prologueCards";
 import { cardBalance, efMonths, netWorth, stressLevel } from "./stats";
@@ -25,6 +26,7 @@ import {
   prologueCalendarMonth,
   schoolYearLabel,
   skillLevel,
+  holdingPart,
   waitingParts,
   whatIf,
   type MilestoneId,
@@ -94,6 +96,27 @@ export type MainStep =
   /** A guest at the end of month 1: save the life to go on. */
   | { kind: "signup"; label: string; href: string };
 
+/**
+ * Phase C: a chapter part offered after the decision it is about, while the
+ * month goes on. `recap`: the student already did its unit in 課程, so the
+ * part is a 30-second recap with 「繼續」 instead of the unit.
+ */
+export interface OfferView {
+  key: string;
+  href: string;
+  /** The line's name, or 手機裡的訊息 for 詐騙線 (never announced). */
+  from: string;
+  color: string;
+  moment: string;
+  /** 「你剛剛選了「599 比較爽」。」 when the part follows a decision the student made. */
+  said: string | null;
+  /** One line tying what just happened to the lesson. */
+  line: string | null;
+  recap: { lesson: string } | null;
+  /** The part holds this month's end (or the next payday) if it is still not played. */
+  holdsSoon: boolean;
+}
+
 export interface RouteStop {
   slug: string;
   name: string;
@@ -115,6 +138,10 @@ export interface LifeView {
   skills: { id: Skill; label: string; level: number }[];
   milestones: { id: MilestoneId; label: string }[];
   main: MainStep;
+  /** Phase C: the waiting part offered on the home (null for a guest or when it holds the month). */
+  offer: OfferView | null;
+  /** Phase C: a part that waited 2 months now holds the month: 「先把『…』這段過完，下個月才會來」. */
+  hold: string | null;
   phone: PhoneNoticeView[];
   route: RouteStop[];
   prologue: {
@@ -164,16 +191,38 @@ function placeFor(state: LifeState, story: Story): string {
   return state.housing === "family" ? "家裡" : state.housing === "shared" ? "合租的雅房" : "自己租的套房";
 }
 
-function routeFor(story: Story): RouteStop[] {
+/**
+ * The route. A part whose unit is already done in 課程 counts as done here
+ * too (Phase C), so /map and /life agree; its moment still brings a recap.
+ */
+function routeFor(story: Story, stationsDone: ReadonlySet<number>): RouteStop[] {
   return CHAPTERS.map((c) => {
     const line = LINES.find((l) => l.slug === c.slug)!;
-    const partsDone = c.parts.filter((p) => story.chapters[p.key]?.status === "done").length;
+    const partsDone = c.parts.filter((p) => story.chapters[p.key]?.status === "done" || stationsDone.has(p.station)).length;
     const anyOpen = c.parts.some((p) => story.chapters[p.key] && story.chapters[p.key].status !== "done");
     const status: RouteStop["status"] = partsDone === c.parts.length ? "done" : anyOpen || partsDone > 0 ? "open" : "locked";
     // 詐騙線 is never announced: on the map it is the phone's messages until it is done.
     const name = c.hidden && status !== "done" ? "手機裡的訊息" : line.name;
     return { slug: c.slug, name, color: line.color, status, parts: c.parts.length, partsDone };
   });
+}
+
+function offerFor(part: ChapterPart, story: Story, stationsDone: ReadonlySet<number>, holdsSoon: boolean): OfferView {
+  const def = CHAPTERS.find((c) => c.slug === part.slug)!;
+  const line = LINES.find((l) => l.slug === part.slug)!;
+  const d = part.follows ? [...story.decisions].reverse().find((x) => x.key === part.follows) : undefined;
+  const noJob = part.offerNoJob && story.prologue && !story.prologue.hasJob;
+  return {
+    key: part.key,
+    href: `/life/chapter/${encodeURIComponent(part.key)}`,
+    from: def.hidden ? "手機裡的訊息" : line.name,
+    color: line.color,
+    moment: part.moment,
+    said: d ? `你剛剛選了「${d.choice}」。` : null,
+    line: (noJob ? part.offerNoJob : part.offer) ?? null,
+    recap: stationsDone.has(part.station) ? { lesson: getModule(part.station)?.subtitle ?? part.lead } : null,
+    holdsSoon,
+  };
 }
 
 function nextChapter(story: Story): { key: string; label: string } | null {
@@ -184,11 +233,25 @@ function nextChapter(story: Story): { key: string; label: string } | null {
   return { key: first.key, label: def.hidden ? "看手機" : first.moment };
 }
 
-export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts: { guest?: boolean } = {}): LifeView {
+export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts: { guest?: boolean; stationsDone?: ReadonlySet<number> } = {}): LifeView {
   const guest = !!opts.guest;
+  const stationsDone = opts.stationsDone ?? new Set<number>();
   const phone: PhoneNoticeView[] = [];
-  // A guest's chapters wait on the phone for after sign-up; the month goes on.
-  const chapter = guest ? null : nextChapter(story);
+  // Phase C: a waiting part is offered while the month goes on; it takes the
+  // main step only once it holds the month (2 months in the prologue and
+  // adult life, the next year in the bridge, D9). A guest's chapters wait
+  // on the phone for after sign-up.
+  const waiting = guest ? null : nextChapter(story);
+  const holding = guest || !story.onboarded ? null : holdingPart(story, state.turn);
+  const holdNow =
+    holding &&
+    (story.stage === "bridge" || story.stage === "adult" || (story.stage === "prologue" && story.prologue?.phase === "summary"))
+      ? holding
+      : null;
+  const chapter = holdNow ? { key: holdNow.key, label: CHAPTERS.find((c) => c.slug === holdNow.slug)?.hidden ? "看手機" : holdNow.moment } : null;
+  const hold = holdNow ? `先把「${holdNow.moment}」這段過完，${story.stage === "bridge" ? "下一年" : "下個月"}才會來。` : null;
+  const offerPart = !chapter && waiting ? partOf(waiting.key) : undefined;
+  const offer = offerPart ? offerFor(offerPart, story, stationsDone, holding?.key === offerPart.key) : null;
   const chapterHref = (key: string) => (guest ? GUEST_SIGNUP_HREF : `/life/chapter/${encodeURIComponent(key)}`);
   if (guest && !guestCanAct(story)) {
     phone.push({ id: "signup", app: "school", from: "錢途", title: "存下這個人生", body: "建一個帳號，這兩個月的選擇都會跟著你。", when: "現在", href: GUEST_SIGNUP_HREF });
@@ -340,8 +403,10 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts:
     skills: (Object.keys(SKILL_LABEL) as Skill[]).map((id) => ({ id, label: SKILL_LABEL[id], level: skillLevel(story.skills[id]) })),
     milestones: story.milestones.filter((m): m is MilestoneId => m in MILESTONES).map((id) => ({ id, label: MILESTONES[id].label })),
     main,
+    offer,
+    hold,
     phone,
-    route: routeFor(story),
+    route: routeFor(story, stationsDone),
     prologue,
     bridge,
     whatIf: wi,

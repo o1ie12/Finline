@@ -41,13 +41,20 @@ test("a guest plays month 0 with no account: allowance, save first, the phone me
   assert.equal(p.saved, 900);
   assert.equal(p.monthly.phone, 399);
   assert.ok(p.result);
-  // The view a guest sees: the month goes on, the waiting chapter is on the phone for after sign-up.
+  // The view a guest sees: the summary, and no chapter yet (Phase C: it comes after the summary).
   const state = { ...newGame(1, CTX), story: r.story };
   const v = lifeView(state, CTX, r.story, { guest: true });
   assert.equal(v.main.kind, "summary");
-  const ch = v.phone.find((n) => n.id.startsWith("ch:"));
+  assert.equal(v.phone.find((n) => n.id.startsWith("ch:")), undefined);
+  // After the summary the first chapter waits on the phone for after sign-up (D3), and month 1 goes on.
+  const ended = replayGuest(TWO_MONTHS.slice(0, 4), { seed: 1 });
+  assert.ok(ended.ok);
+  const v1 = lifeView({ ...newGame(1, CTX), story: ended.story }, CTX, ended.story, { guest: true });
+  assert.equal(v1.main.kind, "payday");
+  const ch = v1.phone.find((n) => n.id === "ch:qixin:1");
   assert.ok(ch, "the first chapter waits on the phone");
   assert.equal(ch.href, "/signup?next=/life");
+  assert.equal(ch.body, "存下這個人生之後開始。");
 });
 
 test("a guest plays two months, then the life asks to be saved", () => {

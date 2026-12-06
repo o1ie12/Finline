@@ -19,10 +19,21 @@ export const SKILL_LABEL: Record<Skill, string> = {
   grow: "長",
 };
 
-/** When a part opens. */
+/**
+ * When a part opens (master fix spec Phase C, 2026-12-06: the lesson comes
+ * after the decision it is about).
+ *   - prologue: at the end of month `month`'s summary, the month it follows.
+ *     `firstSlip`: or sooner, at the end of the first month with a pay slip.
+ *   - bridge: when year `year` begins (year 0: at the path choice; later
+ *     years: after the year before's card).
+ *   - adult: at a turn, when the emergency fund reaches 3 months, or as an
+ *     optional offer.
+ * A waiting part holds the month only after it has waited 2 months
+ * (prologue, adult); in the bridge it holds the next year (D9). See
+ * story.ts `holdingPart`.
+ */
 export type Trigger =
-  /** `after: "card"`: once the month's message has been answered (the chapter is about it). */
-  | { stage: "prologue"; month: number; after?: "card" }
+  | { stage: "prologue"; month: number; firstSlip?: boolean }
   | { stage: "bridge"; year: number; path?: "university" | "work" }
   | { stage: "adult"; turn: number }
   | { stage: "adult"; when: "efReady" }
@@ -39,6 +50,14 @@ export interface ChapterPart {
   moment: string;
   /** One line on what this part is about. */
   lead: string;
+  /** The decision this part follows (`Decision.key`), named on the offer card: 「你剛剛選了…」. */
+  follows?: string;
+  /** One line on the offer card tying what just happened to the lesson. */
+  offer?: string;
+  /** The offer line for a student without the part-time job (報稅線 part 1). */
+  offerNoJob?: string;
+  /** D6: in 人生 the unit ends on its score, without the closing review (課程 keeps it). */
+  brief?: boolean;
 }
 
 export interface ChapterDef {
@@ -51,8 +70,16 @@ export interface ChapterDef {
   optional?: boolean;
 }
 
-function part(slug: LineSlug, n: number, station: number, trigger: Trigger, moment: string, lead: string): ChapterPart {
-  return { key: `${slug}:${n}`, slug, part: n, station, trigger, moment, lead };
+function part(
+  slug: LineSlug,
+  n: number,
+  station: number,
+  trigger: Trigger,
+  moment: string,
+  lead: string,
+  more: Pick<ChapterPart, "follows" | "offer" | "offerNoJob" | "brief"> = {},
+): ChapterPart {
+  return { key: `${slug}:${n}`, slug, part: n, station, trigger, moment, lead, ...more };
 }
 
 export const CHAPTERS: ChapterDef[] = [
@@ -60,8 +87,15 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "qixin",
     skill: "manage",
     parts: [
-      part("qixin", 1, 1, { stage: "prologue", month: 0 }, "第一個月，自己管錢", "零用錢進來了。這個月的錢要怎麼排？"),
-      part("qixin", 2, 2, { stage: "prologue", month: 2, after: "card" }, "記下這個月的錢", "錢進來、錢出去，記一次帳就知道夠不夠用。"),
+      part("qixin", 1, 1, { stage: "prologue", month: 0 }, "第一個月，自己管錢", "399 還是 599？選手機方案，就是一次需要和想要。", {
+        follows: "card:phonePlan",
+        offer: "想要和需要，常常在你沒注意的時候就決定了。",
+        brief: true,
+      }),
+      part("qixin", 2, 2, { stage: "prologue", month: 2 }, "記下這個月的錢", "錢進來、錢出去，記一次帳就知道夠不夠用。", {
+        follows: "card:drinks",
+        offer: "一杯 60 不多，一個月加起來是多少？記一次帳就知道。",
+      }),
     ],
   },
   {
@@ -69,26 +103,52 @@ export const CHAPTERS: ChapterDef[] = [
     skill: "protect",
     hidden: true,
     parts: [
-      part("zhapian", 1, 9, { stage: "prologue", month: 3, after: "card" }, "那雙半價球鞋", "剛剛那則訊息，到底哪裡不對？"),
-      part("zhapian", 2, 10, { stage: "prologue", month: 10, after: "card" }, "日領 3,000 的工作", "找暑假工作時看到的那則徵才。"),
-      part("zhapian", 3, 11, { stage: "prologue", month: 15, after: "card" }, "好朋友的新帳號", "朋友要你幫忙買點數。"),
-      part("zhapian", 4, 12, { stage: "bridge", year: 1 }, "一通「地檢署」的電話", "電話說你的帳戶涉案。"),
-      part("zhapian", 5, 13, { stage: "adult", turn: 3 }, "客服說你被設成分期", "第一張卡之後的那通電話。"),
+      // D1 option (a): 客服站 after the fake shop; 假投資站 moves to the bridge's 穩賺 5% card.
+      part("zhapian", 1, 11, { stage: "prologue", month: 3 }, "那雙半價球鞋", "網購之後，接到「客服」的電話。", {
+        follows: "card:sneakers",
+        offer: "網購之後，最常接到的就是假客服的電話：說你被設成分期，要你去 ATM 解除。",
+      }),
+      part("zhapian", 2, 10, { stage: "prologue", month: 10 }, "日領 3,000 的工作", "找暑假工作時看到的那則徵才。", {
+        follows: "card:dailyPayJob",
+        offer: "日領 3,000、先繳保證金的工作，要的常常是你的帳戶。",
+      }),
+      part("zhapian", 3, 12, { stage: "prologue", month: 15 }, "好朋友的新帳號", "朋友要你幫忙買點數。", {
+        follows: "card:pointsFriend",
+        offer: "訊息是熟人傳的，不代表是熟人本人。",
+      }),
+      part("zhapian", 4, 13, { stage: "bridge", year: 1 }, "一通「地檢署」的電話", "電話裡叫得出你的全名，說你的帳戶涉案。", {
+        offer: "對方叫得出你的名字，不代表電話是真的。",
+      }),
+      part("zhapian", 5, 9, { stage: "bridge", year: 3 }, "穩賺月報酬 5%", "朋友找你投資，說他已經賺好幾個月了。", {
+        follows: "bridge:2",
+        offer: "保證高報酬的投資群組，是最常見的詐騙起點。",
+      }),
     ],
   },
   {
     slug: "cunqian",
     skill: "manage",
     parts: [
-      part("cunqian", 1, 3, { stage: "prologue", month: 4, after: "card" }, "想要的東西，要存多久", "演唱會、筆電、旅行：訂一個存錢目標。"),
-      part("cunqian", 2, 6, { stage: "prologue", month: 8 }, "錢放著會長大嗎", "存了半年，看時間怎麼幫你。"),
+      // D1: 習慣站 (goals) after 演唱會, 複利站 after 紅包.
+      part("cunqian", 1, 6, { stage: "prologue", month: 4 }, "想要的東西，要存多久", "演唱會、筆電、旅行：訂一個存錢目標。", {
+        follows: "card:concert",
+        offer: "想要的東西先訂成目標，就知道每個月要存多少。",
+      }),
+      part("cunqian", 2, 3, { stage: "prologue", month: 5 }, "錢放著會長大嗎", "紅包的錢放著不動，幾年後會變多少？", {
+        follows: "card:redEnvelope",
+        offer: "存下來的錢放著，時間會幫你把它變大一點。",
+      }),
     ],
   },
   {
     slug: "baoshui",
     skill: "earn",
     parts: [
-      part("baoshui", 1, 21, { stage: "prologue", month: 8 }, "五月，報稅季", "有打工的人會收到一張扣繳憑單。看看上面寫什麼。"),
+      // D2: after the first payday with a pay slip; without the job, at month 8 (May, 報稅季).
+      part("baoshui", 1, 21, { stage: "prologue", month: 8, firstSlip: true }, "第一張薪資單", "有打工的人，年初會收到一張扣繳憑單。看看上面寫什麼。", {
+        offer: "薪水單上扣掉的錢，到了報稅季會出現在扣繳憑單上。",
+        offerNoJob: "之後打工會用到：薪水單和扣繳憑單上寫的是什麼。",
+      }),
       part("baoshui", 2, 19, { stage: "adult", turn: 10 }, "第一次自己報稅", "工作滿一年的五月。"),
     ],
   },
@@ -96,7 +156,11 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "zhiya",
     skill: "earn",
     parts: [
-      part("zhiya", 1, 39, { stage: "prologue", month: 9 }, "暑假前，想想以後做什麼", "從你的興趣出發，看幾條路的樣子。"),
+      // D2: after the part-time offer (month 1).
+      part("zhiya", 1, 39, { stage: "prologue", month: 1 }, "要不要去打工", "從你的興趣出發，看幾條路的樣子。", {
+        follows: "card:partTimeOffer",
+        offer: "打工之前，先想想自己以後想做什麼。",
+      }),
       part("zhiya", 2, 40, { stage: "bridge", year: 3 }, "第一份全職工作", "畢業前，比較兩份工作的收入曲線。"),
     ],
   },
@@ -104,7 +168,10 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "xinyong",
     skill: "borrow",
     parts: [
-      part("xinyong", 1, 4, { stage: "bridge", year: 0 }, "十八歲，第一個分期邀請", "手機店說：0 利率，每月只要 1,000。"),
+      part("xinyong", 1, 4, { stage: "bridge", year: 1 }, "十八歲，第一個分期邀請", "手機店說：0 利率，每月只要 1,000。", {
+        follows: "bridge:0",
+        offer: "0 利率分期，看起來不用多付錢。看看它算進了什麼。",
+      }),
       part("xinyong", 2, 7, { stage: "bridge", year: 2 }, "第一張帳單", "看懂帳單，才知道最低應繳在騙你什麼。"),
     ],
   },
@@ -112,7 +179,7 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "xuedai",
     skill: "borrow",
     parts: [
-      part("xuedai", 1, 14, { stage: "bridge", year: 0, path: "university" }, "要不要申請學貸", "學費單來了。"),
+      part("xuedai", 1, 14, { stage: "bridge", year: 0, path: "university" }, "要不要申請學貸", "學費單來了。", { follows: "bridge:path" }),
       part("xuedai", 2, 15, { stage: "bridge", year: 1, path: "university" }, "學貸怎麼還", "還款從畢業後一年開始。"),
     ],
   },
@@ -120,7 +187,7 @@ export const CHAPTERS: ChapterDef[] = [
     slug: "zuwu",
     skill: "protect",
     parts: [
-      part("zuwu", 1, 24, { stage: "bridge", year: 0, path: "university" }, "第一次在外面租房", "宿舍抽不到，要找雅房。"),
+      part("zuwu", 1, 24, { stage: "bridge", year: 0, path: "university" }, "第一次在外面租房", "宿舍抽不到，要找雅房。", { follows: "bridge:path" }),
       part("zuwu", 2, 25, { stage: "adult", turn: 5 }, "看懂租約", "簽名之前先看這幾條。"),
     ],
   },

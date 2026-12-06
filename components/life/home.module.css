@@ -874,6 +874,50 @@ button.fact:focus-visible {
   width: 100%;
 }
 
+/* Phase C: a part that waited 2 months holds the month */
+.holdNote {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--life-ink-2);
+}
+
+/* Phase C: the lesson after the decision, offered under the month's step.
+   The line's colour only on the rule at its left. */
+.offer {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 16px;
+  padding: 2px 0 2px 14px;
+  border-left: 3px solid var(--offer, var(--life-go));
+}
+.offerKick {
+  margin: 0;
+  font-size: 13px;
+  color: var(--life-ink-3);
+}
+.offerTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--life-ink);
+}
+.offerSaid,
+.offerLine,
+.offerSoon {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--life-ink-2);
+}
+.offerSoon {
+  color: var(--life-ink);
+}
+.offer > :last-child {
+  margin-top: 4px;
+}
+
 /* the chapter's parts, as a path (the line you're on, part by part) */
 .parts {
   position: relative;

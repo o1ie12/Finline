@@ -13,6 +13,6 @@ export async function GET() {
     if (!student) return NextResponse.json({ error: "no_session" }, { status: 401 });
     const life = await loadLife(student);
     if ("error" in life) return NextResponse.json({ error: life.error }, { status: life.error === "life_off" ? 404 : life.error === "stale" ? 409 : 500 });
-    return NextResponse.json(lifeView(life.state, life.ctx, life.story));
+    return NextResponse.json(lifeView(life.state, life.ctx, life.story, { stationsDone: life.stationsDone }));
   });
 }

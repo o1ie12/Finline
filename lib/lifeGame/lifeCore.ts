@@ -7,10 +7,10 @@
 import type { LineSlug } from "@/lib/lines";
 import type { QuizQuestion } from "@/lib/modules";
 import { getPrePostQuestions } from "@/lib/prePostQuestions";
-import { chapterOf, partOf, QUICK_QUESTION_COUNT } from "./chapters";
+import { QUICK_QUESTION_COUNT } from "./chapters";
 import { draw } from "./rng";
 import { cardBalance, cardRevolving, netWorth } from "./stats";
-import { adultBirthday, adultStory, logAdultChoices, newStory, openChapters, type AdultSnapshot, type Story, type StoryCtx } from "./story";
+import { adultBirthday, adultStory, holdingPart, logAdultChoices, newStory, openChapters, type AdultSnapshot, type Story, type StoryCtx } from "./story";
 import type { LifeState } from "./types";
 
 /** Give a save its story when it has none: a fresh life, or an adult one for a save already under way. */
@@ -39,15 +39,9 @@ export function adultGuard(state: LifeState): string | null {
   const story = state.story;
   if (!story) return null; // a save from before 人生, or a class team
   if (story.stage !== "adult") return "not_adult";
-  if (state.phase === "payday") {
-    const waiting = Object.entries(story.chapters).some(([key, c]) => c.status !== "done" && partOf(key)?.trigger.stage === "adult" && !isOptional(key));
-    if (waiting) return "chapter_waiting";
-  }
+  // Phase C: a part offered 2 turns ago and not played holds the next payday (never 創業線).
+  if (state.phase === "payday" && holdingPart(story, state.turn)) return "chapter_waiting";
   return null;
-}
-
-function isOptional(key: string): boolean {
-  return !!chapterOf(key.split(":")[0])?.optional;
 }
 
 /** After an adult action: log the choices for the recap, the birthday, and open due chapters. */

@@ -108,7 +108,7 @@ export default async function StationPage({
       initialRedo={redo}
       unitTourSeen={{ unit: seenVersionOf(profile, "unit"), check: seenVersionOf(profile, "check") }}
       initialHook={sanitizeHook(lesson.hook.options, hook)}
-      design={{ stationName: mod.station, kicker: `${line.name} · 單元 ${index} / ${line.stationModules.length + 1}${redo ? " · 複習" : ""}`, exitHref: lifeHref ?? (redo ? "/review" : `/line/${line.slug}`), readingHref: `/line/${line.slug}/course/${num}?read=1`, foldExpert: line.stationModules.indexOf(num) > 0, howTo }}
+      design={{ stationName: mod.station, kicker: `${line.name} · 單元 ${index} / ${line.stationModules.length + 1}${redo ? " · 複習" : ""}`, exitHref: lifeHref ?? (redo ? "/review" : `/line/${line.slug}`), readingHref: `/line/${line.slug}/course/${num}?read=1`, foldExpert: line.stationModules.indexOf(num) > 0, howTo, briefEnd: !!(lifeHref && lifePart?.brief) }}
     />
     </div>
   );

@@ -65,7 +65,7 @@ export function StationRunner({
   /** 人生: the chapter part this station is played for (?life=). */
   lifeKey?: string;
   /** Run the Part E flow (06 E8) instead of the older one. */
-  design?: { stationName: string; kicker?: string; exitHref: string; short?: boolean; readingHref?: string | null; foldExpert?: boolean; howTo?: boolean };
+  design?: { stationName: string; kicker?: string; exitHref: string; short?: boolean; readingHref?: string | null; foldExpert?: boolean; howTo?: boolean; briefEnd?: boolean };
 }) {
   const router = useRouter();
   // A retry asks the server for the page again: the next attempt's lesson is
@@ -173,7 +173,7 @@ export function StationRunner({
       howTo: design.howTo,
     };
     const key = `${lesson.task.id}:${attempt}`;
-    return PLAYER_V3 ? <ModulePlayer key={key} {...shared} guest={guest} tourSeen={unitTourSeen} /> : <StationWorkspace key={key} {...shared} />;
+    return PLAYER_V3 ? <ModulePlayer key={key} {...shared} guest={guest} tourSeen={unitTourSeen} briefEnd={design.briefEnd} /> : <StationWorkspace key={key} {...shared} />;
   }
   if (design) {
     return (

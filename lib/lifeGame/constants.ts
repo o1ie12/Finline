@@ -13,8 +13,8 @@ import { DEMAND_SAVINGS, TIME_DEPOSIT_1Y } from "@/lib/rates";
 import { minimumWage } from "@/lib/payroll/brackets";
 import { BROKER_FEE_RATE, ETF_TAX_RATE } from "@/lib/tradingCosts";
 
-/** 2: 人生 added `story` (types.ts migrateState reads version 1 saves). */
-export const STATE_VERSION = 2 as const;
+/** 2: 人生 added `story`; 3: chapter entries' `openedMonth` (Phase C). types.ts migrateState reads 1 and 2. */
+export const STATE_VERSION = 3 as const;
 
 /** The game starts in July: the first job after graduation. */
 export const START_CALENDAR_MONTH = 7 as const;

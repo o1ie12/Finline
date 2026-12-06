@@ -115,11 +115,14 @@ export function ModulePlayer({
   foldExpert = false,
   guest = false,
   tourSeen,
+  briefEnd = false,
 }: StationWorkspaceProps & {
   /** Played without an account (a course's first module): the end card offers sign-up. */
   guest?: boolean;
   /** The versions of the unit tours this student has seen (lib/tour.ts). Visitors are checked in the browser instead. */
   tourSeen?: { unit?: number; check?: number };
+  /** D6: end on the score, without the closing review (人生's first chapter). */
+  briefEnd?: boolean;
 }) {
   const task = lesson.task;
   const head = kicker ?? stationName;
@@ -316,6 +319,7 @@ export function ModulePlayer({
         foldExpert={foldExpert}
         hookAnswer={hook && hook !== "redo" ? hook : null}
         guest={guest}
+        brief={briefEnd}
       />
     );
   }

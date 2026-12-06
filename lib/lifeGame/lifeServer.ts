@@ -181,6 +181,7 @@ export type ChapterStepResult =
  * line_tests row marked life). start: the part is being played. finish: the
  * station is done (module_progress), the post questions on the last part,
  * the skill goes up; the last part marks the line complete for teacher pages.
+ * recap (Phase C): the unit was done in 課程 before the moment came.
  */
 export async function chapterStep(student: Student, key: string, body: unknown): Promise<ChapterStepResult> {
   const life = await loadLife(student);
@@ -223,6 +224,14 @@ export async function chapterStep(student: Student, key: string, body: unknown):
       await createLineTest({ student_id: student.id, line_slug: slug, phase: "post", score: scored.score, total: scored.total, bank_version: prePostBankVersion(slug), context: "life" });
     }
     chapterDone = finishPart(story, key, def.skill, nowIso);
+  } else if (step === "recap") {
+    // Phase C: the unit was already done in 課程. The part is done with the
+    // recap card, and gets what finishing it gives (the skill, and the line
+    // marked complete when it is the last part). No quick questions: they
+    // measure the unit, which was played outside 人生.
+    if (info.status === "done") return { ok: false, error: "done", status: 409 };
+    if (!info.stationDone) return { ok: false, error: "station_not_done", status: 409 };
+    chapterDone = finishPart(story, key, def.skill, nowIso);
   } else {
     return { ok: false, error: "invalid_step", status: 400 };
   }
@@ -230,7 +239,7 @@ export async function chapterStep(student: Student, key: string, body: unknown):
   const state = { ...life.state, story };
   const save = await persist(life.save, state);
   if (!save) return { ok: false, error: "stale", status: 409 };
-  if (step === "finish") {
+  if (step === "finish" || step === "recap") {
     if (chapterDone) {
       await recordLineCompletion(student.id, slug);
       await noteLineCompleted(student.id);

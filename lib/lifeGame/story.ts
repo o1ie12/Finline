@@ -97,6 +97,12 @@ export type Bridge = z.infer<typeof BridgeSchema>;
 export const ChapterStateSchema = z.object({
   status: z.enum(["open", "playing", "done"]),
   openedAt: z.string(),
+  /**
+   * STATE_VERSION 3 (Phase C): where in the life the part opened, counted in
+   * its own stage: the prologue month it follows, the bridge year, or the
+   * adult turn. The 2-month hold counts from here (`holdingPart`).
+   */
+  openedMonth: z.number().int().nonnegative(),
   doneAt: z.string().nullable(),
 });
 
@@ -298,12 +304,34 @@ function addMilestone(s: Story, id: MilestoneId): void {
   if (!s.milestones.includes(id)) s.milestones.push(id);
 }
 
-/** Chapter parts that are open or playing and not done: they hold the month. */
+/** Chapter parts that are open or playing and not done: offered on the home. */
 export function waitingParts(s: Story): ChapterPart[] {
   return CHAPTER_PARTS.filter((p) => {
     const c = s.chapters[p.key];
     return c && c.status !== "done";
   });
+}
+
+/** How many months (turns) a waiting prologue or adult part is offered before it holds the month (Phase C). */
+export const HOLD_AFTER_MONTHS = 2;
+
+/**
+ * The waiting part that holds this stage now, if any (Phase C, D9).
+ *   - prologue: one that has waited 2 months holds the month's end
+ *     (「先把『…』這段過完，下個月才會來」).
+ *   - bridge: any waiting bridge part holds the next year (D9).
+ *   - adult: one that has waited 2 turns holds the next payday; never 創業線.
+ * `turn` is the adult engine's turn (the story does not keep it).
+ */
+export function holdingPart(s: Story, turn?: number): ChapterPart | null {
+  const waiting = waitingParts(s).filter((p) => p.trigger.stage === s.stage && !CHAPTERS.find((c) => c.slug === p.slug)?.optional);
+  for (const p of waiting) {
+    const opened = s.chapters[p.key]!.openedMonth;
+    if (s.stage === "bridge") return p;
+    if (s.stage === "prologue" && s.prologue && s.prologue.month - opened >= HOLD_AFTER_MONTHS) return p;
+    if (s.stage === "adult" && turn !== undefined && turn - opened >= HOLD_AFTER_MONTHS) return p;
+  }
+  return null;
 }
 
 /** Save-first amounts on payday: nothing, about 30%, about 60% of this month's income. */
@@ -348,13 +376,15 @@ export function monthlyCosts(p: Prologue): number {
 }
 
 /**
- * Open the chapter parts whose moment has come. Prologue parts open at their
- * month; bridge parts at their year (and path); adult parts at their turn,
- * when the emergency fund reaches 3 months, or as an optional offer.
+ * Open the chapter parts whose moment has come. Prologue parts open at the
+ * end of the month they follow (`month` is the month that just ended; `slip`
+ * whether it had a pay slip); bridge parts when their year begins (and on
+ * their path); adult parts at their turn, when the emergency fund reaches 3
+ * months, or as an optional offer.
  */
 export function openChapters(
   s: Story,
-  at: { stage: Stage; month?: number; afterCard?: boolean; year?: number; path?: "university" | "work" | null; turn?: number; efMonths?: number },
+  at: { stage: Stage; month?: number; slip?: boolean; year?: number; path?: "university" | "work" | null; turn?: number; efMonths?: number },
   nowIso: string,
 ): void {
   for (const p of CHAPTER_PARTS) {
@@ -363,7 +393,7 @@ export function openChapters(
     let due = false;
     if (t.stage === "prologue" && at.stage === "prologue") {
       const m = at.month ?? -1;
-      due = t.after === "card" ? m > t.month || (m === t.month && !!at.afterCard) : m >= t.month;
+      due = m >= t.month || (!!t.firstSlip && !!at.slip && m >= 0);
     }
     else if (t.stage === "prologue" && at.stage !== "prologue") due = false; // missed moments stay in 練習/課程
     else if (t.stage === "bridge" && at.stage === "bridge") due = (at.year ?? -1) >= t.year && (!t.path || t.path === at.path);
@@ -377,7 +407,8 @@ export function openChapters(
       const prev = s.chapters[`${p.slug}:${p.part - 1}`];
       if (!prev) due = false;
     }
-    if (due) s.chapters[p.key] = { status: "open", openedAt: nowIso, doneAt: null };
+    const openedMonth = at.stage === "prologue" ? (at.month ?? 0) : at.stage === "bridge" ? (at.year ?? 0) : (at.turn ?? 0);
+    if (due) s.chapters[p.key] = { status: "open", openedAt: nowIso, openedMonth: Math.max(openedMonth, 0), doneAt: null };
   }
 }
 
@@ -438,7 +469,7 @@ export function applyStoryAction(story: Story, action: StoryAction, ctx: StoryCt
     }
     s.school = action.school;
     s.onboarded = true;
-    if (s.stage === "prologue" && s.prologue) openChapters(s, { stage: "prologue", month: s.prologue.month }, ctx.nowIso);
+    // Phase C: no part opens before the first month is played.
     return { ok: true, story: s };
   }
   if (!s.onboarded) return { ok: false, error: "not_onboarded" };
@@ -459,8 +490,8 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
     return { ok: true, story: s };
   }
 
-  // A waiting chapter holds the month: play it first.
-  if (ctx.holdChapters !== false && waitingParts(s).some((w) => w.trigger.stage === "prologue")) return { ok: false, error: "chapter_waiting" };
+  // Phase C: a part offered 2 months ago and not played holds the month's end.
+  if (action.type === "endMonth" && ctx.holdChapters !== false && holdingPart(s)) return { ok: false, error: "chapter_waiting" };
 
   if (action.type === "payday") {
     if (p.phase !== "payday") return { ok: false, error: "wrong_phase" };
@@ -503,8 +534,6 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
     if (o.refusedScam) addMilestone(s, "scamRefused");
     pushDecision(s, { key: `card:${card.id}`, label: card.title, choice: o.label, safety: o.safety }, age);
     s.lastBig = card.big ? { cardId: card.id, chosen: o.id, before } : null;
-    // Parts about this month's message open now, and hold the month's end.
-    openChapters(s, { stage: "prologue", month: p.month, afterCard: true }, ctx.nowIso);
     return { ok: true, story: s };
   }
 
@@ -515,6 +544,8 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
     p.cash -= fromCash;
     p.bank = Math.max(p.bank - (costs - fromCash), 0);
     const endedAge = prologueAgeMonths(p.month);
+    // Phase C: the parts this month's choices lead to open now, after its summary.
+    openChapters(s, { stage: "prologue", month: p.month, slip: !!p.slip }, ctx.nowIso);
     // Birthday in June (the character turns 17, then 18 at graduation).
     if (prologueCalendarMonth(p.month) === 6) birthdayRecap(s, endedAge + 1, netWorthOfPrologue(p));
     p.month += 1;
@@ -529,7 +560,6 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
       s.bridge = { year: 0, path: null, cash: p.cash, bank: p.bank + p.lent, loan: 0, phase: "choose", lastYear: null };
       return { ok: true, story: s };
     }
-    openChapters(s, { stage: "prologue", month: p.month }, ctx.nowIso);
     return { ok: true, story: s };
   }
   return { ok: false, error: "wrong_stage" };
@@ -632,7 +662,8 @@ function bridgeAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResult
     openChapters(s, { stage: "bridge", year: b.year, path: b.path }, ctx.nowIso);
     return { ok: true, story: s };
   }
-  if (ctx.holdChapters !== false && waitingParts(s).some((w) => w.trigger.stage === "bridge")) return { ok: false, error: "chapter_waiting" };
+  // D9: a waiting bridge part holds the next year.
+  if (ctx.holdChapters !== false && holdingPart(s)) return { ok: false, error: "chapter_waiting" };
   if (action.type === "bridgeYear") {
     if (b.phase !== "year" || !b.path) return { ok: false, error: "wrong_phase" };
     const card = bridgeCard(b.year);

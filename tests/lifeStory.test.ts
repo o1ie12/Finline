@@ -20,6 +20,7 @@ import {
   whatIf,
   waitingParts,
   finishPart,
+  holdingPart,
   type Story,
   type StoryAction,
   type StoryCtx,
@@ -82,11 +83,23 @@ test("every chapter part runs a real station of its line, with content", () => {
   assert.deepEqual(new Set(CHAPTERS.map((c) => c.slug)), new Set(LINES.map((l) => l.slug)));
 });
 
-test("onboarding opens the first chapter, which holds the month until played", () => {
-  const s = onboarded();
+test("Phase C: month 0 completes before any chapter; the part opens after the summary and holds only after 2 months", () => {
+  let s = onboarded();
+  assert.deepEqual(s.chapters, {}, "nothing opens at onboarding");
+  s = must(s, { type: "payday", save: "some" });
+  s = must(s, { type: "card", option: "plus" });
+  assert.deepEqual(s.chapters, {}, "nothing opens on the card");
+  s = must(s, { type: "endMonth" });
   assert.equal(s.chapters["qixin:1"]?.status, "open");
-  const r = applyStoryAction(s, { type: "payday", save: "some" }, sctx());
-  assert.deepEqual(r, { ok: false, error: "chapter_waiting" });
+  assert.equal(s.chapters["qixin:1"]?.openedMonth, 0);
+  // Month 1 plays whole, and month 2 up to its summary.
+  for (const a of [{ type: "payday", save: "none" }, { type: "card", option: "skip" }, { type: "endMonth" }, { type: "payday", save: "none" }, { type: "card", option: "never" }] as StoryAction[]) s = must(s, a);
+  assert.equal(s.prologue!.month, 2);
+  assert.equal(holdingPart(s)?.key, "qixin:1");
+  assert.deepEqual(applyStoryAction(s, { type: "endMonth" }, sctx()), { ok: false, error: "chapter_waiting" });
+  // Played: the month goes on.
+  s = must(clearChapters(s), { type: "endMonth" });
+  assert.equal(s.prologue!.month, 3);
   const bad = applyStoryAction(newStory(), { type: "onboard", school: { track: "general", dept: "電機科" } }, sctx());
   assert.equal(bad.ok, false);
   const before = applyStoryAction(newStory(), { type: "payday", save: "some" }, sctx());
@@ -218,20 +231,23 @@ test("a scam turned down is a milestone; paying one costs real money", () => {
   assert.ok(!paid.milestones.includes("scamRefused"));
   const refused = must(s, { type: "card", option: "check" });
   assert.ok(refused.milestones.includes("scamRefused"));
-  // 詐騙線 opens once the message has been answered, never before it arrives, and holds the month's end.
-  assert.equal(s.chapters["zhapian:1"], undefined);
-  assert.equal(refused.chapters["zhapian:1"]?.status, "open");
-  assert.deepEqual(applyStoryAction(refused, { type: "endMonth" }, sctx()), { ok: false, error: "chapter_waiting" });
+  // 詐騙線 opens after the month's summary (客服站, D1 option a), and the month's end goes on.
+  assert.equal(refused.chapters["zhapian:1"], undefined);
+  const next = must(refused, { type: "endMonth" });
+  assert.equal(next.chapters["zhapian:1"]?.status, "open");
+  assert.equal(partOf("zhapian:1")?.station, 11);
 });
 
 test("chapters open at their months, in order, and the prologue ends at graduation", () => {
   let s = onboarded();
   const opened: Record<string, string> = {};
   while (s.stage === "prologue") s = playMonth(s, "some", opened);
+  // Each part opens at the end of the month it follows, so it is first seen at the next month's start.
   for (const p of CHAPTER_PARTS.filter((x) => x.trigger.stage === "prologue")) {
-    const t = p.trigger as { month: number; after?: "card" };
-    assert.equal(opened[p.key], `${t.month}:${t.after ? "card" : "start"}`, p.key);
-    if (t.after) assert.ok(PROLOGUE_CARDS.some((c) => c.month === t.month), `${p.key}: no message that month`);
+    const t = p.trigger as { month: number };
+    assert.equal(opened[p.key], `${t.month + 1}:start`, p.key);
+    // The decision it names is that month's message.
+    if (p.follows?.startsWith("card:")) assert.equal(PROLOGUE_CARDS.find((c) => c.month === t.month)?.id, p.follows.slice(5), `${p.key}: follows another month`);
   }
   assert.equal(s.stage, "bridge");
   assert.equal(s.bridge!.phase, "choose");
@@ -245,13 +261,27 @@ test("the bridge: a path, four yearly cards, then the adult life starts with the
   let s = onboarded();
   while (s.stage === "prologue") s = playMonth(s);
   s = must(s, { type: "bridgePath", path: "university" });
-  assert.equal(s.chapters["xinyong:1"]?.status, "open");
+  // The path is the decision: 學貸 and 租屋 follow it. 分期 follows year 0's card, not before it.
   assert.equal(s.chapters["xuedai:1"]?.status, "open");
-  assert.equal(applyStoryAction(s, { type: "bridgeYear", option: "keep" }, sctx()).ok, false); // chapters first
+  assert.equal(s.chapters["zuwu:1"]?.status, "open");
+  assert.equal(s.chapters["xinyong:1"], undefined);
+  // D9: a waiting bridge part holds the next year.
+  assert.deepEqual(applyStoryAction(s, { type: "bridgeYear", option: "keep" }, sctx()), { ok: false, error: "chapter_waiting" });
   for (let y = 0; y < 4; y++) {
     s = clearChapters(s);
     const opt = ["keep", "transit", "no", "fund"][y];
     s = must(s, { type: "bridgeYear", option: opt });
+    if (y === 0) {
+      assert.equal(s.chapters["xinyong:1"]?.status, "open");
+      assert.equal(s.chapters["zhapian:4"]?.status, "open");
+      assert.equal(partOf("zhapian:4")?.station, 13);
+    }
+    // 假投資站 after the 穩賺 5% card (year 2), on either path.
+    if (y === 1) assert.equal(s.chapters["zhapian:5"], undefined);
+    if (y === 2) {
+      assert.equal(s.chapters["zhapian:5"]?.status, "open");
+      assert.equal(partOf("zhapian:5")?.station, 9);
+    }
   }
   assert.equal(s.bridge!.year, 4);
   assert.ok(s.bridge!.loan > 0);
@@ -288,9 +318,14 @@ test("the adult API waits for the life to reach it, and for a waiting chapter", 
   assert.equal(adultGuard(adult), null);
   const later = afterAdultAction(adult, { ...adult, turn: 3 });
   assert.equal(later.story!.chapters["baoxian:1"]?.status, "open");
-  assert.equal(later.story!.chapters["zhapian:5"], undefined, "a chapter's later part waits for its earlier ones");
-  assert.equal(adultGuard({ ...later, phase: "payday" }), "chapter_waiting");
-  assert.equal(adultGuard({ ...later, phase: "actions" }), null);
+  assert.equal(later.story!.chapters["baoxian:1"]?.openedMonth, 3);
+  const at10 = afterAdultAction(later, { ...later, turn: 10 });
+  assert.equal(at10.story!.chapters["baoshui:2"], undefined, "a chapter's later part waits for its earlier ones");
+  // Phase C: offered for 2 turns before it holds the payday.
+  assert.equal(adultGuard({ ...later, phase: "payday" }), null);
+  assert.equal(adultGuard({ ...later, turn: 4, phase: "payday" }), null);
+  assert.equal(adultGuard({ ...later, turn: 5, phase: "payday" }), "chapter_waiting");
+  assert.equal(adultGuard({ ...later, turn: 5, phase: "actions" }), null);
 });
 
 test("quick questions: the same three before and after, scored only from answers", () => {

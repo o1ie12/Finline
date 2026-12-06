@@ -36,6 +36,8 @@ export function LifeChapter(props: {
   courseHref: string;
   questions: Q[];
   hidden: boolean;
+  /** Phase C: the unit's one-line lesson, for the recap when it was already done in 課程. */
+  lesson: string;
 }) {
   const { info } = props;
   const router = useRouter();
@@ -104,6 +106,38 @@ export function LifeChapter(props: {
 
   const style = { "--line": props.color } as React.CSSProperties;
   const kicker = `${props.name} · 第 ${info.part.part} / ${props.partsTotal} 段`;
+
+  // Phase C: the unit was done in 課程 before this moment came: a recap, not the unit again.
+  if (phase === "intro" && info.status === "open" && info.stationDone) {
+    return (
+      <div className={s.body} style={style}>
+        <div className={s.card}>
+          <Link className={s.backLink} href="/life">
+            <ArrowLeftIcon size={16} aria-hidden /> 回到人生
+          </Link>
+          <span className={s.strip} aria-hidden />
+          <p className={s.kicker}>{kicker} · 你在課程學過這段</p>
+          <h1 className={s.stepTitle}>{info.part.moment}</h1>
+          <p className={s.lead}>{props.lesson}</p>
+          {error ? <p className={s.error}>{error}</p> : null}
+          <TapButton
+            tone="go"
+            block
+            icon={ArrowRightIcon}
+            disabled={busy}
+            onClick={async () => {
+              const d = await post({ step: "recap" });
+              if (!d) return;
+              setChapterDone(d.chapterDone);
+              setPhase("done");
+            }}
+          >
+            繼續
+          </TapButton>
+        </div>
+      </div>
+    );
+  }
 
   if (phase === "done") {
     return (

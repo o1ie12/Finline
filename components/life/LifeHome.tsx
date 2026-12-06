@@ -42,7 +42,7 @@ import {
 } from "./ui/icons";
 import s from "./home.module.css";
 
-type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap" | "signup";
+type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap" | "signup" | "offer";
 
 const MOOD_WORD = { calm: "安心", tense: "有點緊", stressed: "很緊" } as const;
 /** What the character says, by mood. */
@@ -167,6 +167,26 @@ export function LifeHome({
       if (Array.isArray(fresh)) setNotices(fresh.filter((b) => !opened.current.has(b.id)));
       // A guest at the end of their two months: the sign-up card comes up by itself.
       setMoment(view.main.kind === "signup" ? "signup" : next ? next(view) : null);
+    } catch {
+      setError("連不上，檢查網路再試一次。");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Phase C: the unit was done in 課程; the part closes with its recap card.
+  async function recapDone(key: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/life/chapter/${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ step: "recap" }) });
+      if (!res.ok) {
+        setError("沒有存到，再試一次。");
+        return;
+      }
+      const fresh = await fetch("/api/life").then((r) => (r.ok ? (r.json() as Promise<LifeView>) : null));
+      if (fresh) setV(fresh);
+      setMoment(null);
     } catch {
       setError("連不上，檢查網路再試一次。");
     } finally {
@@ -300,6 +320,7 @@ export function LifeHome({
           ) : STEP_LEAD[main.kind] ? (
             <p className={s.nextLead}>{STEP_LEAD[main.kind]}</p>
           ) : null}
+          {v.hold ? <p className={s.holdNote}>{v.hold}</p> : null}
           {nextPart && nextStop ? (
             <div className={s.nextProg}>
               <span className={s.nextTrack} aria-hidden>
@@ -345,6 +366,7 @@ export function LifeHome({
               </TapButton>
             )}
           </div>
+          {v.offer ? <OfferBlock offer={v.offer} busy={busy} onRecap={recapDone} /> : null}
         </section>
 
         <section className={s.routeArea} aria-labelledby="route-h">
@@ -533,6 +555,37 @@ export function LifeHome({
 
       </aside>
 
+      {/* ---------- Phase C: the lesson after the decision ---------- */}
+      {v.offer ? (
+        <MomentCard
+          open={moment === "offer"}
+          kicker={v.offer.recap ? `${v.offer.from} · 你在課程學過這段` : v.offer.from}
+          title={v.offer.moment}
+          onDismiss={() => setMoment(null)}
+          actions={
+            <div className={s.choices}>
+              {v.offer.recap ? (
+                <TapButton tone="go" block disabled={busy} icon={ArrowRightIcon} onClick={() => recapDone(v.offer!.key)}>
+                  繼續
+                </TapButton>
+              ) : (
+                <TapLink tone="go" block href={v.offer.href} icon={ArrowRightIcon}>
+                  搞懂剛剛發生什麼
+                </TapLink>
+              )}
+              {v.offer.recap ? null : (
+                <TapButton block onClick={() => setMoment(null)}>
+                  先過這個月
+                </TapButton>
+              )}
+            </div>
+          }
+        >
+          <OfferText offer={v.offer} />
+          {error ? <p className={s.error} role="alert">{error}</p> : null}
+        </MomentCard>
+      ) : null}
+
       {/* ---------- payday ---------- */}
       {p ? (
         <MomentCard
@@ -577,7 +630,7 @@ export function LifeHome({
           actions={
             <div className={s.choices}>
               {p.card.options.map((o) => (
-                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, (x) => (x.main.kind === "chapter" ? null : "summary"))}>
+                <TapButton key={o.id} block disabled={busy || !o.affordable} onClick={() => act({ type: "card", option: o.id }, () => "summary")}>
                   {o.label}
                   {!o.affordable ? <span className={s.choiceNote}>錢不夠</span> : null}
                 </TapButton>
@@ -607,9 +660,18 @@ export function LifeHome({
                   如果當初…
                 </TapButton>
               ) : null}
-              <TapButton tone="go" block disabled={busy} icon={ArrowRightIcon} onClick={() => act({ type: "endMonth" }, (x) => (x.recap ? "recap" : null))}>
-                {p.month + 1 >= p.months ? "畢業" : "下個月"}
-              </TapButton>
+              {v.hold && main.kind === "chapter" ? (
+                <>
+                  <p className={s.muted}>{v.hold}</p>
+                  <TapLink tone="go" block href={main.href} icon={ArrowRightIcon}>
+                    去過這一段
+                  </TapLink>
+                </>
+              ) : (
+                <TapButton tone="go" block disabled={busy} icon={ArrowRightIcon} onClick={() => act({ type: "endMonth" }, (x) => (x.recap ? "recap" : x.offer ? "offer" : null))}>
+                  {p.month + 1 >= p.months ? "畢業" : "下個月"}
+                </TapButton>
+              )}
             </div>
           }
         >
@@ -864,5 +926,36 @@ function SkillRadar({ skills }: { skills: { id: Skill; label: string; f: number 
         );
       })}
     </svg>
+  );
+}
+
+/** What just happened, the one line that ties it to the lesson, or the recap's lesson. */
+function OfferText({ offer }: { offer: NonNullable<LifeView["offer"]> }) {
+  return (
+    <>
+      {offer.said ? <p className={s.offerSaid}>{offer.said}</p> : null}
+      {offer.recap ? <p className={s.offerLine}>{offer.recap.lesson}</p> : offer.line ? <p className={s.offerLine}>{offer.line}</p> : null}
+    </>
+  );
+}
+
+/** Phase C: the waiting part, offered under the month's step while the month goes on. */
+function OfferBlock({ offer, busy, onRecap }: { offer: NonNullable<LifeView["offer"]>; busy: boolean; onRecap: (key: string) => void }) {
+  return (
+    <div className={s.offer} style={{ "--offer": offer.color } as React.CSSProperties}>
+      <p className={s.offerKick}>{offer.recap ? `${offer.from} · 你在課程學過這段` : `${offer.from} · 剛剛發生的事`}</p>
+      <p className={s.offerTitle}>{offer.moment}</p>
+      <OfferText offer={offer} />
+      {offer.holdsSoon ? <p className={s.offerSoon}>這個月結束前，先把這段過完。</p> : null}
+      {offer.recap ? (
+        <TapButton small disabled={busy} icon={ArrowRightIcon} onClick={() => onRecap(offer.key)}>
+          繼續
+        </TapButton>
+      ) : (
+        <TapLink small href={offer.href} icon={ArrowRightIcon}>
+          搞懂剛剛發生什麼
+        </TapLink>
+      )}
+    </div>
   );
 }

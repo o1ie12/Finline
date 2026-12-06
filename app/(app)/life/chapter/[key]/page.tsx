@@ -46,6 +46,7 @@ export default async function LifeChapterPage({ params }: { params: Promise<{ ke
           courseHref={`/line/${info.part.slug}/course/${info.part.station}`}
           questions={questions}
           hidden={!!def.hidden}
+          lesson={mod?.subtitle ?? info.part.lead}
         />
       </LifeShell>
     </TabFrame>

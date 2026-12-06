@@ -52,7 +52,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   }
   if (!life.story.onboarded) redirect("/life/start");
   const avatar = readAvatar(student.avatar) ?? skipAvatar(student.name);
-  const view = lifeView(life.state, life.ctx, life.story);
+  const view = lifeView(life.state, life.ctx, life.story, { stationsDone: life.stationsDone });
   // The streak, as the old 今天 page counted it: days with at least one action, in Taipei time.
   const days = streakDays();
   const [activity, badges] = await Promise.all([getDailyActivity(student.id, days.since).catch(() => []), badgeNotices(student.id, life.story)]);
