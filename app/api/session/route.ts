@@ -12,6 +12,7 @@ import {
 } from "@/lib/session";
 import { normalizeAccessCode } from "@/lib/accessCode";
 import { homeFor } from "@/lib/modeModel";
+import { HOME_COOKIE } from "@/lib/home";
 import { LOGIN_FAILS_PER_IP, TOO_MANY_TRIES, clientAddress, hit, isLimited, retryAfterSeconds } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -85,10 +86,11 @@ export async function POST(req: Request) {
       student: { name: student.name },
       // The server knows the stored mode; the client should not have to guess
       // where to land or duplicate the default.
-      destination: homeFor(student.mode),
+      destination: homeFor(student.home),
     });
     res.cookies.set(ACCESS_COOKIE, code, accessCookieOptions());
     res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
+    res.cookies.set(HOME_COOKIE, student.home ?? "life", hasSessionCookieOptions());
     // Mirror the stored mode so a returning student lands on the destination
     // they last chose. Cleared when they have not chosen one yet.
     if (student.mode) {
@@ -118,5 +120,6 @@ export async function DELETE() {
     ...hasSessionCookieOptions(),
     maxAge: 0,
   });
+  res.cookies.set(HOME_COOKIE, "", { ...hasSessionCookieOptions(), maxAge: 0 });
   return res;
 }

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Landing } from "@/components/landing/Landing";
+import { readVariant, VARIANT_COOKIE } from "@/lib/anon";
+import { LANDING_SPLIT } from "@/lib/flags";
 import { pageMeta } from "@/lib/pageMeta";
 import { getCurrentStudent } from "@/lib/session";
 
@@ -16,5 +19,8 @@ export const metadata: Metadata = {
 export default async function Home() {
   // A2: the session is read here, so a signed-in student is not shown the guest page.
   const student = await getCurrentStudent();
-  return <Landing signedIn={Boolean(student)} />;
+  // B2: the hero test's version, set by proxy.ts on this same request, so the
+  // first paint already has the right button.
+  const variant = LANDING_SPLIT && !student ? readVariant((await cookies()).get(VARIANT_COOKIE)?.value) : null;
+  return <Landing signedIn={Boolean(student)} home={student?.home ?? null} variant={variant} />;
 }

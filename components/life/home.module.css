@@ -1318,6 +1318,21 @@ button.fact:focus-visible {
   font-size: 14px;
   text-underline-offset: 3px;
 }
+/* 我想先上課 on the first run (user-flow C1): the same quiet link, as a button when it saves a choice. */
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 .card {
   display: grid;
   gap: var(--s-3);

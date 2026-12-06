@@ -25,7 +25,8 @@ them, the six-character `access_code` they sign in with, and, if they linked
 Google, `google_uid` and `google_email`. Also `points_total`, the old entry
 `mode`, the `avatar`, and `profile`, a JSON object the app checks with a
 schema (`lib/studentProfile.ts`): savings goal, saved tools, weekly goal, and
-the text of their written answers. Used everywhere a student is signed in:
+the text of their written answers. `home` (migration-37) is where they land,
+`life` (人生) or `courses` (課程, /map). Used everywhere a student is signed in:
 `lib/session.ts`, `app/api/signup`, `app/api/session`, `app/api/auth/google`.
 
 Deleting a student deletes their rows in every table below that has a
@@ -80,6 +81,21 @@ per class team (`class_team_id` is `<room id>:<team>`). `updated_at` is also
 the concurrency token: a save is refused if someone else saved first. Used by
 `lib/lifeGame/` through `app/api/life-game` and `app/api/class/life`. The
 solo game is off in production by default (`NEXT_PUBLIC_LIFE_SIM`).
+
+## Product events
+
+### `product_events` (anonymous, short lived)
+
+One row per step a visitor takes in the funnel the landing test measures
+(migration-36): landing view, hero click, the guest scam game, first choice,
+sign-up, chapter part opened and done, 練習 plays, home set, and a ping per
+minute in 人生, 練習 or 課程. `anon_id` is the `fs_anon` cookie, a random id
+with no person behind it; `student_id` is set only when signed in (set null
+if the student is deleted). `props` holds only the fields `lib/events.ts`
+allows per event: never a name, code, school or free text. `variant` is the
+landing button's version (`fs_v`). Written by `POST /api/events` and
+`logEvent` in `lib/eventsServer.ts`; read only by `scripts/funnel-report.ts`.
+`delete_old_product_events()` removes rows older than 120 days; run it monthly.
 
 ## The AI coach
 

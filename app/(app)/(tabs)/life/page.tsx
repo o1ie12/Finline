@@ -35,7 +35,7 @@ function greetingNow(): string {
 }
 
 /** 人生 home (NEXT_PUBLIC_LIFE_MAIN): one life, from 高二 on. */
-export default async function LifePage({ searchParams }: { searchParams: Promise<{ welcome?: string; first?: string; trial?: string }> }) {
+export default async function LifePage({ searchParams }: { searchParams: Promise<{ first?: string; trial?: string }> }) {
   if (!LIFE_MAIN) notFound();
   const params = await searchParams;
   const student = await getCurrentStudent().catch(() => null);
@@ -76,7 +76,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const minutes = nextPart ? (getModule(nextPart.station)?.minutes ?? null) : null;
   return (
     <LifeShell className={s.page}>
-      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={params.welcome === "1"} autoStart={params.first === "1"} badges={badges} trialDropped={params.trial === "dropped"} greeting={greetingNow()} badgeCount={earned.length} />
+      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} autoStart={params.first === "1"} badges={badges} trialDropped={params.trial === "dropped"} greeting={greetingNow()} badgeCount={earned.length} />
     </LifeShell>
   );
 }

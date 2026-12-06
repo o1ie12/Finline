@@ -3,9 +3,10 @@ import { StorySchema } from "./story";
 
 /**
  * The life game's saved state (02-LIFE-GAME §2), validated on every read and
- * write. STATE_VERSION 4 (人生 added `story` in 2; Phase C added each chapter
+ * write. STATE_VERSION 5 (人生 added `story` in 2; Phase C added each chapter
  * entry's `openedMonth` in 3; Phase D added each quick score's `bank` in 4;
- * migrateState reads versions 1 to 3).
+ * the user-flow spec added the story's `tourOffered` in 5; migrateState reads
+ * versions 1 to 4).
  * All money is whole NT$.
  *
  * Additions beyond the spec's sketch, each needed to run the spec's rules:
@@ -194,7 +195,7 @@ export const PendingSchema = z.object({
 export type Pending = z.infer<typeof PendingSchema>;
 
 const LifeStateObject = z.object({
-  version: z.literal(4),
+  version: z.literal(5),
   seed: z.number().int().nonnegative(),
   turn: nonNeg,
   startCalendarMonth: z.literal(7),
@@ -301,7 +302,20 @@ export function migrateState(raw: unknown): unknown {
   if (r.version === 1) r = { ...r, version: 2, story: null };
   if (r.version === 2) r = { ...r, version: 3, story: withOpenedMonth(r.story, r.turn) };
   if (r.version === 3) r = { ...r, version: 4, story: withQuickBank(r.story) };
+  if (r.version === 4) r = { ...r, version: 5, story: withTourOffered(r.story) };
   return r;
+}
+
+/**
+ * Version 5 (user-flow C4): the tour offer comes once, after the first month's
+ * summary. A save already past that first month never sees it.
+ */
+function withTourOffered(story: unknown): unknown {
+  if (!story || typeof story !== "object") return story;
+  const s = story as Record<string, unknown> & { stage?: unknown; prologue?: { month?: unknown } | null };
+  if ("tourOffered" in s) return story;
+  const month = typeof s.prologue?.month === "number" ? s.prologue.month : 0;
+  return { ...s, tourOffered: s.stage !== "prologue" || month >= 1 };
 }
 
 function withQuickBank(story: unknown): unknown {

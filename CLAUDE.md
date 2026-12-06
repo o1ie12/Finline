@@ -54,3 +54,13 @@
 - `/life` on desktop is the room (`LifeRoom fit="wide"`) with floating cards: the left card (`data-life-side`; the shell sidebar steps aside via `:has`), wall text with the birthday line, 通知 + 錢 on the right, the next-step bar at the bottom. Styles: `components/life/dash.module.css`.
 - `lifeView` gains `years`, `recent`, `upcoming`; stations in `lib/lifeGame/birthdayLine.ts`. Birthday changes are plain ink, never red or green. Tests: `tests/lifeHome.test.ts`.
 - Report and screenshots: `docs/archive/redesign/life-home-room/`.
+
+## User flow restructure (2026-12-06, branch `feat/user-flow`)
+
+- **Events.** `product_events` (migration-36, applied by hand) holds anonymous events: `fs_anon` cookie, no names or codes, deleted after 120 days by `delete_old_product_events()` (monthly, `supabase/README.md`). The allowlist is `lib/events.ts`; the browser sends with `track()` (`lib/track.ts`), the server with `logEvent()` (`lib/eventsServer.ts`). `npm run funnel:report`.
+- **`proxy.ts`** sets `fs_anon` and, on `/` only, `fs_v` (the hero test, `NEXT_PUBLIC_LANDING_SPLIT`). Cookies go on the request too, so the same render reads them.
+- **`/try/scam`**: 詐騙線's game with no account (`FraudSim guest`, `useSimRun` `{ guest }`), result in sessionStorage `fs_guest_game` (`lib/tryGame.ts`).
+- **Home** (migration-37, `students.home`): `homeFor(home)`; `POST /api/account/home`; 設定 打開錢途時先到; `fs_home` mirrors it. A sign-up whose `next` is a course page makes 課程 the home.
+- **Tour offer**: `story.tourOffered`, `STATE_VERSION` 5, the `tourOffer` story action (guest-safe).
+- **練習**: `lib/practiceShelf.ts` decides met lines; `lineMeetsAt()` in `lib/lifeGame/chapters.ts`. The page never creates a save.
+- Report and screenshots: `docs/archive/redesign/user-flow/`. Tests: `tests/userFlow.test.ts`, `tests/events.test.ts`, `tests/funnel.test.ts`.

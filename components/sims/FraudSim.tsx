@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import HomeLink from "@/components/HomeLink";
 import { Icon } from "@/components/ui/icons";
-import { FRAUD_CARDS, AFTER_SCAM_STEPS, type FraudOutcome } from "@/lib/sims/fraud";
+import { FRAUD_CARDS, AFTER_SCAM_STEPS, computeFraud, type FraudOutcome } from "@/lib/sims/fraud";
+import { track } from "@/lib/track";
 import CoachPanel from "@/components/CoachPanel";
 import { useSimRun } from "@/components/sims/useSimRun";
 import PlatformPanel from "@/components/mrt/PlatformPanel";
@@ -11,12 +12,23 @@ import StampReveal from "@/components/mrt/StampReveal";
 
 const GAME_SECONDS = 60;
 
+const scoreGuest = (payload: Record<string, unknown>) => computeFraud(payload.answers as Record<string, boolean>);
+
+/**
+ * The 詐騙 line's 60-second game. With `guest` (user-flow spec B1, /try/scam)
+ * it posts nothing, calls no coach, and hands the outcome to `onGuestDone`,
+ * which draws its own result card.
+ */
 export default function FraudSim({
   color,
   colorInk,
+  guest = false,
+  onGuestDone,
 }: {
   color: string;
   colorInk: string;
+  guest?: boolean;
+  onGuestDone?: (outcome: FraudOutcome, answers: Record<string, boolean>) => void;
 }) {
   const [phase, setPhase] = useState<"intro" | "playing" | "done">("intro");
   const [index, setIndex] = useState(0);
@@ -29,7 +41,12 @@ export default function FraudSim({
   }>(null);
 
   const { submitting, error, result, submit, reset } =
-    useSimRun<FraudOutcome>("zhapian");
+    useSimRun<FraudOutcome>("zhapian", guest ? { guest: scoreGuest } : {});
+
+  // Guest mode: the page above draws the result.
+  useEffect(() => {
+    if (guest && result) onGuestDone?.(result.outcome, answers);
+  }, [guest, result, answers, onGuestDone]);
 
   const card = FRAUD_CARDS[index];
   const allAnswered = Object.keys(answers).length >= FRAUD_CARDS.length;
@@ -78,6 +95,8 @@ export default function FraudSim({
     setFeedback(null);
     reset();
   }
+
+  if (result && guest) return null;
 
   if (result) {
     const o = result.outcome;
@@ -160,6 +179,29 @@ export default function FraudSim({
             回到我的學習
           </HomeLink>
         </div>
+      </div>
+    );
+  }
+
+  if (phase === "intro" && guest) {
+    return (
+      <div className="space-y-6">
+        <PlatformPanel color={color} eyebrow="165 判讀中心">
+          <h2 className="text-2xl font-bold">60 秒，判讀真偽</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-white/85">
+            每一則訊息，判斷它是真的，還是詐騙。
+          </p>
+        </PlatformPanel>
+        <button
+          type="button"
+          onClick={() => {
+            track("game_start", { game: "scam" });
+            setPhase("playing");
+          }}
+          className="inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-4 text-base font-medium text-white transition-opacity hover:opacity-90"
+        >
+          開始（60 秒）
+        </button>
       </div>
     );
   }

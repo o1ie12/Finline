@@ -68,7 +68,7 @@ export default async function GoalPage() {
           stationCode: stationLetterCode(firstLine, 1),
         },
       }}
-      homeHref={homeFor(student.mode)}
+      homeHref={homeFor(student.home)}
     />
   );
 }

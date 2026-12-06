@@ -15,6 +15,7 @@ import {
   bumpDailyActivity,
   createLineTest,
   getProgress,
+  getSoloLifeSave,
   recordLineCompletion,
 } from "@/lib/db";
 import { LIFE_MAIN } from "@/lib/flags";
@@ -25,7 +26,9 @@ import { noteLineCompleted } from "@/lib/ledger/server";
 import { chapterOf, isPostPart, partOf, type ChapterPart } from "./chapters";
 import { adoptStory, quickQuestions, storyCtxFor } from "./lifeCore";
 import { newGame } from "./engine";
-import { loadOrCreateSolo, persist, type LoadedGame } from "./server";
+import { gameContextFor, loadOrCreateSolo, persist, type LoadedGame } from "./server";
+import { lifeView } from "./lifeView";
+import { LifeStateSchema } from "./types";
 import { netWorth } from "./stats";
 import { applyStoryAction, finishPart, openChapters, StoryActionSchema, type Story } from "./story";
 import { replayGuest, type GuestLife } from "./guest";
@@ -35,6 +38,22 @@ export interface LoadedLife extends LoadedGame {
   story: Story;
   /** Station modules the student has completed (any context). */
   stationsDone: Set<number>;
+}
+
+/**
+ * Where the student's life stands, read only (user-flow E: the /map card):
+ * its time label, or null when no life has been started. Never creates or
+ * changes a save.
+ */
+export async function peekLife(student: Student): Promise<{ timeLabel: string } | null> {
+  if (!LIFE_MAIN) return null;
+  const save = await getSoloLifeSave(student.id);
+  const parsed = save ? LifeStateSchema.safeParse(save.state) : null;
+  if (!parsed?.success) return null;
+  const state = adoptStory(parsed.data);
+  if (!state.story?.onboarded) return null;
+  const ctx = await gameContextFor(student);
+  return { timeLabel: lifeView(state, ctx, state.story).timeLabel };
 }
 
 /** Load the student's life (and save the story the first time it is given one). */

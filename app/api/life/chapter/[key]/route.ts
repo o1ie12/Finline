@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentStudent } from "@/lib/session";
+import { logEvent } from "@/lib/eventsServer";
 import { chapterInfo, chapterReply, chapterStep, loadLife } from "@/lib/lifeGame/lifeServer";
 import { BAD_JSON, guarded, readJson } from "../../respond";
 
@@ -21,6 +22,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ key: st
     if (!student) return NextResponse.json({ error: "no_session" }, { status: 401 });
     const res = await chapterStep(student, decodeURIComponent(key), body);
     if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
+    // User-flow spec A3: the server knows when a part starts and ends.
+    const step = (body as { step?: unknown } | null)?.step;
+    if (step === "start") await logEvent("chapter_open", { key: decodeURIComponent(key) }, { studentId: student.id });
+    else if (step === "finish" || step === "recap") await logEvent("chapter_done", { key: decodeURIComponent(key) }, { studentId: student.id });
     return NextResponse.json(chapterReply(body, res, decodeURIComponent(key)));
   });
 }

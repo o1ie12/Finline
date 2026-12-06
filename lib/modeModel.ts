@@ -1,7 +1,8 @@
-import { HOME_HREF, FLOW_V2 } from "@/lib/flags";
+import { FLOW_V2 } from "@/lib/flags";
+import { homeHref } from "@/lib/home";
 import { lineModules, type LineMeta } from "@/lib/lines";
 import type { ModuleMeta } from "@/lib/modules";
-import type { StudentMode } from "@/lib/types";
+import type { StudentHome, StudentMode } from "@/lib/types";
 
 /**
  * What each entry mode shows, derived from one content base.
@@ -29,13 +30,12 @@ import type { StudentMode } from "@/lib/types";
 export const DEFAULT_MODE: StudentMode = "sim_first";
 
 /**
- * Where a student lands when they arrive or sign in: 今天, the Part E home,
- * for both modes (the mode still decides which stations are required).
- * /dashboard and /simulate redirect there.
+ * Where a student lands when they arrive or sign in (user-flow spec, Phase
+ * E): their home, 人生 (HOME_HREF) unless they chose 課程 (/map). The mode no
+ * longer decides it. /dashboard and /simulate redirect to HOME_HREF.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function homeFor(mode: StudentMode | null): string {
-  return HOME_HREF;
+export function homeFor(home: StudentHome | null | undefined): string {
+  return homeHref(home);
 }
 
 /** Mode to use before a student has picked one. */

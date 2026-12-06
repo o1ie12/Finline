@@ -7,6 +7,7 @@
  * (POST /api/life/guest), and a new account carries a guest's life over
  * (GET /api/life/guest/claim, on the first signed-in load of /life).
  */
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GUEST_PENDING } from "@/components/player/GuestSync";
@@ -15,6 +16,8 @@ import { CharacterPicker, withCharacter } from "./CharacterPicker";
 import { LifeCharacter } from "./LifeCharacter";
 import { TapButton } from "./ui/TapButton";
 import { ArrowRightIcon, ShuffleIcon } from "./ui/icons";
+import { lifeStartDone, startFrom } from "@/lib/firstRun";
+import { COURSES_HOME_HREF } from "@/lib/home";
 import s from "./home.module.css";
 
 /** A guest's character and school from before the guest life (they played a station first); still carried over. */
@@ -45,6 +48,7 @@ export function LifeStart({
   depts,
   firstHref,
   guest = false,
+  from = null,
 }: {
   initial: Avatar;
   hasCharacter: boolean;
@@ -52,6 +56,8 @@ export function LifeStart({
   firstHref: string;
   /** A visitor without an account: the life starts as a guest's. */
   guest?: boolean;
+  /** ?from= on this page (user-flow C2): only feeds life_start_done. */
+  from?: string | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
@@ -88,6 +94,7 @@ export function LifeStart({
         setError("沒有開始成功，再試一次。");
         return;
       }
+      lifeStartDone(startFrom(from));
       router.replace(firstHref);
     } catch {
       setError("連不上，檢查網路再試一次。");
@@ -125,6 +132,7 @@ export function LifeStart({
         setError("沒有存到，再試一次。");
         return false;
       }
+      lifeStartDone(startFrom(from));
       router.replace(firstHref);
       return true;
     } catch {
@@ -158,6 +166,27 @@ export function LifeStart({
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 我想先上課 (user-flow C1): a student's home becomes 課程, then the course board; a guest goes to the catalogue.
+  const [leaving, setLeaving] = useState(false);
+  async function coursesFirst() {
+    setLeaving(true);
+    try {
+      await fetch("/api/account/home", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ home: "courses" }) });
+    } catch {
+      // the board opens anyway; the choice can be made in 設定
+    }
+    router.push(COURSES_HOME_HREF);
+  }
+  const coursesLink = guest ? (
+    <Link href="/lines" className={s.link}>
+      我想先上課
+    </Link>
+  ) : (
+    <button type="button" className={s.link} disabled={leaving} onClick={coursesFirst}>
+      我想先上課
+    </button>
+  );
 
   if (carrying) {
     return (
@@ -196,6 +225,7 @@ export function LifeStart({
             用原本的角色
           </TapButton>
         ) : null}
+        {coursesLink}
       </div>
     );
   }

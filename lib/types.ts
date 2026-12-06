@@ -28,8 +28,13 @@ export interface Student {
   // JSON, shape owned by components/avatar. Null until built; absent on rows
   // read before the column existed, so treat undefined as null.
   avatar?: Record<string, unknown> | null;
+  /** migration-37: where they land, 人生 or 課程. Absent before the column exists (= life). */
+  home?: StudentHome;
   created_at: string;
 }
+
+/** Where a student lands when they open 錢途 (migration-37). */
+export type StudentHome = "life" | "courses";
 
 /**
  * sim_first — go straight to the simulation; core stations appear as inline
@@ -223,6 +228,17 @@ export interface GroupMemberRow {
 }
 
 /** Actions a student took on one Asia/Taipei calendar day (migration-23). */
+/** migration-36: one product event (lib/events.ts). No names, codes, schools or free text. */
+export interface ProductEvent {
+  id?: number;
+  anon_id: string;
+  student_id: string | null;
+  name: string;
+  props: Record<string, string | number | boolean>;
+  variant: "game" | "life" | null;
+  created_at: string;
+}
+
 export interface DailyActivity {
   student_id: string;
   day: string; // YYYY-MM-DD

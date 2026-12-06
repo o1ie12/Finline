@@ -67,7 +67,7 @@ export function Catalogue({
               <Dock />
             </Link>
             {!signedIn ? (
-              <Link href="/signup" className={k.ghost}>
+              <Link href="/signup?next=/lines" className={k.ghost}>
                 <Roll>免費註冊</Roll>
               </Link>
             ) : (

@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { createStudent, isNotConfigured } from "@/lib/db";
+import { createStudent, isNotConfigured, setStudentHome } from "@/lib/db";
+import { logEvent } from "@/lib/eventsServer";
+import { HOME_COOKIE, homeFromNext, homeHref as homeFor } from "@/lib/home";
+import { GUEST_COOKIE } from "@/lib/lifeGame/guest";
+import { safeNext } from "@/lib/safeNext";
 import {
   ACCESS_COOKIE,
   HAS_SESSION_COOKIE,
@@ -27,6 +31,9 @@ export async function POST(req: Request) {
   // 06 G5 item 6: school is optional; the column stays not null, so blank is "".
   const school = str(b?.school, 60) ?? "";
   const grade = str(b?.grade, 20);
+  // User-flow spec E2: a sign-up from a course page (/lines, /line/…, next=/map) lands on 課程 from then on.
+  const next = safeNext(typeof b?.next === "string" ? b.next : undefined);
+  const home = homeFromNext(next);
 
   if (!name || !grade) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
@@ -43,12 +50,17 @@ export async function POST(req: Request) {
       );
     }
     const student = await createStudent({ name, school, grade });
+    // Before migration-37 the choice cannot be stored: the student lands on 人生.
+    const stored = home === "courses" && (await setStudentHome(student.id, "courses")) === "ok" ? "courses" : "life";
     const res = NextResponse.json({
       access_code: student.access_code,
       name: student.name,
+      destination: homeFor(stored),
     });
     res.cookies.set(ACCESS_COOKIE, student.access_code, accessCookieOptions());
     res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
+    res.cookies.set(HOME_COOKIE, stored, hasSessionCookieOptions());
+    await logEvent("signup_done", { had_guest_life: new RegExp(`(?:^|;\\s*)${GUEST_COOKIE}=`).test(req.headers.get("cookie") ?? "") }, { studentId: student.id });
     return res;
   } catch (e) {
     if (isNotConfigured(e)) {

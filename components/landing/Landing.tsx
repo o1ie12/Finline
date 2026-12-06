@@ -11,13 +11,18 @@ import { SectionTag } from "./bits";
 import { Dock, Roll } from "@/components/ui/Roll";
 import { FareGate } from "./FareGate";
 import { LifePreview } from "./LifePreview";
-import { HOME_HREF, HOME_LABEL } from "@/lib/flags";
+import { homeHref, homeLabel } from "@/lib/home";
+import type { Variant } from "@/lib/anon";
+import type { StudentHome } from "@/lib/types";
+import { LandingView, TrackedLink } from "./Tracked";
 import s from "./landing.module.css";
 
 // The start line first (06 G5 item 3), then three more.
 const FEATURED: LineSlug[] = [START_LINE, ...(["xinyong", "cunqian", "zhapian"] as LineSlug[]).filter((s) => s !== START_LINE)].slice(0, 4) as LineSlug[];
 /** The game's first run; a guest plays the first chapter without an account. */
-const LIFE_START = "/life/start";
+const LIFE_START = "/life/start?from=landing";
+/** The no-account scam game (user-flow spec B1). */
+const GAME_START = "/try/scam";
 
 // The figures the lessons already teach (lib/modules.ts, content/lines/xinyong.ts)
 // and the old landing showed; the 0.3% stock rate is pinned by tests/regressions.
@@ -45,7 +50,17 @@ const stationName = (n: number) => getModule(n)?.station ?? "";
  * that leads to sign-up. Every line, station and minute comes from the lines
  * themselves.
  */
-export function Landing({ signedIn = false }: { signedIn?: boolean }) {
+export function Landing({
+  signedIn = false,
+  home: studentHome = null,
+  variant = null,
+}: {
+  signedIn?: boolean;
+  /** the signed-in student's home (migration-37) */
+  home?: StudentHome | null;
+  /** the hero test (user-flow spec B2): null when NEXT_PUBLIC_LANDING_SPLIT is off */
+  variant?: Variant | null;
+}) {
   const lines = (slugs: LineSlug[]) => slugs.map((slug) => getLine(slug)!);
   const credit = getLine(START_LINE)!;
   const creditFirst = credit.stationModules[0];
@@ -53,11 +68,14 @@ export function Landing({ signedIn = false }: { signedIn?: boolean }) {
   const firstModule = `/line/${START_LINE}/station/${creditFirst}`;
   const sample = sampleQuestion(START_LINE);
   // A signed-in student goes back to their own life (A2, 2026-12-06), not to a guest start.
-  const home = { href: HOME_HREF, label: HOME_LABEL };
+  const home = { href: homeHref(studentHome), label: homeLabel(studentHome) };
   const heroHref = signedIn ? home.href : LIFE_START;
+  // Signed in: no test, the way back home.
+  const game = !signedIn && variant === "game";
 
   return (
     <div className={s.page}>
+      {signedIn ? null : <LandingView />}
       {/* The hero sells 人生 (fix/pre-pilot Phase 1): one life from 16, the
           game's own pieces beside it; the courses are the second way in. */}
       <section className={s.hero}>
@@ -70,22 +88,40 @@ export function Landing({ signedIn = false }: { signedIn?: boolean }) {
           <p className={s.lede}>
             打工領薪水、繳帳單、存錢、遇到詐騙訊息。你做的每個理財決定都會留下來，下個月、下一年都還在。
           </p>
-          <div className={s.heroCta}>
-            <Link href={heroHref} className={s.primary}>
-              <Roll>{signedIn ? home.label : "開始你的人生"}</Roll>
-              <Dock />
-            </Link>
-            {signedIn ? null : (
+          {signedIn ? (
+            <div className={s.heroCta}>
+              <Link href={home.href} className={s.primary}>
+                <Roll>{home.label}</Roll>
+                <Dock />
+              </Link>
+            </div>
+          ) : (
+            <div className={s.heroCta}>
+              <TrackedLink href={game ? GAME_START : LIFE_START} event="hero_click" props={{ target: game ? "game" : "life" }} className={s.primary}>
+                <Roll>{game ? "先玩一局：60 秒抓詐騙" : "開始你的人生"}</Roll>
+                <Dock />
+              </TrackedLink>
               <span className={s.heroNote}>
                 免費 · 不用註冊
-                <br />
-                就能玩第一章
+                {game ? null : (
+                  <>
+                    <br />
+                    就能玩第一章
+                  </>
+                )}
               </span>
-            )}
+            </div>
+          )}
+          <div className={s.heroLinks}>
+            {game ? (
+              <TrackedLink href={LIFE_START} event="hero_click" props={{ target: "life" }} className={s.more}>
+                直接開始你的人生
+              </TrackedLink>
+            ) : null}
+            <TrackedLink href="/lines" event="courses_link_click" className={s.more}>
+              只想上課？看課程目錄
+            </TrackedLink>
           </div>
-          <Link href="/lines" className={s.more}>
-            只想上課？看課程目錄
-          </Link>
         </div>
 
         <LifePreview startHref={heroHref} />

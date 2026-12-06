@@ -88,13 +88,13 @@ test("D7: the questions after sit on the line's last part inside the stage of it
   assert.equal(isPostPart(partOf("qixin:1")!), false);
 });
 
-test("an old save (version 3) reads as version 4 with its quick scores unpaired", () => {
+test("an old save (version 3) reads as the current version with its quick scores unpaired", () => {
   const story = newStory();
   story.quick = { qixin: { pre: 2, post: null, total: 3 } } as unknown as typeof story.quick;
   const v3 = JSON.parse(JSON.stringify({ ...newGame(5, CTX), version: 3, story }));
   const parsed = LifeStateSchema.parse(v3);
-  assert.equal(STATE_VERSION, 4);
-  assert.equal(parsed.version, 4);
+  assert.ok(STATE_VERSION >= 4);
+  assert.equal(parsed.version, STATE_VERSION);
   assert.deepEqual(parsed.story!.quick.qixin, { pre: 2, post: null, total: 3, bank: null });
 });
 

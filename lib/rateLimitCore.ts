@@ -35,6 +35,10 @@ export const GROUP_CODE_MISSES_PER_IP: Limit = { name: "group-miss-ip", windowMs
 export const GROUP_JOINS_PER_IP: Limit = { name: "group-join-ip", windowMs: HOUR, max: 120 };
 /** 換一組代碼 (Phase G2): a few a day per student is plenty; more is someone playing with the button. */
 export const CODE_CHANGES_PER_STUDENT: Limit = { name: "code-change", windowMs: DAY, max: 3 };
+/** Product events (user-flow spec A3) per anonymous visitor: a ping a minute and a few taps is far under this. */
+export const EVENTS_PER_ANON: Limit = { name: "events-anon", windowMs: 10 * MINUTE, max: 120 };
+/** 設定's home switch (人生 / 課程) per student. */
+export const HOME_CHANGES_PER_STUDENT: Limit = { name: "home-change", windowMs: HOUR, max: 20 };
 /** AI coach replies for the whole site in a Taiwan day; COACH_DAILY_CAP overrides. */
 export function coachGlobal(): Limit {
   const env = Number(process.env.COACH_DAILY_CAP);

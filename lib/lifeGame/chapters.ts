@@ -247,3 +247,25 @@ export function isPostPart(p: ChapterPart): boolean {
 
 /** The chapter's quick questions: three from the line's pre/post bank, the same before and after. */
 export const QUICK_QUESTION_COUNT = 3;
+
+const BRIDGE_YEAR = ["十八歲", "大一", "大二", "大三", "大四"] as const;
+
+/**
+ * When the life first reaches a line (user-flow spec D2), for the locked
+ * cards on 練習: its first part's trigger, in the words the life uses.
+ *   prologue month → 高二 · 3 月 (the same labels as story.ts)
+ *   bridge year    → 十八歲 for year 0, then 大一 to 大四
+ *   adult          → 出社會
+ */
+export function lineMeetsAt(slug: string): string | null {
+  const t = chapterOf(slug)?.parts[0]?.trigger;
+  if (!t) return null;
+  if (t.stage === "prologue") {
+    // story.ts schoolYearLabel and prologueCalendarMonth (not imported: story.ts imports this file)
+    const school = t.month < 10 ? "高二" : "高三";
+    const calendar = ((9 - 1 + t.month) % 12) + 1;
+    return `${school} · ${calendar} 月`;
+  }
+  if (t.stage === "bridge") return BRIDGE_YEAR[Math.min(t.year, BRIDGE_YEAR.length - 1)];
+  return "出社會";
+}

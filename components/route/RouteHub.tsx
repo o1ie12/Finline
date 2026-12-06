@@ -25,7 +25,24 @@ export const ROUTE_COPY = {
  * `fit` lines the switch, the map and 轉乘站 up with the list under them:
  * "board" for the 課程 board (人生 on), "catalogue" for the catalogue.
  */
-export function RouteHub({ path, view, courses, list, framed = false, fit = "catalogue" }: { path: "/lines" | "/map"; view: RouteView; courses: ProgramCourse[]; list: ReactNode; framed?: boolean; fit?: "board" | "catalogue" }) {
+export function RouteHub({
+  path,
+  view,
+  courses,
+  list,
+  framed = false,
+  fit = "catalogue",
+  aside = null,
+}: {
+  path: "/lines" | "/map";
+  view: RouteView;
+  courses: ProgramCourse[];
+  list: ReactNode;
+  framed?: boolean;
+  fit?: "board" | "catalogue";
+  /** A card above the list or map (user-flow E: the course-home student's way to 人生). */
+  aside?: ReactNode;
+}) {
   const transfers = transferRows(courses);
   return (
     <div className={s.hub} data-framed={framed || undefined} data-fit={fit}>
@@ -40,6 +57,8 @@ export function RouteHub({ path, view, courses, list, framed = false, fit = "cat
           {ROUTE_COPY.transfer}
         </a>
       </nav>
+
+      {aside ? <div className={s.band}>{aside}</div> : null}
 
       {view === "map" ? (
         <section className={`${s.band} ${s.mapArea}`} aria-labelledby="route-map-h">

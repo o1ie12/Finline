@@ -13,6 +13,7 @@
     "check:names": "tsx scripts/check-names.ts",
     "check:contrast": "node scripts/check-contrast.mjs",
     "pilot:report": "tsx scripts/pilot-report.ts",
+    "funnel:report": "tsx scripts/funnel-report.ts",
     "board:card": "tsx scripts/board-card.ts"
   },
   "dependencies": {

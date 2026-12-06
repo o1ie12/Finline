@@ -90,7 +90,7 @@ export default async function LineSimulationPage({
   if (student && classic !== "1") {
     const terminal = await pickTerminal(line.slug, student.id);
     if (terminal) {
-      const home = homeFor(student.mode);
+      const home = homeFor(student.home);
       const attempt = (await countTaskAttempts(student.id, terminal.task.id)) + 1;
       return (
         <div className="g-station-page">
@@ -219,7 +219,7 @@ export default async function LineSimulationPage({
         attempt={afterAttempt}
         goal={null}
         mode="library"
-        continueHref={playThenRide({ href: homeFor(student.mode), lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: `${HOME_LABEL}。`, lineEnName: "FINLINE", stationCode: "HOME" })}
+        continueHref={playThenRide({ href: homeFor(student.home), lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: `${HOME_LABEL}。`, lineEnName: "FINLINE", stationCode: "HOME" })}
       />
     ) : wrap && student ? (
       // A3.9: the reveal and the ending wait for a finished run of the simulation above.

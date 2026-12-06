@@ -12,6 +12,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { firstChoice } from "@/lib/firstRun";
+import { track } from "@/lib/track";
 import { BadgeShareSheet } from "@/components/groups/BadgeShelf";
 import { TABS } from "@/components/ui/TabBar";
 import { badgeNoticeTitle, type BadgeCard } from "@/lib/groups/badgeMoment";
@@ -116,7 +118,6 @@ export function LifeHome({
   employer,
   streak = 0,
   nextMinutes = null,
-  welcome = false,
   trialDropped = false,
   autoStart = false,
   guest = false,
@@ -131,7 +132,6 @@ export function LifeHome({
   streak?: number;
   /** The next chapter part's lesson length, when the next step is one. */
   nextMinutes?: number | null;
-  welcome?: boolean;
   /** D8: this device had a guest life, and the account kept its own. Said once. */
   trialDropped?: boolean;
   /** Just started: open the month's first step at once (first ten minutes, Phase 1). */
@@ -148,11 +148,29 @@ export function LifeHome({
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [moment, setMoment] = useState<Moment>(
-    autoStart && initial.main.kind === "payday" ? "payday" : initial.main.kind === "signup" ? "signup" : initial.recap && !welcome ? "recap" : null,
+    autoStart && initial.main.kind === "payday" ? "payday" : initial.main.kind === "signup" ? "signup" : initial.recap ? "recap" : null,
   );
-  const [tour, setTour] = useState(welcome);
+  const [tour, setTour] = useState(false);
+  // C4: 要看一下畫面怎麼看嗎？, once, after the first month's summary closes (story.tourOffered).
+  const [offerAnswered, setOfferAnswered] = useState(false);
+  function answerTourOffer(yes: boolean) {
+    setOfferAnswered(true);
+    if (yes) setTour(true);
+    void fetch(guest ? "/api/life/guest" : "/api/life/action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: { type: "tourOffer" } }),
+    }).catch(() => undefined);
+  }
   // D8: shown on this visit only; the address loses ?trial so a reload doesn't say it again.
   const [trialNote] = useState(trialDropped);
+  // A guest reached 建一個帳號 (user-flow A3): logged once a visit.
+  const walled = useRef(false);
+  useEffect(() => {
+    if (!guest || moment !== "signup" || walled.current) return;
+    walled.current = true;
+    track("guest_wall");
+  }, [guest, moment]);
   useEffect(() => {
     if (trialDropped) router.replace("/life");
   }, [trialDropped, router]);
@@ -217,6 +235,7 @@ export function LifeHome({
         return;
       }
       const view = data as LifeView;
+      firstChoice();
       const fresh = (data as { badges?: BadgeCard[] }).badges;
       if (Array.isArray(fresh)) setNotices(fresh.filter((b) => !opened.current.has(b.id)));
       // A guest at the end of their two months: the sign-up card comes up by itself.
@@ -322,7 +341,6 @@ export function LifeHome({
   function endTour(go: boolean) {
     setTour(false);
     if (go && (main.kind === "chapter" || main.kind === "onboard" || main.kind === "adult")) router.push(main.href);
-    else if (welcome) router.replace("/life");
   }
   const p = v.prologue;
   const b = v.bridge;
@@ -971,6 +989,23 @@ export function LifeHome({
           }
         />
       ) : null}
+
+      {/* ---------- C4: the tour offer, once ---------- */}
+      <MomentCard
+        open={v.tourOffer && !offerAnswered && moment === null && !tour}
+        title="要看一下畫面怎麼看嗎？"
+        onDismiss={() => answerTourOffer(false)}
+        actions={
+          <div className={s.choices}>
+            <TapButton tone="go" block onClick={() => answerTourOffer(true)}>
+              好
+            </TapButton>
+            <TapButton block onClick={() => answerTourOffer(false)}>
+              不用
+            </TapButton>
+          </div>
+        }
+      />
 
       <LifeTour
         steps={tourSteps(v, { skills: showSkills, messages: hasInbox })}

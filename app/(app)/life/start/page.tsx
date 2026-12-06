@@ -19,7 +19,8 @@ export const metadata: Metadata = { title: "開始你的人生" };
  * guest plays as a guest (lib/lifeGame/guest.ts); after sign-up the server
  * carries their life into the account (app/api/life/guest/claim).
  */
-export default async function LifeStartPage() {
+export default async function LifeStartPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
   if (!LIFE_MAIN) notFound();
   const student = await getCurrentStudent().catch(() => null);
   if (!student) {
@@ -27,7 +28,7 @@ export default async function LifeStartPage() {
     if (await currentGuestLife()) redirect("/life");
     return (
       <LifeShell className={s.page}>
-        <LifeStart initial={DEFAULT_AVATAR} hasCharacter={false} depts={[...VOCATIONAL_DEPTS]} firstHref="/life?first=1" guest />
+        <LifeStart initial={DEFAULT_AVATAR} hasCharacter={false} depts={[...VOCATIONAL_DEPTS]} firstHref="/life?first=1" guest from={from ?? null} />
       </LifeShell>
     );
   }
@@ -44,6 +45,7 @@ export default async function LifeStartPage() {
         hasCharacter={!!avatar}
         depts={[...VOCATIONAL_DEPTS]}
         firstHref="/life?first=1"
+        from={from ?? null}
       />
     </LifeShell>
   );
