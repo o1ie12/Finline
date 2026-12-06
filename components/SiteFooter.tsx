@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeLink from "@/components/HomeLink";
+import { MY_HOME } from "@/lib/flags";
 
 const LINKS = [
   { href: "/lines", label: "課程目錄" },
@@ -34,7 +35,7 @@ export default function SiteFooter() {
               </li>
             ))}
             <li>
-              <HomeLink className="inline-flex min-h-11 items-center rounded hover:text-ink">我的學習</HomeLink>
+              <HomeLink className="inline-flex min-h-11 items-center rounded hover:text-ink">{MY_HOME}</HomeLink>
             </li>
           </ul>
         </nav>

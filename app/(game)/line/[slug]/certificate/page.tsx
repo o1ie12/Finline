@@ -8,6 +8,7 @@ import { buildLineStations } from "@/lib/buildStations";
 import { lineVars as lineStyle } from "@/lib/design/lineVars";
 import cs from "./certificate.module.css";
 import { getLine } from "@/lib/lines";
+import { HOME_LABEL } from "@/lib/flags";
 import {
   lineStatus,
   moduleDoneSet,
@@ -310,7 +311,7 @@ export default async function CertificatePage({
               <Dock />
             </Link>
             <Link href={homeFor(student?.mode ?? null)} className={ps.secondary}>
-              <Roll>回到我的學習</Roll>
+              <Roll>{HOME_LABEL}</Roll>
             </Link>
           </>
         }

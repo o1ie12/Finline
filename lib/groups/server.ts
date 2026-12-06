@@ -20,6 +20,8 @@ import {
   joinGroupRow,
   listGroupMembers,
   listMyGroups,
+  reportGroupRow,
+  reportedGroupIds,
   setGroupCode,
   updateGroupMember,
 } from "@/lib/db";
@@ -29,7 +31,7 @@ import {
   freeNickname,
   generateJoinCode,
   isGroupKind,
-  cleanGroupName,
+  groupNameFor,
   GROUP_NAME_COPY,
   listItemOf,
   previewOf,
@@ -50,6 +52,8 @@ export interface Membership {
   group: GroupRow;
   member: GroupMemberRow;
   members: GroupMemberRow[];
+  /** Phase F3: this member reported the group; its name is hidden for them. */
+  reported: boolean;
 }
 
 /**
@@ -63,7 +67,12 @@ export async function requireGroupMember(student: Student | null, groupId: strin
   if (!group || group.archived_at !== null) return null;
   const members = await listGroupMembers(group.id);
   const member = members.find((m) => m.student_id === student.id);
-  return member ? { group, member, members } : null;
+  return member ? { group, member, members, reported: (await reportedGroupIds(student.id)).has(group.id) } : null;
+}
+
+/** Phase F3: this student reported the group (its name stays hidden for them). */
+export async function reportedBy(student: Student | null, groupId: string): Promise<boolean> {
+  return !!student && (await reportedGroupIds(student.id)).has(groupId);
 }
 
 /** The owner removed this student from the group: the join page says so instead of offering to join. */
@@ -75,12 +84,13 @@ export async function wasRemoved(student: Student | null, groupId: string): Prom
 // --- views (the only shapes a route returns) ----------------------------------------------
 
 export function groupView(m: Membership): GroupView {
-  return viewOfGroup(m.group, m.member, m.members);
+  return viewOfGroup(m.group, m.member, m.members, m.reported);
 }
 
 export async function myGroups(student: Student): Promise<GroupListItem[]> {
   const rows = await listMyGroups(student.id);
-  return Promise.all(rows.map(async ({ group, member }) => listItemOf(group, member, await countGroupMembers(group.id))));
+  const reported = rows.length ? await reportedGroupIds(student.id) : new Set<string>();
+  return Promise.all(rows.map(async ({ group, member }) => listItemOf(group, member, await countGroupMembers(group.id), reported.has(group.id))));
 }
 
 // --- create and join ---------------------------------------------------------------------------
@@ -91,7 +101,7 @@ export async function createGroup(
   rawName: unknown,
 ): Promise<{ id: string } | { error: CreateRefusal | "invalid" } | { error: "name"; message: string }> {
   if (!isGroupKind(kind)) return { error: "invalid" };
-  const cleaned = cleanGroupName(rawName);
+  const cleaned = groupNameFor(kind, rawName);
   if (!cleaned.ok) return { error: "name", message: GROUP_NAME_COPY[cleaned.problem] };
   const name = cleaned.name;
   const nickname = freeNickname([], rand)!;
@@ -139,8 +149,8 @@ export async function joinGroup(student: Student, code: string, via: JoinVia, ad
 
 // --- a member's actions --------------------------------------------------------------------------
 
-export type GroupAction = "leave" | "reroll" | "optOut" | "optIn" | "rotate" | "remove" | "archive";
-export type ActionResult = { ok: true; left?: boolean } | { error: "owner_only" | "owner_must_archive" | "not_found" | "self" | "busy" | "invalid" };
+export type GroupAction = "leave" | "reroll" | "optOut" | "optIn" | "rotate" | "remove" | "archive" | "report";
+export type ActionResult = { ok: true; left?: boolean } | { error: "owner_only" | "owner_must_archive" | "not_found" | "self" | "busy" | "invalid" | "unavailable" };
 
 /** One action by a member who already passed requireGroupMember. */
 export async function groupAction(m: Membership, action: unknown, target?: unknown): Promise<ActionResult> {
@@ -175,6 +185,14 @@ export async function groupAction(m: Membership, action: unknown, target?: unkno
       if (!who) return { error: "not_found" };
       if (who.student_id === m.member.student_id) return { error: "self" };
       await updateGroupMember(m.group.id, who.student_id, { left_at: new Date().toISOString(), role: "removed" });
+      return { ok: true };
+    }
+    case "report": {
+      // Phase F3: a member of a friend group reports its name. Kept for the
+      // reporter only; nothing tells the owner who it was.
+      if (m.group.kind !== "friends") return { error: "invalid" };
+      if (owner) return { error: "self" };
+      if ((await reportGroupRow(m.group.id, m.member.student_id, m.group.name)) === "unavailable") return { error: "unavailable" };
       return { ok: true };
     }
     case "archive":

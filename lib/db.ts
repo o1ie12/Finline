@@ -129,6 +129,16 @@ interface DevData {
   /** migration-31: 組隊. */
   groups?: GroupRow[];
   group_members?: GroupMemberRow[];
+  /** migration-32: 「檢舉這個組隊」. */
+  group_reports?: GroupReportRow[];
+}
+
+/** migration-32: one member's report of a friend group's name. */
+export interface GroupReportRow {
+  group_id: string;
+  reporter_student_id: string;
+  name: string;
+  created_at: string;
 }
 
 const DEV_FILE = path.join(process.cwd(), ".devstore.json");
@@ -2466,4 +2476,43 @@ export async function archiveGroupRow(groupId: string): Promise<void> {
   }
   const { error } = await supabase().from("groups").update({ archived_at: at }).eq("id", groupId).is("archived_at", null);
   if (error) groupsFail("archiveGroupRow", error);
+}
+
+// ---------------------------------------------------------------------------
+// 組隊 reports (migration-32, master fix Phase F3). Read only for the
+// reporter themself: the owner never learns who reported.
+// ---------------------------------------------------------------------------
+
+/** Keep a member's report; "unavailable" when migration-32 is not applied yet. */
+export async function reportGroupRow(groupId: string, studentId: string, name: string): Promise<"ok" | "unavailable"> {
+  if (groupsBackend() === "dev") {
+    await devMutate((data) => {
+      const reports = (data.group_reports ??= []);
+      if (!reports.some((r) => r.group_id === groupId && r.reporter_student_id === studentId)) {
+        reports.push({ group_id: groupId, reporter_student_id: studentId, name, created_at: new Date().toISOString() });
+      }
+    });
+    return "ok";
+  }
+  const { error } = await supabase()
+    .from("group_reports")
+    .upsert({ group_id: groupId, reporter_student_id: studentId, name }, { onConflict: "group_id,reporter_student_id", ignoreDuplicates: true });
+  if (error) {
+    if (lacksMigration31(error)) return "unavailable";
+    throw new Error(`reportGroupRow failed: ${error.message}`);
+  }
+  return "ok";
+}
+
+/** The groups this student reported (their names are hidden for them). Empty without migration-32. */
+export async function reportedGroupIds(studentId: string): Promise<Set<string>> {
+  if (groupsBackend() === "dev") {
+    return new Set(((await devRead()).group_reports ?? []).filter((r) => r.reporter_student_id === studentId).map((r) => r.group_id));
+  }
+  const { data, error } = await supabase().from("group_reports").select("group_id").eq("reporter_student_id", studentId);
+  if (error) {
+    if (lacksMigration31(error)) return new Set();
+    throw new Error(`reportedGroupIds failed: ${error.message}`);
+  }
+  return new Set(((data ?? []) as { group_id: string }[]).map((r) => r.group_id));
 }

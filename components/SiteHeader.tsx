@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import ModeToggle from "@/components/ModeToggle";
-import { FLOW_V2 } from "@/lib/flags";
+import { FLOW_V2, MY_HOME } from "@/lib/flags";
 import { hasSessionCookie, readHomeHref } from "@/lib/clientCookies";
 import HelpButton from "@/components/tour/HelpButton";
 import SignOutButton from "@/components/SignOutButton";
@@ -142,7 +142,7 @@ export default function SiteHeader() {
             ) : null}
             {/* Phones show only 登出: the logo already goes to the student's progress. */}
             <Link href={logoHref} className={`${pill} hidden bg-ink px-5 font-medium text-white sm:flex`}>
-              我的學習
+              {MY_HOME}
             </Link>
             <SignOutButton label="登出" className={`${pill} font-medium text-ink hover:bg-black/5 disabled:opacity-60`} />
           </>

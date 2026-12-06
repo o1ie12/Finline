@@ -4,8 +4,8 @@ import { JoinButton } from "@/components/groups/JoinButton";
 import s from "@/components/groups/groups.module.css";
 import { PageFrame, PageHeader } from "@/components/page/Page";
 import { Button } from "@/components/ui/Button";
-import { GROUP_COPY, KIND_LABEL, NOT_LOGIN_CODE, joinPath, readJoinCode, readVia } from "@/lib/groups/rules";
-import { GroupsUnavailableError, joinPreview, requireGroupMember, wasRemoved } from "@/lib/groups/server";
+import { GROUP_COPY, KIND_LABEL, NOT_LOGIN_CODE, REPORTED_NAME, joinPath, readJoinCode, readVia } from "@/lib/groups/rules";
+import { GroupsUnavailableError, joinPreview, reportedBy, requireGroupMember, wasRemoved } from "@/lib/groups/server";
 import { currentAddress } from "@/lib/rateLimit";
 import { getCurrentStudent } from "@/lib/session";
 
@@ -29,6 +29,8 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
   const student = await getCurrentStudent().catch(() => null);
   if (found !== "too_many" && student && (await requireGroupMember(student, found.group.id))) redirect(`/groups/${found.group.id}`);
   const removed = found !== "too_many" && (await wasRemoved(student, found.group.id));
+  // Phase F3: a name this student reported stays hidden for them here too.
+  const hidden = found !== "too_many" && (await reportedBy(student, found.group.id));
   const back = via === "code" ? joinPath(read.code) : joinPath(read.code, via);
   return (
     <PageFrame>
@@ -36,7 +38,7 @@ export default async function JoinPage({ params, searchParams }: { params: Promi
         <PageHeader title="加入組隊" intro={GROUP_COPY.too_many} />
       ) : (
         <>
-          <PageHeader kicker={`${KIND_LABEL[found.preview.kind]}組隊`} title={found.preview.name} intro={`${found.preview.memberCount} 人在這個組隊裡。加入之後，大家只看得到你的暱稱。`} />
+          <PageHeader kicker={`${KIND_LABEL[found.preview.kind]}組隊`} title={hidden ? REPORTED_NAME : found.preview.name} intro={`${found.preview.memberCount} 人在這個組隊裡。加入之後，大家只看得到你的暱稱。`} />
           <section className={s.section}>
             <p className={s.warn}>{NOT_LOGIN_CODE}</p>
             {removed ? (

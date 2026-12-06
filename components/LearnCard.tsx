@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SIGNUP_WORDS } from "@/lib/signupWords";
 
 /**
  * D17 (master fix spec, 2026-12-06): 「存下我的學習卡」. Right after sign-up
@@ -62,7 +63,7 @@ async function drawCard(canvas: HTMLCanvasElement, name: string, code: string): 
 
   ctx.fillStyle = soft;
   ctx.font = `400 30px ${font}`;
-  ctx.fillText("換手機或電腦時，用這組代碼接著上課。不要給別人看。", 72, 610);
+  ctx.fillText(SIGNUP_WORDS.cardNote, 72, 610);
 }
 
 export function LearnCard({ name, code }: { name: string; code: string }) {

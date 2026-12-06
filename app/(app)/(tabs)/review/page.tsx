@@ -7,7 +7,7 @@ import { reviewGroups, type ReviewGroup } from "@/lib/reviewView";
 import { getCurrentStudent } from "@/lib/session";
 import k from "@/components/course/kit.module.css";
 import s from "@/components/course/learn.module.css";
-import { HOME_HREF } from "@/lib/flags";
+import { HOME_HREF, HOME_LABEL } from "@/lib/flags";
 
 export const metadata: Metadata = { title: "錯題夾" };
 
@@ -42,7 +42,7 @@ export default async function ReviewPage() {
           <section className={s.emptyCard}>
             <p className={s.empty}>錯題夾是空的。之後做錯的題目會出現在這裡。</p>
             <Link href={HOME_HREF} className={k.go}>
-              回到我的學習
+              {HOME_LABEL}
             </Link>
           </section>
         )}

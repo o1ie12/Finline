@@ -4,10 +4,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
-import { KIND_LABEL, NOT_LOGIN_CODE, joinPath, lineShareUrl, type GroupView } from "@/lib/groups/rules";
+import { KIND_LABEL, NOT_LOGIN_CODE, REPORT_COPY, joinPath, lineShareUrl, type GroupView } from "@/lib/groups/rules";
 import s from "./groups.module.css";
 
-type Confirm = { kind: "leave" } | { kind: "archive" } | { kind: "rotate" };
+type Confirm = { kind: "leave" } | { kind: "archive" } | { kind: "rotate" } | { kind: "report" };
 
 /** Said on the row before the owner confirms a removal. */
 export const REMOVE_WARNING = "移除後，這個人不能再用組隊碼加回來。";
@@ -18,6 +18,7 @@ const ERRORS: Record<string, string> = {
   self: "不能把自己移除。",
   not_found: "這位成員已經不在了。",
   busy: "現在有點忙，等一下再試。",
+  unavailable: REPORT_COPY.unavailable,
 };
 
 /**
@@ -52,8 +53,11 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
         setProblem(ERRORS[data.error ?? ""] ?? "沒有成功。檢查網路後再試一次。");
         return;
       }
-      if (data.group) setGroup(data.group);
-      else {
+      if (data.group) {
+        setGroup(data.group);
+        // The page's title is the group's name: hide it there too.
+        if (action === "report") router.refresh();
+      } else {
         router.push("/groups");
         router.refresh();
       }
@@ -79,6 +83,7 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
         leave: { title: "要離開這個組隊嗎？", body: "離開之後，可以用組隊碼再加入。", action: "離開", run: () => act("leave") },
         archive: { title: "要關閉這個組隊嗎？", body: "關閉之後，所有人都會離開，組隊碼也不能再用。", action: "關閉組隊", run: () => act("archive") },
         rotate: { title: "要換一個新的組隊碼嗎？", body: "舊的碼和舊的連結會失效，已經在裡面的人不受影響。", action: "換新的組隊碼", run: () => act("rotate") },
+        report: { title: REPORT_COPY.ask, body: REPORT_COPY.body, action: REPORT_COPY.confirm, run: () => act("report") },
       }[confirm.kind]
     : null;
 
@@ -182,6 +187,16 @@ export function GroupDetail({ initial, siteUrl }: { initial: GroupView; siteUrl:
           </Button>
         )}
         <p className={s.meta}>{KIND_LABEL[group.kind]}組隊</p>
+        {/* Phase F3: a member of a friend group can report its name; the owner never learns who. */}
+        {group.youReported ? (
+          <p className={s.meta} role="status">
+            {REPORT_COPY.done}
+          </p>
+        ) : group.canReport ? (
+          <button type="button" className={`${s.small} ${s.danger}`} onClick={() => setConfirm({ kind: "report" })} aria-busy={busy === "report" || undefined}>
+            {REPORT_COPY.button}
+          </button>
+        ) : null}
       </section>
 
       {alert ? (

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { emitSessionChange } from "@/lib/sessionEvents";
 import { HOME_HREF } from "@/lib/flags";
+import { SIGNUP_WORDS } from "@/lib/signupWords";
 
 const GRADES = ["高一", "高二", "高三", "其他"];
 
@@ -146,7 +147,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
           href={next ?? HOME_HREF}
           className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-3.5 text-base font-medium text-white transition-opacity hover:opacity-90"
         >
-          開始上課
+          {SIGNUP_WORDS.done}
         </Link>
       </div>
     );
@@ -235,7 +236,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
           disabled={submitting}
           className="mt-6 inline-flex h-13 w-full items-center justify-center rounded-xl bg-ink px-6 text-base font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting ? "建立中…" : "建立並開始上課"}
+          {submitting ? "建立中…" : SIGNUP_WORDS.create}
         </button>
       </form>
 

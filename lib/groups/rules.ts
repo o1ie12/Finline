@@ -65,14 +65,37 @@ export const GROUP_NAME_BANNED = [
   "fuck", "shit", "bitch", "dick", "sex",
 ] as const;
 
-export type GroupNameProblem = "empty" | "long" | "contact" | "word";
+export type GroupNameProblem = "empty" | "long" | "contact" | "word" | "preset";
 
 export const GROUP_NAME_COPY: Record<GroupNameProblem, string> = {
   empty: "幫組隊取個名字。",
   long: `名字最多 ${GROUP_NAME_MAX} 個字。`,
   contact: "名字裡不能放連結、帳號或一串數字。",
   word: "換個名字吧，這個不適合。",
+  preset: "班級組隊從這幾個名字裡選一個。",
 };
+
+/**
+ * Phase F3: a class group's name is one of the presets, never typed (a
+ * whole class sees it). A friend group's name is typed and cleaned.
+ */
+export function groupNameFor(kind: GroupKind, input: unknown): { ok: true; name: string } | { ok: false; problem: GroupNameProblem } {
+  if (kind === "class") {
+    return typeof input === "string" && GROUP_NAMES.class.includes(input) ? { ok: true, name: input } : { ok: false, problem: "preset" };
+  }
+  return cleanGroupName(input);
+}
+
+/** Phase F3: what a member who reported a friend group sees instead of its name. */
+export const REPORTED_NAME = "已檢舉的組隊";
+export const REPORT_COPY = {
+  button: "檢舉這個組隊",
+  ask: "這個組隊的名字不恰當嗎？",
+  body: "檢舉之後，這個名字在你這裡會藏起來，檢舉會被記下來。開組隊的人不會知道是誰檢舉的。",
+  confirm: "檢舉",
+  done: "你檢舉了這個組隊的名字，它在你這裡已經藏起來。",
+  unavailable: "現在沒辦法檢舉。可以先離開這個組隊，再告訴老師。",
+} as const;
 
 /**
  * A typed group name, cleaned: width folded, invisible characters dropped,
@@ -187,6 +210,10 @@ export interface GroupView {
   youAreOwner: boolean;
   /** You chose to stay off the weekly card's ranking (you still count in 「另外 N 人」). */
   youOptedOut: boolean;
+  /** Phase F3: a member (not the owner) of a friend group may report its name. */
+  canReport: boolean;
+  /** You reported it: the name is hidden for you. */
+  youReported: boolean;
   members: PublicMember[];
 }
 
@@ -208,22 +235,24 @@ export interface JoinPreview {
 }
 
 /** A group as its member sees it: nicknames and the 組隊碼, never a student id. */
-export function viewOfGroup(group: GroupRow, me: GroupMemberRow, members: readonly GroupMemberRow[]): GroupView {
+export function viewOfGroup(group: GroupRow, me: GroupMemberRow, members: readonly GroupMemberRow[], reported = false): GroupView {
   return {
     id: group.id,
-    name: group.name,
+    name: reported ? REPORTED_NAME : group.name,
     kind: group.kind,
     code: group.join_code,
     memberCount: members.length,
     maxMembers: group.max_members,
     youAreOwner: me.role === "owner",
     youOptedOut: me.board_opt_out,
+    canReport: group.kind === "friends" && me.role !== "owner",
+    youReported: reported,
     members: members.map((x) => ({ nickname: x.nickname, you: x.student_id === me.student_id, owner: x.role === "owner" })),
   };
 }
 
-export function listItemOf(group: GroupRow, me: GroupMemberRow, memberCount: number): GroupListItem {
-  return { id: group.id, name: group.name, kind: group.kind, memberCount, youAreOwner: me.role === "owner", yourNickname: me.nickname };
+export function listItemOf(group: GroupRow, me: GroupMemberRow, memberCount: number, reported = false): GroupListItem {
+  return { id: group.id, name: reported ? REPORTED_NAME : group.name, kind: group.kind, memberCount, youAreOwner: me.role === "owner", yourNickname: me.nickname };
 }
 
 export function previewOf(group: GroupRow, memberCount: number): JoinPreview {
@@ -232,7 +261,7 @@ export function previewOf(group: GroupRow, memberCount: number): JoinPreview {
 
 /** Every key a group response may carry, at any depth. tests/groups.test.ts holds responses to it. */
 export const ALLOWED_RESPONSE_KEYS = new Set([
-  "id", "name", "kind", "code", "memberCount", "maxMembers", "youAreOwner", "youOptedOut", "members", "nickname", "you", "owner",
+  "id", "name", "kind", "code", "memberCount", "maxMembers", "youAreOwner", "youOptedOut", "canReport", "youReported", "members", "nickname", "you", "owner",
   "yourNickname", "groups", "group", "full", "preview", "error", "message", "ok", "link", "limits", "class", "friends", "owned",
 ]);
 

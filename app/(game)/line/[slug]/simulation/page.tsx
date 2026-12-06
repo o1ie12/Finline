@@ -30,7 +30,7 @@ import { playThenRide } from "@/lib/stationNav";
 import { lessonForPage } from "@/lib/tasks/prepare";
 import { afterLesson, lineContent } from "@/lib/tasks/registry";
 import { pickTerminal } from "@/lib/tasks/terminalPick";
-import { FLOW_V2 } from "@/lib/flags";
+import { FLOW_V2, HOME_LABEL } from "@/lib/flags";
 import { Roll } from "@/components/ui/Roll";
 
 export async function generateMetadata({
@@ -106,7 +106,7 @@ export default async function LineSimulationPage({
             // On the first lesson card, so nothing sits under the full-height flow (05 Part C).
             fullLessonHref={`/line/${line.slug}/simulation?classic=1`}
             fullLessonLabel={`玩原本的${line.sim.title}（選讀）`}
-            continueHref={playThenRide({ href: home, lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: "回到我的學習。", lineEnName: "FINLINE", stationCode: "HOME" })}
+            continueHref={playThenRide({ href: home, lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: `${HOME_LABEL}。`, lineEnName: "FINLINE", stationCode: "HOME" })}
           />
         </div>
       );
@@ -219,7 +219,7 @@ export default async function LineSimulationPage({
         attempt={afterAttempt}
         goal={null}
         mode="library"
-        continueHref={playThenRide({ href: homeFor(student.mode), lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: "回到我的學習。", lineEnName: "FINLINE", stationCode: "HOME" })}
+        continueHref={playThenRide({ href: homeFor(student.mode), lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: `${HOME_LABEL}。`, lineEnName: "FINLINE", stationCode: "HOME" })}
       />
     ) : wrap && student ? (
       // A3.9: the reveal and the ending wait for a finished run of the simulation above.

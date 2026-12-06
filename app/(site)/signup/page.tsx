@@ -6,9 +6,10 @@ import { Icon } from "@/components/ui/icons";
 import SignupForm from "@/components/SignupForm";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { isGoogleAuthConfigured } from "@/lib/supabaseAuth";
+import { SIGNUP_WORDS } from "@/lib/signupWords";
 
 export const metadata: Metadata = pageMeta({
-  title: "建立學習卡",
+  title: SIGNUP_WORDS.title,
   description: "只要暱稱和年級，拿到一組六位數存取碼就能開始。不收真實姓名、電話或 email。",
   path: "/signup",
 });
@@ -58,9 +59,9 @@ export default async function SignupPage({
             </div>
           ) : null}
           <h1 className="text-5xl font-bold leading-[1.08] tracking-[-0.02em] sm:text-[64px]">
-            拿一張
+            {SIGNUP_WORDS.headline[0]}
             <br />
-            學習卡。
+            {SIGNUP_WORDS.headline[1]}
           </h1>
           <p className="max-w-[460px] text-lg leading-[1.75] text-ink-soft">
             只需要暱稱，學校選填。建立後你會拿到一組 6 碼代碼，換手機或電腦都用它登入。不收真實姓名、電話或金融帳號，也不用 email 或密碼。

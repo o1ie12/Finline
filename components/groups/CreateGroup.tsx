@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/Button";
 import { GROUP_NAME_MAX, GROUP_NAMES, KIND_LABEL, type GroupKind } from "@/lib/groups/rules";
 import s from "./groups.module.css";
 
-/** 開一個組隊: the kind, then a name the owner types (the server checks it). */
+const PICKED = { boxShadow: "inset 0 0 0 2px var(--ink)" };
+
+/**
+ * 開一個組隊: the kind, then the name. A class group picks one of the
+ * presets (Phase F3: a whole class sees it); a friend group's owner types
+ * one, and the server checks it.
+ */
 export function CreateGroup() {
   const router = useRouter();
   const [kind, setKind] = useState<GroupKind>("friends");
@@ -42,33 +48,48 @@ export function CreateGroup() {
             role="radio"
             aria-checked={kind === k}
             className={s.small}
-            style={kind === k ? { boxShadow: "inset 0 0 0 2px var(--ink)" } : undefined}
-            onClick={() => setKind(k)}
+            style={kind === k ? PICKED : undefined}
+            onClick={() => {
+              setKind(k);
+              setName(k === "class" ? GROUP_NAMES.class[0] : "");
+            }}
           >
             {KIND_LABEL[k]}
           </button>
         ))}
       </div>
-      <label className={s.field}>
-        組隊的名字
-        <input
-          className={s.name}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={`例如：${GROUP_NAMES[kind][0]}`}
-          maxLength={GROUP_NAME_MAX * 2}
-          autoComplete="off"
-          enterKeyHint="done"
-        />
-      </label>
-      <div className={s.suggest} aria-label="或選一個">
-        {GROUP_NAMES[kind].map((n) => (
-          <button key={n} type="button" className={s.small} onClick={() => setName(n)}>
-            {n}
-          </button>
-        ))}
-      </div>
-      <p className={s.meta}>{kind === "class" ? "班級組隊：一個人最多加一個。" : "朋友組隊：一個人最多加兩個。"}有組隊碼的人都看得到這個名字，別放學校或真名。</p>
+      {kind === "class" ? (
+        <div className={s.suggest} role="radiogroup" aria-label="班級組隊的名字">
+          {GROUP_NAMES.class.map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={name === n} className={s.small} style={name === n ? PICKED : undefined} onClick={() => setName(n)}>
+              {n}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <label className={s.field}>
+            組隊的名字
+            <input
+              className={s.name}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={`例如：${GROUP_NAMES.friends[0]}`}
+              maxLength={GROUP_NAME_MAX * 2}
+              autoComplete="off"
+              enterKeyHint="done"
+            />
+          </label>
+          <div className={s.suggest} aria-label="或選一個">
+            {GROUP_NAMES.friends.map((n) => (
+              <button key={n} type="button" className={s.small} onClick={() => setName(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <p className={s.meta}>{kind === "class" ? "班級組隊：一個人最多加一個，名字從上面選。" : "朋友組隊：一個人最多加兩個。有組隊碼的人都看得到這個名字，別放學校或真名。"}</p>
       {problem ? (
         <p className={s.problem} role="alert">
           {problem}

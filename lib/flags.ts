@@ -38,3 +38,5 @@ export const LIFE_MAIN = process.env.NEXT_PUBLIC_LIFE_MAIN === "1";
  */
 export const HOME_HREF = LIFE_MAIN ? "/life" : "/today";
 export const HOME_LABEL = LIFE_MAIN ? "回到我的人生" : "回到我的學習";
+/** The header's and footer's link home (master fix Phase F1). */
+export const MY_HOME = LIFE_MAIN ? "我的人生" : "我的學習";

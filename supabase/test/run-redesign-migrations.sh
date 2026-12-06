@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..31). Builds a throwaway
+# Test harness for the redesign migrations (21..32). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -72,8 +72,10 @@ UPS=(
   migration-29-rate-limits.sql
   migration-30-score-ledger.sql
   migration-31-groups.sql
+  migration-32-group-reports.sql
 )
 DOWNS=(
+  migration-32-group-reports-down.sql
   migration-31-groups-down.sql
   migration-30-score-ledger-down.sql
   migration-29-rate-limits-down.sql
@@ -190,6 +192,13 @@ assert_up_state() { # assert_up_state <label>
   expect "$1: group functions exist" "4" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
   expect "$1: members cascade with group and student; groups.owner sets null" "c|c|n" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text, confrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.groups'::regclass, 'public.group_members'::regclass);"
+  # migration 32 (group reports)
+  expect "$1: RLS on group_reports, no policies" "t|0" \
+    "select relrowsecurity, (select count(*) from pg_policies where tablename='group_reports') from pg_class where oid='public.group_reports'::regclass;"
+  expect "$1: group_reports primary key (group_id, reporter_student_id)" "group_id,reporter_student_id" \
+    "select string_agg(a.attname, ',' order by k.ord) from pg_constraint c cross join unnest(c.conkey) with ordinality k(attnum, ord) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.attnum where c.conrelid='public.group_reports'::regclass and c.contype='p';"
+  expect "$1: group_reports cascades with the group and the reporter" "c|c" \
+    "select string_agg(confdeltype::text, '|' order by confrelid::regclass::text) from pg_constraint where contype='f' and conrelid='public.group_reports'::regclass;"
   expect "$1: every ledger foreign key cascades" "c|c|c" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.task_first_answers'::regclass, 'public.score_events'::regclass, 'public.student_badges'::regclass);"
 }
@@ -217,7 +226,7 @@ assert_down_state() { # assert_down_state <label>
   for tbl in task_first_answers score_events student_badges; do
     expect "$1: table $tbl gone" "" "select to_regclass('public.$tbl');"
   done
-  for tbl in groups group_members; do
+  for tbl in groups group_members group_reports; do
     expect "$1: table $tbl gone" "" "select to_regclass('public.$tbl');"
   done
   expect "$1: group functions gone" "0" "select count(*) from pg_proc where proname in ('group_create','group_join','group_count_kind','groups_archive_orphan');"
@@ -262,7 +271,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..31"
+banner "3. up 21..32"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -466,7 +475,14 @@ q "create role groups_probe nologin;" >/dev/null
 expect "a role without a grant cannot call group_create or group_join" "f|f" \
   "select has_function_privilege('groups_probe', 'public.group_create(uuid, text, text, text, text)', 'execute'), has_function_privilege('groups_probe', 'public.group_join(uuid, uuid, text, text)', 'execute');"
 q "drop role groups_probe;" >/dev/null
+# migration 32: one report per member per group; it goes with the group.
+GP=$(G "$(R 6)" REP-321 放學後 friends 安靜海豚)
+q "insert into group_reports (group_id, reporter_student_id, name) values ('$GP', '$(R 7)', '放學後');" >/dev/null
+expect_error "a member reports a group once" 23505 "insert into group_reports (group_id, reporter_student_id, name) values ('$GP', '$(R 7)', '放學後');"
+expect_error "a report names a real group" 23503 "insert into group_reports (group_id, reporter_student_id, name) values ('00000000-0000-4000-8000-000000000000', '$(R 7)', '放學後');"
+expect "a deleted group takes its reports" "0" "begin; delete from groups where id='$GP'; select count(*) from group_reports; rollback;"
 q "delete from groups; delete from students where name like 'race%';" >/dev/null
+expect "a deleted reporter takes their reports" "0" "select count(*) from group_reports;"
 # migration 31: 徽章 notices. Badges there when seen_at is first added are
 # marked seen; a rerun never marks a new one seen.
 q "alter table student_badges drop column seen_at; insert into student_badges (student_id, badge_id, earned_at) values ('$S1', 'ef3', '2026-11-01T00:00:00Z');" >/dev/null
@@ -484,7 +500,7 @@ q "delete from student_badges;" >/dev/null
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 31..21"
+banner "5. down 32..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"
