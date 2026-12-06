@@ -92,6 +92,7 @@ export function LifeHome({
   streak = 0,
   nextMinutes = null,
   welcome = false,
+  trialDropped = false,
   autoStart = false,
   guest = false,
   badges = [],
@@ -104,6 +105,8 @@ export function LifeHome({
   /** The next chapter part's lesson length, when the next step is one. */
   nextMinutes?: number | null;
   welcome?: boolean;
+  /** D8: this device had a guest life, and the account kept its own. Said once. */
+  trialDropped?: boolean;
   /** Just started: open the month's first step at once (first ten minutes, Phase 1). */
   autoStart?: boolean;
   /** A guest's life (lib/lifeGame/guest.ts): played through /api/life/guest, no streak, no 徽章. */
@@ -117,6 +120,11 @@ export function LifeHome({
     autoStart && initial.main.kind === "payday" ? "payday" : initial.main.kind === "signup" ? "signup" : initial.recap && !welcome ? "recap" : null,
   );
   const [tour, setTour] = useState(welcome);
+  // D8: shown on this visit only; the address loses ?trial so a reload doesn't say it again.
+  const [trialNote] = useState(trialDropped);
+  useEffect(() => {
+    if (trialDropped) router.replace("/life");
+  }, [trialDropped, router]);
   // The sidebar's 使用說明 opens this tour on /life (TabBar sends the event).
   useEffect(() => {
     const open = () => setTour(true);
@@ -212,6 +220,11 @@ export function LifeHome({
 
   return (
     <div className={`${s.body} ${s.dash}`}>
+      {trialNote ? (
+        <p className={s.trialNote} role="status">
+          這台裝置上的試玩沒有存進帳號。
+        </p>
+      ) : null}
       {/* The top as a metro station sign (2026-12-05): the player's life is the
           station, the next line is 下一站 with its station badge (white, ringed in
           the line's colour, as on the Taipei MRT), and the figures read like a

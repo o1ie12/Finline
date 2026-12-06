@@ -5,7 +5,7 @@
  * school. Nothing else is asked. Then straight into the first month
  * (first ten minutes, Phase 1): a guest plays it as a guest
  * (POST /api/life/guest), and a new account carries a guest's life over
- * (POST /api/life/guest/claim).
+ * (GET /api/life/guest/claim, on the first signed-in load of /life).
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -45,7 +45,6 @@ export function LifeStart({
   depts,
   firstHref,
   guest = false,
-  claim = false,
 }: {
   initial: Avatar;
   hasCharacter: boolean;
@@ -53,8 +52,6 @@ export function LifeStart({
   firstHref: string;
   /** A visitor without an account: the life starts as a guest's. */
   guest?: boolean;
-  /** Just signed up with a guest's life on this device: carry it over first. */
-  claim?: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
@@ -63,7 +60,7 @@ export function LifeStart({
   const [dept, setDept] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [carrying, setCarrying] = useState(claim);
+  const [carrying, setCarrying] = useState(false);
   const nameCheck = validateName(a.name);
   const carried = useRef(false);
 
@@ -138,30 +135,9 @@ export function LifeStart({
     }
   }
 
-  // After sign-up: the guest's life on this device carries over (replayed on the server).
-  useEffect(() => {
-    if (guest || !claim || carried.current) return;
-    carried.current = true;
-    void (async () => {
-      setCarrying(true);
-      try {
-        const res = await fetch("/api/life/guest/claim", { method: "POST" });
-        if (res.ok) {
-          window.localStorage.removeItem(LIFE_GUEST);
-          router.replace(firstHref);
-          return;
-        }
-      } catch {
-        /* falls back to starting here */
-      }
-      setCarrying(false);
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // After sign-up, from before the guest life: the guest's station result, character and school carry over.
   useEffect(() => {
-    if (guest || claim || carried.current) return;
+    if (guest || carried.current) return;
     const g = readGuest();
     if (!g) return;
     carried.current = true;
@@ -187,7 +163,7 @@ export function LifeStart({
     return (
       <div className={s.body}>
         <h1 className={s.stepTitle}>接著你剛剛的人生</h1>
-        <p className={s.lead}>{claim ? "把角色和剛剛的兩個月存進帳號…" : "把角色和剛剛玩的那一站存進帳號…"}</p>
+        <p className={s.lead}>把角色和剛剛玩的那一站存進帳號…</p>
         {error ? <p className={s.error}>{error}</p> : null}
       </div>
     );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { LearnCard } from "@/components/LearnCard";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { emitSessionChange } from "@/lib/sessionEvents";
@@ -136,6 +137,8 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
             {copied ? "已複製" : "複製"}
           </button>
         </div>
+        {/* D17: a picture of the nickname and code for the photo album (no QR, never in a URL). */}
+        <LearnCard name={name.trim()} code={code} />
 
         {/* A new account sets a goal once (今天 sends it to the goal step),
             then rides on to 今天. */}

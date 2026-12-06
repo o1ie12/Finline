@@ -7,7 +7,7 @@ import { readAvatar } from "@/lib/avatar";
 import { getDailyActivity } from "@/lib/db";
 import { LIFE_MAIN } from "@/lib/flags";
 import { badgeNotices } from "@/lib/ledger/server";
-import { currentGuestLife } from "@/lib/lifeGame/guestServer";
+import { currentGuestLife, readGuestCookie } from "@/lib/lifeGame/guestServer";
 import { loadLife } from "@/lib/lifeGame/lifeServer";
 import { CHAPTERS } from "@/lib/lifeGame/chapters";
 import { EMPLOYER, lifeView } from "@/lib/lifeGame/lifeView";
@@ -29,7 +29,7 @@ function streakDays(): { since: string; today: string } {
 }
 
 /** 人生 home (NEXT_PUBLIC_LIFE_MAIN): one life, from 高二 on. */
-export default async function LifePage({ searchParams }: { searchParams: Promise<{ welcome?: string; first?: string }> }) {
+export default async function LifePage({ searchParams }: { searchParams: Promise<{ welcome?: string; first?: string; trial?: string }> }) {
   if (!LIFE_MAIN) notFound();
   const params = await searchParams;
   const student = await getCurrentStudent().catch(() => null);
@@ -43,6 +43,8 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
       </LifeShell>
     );
   }
+  // B5: the first signed-in load with a guest life on this device carries it over (or, D8, drops it).
+  if (await readGuestCookie()) redirect("/api/life/guest/claim");
   const life = await loadLife(student);
   if ("error" in life) {
     if (life.error === "stale") redirect("/life");
@@ -64,7 +66,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const minutes = nextPart ? (getModule(nextPart.station)?.minutes ?? null) : null;
   return (
     <LifeShell className={s.page}>
-      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={params.welcome === "1"} autoStart={params.first === "1"} badges={badges} />
+      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={params.welcome === "1"} autoStart={params.first === "1"} badges={badges} trialDropped={params.trial === "dropped"} />
     </LifeShell>
   );
 }

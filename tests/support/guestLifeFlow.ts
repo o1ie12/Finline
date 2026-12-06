@@ -47,17 +47,34 @@ async function main() {
   assert.equal(life.story.prologue!.month, 2);
   assert.equal(life.story.prologue!.monthly.phone, 599);
 
-  // Claiming again: the account keeps its life.
-  const again = await claimGuestLife(st, guest);
-  assert.deepEqual(again, { ok: false, error: "already_onboarded" });
+  assert.equal(claimed.ok && claimed.whole, true);
 
-  // A tampered list is refused whole and the new account stays at the start.
+  // The same claim sent twice (a client navigation fetches the redirect, then loads it) is not D8.
+  const twice = await claimGuestLife(st, guest);
+  assert.ok(twice.ok && twice.whole, JSON.stringify(twice));
+  const same = await loadLife(st);
+  assert.ok(!("error" in same));
+  assert.deepEqual(same.story, life.story);
+
+  // D8: an account that already has a life keeps it, untouched, whatever the device's guest list says.
+  const other: GuestLife = { v: 1, avatar: DEFAULT_AVATAR, actions: [{ type: "onboard", school: { track: "general", dept: null } }, { type: "payday", save: "none" }] };
+  const again = await claimGuestLife(st, other);
+  assert.deepEqual(again, { ok: false, error: "already_onboarded" });
+  const kept = await loadLife(st);
+  assert.ok(!("error" in kept));
+  assert.deepEqual(kept.story, life.story);
+
+  // B5: a tampered list is refused whole; the account starts at month 0 with the guest's school (the character is set by the route).
   const st2 = await createStudent({ name: "改過的訪客", school: "測試高中", grade: "11" });
   const tampered: GuestLife = { v: 1, avatar: DEFAULT_AVATAR, actions: [...TWO_MONTHS.slice(0, 2), { type: "card", option: "free-money" }] };
-  assert.deepEqual(await claimGuestLife(st2, tampered), { ok: false, error: "guest_invalid" });
+  const refused = await claimGuestLife(st2, tampered);
+  assert.ok(refused.ok && !refused.whole, JSON.stringify(refused));
   const life2 = await loadLife(st2);
   assert.ok(!("error" in life2));
-  assert.equal(life2.story.onboarded, false);
+  assert.equal(life2.story.onboarded, true);
+  assert.deepEqual(life2.story.school, { track: "vocational", dept: "商業經營科" });
+  assert.equal(life2.story.prologue!.month, 0);
+  assert.equal(life2.story.decisions.length, 0);
 
   // No ledger event or 徽章 from a guest's months.
   assert.equal(ledgerRows(st.id), 0);

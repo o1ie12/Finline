@@ -1,4 +1,5 @@
 import "server-only";
+import { isDeepStrictEqual } from "node:util";
 
 /**
  * 人生 on the server: the one life around the adult engine (story.ts).
@@ -88,27 +89,53 @@ export async function lifeAction(student: Student, body: unknown): Promise<LifeA
 export { adoptStory, adultGuard, adultSnapshot, afterAdultAction, quickQuestions } from "./lifeCore";
 
 export type ClaimResult =
-  | { ok: true; life: LoadedLife }
+  | { ok: true; life: LoadedLife; whole: boolean }
   | { ok: false; error: "already_onboarded" | "guest_invalid" | "stale" | "save_unreadable" | "life_off" };
 
 /**
  * Sign-up carries a guest's life over (first ten minutes, Phase 1): the
  * guest's choices are played again, through the engine, from the account's
  * own fresh story and seed. The browser's list is the only input; a list the
- * engine refuses is refused whole. An account that already has a life keeps
- * it. The replay is saved once, without 徽章 (a guest earns none), and is not
- * a day of play for the streak.
+ * engine refuses is refused whole: then the account starts at month 0 with
+ * the guest's character and school (B5), that is, the list's first action
+ * (`onboard`, which carries the school) on its own. An account that already
+ * has a life keeps it (D8). The replay is saved once, without 徽章 (a guest
+ * earns none), and is not a day of play for the streak.
  */
+/** The account's story is what this guest list replays to from a fresh story with the account's seed (whole, or the refused-list start). */
+function holdsGuestLife(life: LoadedLife, guest: GuestLife): boolean {
+  const opts = { seed: life.state.seed, pensionRate: life.state.pension.rate };
+  let replay = replayGuest(guest.actions, opts);
+  if (!replay.ok) replay = replayGuest(guest.actions.slice(0, 1), opts);
+  if (!replay.ok) return false;
+  const a = life.story;
+  const b = replay.story;
+  return (
+    isDeepStrictEqual(a.school, b.school) &&
+    isDeepStrictEqual(a.decisions, b.decisions) &&
+    (a.prologue?.month ?? null) === (b.prologue?.month ?? null) &&
+    a.stage === b.stage
+  );
+}
+
 export async function claimGuestLife(student: Student, guest: GuestLife): Promise<ClaimResult> {
   const life = await loadLife(student);
   if ("error" in life) return { ok: false, error: life.error };
-  if (life.story.onboarded) return { ok: false, error: "already_onboarded" };
-  const replay = replayGuest(guest.actions, { seed: life.state.seed, pensionRate: life.state.pension.rate, start: life.story });
+  if (life.story.onboarded) {
+    // The same claim sent twice (a client navigation to /life can fetch the
+    // redirect and then load it): the account already holds this guest's life.
+    if (holdsGuestLife(life, guest)) return { ok: true, whole: true, life };
+    return { ok: false, error: "already_onboarded" };
+  }
+  const opts = { seed: life.state.seed, pensionRate: life.state.pension.rate, start: life.story };
+  let replay = replayGuest(guest.actions, opts);
+  const whole = replay.ok;
+  if (!replay.ok) replay = replayGuest(guest.actions.slice(0, 1), opts);
   if (!replay.ok) return { ok: false, error: "guest_invalid" };
   const state: LifeState = { ...life.state, story: replay.story };
   const save = await persist(life.save, state, { badges: false });
   if (!save) return { ok: false, error: "stale" };
-  return { ok: true, life: { ...life, save, state, story: replay.story } };
+  return { ok: true, whole, life: { ...life, save, state, story: replay.story } };
 }
 
 // --- chapters ----------------------------------------------------------------------

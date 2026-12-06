@@ -16,8 +16,8 @@ export const metadata: Metadata = { title: "開始你的人生" };
 /**
  * 人生 first run: the character, a nickname, which school, then straight
  * into the first month on the 人生 screen (first ten minutes, Phase 1). A
- * guest plays as a guest (lib/lifeGame/guest.ts); after sign-up their life
- * is carried into the account here.
+ * guest plays as a guest (lib/lifeGame/guest.ts); after sign-up the server
+ * carries their life into the account (app/api/life/guest/claim).
  */
 export default async function LifeStartPage() {
   if (!LIFE_MAIN) notFound();
@@ -31,11 +31,11 @@ export default async function LifeStartPage() {
       </LifeShell>
     );
   }
+  // Just signed up with a guest life on this device: the server carries it over (B5).
+  if (await readGuestCookie()) redirect("/api/life/guest/claim");
   const life = await loadLife(student);
   if ("error" in life) throw new Error(`life load failed: ${life.error}`);
   if (life.story.onboarded) redirect("/life");
-  // Just signed up with a guest life on this device: carry it over.
-  const claim = !!(await readGuestCookie());
   const avatar = readAvatar(student.avatar);
   return (
     <LifeShell className={s.page}>
@@ -44,7 +44,6 @@ export default async function LifeStartPage() {
         hasCharacter={!!avatar}
         depts={[...VOCATIONAL_DEPTS]}
         firstHref="/life?first=1"
-        claim={claim}
       />
     </LifeShell>
   );

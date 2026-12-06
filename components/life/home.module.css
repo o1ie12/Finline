@@ -1414,10 +1414,16 @@ button.fact:focus-visible {
     padding: 0;
     gap: 0;
     grid-template-columns: minmax(0, 1fr) 400px;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
+      "note note"
       "top top"
       "main life";
+  }
+  /* D8's one-time note sits above the sign; the row is empty otherwise */
+  .dash .trialNote {
+    grid-area: note;
+    margin: 16px 40px 0;
   }
 
   /* the sign: station left, 下一站 in the middle, the gate readout right */
@@ -1567,4 +1573,15 @@ button.fact:focus-visible {
   .dash .legendItem {
     padding: 5px 0;
   }
+}
+
+/* D8 (master fix B6): the one-time note that this device's guest life was not saved. */
+.trialNote {
+  margin: 0;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border-radius: 12px;
+  background: var(--life-card, var(--surface));
+  box-shadow: 0 0 0 1px var(--hairline);
+  font-size: 14px;
+  color: var(--ink-soft, var(--ink));
 }

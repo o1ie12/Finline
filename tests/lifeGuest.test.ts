@@ -6,7 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -119,4 +119,28 @@ test("guest sign-up: the life is replayed into the account on the server, no 徽
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("B5 and D8: /life sends a signed-in student with a guest life through the server claim, which clears the cookie and says D8 once", () => {
+  const read = (p: string) => readFileSync(path.join(ROOT, p), "utf8");
+  for (const page of ["app/(app)/(tabs)/life/page.tsx", "app/(app)/life/start/page.tsx"]) {
+    assert.match(read(page), /if \(await readGuestCookie\(\)\) redirect\("\/api\/life\/guest\/claim"\)/, page);
+  }
+  const route = read("app/api/life/guest/claim/route.ts");
+  assert.match(route, /export async function GET/);
+  assert.doesNotMatch(route, /export async function POST/);
+  assert.match(route, /maxAge: 0/);
+  assert.match(route, /already_onboarded[\s\S]*?searchParams\.set\("trial", "dropped"\)/);
+  assert.match(read("components/life/LifeHome.tsx"), /這台裝置上的試玩沒有存進帳號。/);
+  // The browser never claims: no client fetch of the claim route.
+  assert.doesNotMatch(read("components/life/LifeStart.tsx"), /fetch\("\/api\/life\/guest\/claim"/);
+});
+
+test("D17: the learning card is drawn in the browser, with no QR and no code in a URL or file name", () => {
+  const src = readFileSync(path.join(ROOT, "components/LearnCard.tsx"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  assert.match(src, /存下我的學習卡/);
+  assert.doesNotMatch(src, /qr/i);
+  assert.doesNotMatch(src, /fetch\(|href=\{?`[^`]*\$\{code/);
+  assert.match(src, /new File\(\[blob\], "finline-學習卡\.png"/);
+  assert.match(readFileSync(path.join(ROOT, "components/SignupForm.tsx"), "utf8"), /<LearnCard name=\{name\.trim\(\)\} code=\{code\} \/>/);
 });
