@@ -8,7 +8,7 @@
  * fs_home mirrors the stored choice (non-httpOnly, like fs_mode) so client
  * links land right without a fetch. The database row is the truth.
  */
-import { HOME_HREF } from "@/lib/flags";
+import { HOME_HREF, HOME_LABEL } from "@/lib/flags";
 import type { StudentHome } from "@/lib/types";
 
 export const HOME_COOKIE = "fs_home";
@@ -22,9 +22,9 @@ export function homeHref(home: StudentHome | null | undefined): string {
   return home === "courses" ? COURSES_HOME_HREF : HOME_HREF;
 }
 
-/** 回到人生 / 回到課程, for the landing and the catalogue. */
+/** The landing's way back: 回到課程 for a course-home student, else the usual label. */
 export function homeLabel(home: StudentHome | null | undefined): string {
-  return home === "courses" ? "回到課程" : "回到人生";
+  return home === "courses" ? "回到課程" : HOME_LABEL;
 }
 
 /**

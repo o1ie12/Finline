@@ -12,12 +12,22 @@ export interface SimRunResult<T> {
   pointsAwarded: number; // 0 on a replay — points are only ever awarded once per line
 }
 
+export interface SimRunOptions<TOutcome> {
+  /**
+   * Guest mode (user-flow spec B1): score the payload in the browser and
+   * POST nothing. The result has no run id, stamp or points, and nothing is
+   * stored on the server.
+   */
+  guest?: (payload: Record<string, unknown>) => TOutcome;
+}
+
 /**
  * Shared submit/loading/error/result state for a simulation. POSTs the payload
  * (with line_slug) to /api/simulation and exposes the run id + outcome, plus
  * the 錢途護照 points/stamp data the same call already returns.
  */
-export function useSimRun<TOutcome>(lineSlug: string) {
+export function useSimRun<TOutcome>(lineSlug: string, options: SimRunOptions<TOutcome> = {}) {
+  const { guest } = options;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SimRunResult<TOutcome> | null>(null);
@@ -28,6 +38,11 @@ export function useSimRun<TOutcome>(lineSlug: string) {
   async function submit(payload: Record<string, unknown>) {
     if (submitting) return;
     setError(null);
+    if (guest) {
+      setResult({ runId: "", outcome: guest(payload), outcomeTitle: null, pointsTotal: 0, pointsAwarded: 0 });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch("/api/simulation", {
