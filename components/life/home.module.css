@@ -327,6 +327,12 @@
   min-width: 6px;
   border-radius: 999px;
 }
+/* Phase E (E5): saving slides money from 現金 to 存款 */
+@media (prefers-reduced-motion: no-preference) {
+  .barPiece {
+    transition: flex-grow 700ms var(--ease-out);
+  }
+}
 .barPiece[data-piece="cash"],
 .swatch[data-piece="cash"] {
   background: var(--money-cash);
@@ -1406,11 +1412,12 @@ button.fact:focus-visible {
 .body.dash {
   grid-template-columns: minmax(0, 1fr);
 }
+/* Phase E (master fix E1): a phone's first screen is the room, the one main
+   button and the latest messages; the rest follows. The header's two rows
+   take their own places (display: contents), the handset and the gate stay
+   on a desktop. */
 .top {
   order: 0;
-}
-.stripRow {
-  order: 1;
 }
 .scene {
   order: 2;
@@ -1418,22 +1425,109 @@ button.fact:focus-visible {
 .next {
   order: 3;
 }
-.money {
+.latestArea {
   order: 4;
 }
-.phoneArea {
+.offerArea {
+  order: 4;
+}
+.offerArea > .offer {
+  margin-top: 0;
+}
+.stripRow {
   order: 5;
 }
-.routeArea {
+.money {
   order: 6;
 }
-.skillsArea {
+.routeArea {
   order: 7;
+}
+.skillsArea {
+  order: 8;
+}
+.phoneArea {
+  order: 9;
+}
+@media (max-width: 1023.98px) {
+  .top {
+    display: contents;
+  }
+  .board {
+    order: 1;
+    margin: calc(-1 * var(--s-3)) calc(-1 * var(--s-4)) 0;
+    padding: var(--s-3) var(--s-4);
+    grid-template-areas: "station how";
+    border-bottom: 1px solid var(--life-line);
+  }
+  .helloName {
+    font-size: 20px;
+  }
+  .gate,
+  .phoneArea {
+    display: none;
+  }
+  .stripRow {
+    margin: 0 calc(-1 * var(--s-4));
+    border-top: 1px solid var(--life-line);
+  }
+  /* the strip's own hairline is the line above the money */
+  .body.dash .money {
+    border-top: 0;
+  }
+  .scene {
+    min-height: 236px;
+  }
+  .scene .bubble {
+    margin-top: 36px;
+  }
+  /* the button straight under the title; the parts after it */
+  .next {
+    display: flex;
+    flex-direction: column;
+  }
+  .next > .error,
+  .next > .nextAct {
+    order: 1;
+  }
+  .next > .nextProg,
+  .next > .parts {
+    order: 3;
+  }
+  .nextTitle {
+    font-size: 20px;
+  }
+}
+/* the streak, on a phone only, from 2 days in a row */
+.streakChip {
+  grid-area: chip;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  margin: 0;
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+.board:has(.streakChip) {
+  grid-template-areas:
+    "station how"
+    "chip chip";
+}
+.streakChip .flame,
+.streakChip svg {
+  color: var(--flame);
+}
+/* the latest one or two messages, as compact cards */
+.latest {
+  display: grid;
+  gap: var(--s-2);
 }
 .dash .next,
 .dash .money,
 .dash .skillsArea,
 .dash .phoneArea,
+.dash .latestArea,
 .dash .routeArea {
   padding-top: var(--s-4);
   border-top: 1px solid var(--life-line);
@@ -1475,21 +1569,22 @@ button.fact:focus-visible {
     grid-area: top;
     margin: 0;
   }
-  .dash .board {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "station toward gate";
+  .dash .board,
+  .dash .board:has(.streakChip) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "station gate";
     gap: 40px;
     padding: 22px 40px;
+  }
+  .dash .streakChip,
+  .dash .latestArea {
+    display: none;
   }
   .dash .helloName {
     font-size: 30px;
   }
   .dash .howTo {
     display: none;
-  }
-  .dash .toward {
-    padding-right: 40px;
-    border-right: 1px solid var(--life-line);
   }
   .dash .gate {
     padding-top: 0;
@@ -1543,6 +1638,13 @@ button.fact:focus-visible {
     padding: 28px 40px 36px;
     border-top: 0;
   }
+  .dash .offerArea {
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--life-line);
+  }
+  .dash .offerArea > * {
+    max-width: 680px;
+  }
   .dash .route {
     overflow: visible;
     padding: 12px 0 0;
@@ -1594,6 +1696,7 @@ button.fact:focus-visible {
   }
   .dash .phoneArea,
   .dash .skillsArea {
+    order: 0;
     padding: 0;
     border-top: 0;
   }

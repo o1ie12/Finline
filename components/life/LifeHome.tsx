@@ -66,17 +66,20 @@ const STEP_LEAD: Partial<Record<LifeView["main"]["kind"], string>> = {
   signup: "建一個帳號，這兩個月的選擇都會跟著你。",
 };
 
-function tourSteps(v: LifeView): TourStep[] {
-  return [
-    { target: null, title: "這是你的人生", body: `${v.timeLabel}，${v.ageYears} 歲。接下來每個月都有錢要安排、有事要決定。先帶你看一下這個畫面。` },
-    { target: "strip", title: "你走到哪裡了", body: "從高中、18 到 22 歲，一直到出社會。高中一個月走一步，18 歲之後一年走一步。" },
-    { target: "scene", title: "這是你", body: "錢夠不夠用，看角色的樣子就知道。點一下會揮手。" },
-    { target: "money", title: "你的錢", body: "現金、存款、投資加起來，扣掉負債，就是淨資產。每個決定都會改變這些數字。" },
-    { target: "skills", title: "五個能力", body: "賺、管、借、守、長。每玩完一章裡的一段，對應的能力升一級。" },
-    { target: "phone", title: "手機", body: "帳單、打工、朋友的訊息都從這裡來。有些要你做決定，看清楚再選。" },
-    { target: "route", title: "章節路線", body: "每一條課程線，都會在人生裡用得到的時候出現。" },
-    { target: "main", title: "藍色按鈕永遠是下一步", body: "每一章會先問你幾題，猜錯沒關係，這不算分。玩完再答一次。" },
+/** Phase E: only what is on screen now; a panel that isn't there yet has no step. */
+function tourSteps(v: LifeView, on: { skills: boolean; messages: boolean }): TourStep[] {
+  // E3: short, in the order a phone shows them; a desktop reads the same steps.
+  const all: TourStep[] = [
+    { target: null, title: "這是你的人生", body: `${v.timeLabel}，${v.ageYears} 歲。每個月都有錢要安排、有事要決定。` },
+    { target: "scene", title: "這是你", body: "錢夠不夠用，看角色的樣子就知道。" },
+    { target: "main", title: "這顆按鈕是下一步", body: "每一章先問幾題，猜錯沒關係，不算分。玩完再答一次。" },
+    { target: "phone", title: "最新訊息", body: "帳單、打工、朋友的訊息，有些要你決定。" },
+    { target: "strip", title: "你走到哪裡了", body: "高中一個月一步，18 歲之後一年一步。" },
+    { target: "money", title: "你的錢", body: "現金、存款、投資，扣掉負債，就是淨資產。" },
+    { target: "route", title: "章節路線", body: "完成的、開著的，和下一條。" },
+    { target: "skills", title: "五個能力", body: "玩完一段，對應的能力升一級。" },
   ];
+  return all.filter((st) => (st.target === "skills" ? on.skills : st.target === "phone" ? on.messages : true));
 }
 
 const ERROR_TEXT: Record<string, string> = {
@@ -142,6 +145,8 @@ export function LifeHome({
     void fetch("/api/badges/seen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ badgeId: b.id }), keepalive: true }).catch(() => undefined);
   }
   const [credit, setCredit] = useState(false);
+  /** Phase E: what was just saved, shown while it moves from 現金 to 存款. */
+  const [moved, setMoved] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -162,11 +167,28 @@ export function LifeHome({
         return;
       }
       const view = data as LifeView;
-      setV(view);
       const fresh = (data as { badges?: BadgeCard[] }).badges;
       if (Array.isArray(fresh)) setNotices(fresh.filter((b) => !opened.current.has(b.id)));
       // A guest at the end of their two months: the sign-up card comes up by itself.
-      setMoment(view.main.kind === "signup" ? "signup" : next ? next(view) : null);
+      const after: Moment = view.main.kind === "signup" ? "signup" : next ? next(view) : null;
+      // Phase E: saving moves money from 現金 to 存款. The pay lands in 現金
+      // first, then the saved part slides across; 淨資產 does not move.
+      const saved = action.type === "payday" ? view.money.savings - v.money.savings : 0;
+      if (saved > 0) {
+        setMoved(saved);
+        window.setTimeout(() => setMoved(null), 2600);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          setV({ ...view, money: { ...view.money, cash: view.money.cash + saved, savings: v.money.savings } });
+          setMoment(null);
+          window.setTimeout(() => {
+            setV(view);
+            window.setTimeout(() => setMoment(after), 900);
+          }, 250);
+          return;
+        }
+      }
+      setV(view);
+      setMoment(after);
     } catch {
       setError("連不上，檢查網路再試一次。");
     } finally {
@@ -230,6 +252,29 @@ export function LifeHome({
   });
   const chapterParts = nextPart ? (CHAPTERS.find((c) => c.slug === nextPart.slug)?.parts ?? []) : [];
 
+  // Phase E: a panel appears when it first means something; no zeros on the first visit.
+  const showStreak = !guest && streak >= 2;
+  const hasCredit = m.credit.cards > 0 || m.credit.studentLoan > 0;
+  const showEf = m.efMonths !== null;
+  const startedSkills = skillRows.filter((k) => k.done > 0);
+  const showSkills = partsDone > 0 && startedSkills.length > 0;
+  const firstLocked = v.route.findIndex((r) => r.status === "locked");
+  const routeShown = v.route.filter((r, i) => r.status !== "locked" || i === firstLocked);
+  const routeSummary = `章節路線：${routeShown
+    .map((r) => `${r.name}${r.status === "done" ? "完成" : r.status === "open" ? `進行中 ${r.partsDone}/${r.parts}` : "，下一條"}`)
+    .join("、")}。`;
+  // The latest one or two messages, as compact cards on a phone (the handset stays on a desktop).
+  const latest = [
+    ...notices.map((b) => ({ id: `badge:${b.id}`, app: "school" as const, from: "錢途", when: "剛剛", title: badgeNoticeTitle(b.label), body: b.moment, open: () => openBadge(b) })),
+    ...v.phone.map((n) => ({ id: n.id, app: n.app, from: n.from ?? undefined, when: n.when, title: n.title, body: n.body, open: () => openNotice(n) })),
+  ].slice(0, 2);
+  function openNotice(n: LifeView["phone"][number]) {
+    if (n.href) router.push(n.href);
+    else if (n.id.startsWith("card:")) setMoment("card");
+    else if (n.id === "pay") setMoment("payday");
+    else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
+  }
+
   function endTour(go: boolean) {
     setTour(false);
     if (go && (main.kind === "chapter" || main.kind === "onboard" || main.kind === "adult")) router.push(main.href);
@@ -260,41 +305,31 @@ export function LifeHome({
           <button type="button" className={s.howTo} onClick={() => setTour(true)}>
             <QuestionIcon size={18} aria-hidden /> 怎麼玩
           </button>
-          <p className={s.toward}>
-            <span className={s.stationBadge} aria-hidden>
-              {nextLine && nextPart ? (
-                <>
-                  <b>{lineLetters(nextLine)}</b>
-                  {String(nextPart.part).padStart(2, "0")}
-                </>
-              ) : (
-                String(linesDone + 1).padStart(2, "0")
-              )}
-            </span>
-            <span className={s.towardText}>
-              <span className={s.towardKick}>{nextStop ? "下一站" : "這個月"}</span>
-              <span className={s.towardName}>{nextStop ? nextStop.name : main.label}</span>
-            </span>
-            <ArrowRightIcon className={s.towardArrow} size={20} weight="bold" aria-hidden />
-          </p>
+          {showStreak ? (
+            <p className={s.streakChip}>
+              <FireIcon size={14} weight="fill" aria-hidden /> 連續 {streak} 天
+            </p>
+          ) : null}
           <dl className={s.gate}>
-            {guest ? null : (
+            {showStreak ? (
               <div>
                 <dt>連續</dt>
                 <dd>
-                  {streak > 0 ? <FireIcon className={s.flame} size={16} weight="fill" aria-hidden /> : null}
+                  <FireIcon className={s.flame} size={16} weight="fill" aria-hidden />
                   {streak}
                   <small> 天</small>
                 </dd>
               </div>
-            )}
-            <div>
-              <dt>章節</dt>
-              <dd>
-                {partsDone}
-                <small>/{partsAll}</small>
-              </dd>
-            </div>
+            ) : null}
+            {partsDone > 0 ? (
+              <div>
+                <dt>章節</dt>
+                <dd>
+                  {partsDone}
+                  <small>/{partsAll}</small>
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt>淨資產</dt>
               <dd className={net < 0 ? s.gateDown : undefined}>{formatMoney(net).replace(" ", "")}</dd>
@@ -311,10 +346,11 @@ export function LifeHome({
         <section className={s.next} data-tour="main" style={nextLine ? lineVars(nextLine) : ({ "--line": "var(--life-go)" } as React.CSSProperties)}>
           <p className={s.nextKicker}>
             {nextLine ? <span className={s.lineChip}>{lineLetters(nextLine)}</span> : <i className={s.lineBar} aria-hidden />}
-            {nextPart && nextStop ? <>下一章</> : <>這個月 · {v.timeLabel}</>}
+            {nextPart && nextStop ? <>下一章</> : <>這個月</>}
           </p>
           {/* A chapter: the line as the title, its parts as a path below. */}
-          <h2 className={s.nextTitle}>{nextPart && nextStop ? nextStop.name : main.label}</h2>
+          {/* E3: a title that only repeats the button is for screen readers. */}
+          <h2 className={nextPart && nextStop ? s.nextTitle : "sr-only"}>{nextPart && nextStop ? nextStop.name : main.label}</h2>
           {nextPart && nextLine ? (
             <p className={s.nextLead}>{nextLine.name === nextStop?.name ? nextLine.short : "朋友和陌生人傳來的訊息，等你決定怎麼回。"}</p>
           ) : STEP_LEAD[main.kind] ? (
@@ -366,20 +402,42 @@ export function LifeHome({
               </TapButton>
             )}
           </div>
-          {v.offer ? <OfferBlock offer={v.offer} busy={busy} onRecap={recapDone} /> : null}
         </section>
+
+        {/* Phase E: on a phone, the latest one or two messages as compact cards, no handset. */}
+        {latest.length ? (
+          <section className={s.latestArea} aria-labelledby="latest-h" data-tour="phone">
+            <h2 id="latest-h" className="sr-only">
+              最新訊息
+            </h2>
+            <div className={s.latest}>
+              {latest.map((n, i) => (
+                <PhoneNotice key={n.id} index={i} app={n.app} from={n.from} when={n.when} title={n.title} body={n.body} onOpen={n.open} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* E1: one main button on a phone's first screen; the recap offer comes after the messages. */}
+        {v.offer ? (
+          <div className={s.offerArea}>
+            <OfferBlock offer={v.offer} busy={busy} onRecap={recapDone} />
+          </div>
+        ) : null}
 
         <section className={s.routeArea} aria-labelledby="route-h">
           <div className={s.routeHead}>
             <h2 id="route-h" className={s.sectionTitle}>
               章節路線
             </h2>
-            <span className={s.routeCount}>
-              {linesDone} / {v.route.length} 條完成
-            </span>
+            {linesDone > 0 ? (
+              <span className={s.routeCount}>
+                {linesDone} / {v.route.length} 條完成
+              </span>
+            ) : null}
           </div>
-          <ol className={s.route} data-tour="route">
-            {v.route.map((r) => (
+          <ol className={s.route} data-tour="route" aria-label={routeSummary}>
+            {routeShown.map((r) => (
               <li key={r.slug} className={s.stop} data-status={r.status} style={{ "--line": r.color } as React.CSSProperties}>
                 <span className={s.dot} aria-hidden />
                 <span className={s.stopName}>{r.name}</span>
@@ -448,12 +506,7 @@ export function LifeHome({
                       when={n.when}
                       title={n.title}
                       body={n.body}
-                      onOpen={() => {
-                        if (n.href) router.push(n.href);
-                        else if (n.id.startsWith("card:")) setMoment("card");
-                        else if (n.id === "pay") setMoment("payday");
-                        else if (n.id.startsWith("bridge:")) setMoment("bridgeYear");
-                      }}
+                      onOpen={() => openNotice(n)}
                     />
                   ))}
                 </div>
@@ -461,14 +514,15 @@ export function LifeHome({
               </div>
             </div>
           </section>
+          {showSkills ? (
           <section className={s.skillsArea} aria-labelledby="skills-h">
             <h2 id="skills-h" className={s.sectionTitle}>
               五個能力
             </h2>
             <div className={s.skills} data-tour="skills">
-              <SkillRadar skills={skillRows} />
+              {startedSkills.length >= 3 ? <SkillRadar skills={startedSkills} /> : null}
               <ol className={s.skillList}>
-                {skillRows.map((k) => (
+                {startedSkills.map((k) => (
                   <li key={k.id} className={s.skill} data-skill={k.id}>
                     <span className={s.skillName}>{k.label}</span>
                     <span className={s.skillText}>
@@ -484,6 +538,7 @@ export function LifeHome({
               </ol>
             </div>
           </section>
+          ) : null}
         </div>
       </div>
 
@@ -493,7 +548,10 @@ export function LifeHome({
           <span className={s.place}>
             <HouseIcon size={14} weight="bold" aria-hidden /> {v.place}
           </span>
-          <p className={s.bubble}>{MOOD_LINE[v.mood]}</p>
+          {/* E5: while a saving moves, the character says so. */}
+          <p className={s.bubble} aria-live="polite">
+            {moved ? `存起來 ${formatMoney(moved)}，現金 → 存款` : MOOD_LINE[v.mood]}
+          </p>
           <LifeCharacter avatar={avatar} mood={v.mood} size={132} className={s.hero} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
         </section>
 
@@ -507,7 +565,7 @@ export function LifeHome({
             <NumberTicker value={net} unit={false} />
           </p>
           <div className={s.bar} aria-hidden>
-            {pieces.map((x) => (x.value > 0 ? <span key={x.id} className={s.barPiece} data-piece={x.id} style={{ flexGrow: x.value }} /> : null))}
+            {pieces.map((x) => (x.value > 0 || (moved && (x.id === "cash" || x.id === "savings")) ? <span key={x.id} className={s.barPiece} data-piece={x.id} style={{ flexGrow: x.value }} /> : null))}
           </div>
           <dl className={s.legend}>
             {/* Only what they have: a 0 under 投資 and 負債 is noise until it isn't. */}
@@ -523,34 +581,36 @@ export function LifeHome({
               </div>
             ))}
           </dl>
-          <div className={s.facts}>
-            <div className={s.fact}>
-              <span className={s.factLabel}>
-                <LifebuoyIcon size={16} aria-hidden /> 緊急預備金
-              </span>
-              <strong className={s.factFig}>{m.efMonths === null ? "住家裡" : `${m.efMonths} 個月`}</strong>
-              {m.efMonths === null ? null : (
-                <span className={s.efMeter} aria-hidden>
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <i key={i} data-on={m.efMonths !== null && m.efMonths >= i + 1 ? "1" : undefined} data-goal={i === 2 ? "1" : undefined} />
-                  ))}
-                </span>
-              )}
-              <span className={s.factNote}>
-                {m.efMonths === null ? "出社會、自己付房租以後才要存" : m.efMonths >= 3 ? "存滿三個月了，可以開始想投資" : "存滿三個月，就能開始投資"}
-              </span>
+          {showEf || hasCredit ? (
+            <div className={s.facts}>
+              {showEf ? (
+                <div className={s.fact}>
+                  <span className={s.factLabel}>
+                    <LifebuoyIcon size={16} aria-hidden /> 緊急預備金
+                  </span>
+                  <strong className={s.factFig}>{`${m.efMonths} 個月`}</strong>
+                  <span className={s.efMeter} aria-hidden>
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <i key={i} data-on={m.efMonths !== null && m.efMonths >= i + 1 ? "1" : undefined} data-goal={i === 2 ? "1" : undefined} />
+                    ))}
+                  </span>
+                  <span className={s.factNote}>{m.efMonths !== null && m.efMonths >= 3 ? "存滿三個月了，可以開始想投資" : "存滿三個月，就能開始投資"}</span>
+                </div>
+              ) : null}
+              {hasCredit ? (
+                <button type="button" className={s.fact} onClick={() => setCredit(true)}>
+                  <span className={s.factLabel}>
+                    <IdentificationCardIcon size={16} aria-hidden /> 信用紀錄
+                  </span>
+                  <strong className={s.factFig}>有紀錄</strong>
+                  <span className={s.factNote}>{m.credit.summary}</span>
+                  <span className={s.factMore}>
+                    看報告 <CaretRightIcon size={14} weight="bold" aria-hidden />
+                  </span>
+                </button>
+              ) : null}
             </div>
-            <button type="button" className={s.fact} onClick={() => setCredit(true)}>
-              <span className={s.factLabel}>
-                <IdentificationCardIcon size={16} aria-hidden /> 信用紀錄
-              </span>
-              <strong className={s.factFig}>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "還沒有" : "有紀錄"}</strong>
-              <span className={s.factNote}>{m.credit.cards === 0 && m.credit.studentLoan === 0 ? "辦卡或借學貸以後才開始記" : m.credit.summary}</span>
-              <span className={s.factMore}>
-                看報告 <CaretRightIcon size={14} weight="bold" aria-hidden />
-              </span>
-            </button>
-          </div>
+          ) : null}
         </div>
 
       </aside>
@@ -856,7 +916,7 @@ export function LifeHome({
       ) : null}
 
       <LifeTour
-        steps={tourSteps(v)}
+        steps={tourSteps(v, { skills: showSkills, messages: latest.length > 0 })}
         open={tour}
         finishLabel={main.kind === "chapter" ? main.label : "知道了"}
         onFinish={() => endTour(true)}
@@ -895,16 +955,18 @@ export function LifeHome({
 }
 
 /** The five skills as a pentagon: one axis each (賺 at the top, then clockwise), rings at a quarter steps, the shape is the parts done. */
-function SkillRadar({ skills }: { skills: { id: Skill; label: string; f: number }[] }) {
+/** Phase E: only the started skills (3 or more), one axis each; read out as an image with its figures. */
+function SkillRadar({ skills }: { skills: { id: Skill; label: string; f: number; done: number; total: number }[] }) {
   const R = 78;
+  const step = 360 / skills.length;
   const pt = (i: number, r: number) => {
-    const a = (-90 + i * 72) * (Math.PI / 180);
+    const a = (-90 + i * step) * (Math.PI / 180);
     return [Math.round(Math.cos(a) * r * 10) / 10, Math.round(Math.sin(a) * r * 10) / 10] as const;
   };
   const ring = (r: number) => skills.map((_, i) => pt(i, R * r).join(",")).join(" ");
   const shape = skills.map((k, i) => pt(i, R * Math.max(0.2, k.f)).join(",")).join(" ");
   return (
-    <svg className={s.radar} viewBox="-112 -104 224 212" aria-hidden>
+    <svg className={s.radar} viewBox="-112 -104 224 212" role="img" aria-label={`五個能力的雷達圖：${skills.map((k) => `${k.label} ${k.done}/${k.total} 段`).join("、")}`}>
       {[1, 0.75, 0.5, 0.25].map((r) => (
         <polygon key={r} className={s.radarRing} points={ring(r)} />
       ))}

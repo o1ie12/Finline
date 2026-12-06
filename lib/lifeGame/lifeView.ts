@@ -374,7 +374,8 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts:
       cash: nw.cash,
       savings: v.totals.savings,
       debt: v.totals.debt,
-      efMonths: efMonths(state, { studentLoanMonthly: ctx.studentLoanMonthly }),
+      // Phase E (E2): the emergency fund means something once rent is yours.
+      efMonths: state.housing === "family" ? null : efMonths(state, { studentLoanMonthly: ctx.studentLoanMonthly }),
       invested: v.totals.invest,
       credit: {
         summary: late ? "有遲繳紀錄" : state.debts.card.everRevolved ? "有循環信用紀錄" : "按時繳款，紀錄良好",

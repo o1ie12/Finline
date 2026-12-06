@@ -59,7 +59,7 @@ export function LifeTour({
   // Bring the part into view when the step changes.
   useEffect(() => {
     if (!open || !step.target) return;
-    document.querySelector(`[data-tour="${step.target}"]`)?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    visibleTarget(step.target)?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
   }, [open, i, step.target, reduce]);
 
   // Follow the part while it scrolls or the window changes size.
@@ -68,7 +68,7 @@ export function LifeTour({
     let raf = 0;
     let seen = "";
     const tick = () => {
-      const el = step.target ? document.querySelector(`[data-tour="${step.target}"]`) : null;
+      const el = step.target ? visibleTarget(step.target) : null;
       const r = el?.getBoundingClientRect();
       const b = r && r.width > 0 && r.height > 0 ? { top: r.top - PAD, left: r.left - PAD, width: r.width + PAD * 2, height: r.height + PAD * 2 } : null;
       const key = b ? `${Math.round(b.top)},${Math.round(b.left)},${Math.round(b.width)},${Math.round(b.height)}` : "none";
@@ -153,4 +153,9 @@ export function LifeTour({
       </div>
     </div>
   );
+}
+
+/** Phase E: the first part with this name that is on screen (the phone's latest messages and the desktop's handset share one). */
+function visibleTarget(name: string): Element | null {
+  return [...document.querySelectorAll(`[data-tour="${name}"]`)].find((el) => el.getClientRects().length > 0) ?? null;
 }
