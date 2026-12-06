@@ -1,0 +1,1004 @@
+/*
+  人生 home (2026-12-06, the owner's 合併版). Tokens from life.css only; the
+  money bar's four colours are the ones the owner listed.
+  Phone (< 1024px): the parts stack as 20px white cards on --life-bg.
+  Desktop: the room fills the page and the parts float on it.
+*/
+
+.home {
+  --card-r: 20px;
+  position: relative;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: var(--s-3) var(--s-4) var(--s-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  align-content: start;
+}
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ---------- shared card look ---------- */
+.card,
+.next,
+.inbox,
+.money,
+.scene {
+  border-radius: var(--card-r);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
+}
+.card,
+.inbox,
+.money {
+  padding: var(--s-5);
+}
+.deskOnly,
+.side {
+  display: none;
+}
+.smallTitle,
+.cardHead h2,
+.moneyHead h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--life-ink);
+}
+.smallTitle {
+  margin-bottom: var(--s-3);
+}
+.trialNote {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
+  font-size: 14px;
+  color: var(--life-ink-2);
+}
+
+/* ---------- the scene: the room, the wall, the character ---------- */
+.scene {
+  position: relative;
+  height: 460px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.roomBox {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+/* Written on the wall: ink only, never --life-ink-3 (the stressed light dims the wall). */
+.wall {
+  position: absolute;
+  z-index: 2;
+  top: var(--s-4);
+  left: var(--s-4);
+  right: var(--s-4);
+  color: var(--life-ink);
+}
+.hello {
+  margin: 0;
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+.age {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin: 0;
+  font-weight: 700;
+}
+.ageNum {
+  font: 600 48px/1 var(--life-num);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.ageUnit {
+  font-size: 22px;
+  margin-left: -4px;
+}
+.ageWhen {
+  font-size: 18px;
+  font-weight: 600;
+}
+.place {
+  margin: var(--s-1) 0 0;
+  font-size: 14px;
+  color: var(--life-ink-2);
+}
+.person {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: var(--s-3);
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.person > * {
+  pointer-events: auto;
+}
+/* The character's size, whatever LifeCharacter was given (it keeps 3:4). */
+.hero {
+  --char-w: 165px;
+  width: var(--char-w) !important;
+  height: calc(var(--char-w) * 4 / 3) !important;
+}
+/* Its shadow on the floor. */
+.person::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 2px;
+  left: 50%;
+  width: calc(var(--char-w, 165px) * 0.62);
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(20, 23, 26, 0.12);
+  transform: translateX(-50%);
+}
+/* What the character says: a small white card above the head. */
+.bubble {
+  max-width: 220px;
+  margin: 0 0 var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-card);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--life-ink);
+}
+
+/* ---------- the next step ---------- */
+.next {
+  position: relative;
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  display: grid;
+  gap: var(--s-3);
+}
+.nextRow {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+}
+.ring {
+  width: 46px;
+  height: 46px;
+}
+.ringTrack {
+  fill: none;
+  stroke: var(--life-bg-2);
+  stroke-width: 5;
+}
+.ringArc {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.nextText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.kicker {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--life-ink-2);
+  text-align: left;
+}
+button.kicker {
+  cursor: pointer;
+  border-radius: var(--r-xs);
+}
+button.kicker:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+button.kicker svg {
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+button.kicker[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.nextTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--life-ink);
+}
+.nextLead {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--life-ink);
+}
+.nextAct > * {
+  min-height: 48px;
+}
+.parts {
+  margin: 0;
+  padding: var(--s-2) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--life-line);
+  display: grid;
+  gap: var(--s-1);
+}
+.parts li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+  font-size: 14px;
+}
+.partDot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--life-line-strong);
+  color: var(--life-card);
+}
+.parts li[data-s="done"] .partDot {
+  border-color: var(--life-ink);
+  background: var(--life-ink);
+}
+.parts li[data-s="now"] .partDot {
+  border-color: var(--line);
+  border-width: 5px;
+}
+.parts li[data-s="later"] .partName {
+  color: var(--life-ink-2);
+}
+.partState {
+  font-size: 13px;
+  color: var(--life-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.hold,
+.error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hold {
+  color: var(--life-ink-2);
+}
+.error {
+  color: var(--life-down);
+}
+.after {
+  margin: 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--life-line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--life-ink-2);
+}
+/* Phase C's lesson after a decision, in the bar: one row, its line's colour as a stripe. */
+.offer {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  padding-left: var(--s-4);
+}
+.offer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--s-3);
+  bottom: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--offer);
+}
+.offerText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+.offerText p {
+  margin: 0;
+}
+.offerKick {
+  font-size: 12px;
+}
+.offerTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--life-ink);
+}
+.offerLine {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.offer > :last-child {
+  min-height: 44px;
+}
+
+/* ---------- 通知 ---------- */
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--s-2);
+}
+.count {
+  font-size: 13px;
+  color: var(--life-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.inboxList {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0 calc(var(--s-2) * -1);
+}
+.group {
+  display: grid;
+  gap: var(--s-1);
+}
+.groupLabel {
+  margin: 0;
+  padding: 0 var(--s-2);
+  font-size: 12px;
+  color: var(--life-ink-2);
+}
+.empty {
+  margin: 0;
+  padding: 0 var(--s-2);
+  font-size: 14px;
+  color: var(--life-ink-2);
+}
+/* A decision already answered: faded, not a button. */
+.answered {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-5);
+}
+.answered::before {
+  content: "";
+  position: absolute;
+  left: var(--s-2);
+  top: var(--s-2);
+  bottom: var(--s-2);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--life-line-strong);
+}
+.answeredMeta {
+  font-size: 12px;
+  color: var(--life-ink-2);
+}
+.answeredTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--life-ink-2);
+}
+.answeredBody {
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+
+/* ---------- money ---------- */
+.moneyHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.hint {
+  font-size: 12px;
+  color: var(--life-ink-2);
+  text-align: right;
+}
+.worth {
+  margin: var(--s-2) 0 var(--s-3);
+  font: 600 26px/1.1 var(--life-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--life-ink);
+}
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.barPiece {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 3px;
+}
+/* Phase E (E5): saving slides money from 現金 to 存款 */
+@media (prefers-reduced-motion: no-preference) {
+  .barPiece {
+    transition: flex-grow 700ms var(--ease-out);
+  }
+}
+.barPiece[data-piece="cash"],
+.swatch[data-piece="cash"] {
+  background: #7d8894;
+}
+.barPiece[data-piece="savings"],
+.swatch[data-piece="savings"] {
+  background: var(--life-go);
+}
+.barPiece[data-piece="invested"],
+.swatch[data-piece="invested"] {
+  background: var(--money-invested);
+}
+/* Debt is light grey, never red. */
+.barPiece[data-piece="debt"],
+.swatch[data-piece="debt"] {
+  background: #c7ccd1;
+}
+.moneyRows {
+  display: grid;
+  gap: var(--s-1);
+  margin: var(--s-3) 0 0;
+}
+.moneyRows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 24px;
+  font-size: 14px;
+}
+.moneyRows dt {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--life-ink-2);
+}
+.moneyRows dd {
+  margin: 0;
+  font: 500 15px var(--life-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--life-ink);
+}
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.ef {
+  display: grid;
+  gap: 2px;
+  margin: var(--s-3) 0 0;
+  font-size: 14px;
+  color: var(--life-ink-2);
+}
+.ef b {
+  color: var(--life-ink);
+  font-weight: 600;
+}
+.ef span {
+  font-size: 13px;
+}
+.creditLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: var(--s-1) 0 -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--life-go);
+  text-align: left;
+  cursor: pointer;
+}
+.creditLink:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+@media (hover: hover) {
+  .creditLink:hover {
+    color: var(--life-go-edge);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ---------- the five skills ---------- */
+.skills {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-1);
+}
+.skill {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 28px;
+  font-size: 14px;
+}
+.skillName {
+  font-weight: 600;
+}
+.segs {
+  display: grid;
+  grid-template-columns: repeat(4, 14px);
+  gap: 4px;
+}
+.segs i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--life-bg-2);
+}
+.segs i[data-on] {
+  background: var(--life-go);
+}
+.rank {
+  font-size: 13px;
+  color: var(--life-ink-2);
+}
+.skill:not([data-started]) .skillName {
+  color: var(--life-ink-2);
+}
+
+/* ---------- the right: 通知 and money (a phone shows them as two cards) ---------- */
+.right {
+  display: contents;
+}
+
+/* ---------- phone only ---------- */
+@media (max-width: 1023.98px) {
+  .person .hero {
+    --char-w: 165px;
+  }
+  /* the button on its own row, full width, under the step */
+  .nextRow {
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+  .nextAct {
+    grid-column: 1 / -1;
+    display: grid;
+  }
+  /* the lesson's button under its text, so the title keeps the width */
+  .offer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =====================================================================
+   Desktop (≥ 1024px): one screen, no page scroll. The room is the page.
+   ===================================================================== */
+@media (min-width: 1024px) {
+  .home {
+    --inset: 24px;
+    --side-w: 240px;
+    --right-w: 304px;
+    --char-w: 278px;
+    /* the space between the side cards, and its middle */
+    --stage-l: calc(var(--inset) + var(--side-w));
+    --stage-r: calc(var(--inset) + var(--right-w));
+    --stage-mid: calc(50% + (var(--side-w) - var(--right-w)) / 2);
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    display: block;
+    overflow: hidden;
+  }
+  .deskOnly {
+    display: block;
+  }
+  .phoneOnly {
+    display: none;
+  }
+  .trialNote {
+    position: absolute;
+    z-index: 5;
+    top: var(--inset);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* the room: the drawing stays whole between the cards; wall and floor run on */
+  .scene {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+  }
+  /* The drawing starts below the wall text, so no window or poster sits under the words; the wall runs on above it. */
+  .roomBox {
+    top: 120px;
+    left: var(--stage-l);
+    right: var(--stage-r);
+  }
+  /* The wall text stops short of the middle of the room, where the lamp hangs. */
+  .wall {
+    top: 40px;
+    left: calc(var(--stage-l) + 36px);
+    right: auto;
+    width: min(400px, calc(var(--stage-mid) - var(--stage-l) - 36px - 44px));
+  }
+  .hello {
+    font-size: 15px;
+  }
+  .ageNum {
+    font-size: 72px;
+  }
+  .ageUnit {
+    font-size: 28px;
+  }
+  .ageWhen {
+    font-size: 24px;
+  }
+  .place {
+    font-size: 15px;
+  }
+  .wallLine {
+    margin-top: var(--s-6);
+    max-width: 380px;
+  }
+  .after:not(.offer) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stats {
+    display: flex;
+    gap: var(--s-7);
+    margin: var(--s-4) 0 0;
+  }
+  .stats div {
+    display: grid;
+    gap: 2px;
+  }
+  .stats dt {
+    font-size: 13px;
+    color: var(--life-ink-2);
+  }
+  .stats dd {
+    margin: 0;
+    font: 600 22px/1.2 var(--life-num);
+    font-variant-numeric: tabular-nums;
+  }
+  .stats small {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--life-ink-2);
+  }
+  .statLink {
+    display: inline-block;
+    min-width: 44px;
+    min-height: 28px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--r-xs);
+  }
+  .statLink:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .statLink:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  /* On the floor just above the bar; a taller bar covers the feet rather than lift the person onto the wall. */
+  .person {
+    left: var(--stage-mid);
+    bottom: calc(var(--inset) + min(var(--bar-h, 132px), var(--bar-cap, 150px)) + 4px);
+  }
+  .person .hero {
+    --char-w: var(--home-char, 278px);
+  }
+  .person::after {
+    width: calc(var(--home-char, 278px) * 0.5);
+  }
+
+  /* the left card: the menu, the profile and the five skills */
+  .side {
+    position: absolute;
+    z-index: 3;
+    top: var(--inset);
+    bottom: var(--inset);
+    left: var(--inset);
+    width: var(--side-w);
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-6) var(--s-4) var(--s-4);
+    border-radius: 24px;
+    background: var(--life-card);
+    box-shadow: var(--life-shadow-float);
+    overflow-y: auto;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    align-self: flex-start;
+    min-height: 32px;
+    padding: 0 var(--s-2);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--life-ink);
+    text-decoration: none;
+    border-radius: var(--r-xs);
+  }
+  .brand span {
+    font: 500 14px var(--life-num);
+    color: var(--life-ink-2);
+  }
+  .brand:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .profile {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+    margin: var(--s-5) 0 var(--s-5);
+    padding: var(--s-3);
+    border-radius: 16px;
+    background: var(--life-bg);
+  }
+  .head {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--life-bg-2);
+  }
+  .head > * {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .profileText {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--life-ink-2);
+  }
+  .profileText b {
+    font-size: 16px;
+    color: var(--life-ink);
+  }
+  .moodWord {
+    font-weight: 600;
+    color: var(--good);
+  }
+  .moodWord[data-mood="tense"] {
+    color: var(--warn);
+  }
+  .moodWord[data-mood="stressed"] {
+    color: var(--bad);
+  }
+  .nav {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .navItem {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--s-4);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--life-ink-2);
+    text-decoration: none;
+    transition: background-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+  }
+  .navItem[aria-current="page"] {
+    background: var(--life-go);
+    color: var(--life-go-ink);
+    font-weight: 600;
+  }
+  @media (hover: hover) {
+    .navItem:not([aria-current="page"]):hover {
+      background: var(--life-bg);
+      color: var(--life-ink);
+    }
+  }
+  .navItem:focus-visible,
+  .footLink:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .sideSkills {
+    margin-top: auto;
+    padding-top: var(--s-6);
+  }
+  .sideFoot {
+    display: flex;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
+  }
+  .side:not(:has(.sideSkills)) .sideFoot {
+    margin-top: auto;
+  }
+  .footLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--s-2);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    color: var(--life-ink-2);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .footLink:hover {
+      color: var(--life-ink);
+      background: var(--life-bg);
+    }
+  }
+
+  /* the right card: 通知 on top, the money at the bottom */
+  .right {
+    position: absolute;
+    z-index: 3;
+    top: var(--inset);
+    bottom: var(--inset);
+    right: var(--inset);
+    width: var(--right-w);
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    background: var(--life-card);
+    box-shadow: var(--life-shadow-float);
+    overflow: hidden;
+  }
+  .inbox,
+  .money {
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .inbox {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-6) var(--s-5) var(--s-3);
+  }
+  /* More than fits scrolls; the last row fades at the edge so a cut row reads as more, not broken. */
+  .inboxList {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    align-content: start;
+    padding-bottom: var(--s-5);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+  .money {
+    flex: none;
+    margin: 0 var(--s-5);
+    padding: var(--s-4) 0 var(--s-5);
+    border-top: 1px solid var(--life-line);
+  }
+
+  /* the next step: one bar under the character */
+  .next {
+    position: absolute;
+    z-index: 4;
+    left: var(--stage-mid);
+    bottom: var(--inset);
+    width: min(600px, calc(100% - var(--stage-l) - var(--stage-r) - 32px));
+    transform: translateX(-50%);
+    padding: var(--s-4) var(--s-5) var(--s-3);
+    border-radius: 24px;
+    box-shadow: var(--life-shadow-float);
+  }
+  /* the parts open upward, over the room */
+  .parts {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: var(--s-3) var(--s-4);
+    border: 0;
+    border-radius: var(--life-r-card);
+    background: var(--life-card);
+    box-shadow: var(--life-shadow-float);
+  }
+}
+
+/* 1280 and narrower: smaller cards, smaller person, smaller age */
+@media (min-width: 1024px) and (max-width: 1365.98px) {
+  .home {
+    --side-w: 220px;
+    --right-w: 280px;
+    --home-char: 240px;
+  }
+  .ageNum {
+    font-size: 60px;
+  }
+  .wall {
+    top: 32px;
+    left: calc(var(--stage-l) + 28px);
+    width: min(400px, calc(var(--stage-mid) - var(--stage-l) - 28px - 36px));
+  }
+}
+@media (min-width: 1024px) and (max-width: 1151.98px) {
+  .home {
+    --home-char: 225px;
+  }
+  .ageNum {
+    font-size: 56px;
+  }
+  .stats {
+    gap: var(--s-5);
+  }
+}
+/* short screens: the person shrinks, then the bubble goes before it covers anything */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .home {
+    --home-char: 240px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .home {
+    --home-char: 225px;
+    /* the smaller person can stand on a taller bar (an offer row) without reaching the line */
+    --bar-cap: 200px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 780px) {
+  .bubble {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navItem,
+  button.kicker svg {
+    transition: none;
+  }
+}

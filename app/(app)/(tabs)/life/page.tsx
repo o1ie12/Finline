@@ -4,7 +4,7 @@ import { LifeHome } from "@/components/life/LifeHome";
 import { LifeShell } from "@/components/life/ui/LifeShell";
 import s from "@/components/life/home.module.css";
 import { readAvatar } from "@/lib/avatar";
-import { getDailyActivity } from "@/lib/db";
+import { getDailyActivity, getStudentBadges } from "@/lib/db";
 import { LIFE_MAIN } from "@/lib/flags";
 import { badgeNotices } from "@/lib/ledger/server";
 import { currentGuestLife, readGuestCookie } from "@/lib/lifeGame/guestServer";
@@ -28,6 +28,12 @@ function streakDays(): { since: string; today: string } {
   return { since: taipeiDay(new Date(now.getTime() - 400 * 86400_000)), today: taipeiDay(now) };
 }
 
+/** 早安 / 午安 / 晚安 by the hour in Taipei, read once for this visit. */
+function greetingNow(): string {
+  const h = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Taipei" }).format(new Date()));
+  return h >= 5 && h < 11 ? "早安" : h >= 11 && h < 18 ? "午安" : "晚安";
+}
+
 /** 人生 home (NEXT_PUBLIC_LIFE_MAIN): one life, from 高二 on. */
 export default async function LifePage({ searchParams }: { searchParams: Promise<{ welcome?: string; first?: string; trial?: string }> }) {
   if (!LIFE_MAIN) notFound();
@@ -39,7 +45,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
     if (!guest) redirect("/life/start");
     return (
       <LifeShell className={s.page}>
-        <LifeHome initial={guest.view} avatar={guest.avatar} employer={EMPLOYER} guest autoStart={params.first === "1"} />
+        <LifeHome initial={guest.view} avatar={guest.avatar} employer={EMPLOYER} guest autoStart={params.first === "1"} greeting={greetingNow()} />
       </LifeShell>
     );
   }
@@ -55,7 +61,11 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const view = lifeView(life.state, life.ctx, life.story, { stationsDone: life.stationsDone });
   // The streak, as the old 今天 page counted it: days with at least one action, in Taipei time.
   const days = streakDays();
-  const [activity, badges] = await Promise.all([getDailyActivity(student.id, days.since).catch(() => []), badgeNotices(student.id, life.story)]);
+  const [activity, badges, earned] = await Promise.all([
+    getDailyActivity(student.id, days.since).catch(() => []),
+    badgeNotices(student.id, life.story),
+    getStudentBadges(student.id).catch(() => []),
+  ]);
   const streak = streakFrom(
     activity.filter((a) => a.actions > 0).map((a) => a.day),
     days.today,
@@ -66,7 +76,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
   const minutes = nextPart ? (getModule(nextPart.station)?.minutes ?? null) : null;
   return (
     <LifeShell className={s.page}>
-      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={params.welcome === "1"} autoStart={params.first === "1"} badges={badges} trialDropped={params.trial === "dropped"} />
+      <LifeHome initial={view} avatar={avatar} employer={EMPLOYER} streak={streak} nextMinutes={minutes} welcome={params.welcome === "1"} autoStart={params.first === "1"} badges={badges} trialDropped={params.trial === "dropped"} greeting={greetingNow()} badgeCount={earned.length} />
     </LifeShell>
   );
 }

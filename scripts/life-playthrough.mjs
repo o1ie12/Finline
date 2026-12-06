@@ -109,16 +109,13 @@ await auditTargets("first run 2");
 await tap(page.getByRole("button", { name: "普通高中" }), "普通高中");
 await shot("02-first-run-school");
 await tap(page.getByRole("button", { name: "開始" }), "開始");
-await page.waitForURL(/\/life\?welcome=1/);
+// Sign-up lands on /life?first=1 (2026-12): the first month's payday opens on
+// its own; the loop below taps through it. The tour is no longer automatic.
+await page.waitForURL(/\/life\?first=1/);
 await page.getByRole("dialog").waitFor();
 await page.waitForTimeout(800);
-await auditTargets("welcome");
-await shot("03-welcome");
-// The tour: seven steps, then its last button opens chapter 1.
-for (let n = 2; n <= 8; n++) await tap(page.getByRole("dialog").getByRole("button", { name: "下一步" }), `tour: step ${n}`);
-await shot("03b-tour-last");
-await tap(page.getByRole("dialog").getByRole("button").last(), "tour: open chapter 1");
-await page.waitForURL(/\/life\/chapter\//);
+await auditTargets("first month");
+await shot("03-first-month");
 
 // --- the life ----------------------------------------------------------------
 async function playChapter() {
@@ -184,8 +181,9 @@ while (guard++ < 400) {
     continue;
   }
   await page.waitForTimeout(300);
-  const time = (await page.locator("header p").first().textContent().catch(() => "")) ?? "";
-  const main = page.locator("[data-tour=main] a, [data-tour=main] button").first();
+  const time = ((await page.locator("[data-tour=scene] h1").first().textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
+  // the bar's action: not the 下一章 kicker (it opens the parts list) and not the lesson offer after it
+  const main = page.locator("[data-tour=main] :is(a, button):not([aria-expanded])").first();
   const label = ((await main.textContent()) ?? "").trim();
   if (!shotMonth) {
     await auditTargets("home");

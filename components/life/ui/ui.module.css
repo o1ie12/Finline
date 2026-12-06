@@ -325,6 +325,64 @@ button.chip:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+/* A notice as a row (the 通知 card): a 4px stripe in the app's colour. */
+.noticeRow {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-5);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--life-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-quick) var(--ease-out);
+}
+.noticeRow::before {
+  content: "";
+  position: absolute;
+  left: var(--s-2);
+  top: var(--s-2);
+  bottom: var(--s-2);
+  width: 4px;
+  border-radius: 2px;
+  background: var(--stripe-c, var(--app-school));
+}
+.noticeRow[data-app="bank"] { --stripe-c: var(--app-bank); }
+.noticeRow[data-app="chat"] { --stripe-c: var(--app-chat); }
+.noticeRow[data-app="bill"] { --stripe-c: var(--app-bill); }
+.noticeRow[data-app="alert"] { --stripe-c: var(--app-alert); }
+.noticeRow[data-app="school"] { --stripe-c: var(--app-school); }
+@media (hover: hover) {
+  .noticeRow:hover {
+    background: var(--life-bg);
+  }
+}
+.noticeRow:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+}
+.noticeMeta {
+  font-size: 12px;
+  color: var(--life-ink-3);
+}
+.noticeRowTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.noticeRowBody {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--life-ink-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .appIcon {
   display: grid;
   place-items: center;

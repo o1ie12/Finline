@@ -346,7 +346,8 @@ test("badge notices: the home and the action route carry them; opening one marks
   const home = readFileSync(path.join(ROOT, "components/life/LifeHome.tsx"), "utf8");
   assert.match(home, /\/api\/badges\/seen/);
   assert.match(home, /BadgeShareSheet/);
-  assert.match(home, /<PhoneNotice key=\{`badge:/, "the notice uses the phone feed's own component");
+  assert.match(home, /id: `badge:\$\{b\.id\}`/, "badge notices join the 通知 list");
+  assert.match(home, /<PhoneNotice key=\{n\.id\} variant="row"/, "the notice uses the phone feed's own component");
   assert.match(readFileSync(path.join(ROOT, "app/api/life/action/route.ts"), "utf8"), /badgeNotices\(student\.id/);
   assert.match(readFileSync(path.join(ROOT, "app/(app)/(tabs)/life/page.tsx"), "utf8"), /badgeNotices\(student\.id/);
   const seen = readFileSync(path.join(ROOT, "app/api/badges/seen/route.ts"), "utf8");

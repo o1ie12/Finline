@@ -24,3 +24,10 @@
     padding-bottom: 0;
   }
 }
+/* 人生 home (2026-12-06): the home draws its own left card on a desktop, with
+   the life's lines in it, so the shell's sidebar steps aside there. */
+@media (min-width: 1024px) {
+  .frame:has([data-life-side]) > :not(.screen) {
+    display: none;
+  }
+}

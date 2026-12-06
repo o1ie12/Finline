@@ -1,0 +1,158 @@
+/* The birthday line: stations on the wall, a metro line of the years. */
+.wrap {
+  position: relative;
+  --gap-c: var(--life-ink);
+}
+.line {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stop {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+/* The track to the station before: solid behind, dashed ahead. */
+.stop + .stop::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--life-ink);
+}
+.stop[data-kind="future"]::before {
+  height: 0;
+  margin-top: 0;
+  background: none;
+  border-top: 2px dashed var(--life-ink-2);
+  opacity: 0.55;
+}
+.hit {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 56px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+button.hit {
+  cursor: pointer;
+}
+button.hit:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.dot {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 4px solid var(--life-ink);
+  border-radius: 50%;
+  background: var(--life-card);
+  transition: transform var(--dur-quick) var(--ease-out);
+}
+@media (hover: hover) {
+  button.hit:hover .dot {
+    transform: scale(1.15);
+  }
+}
+.stop[data-kind="now"] .dot {
+  width: 24px;
+  height: 24px;
+  margin-top: -3px;
+  border: 5px solid var(--ring);
+  box-shadow: 0 0 0 2px var(--life-card);
+}
+.stop[data-kind="future"] .dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  border: 2px solid var(--life-ink-2);
+}
+.age {
+  font: 600 14px/1.2 var(--life-num);
+  color: var(--life-ink);
+  font-variant-numeric: tabular-nums;
+}
+.stop[data-kind="now"] .age {
+  font-size: 16px;
+  font-weight: 700;
+}
+.stop[data-kind="future"] .age {
+  font-weight: 500;
+  color: var(--life-ink-2);
+}
+/* The year's change: plain ink, never red or green. */
+.fig {
+  font: 500 12px/1.2 var(--life-num);
+  color: var(--life-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tip {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 8px);
+  left: clamp(0px, calc((var(--at) + 0.5) / var(--all) * 100% - 140px), calc(100% - 280px));
+  width: 280px;
+  display: grid;
+  gap: 6px;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--life-r-card);
+  background: var(--life-card);
+  box-shadow: var(--life-shadow-float);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.tip p {
+  margin: 0;
+}
+.tipHead {
+  font-weight: 600;
+}
+.tipRow {
+  display: grid;
+  gap: 2px;
+  color: var(--life-ink);
+}
+.tipRow span {
+  font-size: 12px;
+  color: var(--life-ink-2);
+}
+/* Small screens: the line scrolls sideways rather than squeezing. */
+.wrap[data-compact="1"] {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  /* a scroll box clips both axes: room for the ringed station and the focus ring */
+  padding-block: var(--s-2);
+  margin-block: calc(-1 * var(--s-2));
+}
+.wrap[data-compact="1"] .line {
+  width: max-content;
+  min-width: 100%;
+}
+.wrap[data-compact="1"] .tip {
+  position: static;
+  width: auto;
+  margin-top: var(--s-2);
+  box-shadow: none;
+  background: var(--life-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}

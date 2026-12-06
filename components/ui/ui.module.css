@@ -814,6 +814,84 @@
   }
 }
 
+.tabProfile {
+  display: none;
+}
+/* 2026-12-06 (the owner's 合併版): on a desktop the sidebar is a floating
+   white card, with who is signed in under the brand and the current tab as a
+   filled pill, the same card the 人生 home draws. */
+@media (min-width: 1024px) {
+  .tabbar {
+    align-self: stretch;
+    flex: none;
+    width: 240px;
+    height: auto;
+    margin: 24px 0 24px 24px;
+    padding: 24px 16px 16px;
+    border-right: 0;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--e3);
+    overflow-y: auto;
+  }
+  .tabBrand {
+    height: 32px;
+    margin: 0 0 20px;
+    padding: 0 8px;
+    border-bottom: 0;
+  }
+  .tabBrandName {
+    font-weight: 700;
+    font-size: 1.375rem;
+  }
+  .tabProfile {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    font: 600 1rem/1.3 var(--font-voice);
+    color: var(--ink);
+  }
+  .tabProfile b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tabHead {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--track);
+  }
+  .tabHead > * {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    transform: translateX(-50%);
+  }
+  .tab {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+  .tab::before {
+    display: none;
+  }
+  .tab[aria-current="page"],
+  .tab[aria-current="page"]:hover {
+    background: var(--info);
+    color: var(--ink-inv);
+    font-weight: 600;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .tab::before,

@@ -20,7 +20,7 @@ const ROOT = path.resolve(__dirname, "..");
 const read = (f: string) => readFileSync(path.join(ROOT, f), "utf8");
 const CTX: GameContext = { completed: new Set(), profile: {}, studentLoanMonthly: null };
 const home = read("components/life/LifeHome.tsx");
-const css = read("components/life/home.module.css");
+const dash = read("components/life/dash.module.css");
 
 test("E2: 緊急預備金 only after moving out; never in the prologue or at home", () => {
   const g = adoptStory(newGame(42, CTX));
@@ -31,46 +31,47 @@ test("E2: 緊急預備金 only after moving out; never in the prologue or at hom
   assert.match(home, /const showEf = m\.efMonths !== null;/);
 });
 
-test("E2: a panel shows when it first means something (streak from 2 days, credit once there is one, skills started only)", () => {
+test("E2: a panel shows when it first means something (streak from 2 days, credit once there is one, skills once one is started)", () => {
   assert.match(home, /const showStreak = !guest && streak >= 2;/);
   assert.match(home, /const hasCredit = m\.credit\.cards > 0 \|\| m\.credit\.studentLoan > 0;/);
   assert.match(home, /const startedSkills = skillRows\.filter\(\(k\) => k\.done > 0\);/);
   assert.match(home, /const showSkills = partsDone > 0 && startedSkills\.length > 0;/);
   assert.match(home, /\{partsDone > 0 \? \(/, "no 章節 0 on the first visit");
-  // a skill with nothing done is never a row (no 未起步 on screen)
-  assert.match(home, /startedSkills\.map\(/);
-  assert.doesNotMatch(home, /skillRows\.map\(\(k\) => \(\s*<li/);
+  // 2026-12-06 (合併版): once one skill is started all five rows show, as in the mockup
+  assert.equal(home.match(/<SkillRows rows=\{skillRows\} \/>/g)?.length, 2, "the left card and the phone card");
+  for (const at of [...home.matchAll(/<SkillRows rows=\{skillRows\} \/>/g)]) assert.ok(home.lastIndexOf("{showSkills ? (", at.index) > home.lastIndexOf(") : null}", at.index), "behind showSkills");
   // the route: done and open lines, and the next one only
   assert.match(home, /const routeShown = v\.route\.filter\(\(r, i\) => r\.status !== "locked" \|\| i === firstLocked\);/);
 });
 
-test("E1/E3: one main button; no 下一站 board; the latest two messages; the recap offer after them", () => {
+test("E1/E3 (2026-12-06 合併版): one main button in the bar; no 下一站 board, gate, handset or strip; 通知 holds six rows at most", () => {
   assert.doesNotMatch(home, /className=\{s\.toward\}/);
-  assert.match(home, /\]\.slice\(0, 2\);/);
-  assert.match(home, /className=\{s\.latestArea\}/);
-  assert.match(home, /className=\{s\.offerArea\}/);
-  // a title that repeats the button is for screen readers only
-  assert.match(home, /className=\{nextPart && nextStop \? s\.nextTitle : "sr-only"\}/);
-  // the phone: handset and gate hidden, the header's rows placed by order
-  const phone = css.slice(css.indexOf("@media (max-width: 1023.98px)"));
-  assert.match(phone, /\.gate,\s*\.phoneArea \{\s*display: none;/);
-  assert.match(phone, /\.top \{\s*display: contents;/);
-  const order = (cls: string) => Number(new RegExp(`\\n\\.${cls} \\{\\s*order: (\\d+);`).exec(css)?.[1]);
-  const seq = ["scene", "next", "latestArea", "stripRow", "money", "routeArea", "skillsArea", "phoneArea"].map(order);
-  assert.ok(seq.every((n, i) => i === 0 || n >= seq[i - 1]), `phone order ${seq}`);
+  for (const gone of ["s.gate", "s.handset", "s.board", "<LifeStrip", "<SkillRadar"]) assert.ok(!home.includes(gone), gone);
+  assert.match(home, /<section ref=\{nextRef\} className=\{d\.next\} data-tour="main"/);
+  assert.match(home, /\]\.slice\(0, 6\);/);
+  assert.match(home, /const faded = v\.recent\.slice\(0, Math\.max\(0, 6 - inbox\.length\)\);/);
+  // the recap offer sits in the bar, after the step
+  assert.ok(home.indexOf("className={`${d.after} ${d.offer}`}") > home.indexOf('data-tour="main"'));
+  // the phone: one column of cards in reading order (scene, next, 通知, money, 生日站, skills, route)
+  const order = ['data-tour="scene"', 'data-tour="main"', 'data-tour="phone"', 'data-tour="money"', 'aria-labelledby="years-h"', 'aria-labelledby="skills-h"', 'data-tour="route"'].map((x) => home.indexOf(x));
+  assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), `phone order ${order}`);
+  assert.match(dash, /\.right \{\s*display: contents;/);
 });
 
 test("E3: the tour has only what is on screen, short", () => {
   assert.match(home, /st\.target === "skills" \? on\.skills : st\.target === "phone" \? on\.messages : true/);
-  assert.match(home, /tourSteps\(v, \{ skills: showSkills, messages: latest\.length > 0 \}\)/);
+  assert.match(home, /tourSteps\(v, \{ skills: showSkills, messages: hasInbox \}\)/);
   const tour = home.slice(home.indexOf("function tourSteps"), home.indexOf("const ERROR_TEXT"));
   for (const body of tour.matchAll(/body: [`"]([^`"]+)[`"]/g)) assert.ok(body[1].replace(/\$\{[^}]+\}/g, "").length <= 30, body[1]);
   assert.doesNotMatch(tour, /藍色按鈕/, "the main button is not blue");
   assert.match(read("components/life/LifeTour.tsx"), /function visibleTarget\(/);
 });
 
-test("E4: the radar and the route have a text alternative", () => {
-  assert.match(home, /role="img" aria-label=\{`五個能力的雷達圖：/);
+test("E4: the skills and the route have a text alternative", () => {
+  // each skill row says its count in words; the segments are decoration
+  const rows = home.slice(home.indexOf("function SkillRows"));
+  assert.match(rows, /<span className="sr-only">/);
+  assert.match(rows, /aria-hidden/);
   assert.match(home, /aria-label=\{routeSummary\}/);
 });
 
@@ -78,7 +79,7 @@ test("E5: saving shows the pay in 現金 first, then moves it to 存款; 淨資�
   assert.match(home, /const saved = action\.type === "payday" \? view\.money\.savings - v\.money\.savings : 0;/);
   assert.match(home, /money: \{ \.\.\.view\.money, cash: view\.money\.cash \+ saved, savings: v\.money\.savings \}/);
   assert.match(home, /prefers-reduced-motion: reduce/);
-  assert.match(css, /transition: flex-grow 700ms/);
+  assert.match(dash, /transition: flex-grow 700ms/);
   // the in-between view keeps the same total
   const after = { cash: 5601, savings: 6800 };
   const before = { savings: 5900 };
