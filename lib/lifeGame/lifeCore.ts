@@ -10,7 +10,7 @@ import { getPrePostQuestions } from "@/lib/prePostQuestions";
 import { chapterOf, partOf, QUICK_QUESTION_COUNT } from "./chapters";
 import { draw } from "./rng";
 import { cardBalance, cardRevolving, netWorth } from "./stats";
-import { adultBirthday, adultStory, logAdultChoices, newStory, openChapters, type AdultSnapshot } from "./story";
+import { adultBirthday, adultStory, logAdultChoices, newStory, openChapters, type AdultSnapshot, type Story, type StoryCtx } from "./story";
 import type { LifeState } from "./types";
 
 /** Give a save its story when it has none: a fresh life, or an adult one for a save already under way. */
@@ -74,3 +74,23 @@ export function quickQuestions(seed: number, slug: LineSlug): QuizQuestion[] {
   return idx.slice(0, QUICK_QUESTION_COUNT).sort((a, b) => a - b).map((i) => bank[i]);
 }
 
+
+/** Prologue and bridge draws sit far above any adult turn, so they never share a stream. */
+export const STORY_TURN_BASE = 100_000;
+
+/**
+ * The context a story action runs in, from the save's seed: the same for a
+ * signed-in life and for a guest's life replayed at sign-up, so a replay
+ * gives the same result as the guest saw.
+ */
+export function storyCtxFor(seed: number, pensionRate: number, story: Story, opts: { holdChapters?: boolean; nowIso?: string } = {}): StoryCtx {
+  const month = story.stage === "prologue" ? (story.prologue?.month ?? 0) : 50 + (story.bridge?.year ?? 0);
+  return {
+    nowIso: opts.nowIso ?? new Date().toISOString(),
+    draw: (label: string) => draw(seed, STORY_TURN_BASE + month, label),
+    // 職涯線 part 1 done: the summer job has more hours.
+    summerJob: story.chapters["zhiya:1"]?.status === "done",
+    pensionRate,
+    holdChapters: opts.holdChapters,
+  };
+}

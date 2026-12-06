@@ -36,6 +36,10 @@ import {
 } from "./story";
 import type { LifeState } from "./types";
 import { turnView } from "./view";
+import { guestCanAct } from "./guest";
+
+/** Where a guest saves their life: sign-up, then back to /life, which carries it over. */
+export const GUEST_SIGNUP_HREF = "/signup?next=/life";
 
 export interface MoneyFacts {
   cash: number;
@@ -86,7 +90,9 @@ export type MainStep =
   | { kind: "bridgePath"; label: string }
   | { kind: "bridgeYear"; label: string }
   | { kind: "startAdult"; label: string }
-  | { kind: "adult"; label: string; href: string };
+  | { kind: "adult"; label: string; href: string }
+  /** A guest at the end of month 1: save the life to go on. */
+  | { kind: "signup"; label: string; href: string };
 
 export interface RouteStop {
   slug: string;
@@ -178,10 +184,15 @@ function nextChapter(story: Story): { key: string; label: string } | null {
   return { key: first.key, label: def.hidden ? "看手機" : first.moment };
 }
 
-export function lifeView(state: LifeState, ctx: GameContext, story: Story): LifeView {
+export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts: { guest?: boolean } = {}): LifeView {
+  const guest = !!opts.guest;
   const phone: PhoneNoticeView[] = [];
-  const chapter = nextChapter(story);
-  const chapterHref = (key: string) => `/life/chapter/${encodeURIComponent(key)}`;
+  // A guest's chapters wait on the phone for after sign-up; the month goes on.
+  const chapter = guest ? null : nextChapter(story);
+  const chapterHref = (key: string) => (guest ? GUEST_SIGNUP_HREF : `/life/chapter/${encodeURIComponent(key)}`);
+  if (guest && !guestCanAct(story)) {
+    phone.push({ id: "signup", app: "school", from: "錢途", title: "存下這個人生", body: "建一個帳號，這兩個月的選擇都會跟著你。", when: "現在", href: GUEST_SIGNUP_HREF });
+  }
   for (const p of waitingParts(story)) {
     const def = CHAPTERS.find((c) => c.slug === p.slug)!;
     phone.push({
@@ -189,7 +200,7 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
       app: def.hidden ? "chat" : "school",
       from: def.hidden ? "陌生訊息" : null,
       title: p.moment,
-      body: p.lead,
+      body: guest ? "存下這個人生之後開始。" : p.lead,
       when: "現在",
       href: chapterHref(p.key),
     });
@@ -226,7 +237,9 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
     money = { cash: p.cash, savings: p.bank, debt: 0, efMonths: null, invested: 0, credit: ZERO_CREDIT };
     if (p.cash + p.bank < 1_000) mood = "stressed";
     else if (p.cash < costs) mood = "tense";
-    if (story.onboarded && !chapter) {
+    if (guest && !guestCanAct(story)) {
+      main = { kind: "signup", label: "存下這個人生", href: GUEST_SIGNUP_HREF };
+    } else if (story.onboarded && !chapter) {
       main =
         p.phase === "payday"
           ? { kind: "payday", label: p.hasJob ? "領薪水" : "這個月開始" }

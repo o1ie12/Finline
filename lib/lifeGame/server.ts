@@ -156,9 +156,10 @@ function milestonesOf(raw: unknown): string[] {
  * against the row it replaces, after the write succeeds. A class team's
  * save (persistClassTeam) never earns one.
  */
-export async function persist(save: LifeGameSave, state: LifeState): Promise<LifeGameSave | null> {
+export async function persist(save: LifeGameSave, state: LifeState, opts: { badges?: boolean } = {}): Promise<LifeGameSave | null> {
   const saved = await updateLifeSave(save.id, LifeStateSchema.parse(state), save.updated_at);
-  if (saved && save.class_team_id === null) {
+  // A guest's months replayed at sign-up (lib/lifeGame/guest.ts) earn nothing: badges false.
+  if (saved && save.class_team_id === null && opts.badges !== false) {
     const gained = gainedBadges(milestonesOf(save.state), state.story?.milestones);
     if (gained.length) await noteBadges(save.student_id, gained, new Date());
   }

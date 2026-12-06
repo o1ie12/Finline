@@ -1,9 +1,11 @@
 "use client";
 
 /**
- * 人生 first run (Phase 2): make the character, pick a nickname, say which
- * kind of school. Nothing else is asked. Then straight into the first
- * chapter: no tutorial screens.
+ * 人生 first run: make the character, pick a nickname, say which kind of
+ * school. Nothing else is asked. Then straight into the first month
+ * (first ten minutes, Phase 1): a guest plays it as a guest
+ * (POST /api/life/guest), and a new account carries a guest's life over
+ * (POST /api/life/guest/claim).
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,7 +17,7 @@ import { TapButton } from "./ui/TapButton";
 import { ArrowRightIcon, ShuffleIcon } from "./ui/icons";
 import s from "./home.module.css";
 
-/** A guest's character and school, kept until they sign up (Phase 4). */
+/** A guest's character and school from before the guest life (they played a station first); still carried over. */
 export const LIFE_GUEST = "finline:life:guest";
 
 type School = { track: "general" | "vocational"; dept: string | null };
@@ -42,14 +44,17 @@ export function LifeStart({
   hasCharacter,
   depts,
   firstHref,
-  guestStationHref,
+  guest = false,
+  claim = false,
 }: {
   initial: Avatar;
   hasCharacter: boolean;
   depts: string[];
   firstHref: string;
-  /** Set for a visitor without an account: finishing goes to the first chapter's station. */
-  guestStationHref?: string;
+  /** A visitor without an account: the life starts as a guest's. */
+  guest?: boolean;
+  /** Just signed up with a guest's life on this device: carry it over first. */
+  claim?: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
@@ -58,23 +63,40 @@ export function LifeStart({
   const [dept, setDept] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [carrying, setCarrying] = useState(false);
+  const [carrying, setCarrying] = useState(claim);
   const nameCheck = validateName(a.name);
   const carried = useRef(false);
 
   async function finish() {
     if (!track) return;
     const school: School = { track, dept: track === "vocational" && dept ? dept : null };
-    if (guestStationHref) {
-      try {
-        window.localStorage.setItem(LIFE_GUEST, JSON.stringify({ avatar: a, school }));
-      } catch {
-        /* private mode: the life starts fresh after sign-up */
-      }
-      router.push(guestStationHref);
+    if (guest) {
+      await startGuest(a, school);
       return;
     }
     await save(a, school);
+  }
+
+  async function startGuest(avatar: Avatar, school: School) {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/life/guest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ start: { avatar, school } }) });
+      if (res.status === 409) {
+        // Signed in in another tab: the account's own start takes over.
+        router.refresh();
+        return;
+      }
+      if (!res.ok) {
+        setError("沒有開始成功，再試一次。");
+        return;
+      }
+      router.replace(firstHref);
+    } catch {
+      setError("連不上，檢查網路再試一次。");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function save(avatar: Avatar, school: School): Promise<boolean> {
@@ -116,9 +138,30 @@ export function LifeStart({
     }
   }
 
-  // After sign-up: the guest's station result, character and school carry over, then on to the chapter.
+  // After sign-up: the guest's life on this device carries over (replayed on the server).
   useEffect(() => {
-    if (guestStationHref || carried.current) return;
+    if (guest || !claim || carried.current) return;
+    carried.current = true;
+    void (async () => {
+      setCarrying(true);
+      try {
+        const res = await fetch("/api/life/guest/claim", { method: "POST" });
+        if (res.ok) {
+          window.localStorage.removeItem(LIFE_GUEST);
+          router.replace(firstHref);
+          return;
+        }
+      } catch {
+        /* falls back to starting here */
+      }
+      setCarrying(false);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // After sign-up, from before the guest life: the guest's station result, character and school carry over.
+  useEffect(() => {
+    if (guest || claim || carried.current) return;
     const g = readGuest();
     if (!g) return;
     carried.current = true;
@@ -144,7 +187,7 @@ export function LifeStart({
     return (
       <div className={s.body}>
         <h1 className={s.stepTitle}>接著你剛剛的人生</h1>
-        <p className={s.lead}>把角色和剛剛玩的那一站存進帳號…</p>
+        <p className={s.lead}>{claim ? "把角色和剛剛的兩個月存進帳號…" : "把角色和剛剛玩的那一站存進帳號…"}</p>
         {error ? <p className={s.error}>{error}</p> : null}
       </div>
     );
@@ -210,7 +253,7 @@ export function LifeStart({
       <TapButton tone="go" block icon={ArrowRightIcon} disabled={!track || busy} onClick={finish}>
         開始
       </TapButton>
-      {guestStationHref ? <p className={s.muted}>不用註冊就能玩第一章。玩完再存進帳號。</p> : null}
+      {guest ? <p className={s.muted}>不用註冊就能先過兩個月。想存下來，再建帳號。</p> : null}
       <TapButton block onClick={() => setStep(1)}>
         回上一步
       </TapButton>

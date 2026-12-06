@@ -22,16 +22,13 @@ import type { Student } from "@/lib/types";
 import { taipeiDay } from "@/lib/streak";
 import { noteLineCompleted } from "@/lib/ledger/server";
 import { chapterOf, partOf, type ChapterPart } from "./chapters";
-import { adoptStory, quickQuestions } from "./lifeCore";
+import { adoptStory, quickQuestions, storyCtxFor } from "./lifeCore";
 import { newGame } from "./engine";
-import { draw } from "./rng";
 import { loadOrCreateSolo, persist, type LoadedGame } from "./server";
 import { netWorth } from "./stats";
 import { applyStoryAction, finishPart, openChapters, StoryActionSchema, type Story } from "./story";
+import { replayGuest, type GuestLife } from "./guest";
 import type { LifeState } from "./types";
-
-/** Prologue and bridge draws sit far above any adult turn, so they never share a stream. */
-const STORY_TURN_BASE = 100_000;
 
 export interface LoadedLife extends LoadedGame {
   story: Story;
@@ -53,14 +50,7 @@ export async function loadLife(student: Student): Promise<LoadedLife | { error: 
 }
 
 function storyCtx(state: LifeState, story: Story) {
-  const month = story.stage === "prologue" ? (story.prologue?.month ?? 0) : 50 + (story.bridge?.year ?? 0);
-  return {
-    nowIso: new Date().toISOString(),
-    draw: (label: string) => draw(state.seed, STORY_TURN_BASE + month, label),
-    // 職涯線 part 1 done: the summer job has more hours.
-    summerJob: story.chapters["zhiya:1"]?.status === "done",
-    pensionRate: state.pension.rate,
-  };
+  return storyCtxFor(state.seed, state.pension.rate, story);
 }
 
 export type LifeActionResult =
@@ -96,6 +86,30 @@ export async function lifeAction(student: Student, body: unknown): Promise<LifeA
 }
 
 export { adoptStory, adultGuard, adultSnapshot, afterAdultAction, quickQuestions } from "./lifeCore";
+
+export type ClaimResult =
+  | { ok: true; life: LoadedLife }
+  | { ok: false; error: "already_onboarded" | "guest_invalid" | "stale" | "save_unreadable" | "life_off" };
+
+/**
+ * Sign-up carries a guest's life over (first ten minutes, Phase 1): the
+ * guest's choices are played again, through the engine, from the account's
+ * own fresh story and seed. The browser's list is the only input; a list the
+ * engine refuses is refused whole. An account that already has a life keeps
+ * it. The replay is saved once, without 徽章 (a guest earns none), and is not
+ * a day of play for the streak.
+ */
+export async function claimGuestLife(student: Student, guest: GuestLife): Promise<ClaimResult> {
+  const life = await loadLife(student);
+  if ("error" in life) return { ok: false, error: life.error };
+  if (life.story.onboarded) return { ok: false, error: "already_onboarded" };
+  const replay = replayGuest(guest.actions, { seed: life.state.seed, pensionRate: life.state.pension.rate, start: life.story });
+  if (!replay.ok) return { ok: false, error: "guest_invalid" };
+  const state: LifeState = { ...life.state, story: replay.story };
+  const save = await persist(life.save, state, { badges: false });
+  if (!save) return { ok: false, error: "stale" };
+  return { ok: true, life: { ...life, save, state, story: replay.story } };
+}
 
 // --- chapters ----------------------------------------------------------------------
 

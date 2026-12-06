@@ -393,6 +393,12 @@ export interface StoryCtx {
   /** 職涯線 part 1 done: the summer job has more hours. */
   summerJob: boolean;
   pensionRate: number;
+  /**
+   * Whether a waiting chapter holds the month (default true). A guest's life
+   * (lib/lifeGame/guest.ts) plays without the hold: a guest can't play a
+   * chapter, and it waits for them after sign-up.
+   */
+  holdChapters?: boolean;
 }
 
 function pushDecision(s: Story, d: Omit<Decision, "stage" | "ageMonths">, ageMonths: number): void {
@@ -454,7 +460,7 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
   }
 
   // A waiting chapter holds the month: play it first.
-  if (waitingParts(s).some((w) => w.trigger.stage === "prologue")) return { ok: false, error: "chapter_waiting" };
+  if (ctx.holdChapters !== false && waitingParts(s).some((w) => w.trigger.stage === "prologue")) return { ok: false, error: "chapter_waiting" };
 
   if (action.type === "payday") {
     if (p.phase !== "payday") return { ok: false, error: "wrong_phase" };
@@ -626,7 +632,7 @@ function bridgeAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResult
     openChapters(s, { stage: "bridge", year: b.year, path: b.path }, ctx.nowIso);
     return { ok: true, story: s };
   }
-  if (waitingParts(s).some((w) => w.trigger.stage === "bridge")) return { ok: false, error: "chapter_waiting" };
+  if (ctx.holdChapters !== false && waitingParts(s).some((w) => w.trigger.stage === "bridge")) return { ok: false, error: "chapter_waiting" };
   if (action.type === "bridgeYear") {
     if (b.phase !== "year" || !b.path) return { ok: false, error: "wrong_phase" };
     const card = bridgeCard(b.year);

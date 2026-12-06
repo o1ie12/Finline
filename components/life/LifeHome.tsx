@@ -42,7 +42,7 @@ import {
 } from "./ui/icons";
 import s from "./home.module.css";
 
-type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap";
+type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap" | "signup";
 
 const MOOD_WORD = { calm: "安心", tense: "有點緊", stressed: "很緊" } as const;
 /** What the character says, by mood. */
@@ -63,6 +63,7 @@ const STEP_LEAD: Partial<Record<LifeView["main"]["kind"], string>> = {
   bridgeYear: "新的一年，新的決定。",
   startAdult: "十八到二十二歲過完了，準備出社會。",
   adult: "薪水、帳單、意外，都在這個月裡。",
+  signup: "建一個帳號，這兩個月的選擇都會跟著你。",
 };
 
 function tourSteps(v: LifeView): TourStep[] {
@@ -91,6 +92,8 @@ export function LifeHome({
   streak = 0,
   nextMinutes = null,
   welcome = false,
+  autoStart = false,
+  guest = false,
   badges = [],
 }: {
   initial: LifeView;
@@ -101,12 +104,18 @@ export function LifeHome({
   /** The next chapter part's lesson length, when the next step is one. */
   nextMinutes?: number | null;
   welcome?: boolean;
+  /** Just started: open the month's first step at once (first ten minutes, Phase 1). */
+  autoStart?: boolean;
+  /** A guest's life (lib/lifeGame/guest.ts): played through /api/life/guest, no streak, no 徽章. */
+  guest?: boolean;
   /** 徽章 whose 「你拿到徽章」 notice is not opened yet (lib/ledger/server badgeNotices). */
   badges?: BadgeCard[];
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const [moment, setMoment] = useState<Moment>(initial.recap && !welcome ? "recap" : null);
+  const [moment, setMoment] = useState<Moment>(
+    autoStart && initial.main.kind === "payday" ? "payday" : initial.main.kind === "signup" ? "signup" : initial.recap && !welcome ? "recap" : null,
+  );
   const [tour, setTour] = useState(welcome);
   // The sidebar's 使用說明 opens this tour on /life (TabBar sends the event).
   useEffect(() => {
@@ -132,7 +141,7 @@ export function LifeHome({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/life/action", {
+      const res = await fetch(guest ? "/api/life/guest" : "/api/life/action", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
@@ -140,14 +149,16 @@ export function LifeHome({
       const data = await res.json();
       if (!res.ok) {
         setError(ERROR_TEXT[data.error] ?? "沒有存到，再試一次。");
-        if (data.error === "stale" || data.error === "chapter_waiting") router.refresh();
+        if (data.error === "stale" || data.error === "chapter_waiting" || data.error === "no_guest_life" || data.error === "signed_in") router.refresh();
+        if (data.error === "guest_limit") setMoment("signup");
         return;
       }
       const view = data as LifeView;
       setV(view);
       const fresh = (data as { badges?: BadgeCard[] }).badges;
       if (Array.isArray(fresh)) setNotices(fresh.filter((b) => !opened.current.has(b.id)));
-      setMoment(next ? next(view) : null);
+      // A guest at the end of their two months: the sign-up card comes up by itself.
+      setMoment(view.main.kind === "signup" ? "signup" : next ? next(view) : null);
     } catch {
       setError("連不上，檢查網路再試一次。");
     } finally {
@@ -163,6 +174,7 @@ export function LifeHome({
     else if (main.kind === "bridgePath") setMoment("bridgePath");
     else if (main.kind === "bridgeYear") setMoment("bridgeYear");
     else if (main.kind === "startAdult") void act({ type: "startAdult" });
+    else if (main.kind === "signup") setMoment("signup");
   }
 
   const m = v.money;
@@ -233,14 +245,16 @@ export function LifeHome({
             <ArrowRightIcon className={s.towardArrow} size={20} weight="bold" aria-hidden />
           </p>
           <dl className={s.gate}>
-            <div>
-              <dt>連續</dt>
-              <dd>
-                {streak > 0 ? <FireIcon className={s.flame} size={16} weight="fill" aria-hidden /> : null}
-                {streak}
-                <small> 天</small>
-              </dd>
-            </div>
+            {guest ? null : (
+              <div>
+                <dt>連續</dt>
+                <dd>
+                  {streak > 0 ? <FireIcon className={s.flame} size={16} weight="fill" aria-hidden /> : null}
+                  {streak}
+                  <small> 天</small>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>章節</dt>
               <dd>
@@ -743,6 +757,27 @@ export function LifeHome({
             </MomentCard>
           ) : null}
         </>
+      ) : null}
+
+      {/* ---------- a guest's two months are up: save the life ---------- */}
+      {guest ? (
+        <MomentCard
+          open={moment === "signup"}
+          kicker={v.main.kind === "signup" ? "兩個月過完了" : "存下你的人生"}
+          title="存下這個人生，下次接著過"
+          lead="建一個帳號，角色、學校和這兩個月的每個選擇都會跟著你。沒有存的話，只留在這台裝置上。"
+          onDismiss={() => setMoment(null)}
+          actions={
+            <div className={s.choices}>
+              <TapLink tone="go" block href="/signup?next=/life" icon={ArrowRightIcon}>
+                建立帳號，繼續過
+              </TapLink>
+              <TapButton block onClick={() => setMoment(null)}>
+                先不要
+              </TapButton>
+            </div>
+          }
+        />
       ) : null}
 
       <LifeTour
