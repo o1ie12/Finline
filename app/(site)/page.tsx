@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Landing } from "@/components/landing/Landing";
 import { pageMeta } from "@/lib/pageMeta";
+import { getCurrentStudent } from "@/lib/session";
 
 // 11 META-1: the home page keeps the site title as is (no template).
 export const metadata: Metadata = {
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
   title: { absolute: "錢途 Finline | 從 16 歲開始，過一次你的人生" },
 };
 
-export default function Home() {
-  return <Landing />;
+export default async function Home() {
+  // A2: the session is read here, so a signed-in student is not shown the guest page.
+  const student = await getCurrentStudent();
+  return <Landing signedIn={Boolean(student)} />;
 }

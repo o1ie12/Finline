@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { renderMaterial } from "@/components/documents";
 import { Icon } from "@/components/ui/icons";
-import type { SampleQuestion as Sample, SampleResult } from "@/lib/coursePreview";
+import { jobGroups, type SampleQuestion as Sample, type SampleResult } from "@/lib/coursePreview";
 import k from "./kit.module.css";
 import s from "./sample.module.css";
 import { Dock, Roll } from "@/components/ui/Roll";
@@ -48,12 +48,23 @@ export function SampleQuestion({ q, signedIn, startHref }: { q: Sample; signedIn
   const mark = (id: string, correct: string | null, chosen: string | null) =>
     result ? (id === correct ? "right" : id === chosen ? "wrong" : undefined) : undefined;
 
+  const groups = jobGroups(q.materials);
+  const jobs = groups.length >= 2;
+
   return (
     <div className={s.wrap}>
-    <div className={s.sample} data-has-doc={q.material ? "" : undefined}>
-      {q.material ? (
+    <div className={s.sample} data-has-doc={q.materials.length > 0 && !jobs ? "" : undefined} data-jobs={jobs || undefined}>
+      {jobs ? (
+        <Jobs groups={groups} uid={uid} />
+      ) : q.materials.length > 0 ? (
         <div className={s.desk} aria-label="這一題要讀的文件">
-          <div className={s.paper}>{renderMaterial(q.material, { headingLevel: 4 })}</div>
+          <div className={s.stack}>
+            {q.materials.map((m, i) => (
+              <div key={i} className={s.paper}>
+                {renderMaterial(m, { headingLevel: 4 })}
+              </div>
+            ))}
+          </div>
         </div>
       ) : null}
       <div className={s.ask}>
@@ -111,6 +122,63 @@ export function SampleQuestion({ q, signedIn, startHref }: { q: Sample; signedIn
         )}
       </div>
     </div>
+    </div>
+  );
+}
+
+const JOB_LETTERS = ["A", "B", "C", "D"];
+
+/**
+ * Two jobs' documents: on a phone, one job at a time behind 工作 A / 工作 B
+ * tabs; where the card is wide, the jobs side by side and no tabs.
+ */
+function Jobs({ groups, uid }: { groups: Sample["materials"][]; uid: string }) {
+  const [active, setActive] = useState(0);
+  return (
+    <div className={s.jobs}>
+      <div className={s.jobTabs} role="tablist" aria-label="兩份工作的文件">
+        {groups.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            role="tab"
+            id={`${uid}-tab-${i}`}
+            aria-controls={`${uid}-job-${i}`}
+            aria-selected={active === i}
+            tabIndex={active === i ? 0 : -1}
+            className={s.jobTab}
+            onClick={() => setActive(i)}
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+              const next = (i + (e.key === "ArrowRight" ? 1 : groups.length - 1)) % groups.length;
+              setActive(next);
+              document.getElementById(`${uid}-tab-${next}`)?.focus();
+            }}
+          >
+            工作 {JOB_LETTERS[i] ?? i + 1}
+          </button>
+        ))}
+      </div>
+      <div className={s.jobGrid}>
+        {groups.map((g, i) => (
+          <section
+            key={i}
+            id={`${uid}-job-${i}`}
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-${i}`}
+            aria-label={`工作 ${JOB_LETTERS[i] ?? i + 1} 的文件`}
+            className={s.job}
+            data-active={active === i || undefined}
+          >
+            <p className={s.jobName}>工作 {JOB_LETTERS[i] ?? i + 1}</p>
+            {g.map((m, j) => (
+              <div key={j} className={s.paper}>
+                {renderMaterial(m, { headingLevel: 4 })}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

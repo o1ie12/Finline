@@ -19,6 +19,7 @@ import { StationRunner } from "@/components/station/StationRunner";
 import { WhyFirstCard } from "@/components/station/WhyFirstCard";
 import { LessonCardView } from "@/components/tasks/LessonCardView";
 import { RevealCard } from "@/components/tasks/RevealCard";
+import { AfterSimRun } from "@/components/sims/simRunStore";
 import { FloatCard } from "@/components/game/FloatCard";
 import { JourneyCard } from "@/components/station/JourneyCard";
 import { capstoneSnapshot } from "@/lib/lifeGame/finale";
@@ -221,6 +222,8 @@ export default async function LineSimulationPage({
         continueHref={playThenRide({ href: homeFor(student.mode), lineName: "Finline", lineColor: line.color, stationName: "回到首頁", blurb: "回到我的學習。", lineEnName: "FINLINE", stationCode: "HOME" })}
       />
     ) : wrap && student ? (
+      // A3.9: the reveal and the ending wait for a finished run of the simulation above.
+      <AfterSimRun lineSlug={line.slug}>
       <div className="g-whyfirst">
         <div style={{ width: "100%", maxWidth: 760 }}>
           <RevealCard bias={wrap.reveal.bias} text={wrap.reveal.default} />
@@ -233,6 +236,7 @@ export default async function LineSimulationPage({
           </div>
         ) : null}
       </div>
+      </AfterSimRun>
     ) : null}
     </div>
   );

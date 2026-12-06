@@ -2,12 +2,14 @@
 
 /**
  * A sheet that rises from the bottom (240 ms) over a scrim. Closes on the
- * close button, the scrim, Escape, or a drag down. Focus moves into the sheet
- * and back to where it was on close; the page behind does not scroll.
+ * close button, the scrim, Escape, or a drag down. Focus moves into the sheet,
+ * stays there while it is open, and goes back to where it was on close; the
+ * page behind does not scroll (useDialog).
  */
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { XIcon } from "./icons";
+import { useDialog } from "./useDialog";
 import s from "./ui.module.css";
 
 export function BottomSheet({
@@ -25,23 +27,7 @@ export function BottomSheet({
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const before = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => panel.current?.focus(), 0);
-    return () => {
-      window.clearTimeout(t);
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-      before?.focus?.();
-    };
-  }, [open, onClose]);
+  useDialog(panel, open, onClose);
 
   const dur = reduce ? 0 : 0.24;
   return (

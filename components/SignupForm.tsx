@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { emitSessionChange } from "@/lib/sessionEvents";
+import { HOME_HREF } from "@/lib/flags";
 
 const GRADES = ["高一", "高二", "高三", "其他"];
 
@@ -89,7 +90,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
         return;
       }
       emitSessionChange();
-      router.push(next ?? (typeof data?.destination === "string" ? data.destination : "/today"));
+      router.push(next ?? (typeof data?.destination === "string" ? data.destination : HOME_HREF));
     } catch {
       setResumeError("網路連線出了問題，請再試一次。");
     } finally {
@@ -139,7 +140,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
         {/* A new account sets a goal once (今天 sends it to the goal step),
             then rides on to 今天. */}
         <Link
-          href={next ?? "/today"}
+          href={next ?? HOME_HREF}
           className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-ink px-6 py-3.5 text-base font-medium text-white transition-opacity hover:opacity-90"
         >
           開始上課

@@ -11,6 +11,7 @@ import { SectionTag } from "./bits";
 import { Dock, Roll } from "@/components/ui/Roll";
 import { FareGate } from "./FareGate";
 import { LifePreview } from "./LifePreview";
+import { HOME_HREF, HOME_LABEL } from "@/lib/flags";
 import s from "./landing.module.css";
 
 // The start line first (06 G5 item 3), then three more.
@@ -23,8 +24,8 @@ const LIFE_START = "/life/start";
 // 11 VERIFY-1: every figure has a primary source (content/sources.ts),
 // shown under it.
 const TAIWAN: { title: string; body: string; figure: string; unit: string; source: SourceId }[] = [
-  { title: "股票價差不課所得稅", body: "個人買賣上市櫃股票和 ETF 的價差，目前停徵所得稅；改在賣出時課證交稅，賺賠都收。", figure: "0.1%", unit: "ETF 證交稅（股票 0.3%）", source: "securitiesTax" },
-  { title: "勞退自動幫你存", body: "一上工，雇主依法每月提繳至少月薪的 6% 到你的勞退個人專戶，不用申請。", figure: "6%", unit: "雇主每月至少提繳", source: "pension" },
+  { title: "股票價差不課所得稅", body: "個人買賣上市櫃股票和 ETF 的價差，目前停徵所得稅；改在賣出時課證交稅，賺賠都收。", figure: "0.1%", unit: "股票型 ETF 證交稅（股票 0.3%）", source: "securitiesTax" },
+  { title: "勞退自動幫你存", body: "一上工，雇主每月至少提繳 6%（依月提繳工資分級表）到你的勞退個人專戶，不用申請。", figure: "6%", unit: "雇主每月至少提繳", source: "pension" },
   { title: "全民健保自動納保", body: "上班族的保費由自己、雇主和政府分攤，不綁定任何一家私人保險公司。", figure: "3 方", unit: "分攤保費", source: "healthInsurance" },
   { title: "信用卡利率有上限", body: "信用卡循環利率最高 15%；只繳最低應繳時，沒繳的部分就用這個利率算利息。", figure: "15%", unit: "循環利率上限", source: "revolvingCap" },
 ];
@@ -44,13 +45,16 @@ const stationName = (n: number) => getModule(n)?.station ?? "";
  * that leads to sign-up. Every line, station and minute comes from the lines
  * themselves.
  */
-export function Landing() {
+export function Landing({ signedIn = false }: { signedIn?: boolean }) {
   const lines = (slugs: LineSlug[]) => slugs.map((slug) => getLine(slug)!);
   const credit = getLine(START_LINE)!;
   const creditFirst = credit.stationModules[0];
   // 2026-11-13: the first module plays without an account (lib/tasks/check.ts).
   const firstModule = `/line/${START_LINE}/station/${creditFirst}`;
   const sample = sampleQuestion(START_LINE);
+  // A signed-in student goes back to their own life (A2, 2026-12-06), not to a guest start.
+  const home = { href: HOME_HREF, label: HOME_LABEL };
+  const heroHref = signedIn ? home.href : LIFE_START;
 
   return (
     <div className={s.page}>
@@ -67,22 +71,24 @@ export function Landing() {
             打工領薪水、繳帳單、存錢、遇到詐騙訊息。你做的每個理財決定都會留下來，下個月、下一年都還在。
           </p>
           <div className={s.heroCta}>
-            <Link href={LIFE_START} className={s.primary}>
-              <Roll>開始你的人生</Roll>
+            <Link href={heroHref} className={s.primary}>
+              <Roll>{signedIn ? home.label : "開始你的人生"}</Roll>
               <Dock />
             </Link>
-            <span className={s.heroNote}>
-              免費 · 不用註冊
-              <br />
-              就能玩第一章
-            </span>
+            {signedIn ? null : (
+              <span className={s.heroNote}>
+                免費 · 不用註冊
+                <br />
+                就能玩第一章
+              </span>
+            )}
           </div>
           <Link href="/lines" className={s.more}>
             只想上課？看課程目錄
           </Link>
         </div>
 
-        <LifePreview startHref={LIFE_START} />
+        <LifePreview startHref={heroHref} />
       </section>
 
       {/* FL02 one real question (2026-11-13): what a module asks, before anything else is explained */}
@@ -93,8 +99,8 @@ export function Landing() {
               先做一題看看
             </h2>
           </SectionTag>
-          <p className={s.sub}>這是課程裡真的會出現的一題{sample.material ? "，旁邊是你要讀的文件" : ""}。選完按「對答案」，馬上知道建議答案和原因。</p>
-          <SampleQuestion q={sample} signedIn={false} startHref={firstModule} />
+          <p className={s.sub}>這是課程裡真的會出現的一題{sample.materials.length > 0 ? "，旁邊是你要讀的文件" : ""}。選完按「對答案」，馬上知道建議答案和原因。</p>
+          <SampleQuestion q={sample} signedIn={signedIn} startHref={firstModule} />
         </section>
       ) : null}
 
@@ -214,7 +220,7 @@ export function Landing() {
 
       {/* The fare gate: the last stop, FL06 with the team section and FL05 without it. */}
       <section className={`${s.section} ${s.last}`} aria-labelledby="go-h">
-        <FareGate code={SHOW_TEAM ? "FL06" : "FL05"} />
+        <FareGate code={SHOW_TEAM ? "FL06" : "FL05"} home={signedIn ? home : null} />
       </section>
     </div>
   );

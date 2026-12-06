@@ -302,7 +302,7 @@ export function LifeHome({
               })}
             </ol>
           ) : null}
-          {error ? (
+          {error && moment === null ? (
             <p className={s.error} role="alert">
               {error}
             </p>
@@ -536,6 +536,7 @@ export function LifeHome({
               <span className={s.num}>{formatMoney(p.preview.income)}</span>
             </div>
           </div>
+          {error ? <p className={s.error} role="alert">{error}</p> : null}
         </MomentCard>
       ) : null}
 
@@ -561,7 +562,7 @@ export function LifeHome({
             {p.card.from ? <span className={s.from}>{p.card.from}</span> : null}
             {p.card.body}
           </div>
-          {error ? <p className={s.error}>{error}</p> : null}
+          {error ? <p className={s.error} role="alert">{error}</p> : null}
         </MomentCard>
       ) : null}
 
@@ -600,6 +601,7 @@ export function LifeHome({
               <span className={`${s.num} ${p.monthlyCosts ? s.down : ""}`}>{formatMoney(-p.monthlyCosts, { sign: true })}</span>
             </div>
           </div>
+          {error ? <p className={s.error} role="alert">{error}</p> : null}
         </MomentCard>
       ) : null}
 
@@ -645,6 +647,7 @@ export function LifeHome({
               </div>
             ))}
           </div>
+          {error ? <p className={s.error} role="alert">{error}</p> : null}
         </MomentCard>
       ) : null}
 
@@ -699,7 +702,9 @@ export function LifeHome({
                 </TapButton>
               </div>
             }
-          />
+          >
+            {error ? <p className={s.error} role="alert">{error}</p> : null}
+          </MomentCard>
           {b.card && b.yearMoney ? (
             <MomentCard
               open={moment === "bridgeYear"}
@@ -734,6 +739,7 @@ export function LifeHome({
                 ) : null}
               </div>
               <p className={s.muted}>{b.yearMoney.note}</p>
+              {error ? <p className={s.error} role="alert">{error}</p> : null}
             </MomentCard>
           ) : null}
         </>

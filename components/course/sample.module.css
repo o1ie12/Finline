@@ -31,6 +31,13 @@
   overflow: auto;
   background: var(--line-soft);
 }
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 440px;
+}
 .paper {
   width: 100%;
   max-width: 440px;
@@ -180,4 +187,69 @@
   font-size: 0.9375rem;
   line-height: 1.65;
   color: var(--ink);
+}
+
+/* Two jobs (A2, 2026-12-06): tabs on a phone, side by side where the card is wide. */
+.jobs {
+  padding: 16px 16px 24px;
+  background: var(--line-soft);
+}
+.jobTabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.jobTab {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 600 0.9375rem/1 var(--font-voice);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.jobTab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--surface);
+}
+.jobTab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.jobGrid {
+  display: grid;
+  gap: 16px;
+}
+.job {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.job[data-active] {
+  display: flex;
+}
+.jobName {
+  margin: 0;
+  font: 700 0.9375rem/1.3 var(--font-voice);
+  color: var(--ink);
+}
+@container (min-width: 760px) {
+  .jobs {
+    padding: 24px;
+  }
+  .jobTabs {
+    display: none;
+  }
+  .jobGrid {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+  .job {
+    display: flex;
+  }
 }

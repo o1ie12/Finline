@@ -5,7 +5,7 @@ import { CourseBoard } from "@/components/course/CourseBoard";
 import { catalogueArt } from "@/lib/coursePreview";
 import { pageStyles as ps } from "@/components/page/Page";
 import { getLatestSimulationRunsByLine, getLineCompletions, getProgress } from "@/lib/db";
-import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
+import { HOME_HREF, HOME_LABEL, LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { courseOutline } from "@/lib/curriculum";
 import { effectiveMode } from "@/lib/modeModel";
 import { needsOnboarding } from "@/lib/onboarding";
@@ -35,7 +35,7 @@ export default async function MapPage() {
   }
   return (
     <div className={ps.frame}>
-      <Catalogue art={catalogueArt()} courses={courses} signedIn framed start={next ? { href: next.nextHref ?? `/line/${next.slug}`, label: next.state === "started" ? `繼續：${next.name}` : `開始：${next.name}` } : { href: "/today", label: "回到我的學習" }} />
+      <Catalogue art={catalogueArt()} courses={courses} signedIn framed start={next ? { href: next.nextHref ?? `/line/${next.slug}`, label: next.state === "started" ? `繼續：${next.name}` : `開始：${next.name}` } : { href: HOME_HREF, label: HOME_LABEL }} />
     </div>
   );
 }

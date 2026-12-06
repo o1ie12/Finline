@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import s from "./resetGame.module.css";
+import { HOME_HREF } from "@/lib/flags";
 
 /**
  * 06 E7.14: 重新開始人生模擬, the app's one alert. The row is destructive text
@@ -41,7 +42,7 @@ export function ResetGame() {
       }
       if (!res.ok) throw new Error(String(res.status));
       setAsking(false);
-      router.push("/today");
+      router.push(HOME_HREF);
       router.refresh();
     } catch {
       close();

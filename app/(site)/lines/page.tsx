@@ -10,6 +10,7 @@ import { pageMeta } from "@/lib/pageMeta";
 import { allLineStatuses } from "@/lib/progressModel";
 import { programView, type StudentProgress } from "@/lib/programView";
 import { getCurrentStudent } from "@/lib/session";
+import { HOME_HREF, HOME_LABEL } from "@/lib/flags";
 
 const STATIONS = LINES.reduce((a, l) => a + lineStats(l).stations, 0);
 
@@ -36,5 +37,5 @@ export default async function LinesPage() {
     /* not configured: the catalogue without progress */
   }
   const start = getLine(START_LINE)!;
-  return <Catalogue teachers art={catalogueArt()} courses={programView(mine)} signedIn={Boolean(mine)} start={mine ? { href: "/today", label: "回到我的學習" } : { href: `/line/${START_LINE}`, label: `從第一門課開始：${start.name}` }} />;
+  return <Catalogue teachers art={catalogueArt()} courses={programView(mine)} signedIn={Boolean(mine)} start={mine ? { href: HOME_HREF, label: HOME_LABEL } : { href: `/line/${START_LINE}`, label: `從第一門課開始：${start.name}` }} />;
 }

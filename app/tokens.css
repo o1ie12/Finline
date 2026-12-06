@@ -52,9 +52,11 @@
   --metro-green: #008659;
   --metro-yellow: #f8b61c;
   --stripe: linear-gradient(90deg, var(--metro-red) 0 25%, var(--metro-blue) 25% 50%, var(--metro-green) 50% 75%, var(--metro-yellow) 75% 100%);
-  /* Liquid Glass: navigation and controls only, over content. */
-  --glass: rgba(255, 255, 255, 0.6);
-  --glass-strong: rgba(255, 255, 255, 0.82);
+  /* Liquid Glass: navigation and controls only, over content. A3
+     (2026-12-06): at least 92% opaque, so text scrolling under a sticky bar
+     never shows through; the 1px edge is --glass-shadow's hairline. */
+  --glass: rgba(255, 255, 255, 0.92);
+  --glass-strong: rgba(255, 255, 255, 0.96);
   --glass-blur: blur(26px) saturate(170%);
   --glass-edge: rgba(255, 255, 255, 0.85);
   /* 2026-11-03: a hairline, not a glow; blur stays only where something

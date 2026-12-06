@@ -8,6 +8,7 @@ import { readProfile } from "@/lib/studentProfile";
 import { getCurrentStudent } from "@/lib/session";
 import { lessonForPage } from "@/lib/tasks/prepare";
 import { shortLesson } from "@/lib/tasks/registry";
+import { HOME_HREF } from "@/lib/flags";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const found = shortLesson(decodeURIComponent((await params).id));
@@ -36,8 +37,8 @@ export default async function ShortPage({ params }: { params: Promise<{ id: stri
         attempt={attempt}
         goal={profile.goal ? { amount: profile.goal.amount, months: profile.goal.months } : null}
         mode="library"
-        continueHref="/today"
-        design={{ stationName: found.task.title, kicker: `${line.name} · 3 分鐘版`, exitHref: "/today", short: true }}
+        continueHref={HOME_HREF}
+        design={{ stationName: found.task.title, kicker: `${line.name} · 3 分鐘版`, exitHref: HOME_HREF, short: true }}
       />
     </div>
   );

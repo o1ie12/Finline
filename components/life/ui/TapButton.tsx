@@ -2,9 +2,9 @@
 
 /**
  * The 人生 button: flat, a hairline edge, 48 px tall; it darkens on hover
- * and gives a little on press (CSS only). On hover the label rolls up to a
- * fresh copy, and a forward arrow sits docked at the end in a small circle,
- * sliding out to the right and back in from the left (2026-12-05).
+ * and gives a little on press (CSS only). The label never moves (D14,
+ * 2026-12-06); a forward arrow sits docked at the end in a small circle and
+ * nudges 2px on hover.
  * `go` is the one main action on a screen; `plain` for the rest; `warn` for
  * a choice that costs something real.
  */
@@ -24,7 +24,7 @@ interface Common {
   className?: string;
 }
 
-/** The label (one copy in the DOM; the roll is a text-shadow) and the icon: leading, or a forward arrow docked at the end. */
+/** The label and the icon: leading, or a forward arrow docked at the end. */
 function Inner({ icon: IconC, children }: { icon?: Icon; children: ReactNode }) {
   const forward = IconC === ArrowRightIcon;
   return (

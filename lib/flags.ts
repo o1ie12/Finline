@@ -30,3 +30,11 @@ export const PLAYER_V3 = process.env.NEXT_PUBLIC_PLAYER !== "0";
  * 2026-12-05); an explicit NEXT_PUBLIC_LIFE_MAIN=0 turns it off.
  */
 export const LIFE_MAIN = process.env.NEXT_PUBLIC_LIFE_MAIN === "1";
+
+/**
+ * A student's home (A3, 2026-12-06): /life when 人生 is on. /today only
+ * redirects there, and the hop flashed the grey loading screen, so links go
+ * straight to it.
+ */
+export const HOME_HREF = LIFE_MAIN ? "/life" : "/today";
+export const HOME_LABEL = LIFE_MAIN ? "回到我的人生" : "回到我的學習";

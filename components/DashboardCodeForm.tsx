@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { HOME_HREF } from "@/lib/flags";
 
 export default function DashboardCodeForm() {
   const router = useRouter();
@@ -38,7 +39,7 @@ export default function DashboardCodeForm() {
       // on 模擬.
       const data = await res.json().catch(() => ({}));
       router.push(
-        typeof data?.destination === "string" ? data.destination : "/today",
+        typeof data?.destination === "string" ? data.destination : HOME_HREF,
       );
       router.refresh();
     } catch {

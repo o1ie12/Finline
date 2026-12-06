@@ -8,6 +8,7 @@ import { getCurrentStudent } from "@/lib/session";
 import { readProfile } from "@/lib/studentProfile";
 import { allLineContent } from "@/lib/tasks/registry";
 import type { Takeaway } from "@/lib/tasks/types";
+import { HOME_HREF } from "@/lib/flags";
 
 export const metadata: Metadata = { title: "工具箱" };
 
@@ -34,7 +35,7 @@ export default async function ToolsPage() {
         title={`你的理財工具 · ${have} / ${tools.length}`}
         intro="每個單元最後都有一張「帶走這個」工具卡，按「存到工具箱」就會收在這裡。還沒拿到的工具，下面寫了在哪個單元。"
         actions={
-          <Link href="/today" className={s.primary}>
+          <Link href={HOME_HREF} className={s.primary}>
             回到我的學習
           </Link>
         }

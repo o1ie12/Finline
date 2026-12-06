@@ -248,6 +248,34 @@
     bottom: 16px;
   }
 }
+/* A3 (2026-12-06): on a phone the desk is a column. The document fits the
+   width (no tilt, nothing cut off), and the sign and the stamp sit in the
+   normal flow under it instead of over it. */
+@media (max-width: 599px) {
+  .heroArt {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 20px 16px;
+  }
+  .heroDoc,
+  .heroNote {
+    position: static;
+    width: 100%;
+    transform: none;
+  }
+  .heroSign {
+    position: static;
+    max-width: 100%;
+  }
+  .heroArt .stamp {
+    position: static;
+    align-self: flex-end;
+    width: 80px;
+    height: 80px;
+  }
+}
 /* finished: a stamp, the way a paper record is stamped */
 .stamp {
   position: absolute;

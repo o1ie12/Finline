@@ -1,8 +1,8 @@
 /**
- * The hover every button shares (2026-12-05, after the reel the owner sent):
- * the label rolls up to a fresh copy, and a forward arrow docked at the end
- * slides out right and back in from the left. CSS only, so it works in server
- * components; pointer devices only, nothing moves with reduced motion.
+ * The label and arrow every button shares. D14 (2026-12-06): the label never
+ * moves or hides (the rolling hover showed a blank button for a moment); a
+ * forward arrow docked at the end nudges 2px on hover. CSS only, so it works
+ * in server components; nothing moves with reduced motion.
  * Put <Roll> round a button's label, and <Dock /> last in a button that goes
  * somewhere. The 人生 TapButton has its own copy (components/life/ui).
  */

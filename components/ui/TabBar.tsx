@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
 import { useTourOptional } from "@/components/tour/TourProvider";
@@ -38,7 +39,7 @@ export const TABS: { href: string; label: string; icon: IconName }[] = LIFE_MAIN
 /** The tour's anchors on the tabs it explains (lib/tour.ts, the home tour). */
 const TAB_TOUR: Record<string, string | undefined> = { "/map": TOUR_TARGETS.tabCourses, "/grades": TOUR_TARGETS.tabGrades };
 
-/** A tab's label, doubled by a text-shadow so it can roll to a fresh copy on hover (ui.module.css). */
+/** A tab's label: it never moves or hides on hover (D14). */
 function Label({ children }: { children: string }) {
   return (
     <span className={s.tabRoll}>
@@ -52,10 +53,40 @@ function Label({ children }: { children: string }) {
  * sidebar on a wide screen. 2026-12-05, after the button reel the owner
  * sent: on a phone the active tab is an ink pill whose icon springs in; on
  * the sidebar viewfinder corners frame the active row, open in on hover, and
- * the label rolls over. Shown by aria-current, never by colour alone. No badges.
+ * the label stays put (D14). Shown by aria-current, never by colour alone. No badges.
  */
+/** The query string, read without a Suspense boundary: empty on the server, the real one after hydration. */
+function useSearch(): string {
+  return useSyncExternalStore(
+    (on) => {
+      window.addEventListener("popstate", on);
+      return () => window.removeEventListener("popstate", on);
+    },
+    () => window.location.search,
+    () => "",
+  );
+}
+
+/**
+ * Which tab a page belongs to (A3, 2026-12-06). A practice run
+ * (/line/<slug>/simulation?practice=1) is 練習, not 課程; a course page is
+ * 課程, and so is 轉乘站 (/transfer); a join link is 組隊.
+ */
+export function activeTab(path: string, search: string): string | null {
+  const practice = /^\/line\/[^/]+\/simulation\/?$/.test(path) && new URLSearchParams(search).get("practice") === "1";
+  for (const t of TABS) {
+    if (path === t.href || path.startsWith(`${t.href}/`)) return t.href;
+  }
+  if (practice && TABS.some((t) => t.href === "/practice")) return "/practice";
+  if ((path.startsWith("/line/") || path === "/transfer" || path.startsWith("/transfer/")) && TABS.some((t) => t.href === "/map")) return "/map";
+  if (path.startsWith("/join/") && TABS.some((t) => t.href === "/groups")) return "/groups";
+  return null;
+}
+
 export function TabBar() {
   const path = usePathname();
+  const search = useSearch();
+  const active = activeTab(path, search);
   const tour = useTourOptional();
   return (
     <nav className={s.tabbar} aria-label="主要分頁">
@@ -65,12 +96,7 @@ export function TabBar() {
         <span className={s.tabBrandEn}>Finline</span>
       </Link>
       {TABS.map((t) => {
-        // a course page belongs to the catalogue tab
-        const on =
-          path === t.href ||
-          path.startsWith(`${t.href}/`) ||
-          (t.href === "/map" && path.startsWith("/line/")) ||
-          (t.href === "/groups" && path.startsWith("/join/"));
+        const on = active === t.href;
         return (
           <Link key={t.href} href={t.href} className={s.tab} aria-current={on ? "page" : undefined} data-tour-id={TAB_TOUR[t.href]}>
             <Icon name={t.icon} size={24} filled />

@@ -6,7 +6,7 @@ import { Body, Card } from "@/components/ui/Bits";
 import { TopBar } from "@/components/ui/TopBar";
 import { lineVars } from "@/lib/design/lineVars";
 import { isNotConfigured } from "@/lib/db";
-import { LIFE_MAIN } from "@/lib/flags";
+import { HOME_HREF, LIFE_MAIN } from "@/lib/flags";
 import { loadLife } from "@/lib/lifeGame/lifeServer";
 import { loadOrCreateSolo } from "@/lib/lifeGame/server";
 import { gamePayload } from "@/lib/lifeGame/view";
@@ -59,7 +59,7 @@ export default async function TurnPage({
 function Message({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <TopBar title="人生遊戲" flat close={{ href: "/today" }} />
+      <TopBar title="人生遊戲" flat close={{ href: HOME_HREF }} />
       <div style={{ padding: "var(--s-4) var(--gutter)" }}>
         <Card>
           <Body>{children}</Body>

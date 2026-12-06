@@ -247,8 +247,9 @@
   line-height: 1.4;
   color: var(--life-ink);
   z-index: 1;
-  /* The art has headroom above the head: the bubble sits in it. */
-  margin-bottom: -22px;
+  /* A3 (2026-12-06): the bubble keeps to its own space above the art; it
+     used to dip 22px into the art's headroom and cover taller hair. */
+  margin-bottom: 4px;
 }
 .bubble::after {
   content: "";
@@ -1515,13 +1516,13 @@ button.fact:focus-visible {
   /* right: the room, the money, the phone, the skills */
   .dash .scene {
     min-height: 320px;
-    height: 320px;
+    height: auto;
     border-radius: 0;
     box-shadow: none;
     border-bottom: 1px solid var(--life-line);
   }
   .dash .bubble {
-    margin-bottom: -28px;
+    margin-bottom: 4px;
   }
   /* The frame's size is set inline from its size prop; the canvas redraws at its laid-out size when the art loads. */
   .dash .hero {

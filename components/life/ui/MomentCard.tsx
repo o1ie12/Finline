@@ -4,9 +4,14 @@
  * The one big animation: a full-screen card for something that matters (a
  * pay slip opening, a chapter ending, a birthday). It rises and settles in
  * 300 ms; under reduced motion it simply appears. One main action.
+ * A3 (2026-12-06): when it can be dismissed it has a visible 44 px close
+ * button; focus stays inside while open (useDialog); the head with the
+ * title stays on top, opaque, when the card scrolls.
  */
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
+import { XIcon } from "./icons";
+import { useDialog } from "./useDialog";
 import s from "./ui.module.css";
 
 export function MomentCard({
@@ -32,21 +37,7 @@ export function MomentCard({
   const titleId = useId();
   const card = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss?.();
-    };
-    document.addEventListener("keydown", onKey);
-    const t = window.setTimeout(() => card.current?.focus(), 0);
-    return () => {
-      window.clearTimeout(t);
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [open, onDismiss]);
+  useDialog(card, open, onDismiss);
 
   return (
     <AnimatePresence>
@@ -70,10 +61,19 @@ export function MomentCard({
             exit={reduce ? undefined : { y: 20, opacity: 0 }}
             transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30, mass: 0.9 }}
           >
-            {kicker ? <div className={s.momentKicker}>{kicker}</div> : null}
-            <h2 id={titleId} className={s.momentTitle}>
-              {title}
-            </h2>
+            <div className={s.momentHead}>
+              <div className={s.momentHeadText}>
+                {kicker ? <div className={s.momentKicker}>{kicker}</div> : null}
+                <h2 id={titleId} className={s.momentTitle}>
+                  {title}
+                </h2>
+              </div>
+              {onDismiss ? (
+                <button type="button" className={s.close} onClick={onDismiss} aria-label="關閉">
+                  <XIcon size={20} weight="bold" aria-hidden />
+                </button>
+              ) : null}
+            </div>
             {lead ? <p className={s.momentLead}>{lead}</p> : null}
             {children}
             <div style={{ display: "grid", gap: "var(--s-2)" }}>{actions}</div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { HOME_HREF } from "@/lib/flags";
 
 const GRADES = ["高一", "高二", "高三", "其他"];
 
@@ -60,7 +61,7 @@ export default function GoogleChoiceForms() {
         setLinkError(errorMessage(data?.error));
         return;
       }
-      router.push(typeof data?.destination === "string" ? data.destination : "/today");
+      router.push(typeof data?.destination === "string" ? data.destination : HOME_HREF);
     } catch {
       setLinkError("網路連線出了問題，請再試一次。");
     } finally {
@@ -84,7 +85,7 @@ export default function GoogleChoiceForms() {
         setCreateError(errorMessage(data?.error));
         return;
       }
-      router.push(typeof data?.destination === "string" ? data.destination : "/today");
+      router.push(typeof data?.destination === "string" ? data.destination : HOME_HREF);
     } catch {
       setCreateError("網路連線出了問題，請再試一次。");
     } finally {

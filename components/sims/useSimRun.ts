@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { markSimRun } from "@/components/sims/simRunStore";
 import type { OutcomeTitle } from "@/lib/outcomeTitle";
 
 export interface SimRunResult<T> {
@@ -20,6 +21,9 @@ export function useSimRun<TOutcome>(lineSlug: string) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SimRunResult<TOutcome> | null>(null);
+
+  // A3.9: what follows the simulation on the page waits for a finished run.
+  useEffect(() => () => markSimRun(lineSlug, false), [lineSlug]);
 
   async function submit(payload: Record<string, unknown>) {
     if (submitting) return;
@@ -47,6 +51,7 @@ export function useSimRun<TOutcome>(lineSlug: string) {
         pointsTotal: data.points_total ?? 0,
         pointsAwarded: data.points_awarded ?? 0,
       });
+      markSimRun(lineSlug, true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
       setError("網路連線出了問題，請再試一次。");
@@ -58,6 +63,7 @@ export function useSimRun<TOutcome>(lineSlug: string) {
   function reset() {
     setResult(null);
     setError(null);
+    markSimRun(lineSlug, false);
   }
 
   return { submitting, error, result, submit, reset };

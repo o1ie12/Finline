@@ -132,23 +132,37 @@
   border-bottom: 0;
 }
 
+/* A3 (2026-12-06): the label column shrinks and wraps; a figure never
+   wraps or gets cut, and figures line up (tabular-nums). */
 .k {
   margin: 0;
   color: var(--d-muted);
   font-size: 13px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .v {
   margin: 0;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 4px 6px;
   font-weight: 500;
   text-align: right;
-  overflow-wrap: anywhere;
-  min-width: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .vText {
+  flex: 0 1 auto;
+  min-width: 0;
   font-weight: 400;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .kvBig .v {
@@ -254,7 +268,7 @@
 
 .keyTag {
   display: inline-block;
-  margin-left: 6px;
+  margin-left: 0;
   padding: 1px 6px;
   font-size: 12px;
   font-weight: 500;

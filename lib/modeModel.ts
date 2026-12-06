@@ -1,4 +1,4 @@
-import { FLOW_V2 } from "@/lib/flags";
+import { HOME_HREF, FLOW_V2 } from "@/lib/flags";
 import { lineModules, type LineMeta } from "@/lib/lines";
 import type { ModuleMeta } from "@/lib/modules";
 import type { StudentMode } from "@/lib/types";
@@ -35,7 +35,7 @@ export const DEFAULT_MODE: StudentMode = "sim_first";
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function homeFor(mode: StudentMode | null): string {
-  return "/today";
+  return HOME_HREF;
 }
 
 /** Mode to use before a student has picked one. */

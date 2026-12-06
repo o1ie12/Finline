@@ -1,15 +1,12 @@
-/* The shared button hover (components/ui/Roll.tsx). The label carries a copy
-   of itself 3em below as a text-shadow, so the DOM keeps one copy and a
-   two-line label still rolls cleanly. */
+/* The shared button label and arrow (components/ui/Roll.tsx). D14
+   (2026-12-06): the label never moves or hides; the hover is the button's
+   own colour change, and the docked arrow nudges 2px to the right. */
 .roll {
   display: inline-block;
-  overflow: hidden;
   vertical-align: top;
 }
 .roll > span {
   display: inline-block;
-  text-shadow: 0 3em 0 currentColor;
-  transition: transform 320ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 /* the arrow sits in a small circle at the end of the button */
 .dock {
@@ -22,28 +19,20 @@
   margin-right: -14px;
   border-radius: 50%;
   background: color-mix(in srgb, currentColor 16%, transparent);
-  overflow: hidden;
 }
 .dock > svg {
   grid-area: 1 / 1;
-  transition: transform 320ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 160ms ease-out;
 }
 .dock > .arrIn {
-  transform: translateX(-28px);
+  display: none;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(a, button):not(:disabled):not([aria-disabled="true"]):hover .roll > span {
-    transform: translateY(-3em);
-  }
   :is(a, button):not(:disabled):not([aria-disabled="true"]):hover .arrOut {
-    transform: translateX(28px);
-  }
-  :is(a, button):not(:disabled):not([aria-disabled="true"]):hover .arrIn {
-    transform: translateX(0);
+    transform: translateX(2px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .roll > span,
   .dock > svg {
     transition: none;
   }

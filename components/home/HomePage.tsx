@@ -5,6 +5,7 @@ import { FloatCard } from "@/components/game/FloatCard";
 import { getCurrentStudent } from "@/lib/session";
 import { isNotConfigured } from "@/lib/db";
 import type { Student } from "@/lib/types";
+import { HOME_HREF } from "@/lib/flags";
 
 /**
  * Shared by /dashboard and /simulate. Signed out: the form that finds a
@@ -41,7 +42,7 @@ export async function HomePage({ googleFeedback }: { googleFeedback?: "linked" |
   if (needsOnboarding(student)) redirect("/onboarding/goal");
   // The Part E shell is home now: 今天; a Google-link result shows on 設定.
   if (googleFeedback) redirect(`/settings?${googleFeedback === "linked" ? "linked=1" : "linked_error=already_used"}`);
-  redirect("/today");
+  redirect(HOME_HREF);
 }
 
 export function feedbackFrom(params: { linked?: string; linked_error?: string }) {

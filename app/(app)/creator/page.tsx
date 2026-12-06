@@ -4,6 +4,7 @@ import { Creator } from "@/components/creator/Creator";
 import { readAvatar } from "@/lib/avatar";
 import { needsOnboarding, skipAvatar } from "@/lib/onboarding";
 import { getCurrentStudent } from "@/lib/session";
+import { HOME_HREF } from "@/lib/flags";
 
 export const metadata: Metadata = { title: "做出你的角色" };
 
@@ -18,7 +19,7 @@ export default async function CreatorPage() {
   return (
     <Creator
       initial={readAvatar(student.avatar) ?? skipAvatar(student.name)}
-      next={onboarding ? "/onboarding/goal" : "/today"}
+      next={onboarding ? "/onboarding/goal" : HOME_HREF}
       onboarding={onboarding}
     />
   );

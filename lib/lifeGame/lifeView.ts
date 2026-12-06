@@ -195,6 +195,12 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
     });
   }
 
+  // A3 (2026-12-06): while a part holds this stage's month, the server refuses
+  // every month step (chapter_waiting), so no notice may open one: the
+  // month's notices open the waiting chapter instead.
+  const held = story.onboarded && story.stage !== "adult" && chapter !== null;
+  const monthHref = held ? chapterHref(chapter.key) : null;
+
   let money: MoneyFacts;
   let mood: Mood = "calm";
   let timeLabel = "";
@@ -229,9 +235,9 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
             : { kind: "summary", label: p.month + 1 >= PROLOGUE_MONTHS ? "畢業" : "結算這個月" };
     }
     if (p.phase === "payday" && story.onboarded) {
-      phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? "週末飲料店的薪水和家裡給的零用錢。" : "家裡給的零用錢。", when: "今天", href: null });
+      phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? "週末飲料店的薪水和家裡給的零用錢。" : "家裡給的零用錢。", when: "今天", href: monthHref });
     }
-    if (card) phone.push({ id: `card:${card.id}`, app: card.app, from: card.from ?? null, title: card.title, body: cardBody(card), when: "剛剛", href: null });
+    if (card) phone.push({ id: `card:${card.id}`, app: card.app, from: card.from ?? null, title: card.title, body: cardBody(card), when: "剛剛", href: monthHref });
     prologue = {
       month: p.month,
       months: PROLOGUE_MONTHS,
@@ -279,7 +285,7 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
           ? { kind: "startAdult", label: "開始工作" }
           : { kind: "bridgeYear", label: "過這一年" };
     }
-    if (card) phone.push({ id: `bridge:${b.year}`, app: "chat", from: null, title: card.title, body: card.body, when: "這一年", href: null });
+    if (card) phone.push({ id: `bridge:${b.year}`, app: "chat", from: null, title: card.title, body: card.body, when: "這一年", href: monthHref });
   } else {
     const v = turnView(state, ctx);
     const nw = netWorth(state);

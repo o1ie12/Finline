@@ -34,8 +34,16 @@ function beep() {
  * 建立我的學習卡 leads to sign-up. The button is the keyboard and
  * switch-access path; the drag is a bonus, never the only way.
  */
-export function FareGate({ code = "FL06" }: { /** The section's stop number on the landing page. */ code?: string } = {}) {
-  const [through, setThrough] = useState(false);
+export function FareGate({
+  code = "FL06",
+  home = null,
+}: {
+  /** The section's stop number on the landing page. */
+  code?: string;
+  /** A signed-in student (A2): already through the gate, and the button goes home instead of to sign-up. */
+  home?: { href: string; label: string } | null;
+} = {}) {
+  const [through, setThrough] = useState(home !== null);
   const [pos, setPos] = useState({ dx: 0, dy: 0, dragging: false });
   const start = useRef<{ x: number; y: number } | null>(null);
   const reader = useRef<HTMLDivElement>(null);
@@ -77,13 +85,15 @@ export function FareGate({ code = "FL06" }: { /** The section's stop number on t
       <div className={s.gateText}>
         <SectionTag code={code}>
           <h2 id="go-h" className={s.h2} aria-live="polite">
-            {through ? "嗶，歡迎上車" : "刷卡上車"}
+            {home ? "歡迎回來" : through ? "嗶，歡迎上車" : "刷卡上車"}
           </h2>
         </SectionTag>
-        <p className={s.gateBody}>免費，沒有廣告，不收你的真實姓名、電話或金融帳號。拿一組代碼就能開始，換一台裝置也接得上。</p>
+        <p className={s.gateBody}>
+          {home ? "你的人生和課程都存在帳號裡，換一台裝置也接得上。" : "免費，沒有廣告，不收你的真實姓名、電話或金融帳號。拿一組代碼就能開始，換一台裝置也接得上。"}
+        </p>
         {through ? (
-          <Link href="/signup?tap=1" className={`${s.primary} ${s.rise}`}>
-            <Roll>建立我的學習卡</Roll>
+          <Link href={home ? home.href : "/signup?tap=1"} className={`${s.primary} ${s.rise}`}>
+            <Roll>{home ? home.label : "建立我的學習卡"}</Roll>
             <Dock />
           </Link>
         ) : (

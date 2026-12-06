@@ -18,8 +18,8 @@ export const SOURCES = {
     title: "證券交易稅條例 第 2 條",
     issuer: "全國法規資料庫（法務部）",
     url: "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340078&flno=2",
-    checkedOn: "2026-11-03",
-    note: "股票千分之三；公司債及其他經政府核准之有價證券（含 ETF 受益憑證）千分之一。以債券為主的 ETF 停徵到 2026-12-31。",
+    checkedOn: "2026-12-06",
+    note: "股票千分之三；公司債及其他經政府核准之有價證券（含 ETF 受益憑證）千分之一。以債券為主的 ETF 停徵到 2026-12-31（第 2 條之 1）。",
   },
   capitalGains: {
     title: "所得稅法 第 4 條之 1",
@@ -32,8 +32,8 @@ export const SOURCES = {
     title: "勞工退休金條例 第 14 條",
     issuer: "全國法規資料庫（法務部）",
     url: "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=N0030020&flno=14",
-    checkedOn: "2026-11-03",
-    note: "雇主提繳的退休金，不得低於勞工每月工資百分之六。",
+    checkedOn: "2026-12-06",
+    note: "雇主提繳的退休金，不得低於勞工每月工資百分之六；每月工資依勞動部的月提繳分級表。",
   },
   healthInsurance: {
     title: "全民健康保險法 第 27 條",

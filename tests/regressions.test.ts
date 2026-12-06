@@ -31,6 +31,7 @@ import {
 import { LINES } from "@/lib/lines";
 import { BRANCHES, branchesForLine, findBranchById } from "@/lib/branches";
 import { requiredStations, homeFor } from "@/lib/modeModel";
+import { HOME_HREF } from "@/lib/flags";
 import { buildLineStations } from "@/lib/buildStations";
 import { computeBuyVsRent } from "@/lib/sims/buyVsRent";
 import { computeStudentLoan } from "@/lib/sims/studentLoan";
@@ -134,7 +135,7 @@ test("投資線 copy: 0.3% is only ever the stock rate, never the ETF rate", () 
   const home = readFileSync("components/landing/Landing.tsx", "utf8");
   const homeTax = home.split("\n").filter((l) => l.includes("證交稅"));
   assert.ok(homeTax.length > 0);
-  for (const l of homeTax) assert.match(l, /figure: "0\.1%", unit: "ETF 證交稅/, "home card states the ETF rate");
+  for (const l of homeTax) assert.match(l, /figure: "0\.1%", unit: "股票型 ETF 證交稅/, "home card states the 股票型 ETF rate (A2)");
 });
 
 // ---------------------------------------------------------------------------
@@ -399,10 +400,11 @@ test("mode: no component links to /dashboard by name; home resolves through home
     .filter((f) => /href=["']\/dashboard["']/.test(readFileSync(f, "utf8")));
   assert.deepEqual(offenders, []);
   // The Part E switch: both modes land on 今天; the old homes redirect there.
-  assert.equal(homeFor("sim_first"), "/today");
-  assert.equal(homeFor("full"), "/today");
-  assert.equal(homeFor(null), "/today");
-  assert.match(readFileSync("components/home/HomePage.tsx", "utf8"), /redirect\("\/today"\)/);
+  // A3 (2026-12-06): home is HOME_HREF, /life when 人生 is on, so no hop through /today.
+  assert.equal(homeFor("sim_first"), HOME_HREF);
+  assert.equal(homeFor("full"), HOME_HREF);
+  assert.equal(homeFor(null), HOME_HREF);
+  assert.match(readFileSync("components/home/HomePage.tsx", "utf8"), /redirect\(HOME_HREF\)/);
   assert.match(readFileSync("app/(game)/play/page.tsx", "utf8"), /\/turn/);
   // The character is out of the main flow (2026-10-24): onboarding starts at the goal.
   assert.match(readFileSync("app/(game)/onboarding/character/page.tsx", "utf8"), /redirect\("\/onboarding\/goal"\)/);
