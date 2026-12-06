@@ -8,7 +8,7 @@ import { LINES } from "@/lib/lines";
 import type { Mood } from "@/lib/avatar";
 import { CHAPTERS, partOf, SKILL_LABEL, type Skill } from "./chapters";
 import type { GameContext } from "./engine";
-import { ALLOWANCE, PART_TIME, PROLOGUE_MONTHS, type PrologueCard } from "./prologueCards";
+import { ALLOWANCE, cardBody, PART_TIME, PROLOGUE_MONTHS, type PrologueCard } from "./prologueCards";
 import { cardBalance, efMonths, netWorth, stressLevel } from "./stats";
 import {
   affordable,
@@ -144,7 +144,7 @@ function cardView(c: PrologueCard, p: NonNullable<Story["prologue"]>): CardView 
     app: c.app,
     from: c.from ?? null,
     title: c.title,
-    body: c.body,
+    body: cardBody(c),
     options: c.options.map((o) => ({ id: o.id, label: o.label, cash: o.cash, bank: o.bank ?? 0, affordable: affordable(p, o) })),
   };
 }
@@ -231,7 +231,7 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story): Life
     if (p.phase === "payday" && story.onboarded) {
       phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? "週末飲料店的薪水和家裡給的零用錢。" : "家裡給的零用錢。", when: "今天", href: null });
     }
-    if (card) phone.push({ id: `card:${card.id}`, app: card.app, from: card.from ?? null, title: card.title, body: card.body, when: "剛剛", href: null });
+    if (card) phone.push({ id: `card:${card.id}`, app: card.app, from: card.from ?? null, title: card.title, body: cardBody(card), when: "剛剛", href: null });
     prologue = {
       month: p.month,
       months: PROLOGUE_MONTHS,

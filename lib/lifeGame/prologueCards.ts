@@ -8,6 +8,7 @@
  * −2 puts it at risk. Never shown as points.
  */
 
+import { minimumWage, type PayDate } from "@/lib/payroll/brackets";
 import type { PhoneAppId } from "./story";
 
 /** The prologue runs from September of 高二 (age 16y3m) to June of 高三, graduation at 18. */
@@ -21,8 +22,14 @@ export const ALLOWANCE = 3_000;
 export const PROLOGUE_START_CASH = 2_000;
 export const PROLOGUE_START_BANK = 5_000;
 
-/** 2026 hourly minimum wage, 勞動部 (docs/sources.md item 1). */
-export const MIN_HOURLY_WAGE_2026 = 196;
+/**
+ * The weekend job pays the hourly minimum wage in force on the day played:
+ * NT$196 in 2026, NT$205 from 2027-01-01 (勞動部, docs/sources.md items 1
+ * and 33; decision D10).
+ */
+export function partTimeHourly(on?: PayDate): number {
+  return minimumWage(on).hourly;
+}
 
 /**
  * The weekend job: 10 hours a week, 示意. Under 12 hours a week and not every
@@ -32,7 +39,6 @@ export const MIN_HOURLY_WAGE_2026 = 196;
  */
 export const PART_TIME = {
   employer: "週末飲料店",
-  hourly: MIN_HOURLY_WAGE_2026,
   hoursPerMonth: 40,
   /** The month the job offer arrives. */
   offerMonth: 1,
@@ -92,7 +98,7 @@ export const PROLOGUE_CARDS: PrologueCard[] = [
     app: "chat",
     from: "學姊",
     title: "飲料店週末缺人",
-    body: "時薪 196，一週大概 10 小時，要你爸媽簽同意書。要不要來？",
+    body: "時薪{時薪}，一週大概 10 小時，要你爸媽簽同意書。要不要來？",
     big: true,
     options: [
       { id: "take", label: "去打工", cash: 0, safety: 1, takesJob: true, result: "下個月開始有薪水。第一張薪資單會告訴你錢去了哪裡。" },
@@ -260,6 +266,11 @@ export const PROLOGUE_CARDS: PrologueCard[] = [
     ],
   },
 ];
+
+/** A card's text on a date: 「{時薪}」 becomes the hourly minimum wage in force. */
+export function cardBody(card: PrologueCard, on?: PayDate): string {
+  return card.body.replaceAll("{時薪}", ` ${partTimeHourly(on)}`);
+}
 
 export function cardForMonth(month: number): PrologueCard | null {
   return PROLOGUE_CARDS.find((c) => c.month === month) ?? null;

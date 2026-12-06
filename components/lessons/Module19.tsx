@@ -10,8 +10,8 @@ import {
 } from "@/components/lesson";
 
 const C = lineAccentForModule(19).color;
-/** 實發 on NT$30,000 from the official 2026 brackets (lib/payroll), never typed. */
-const NET_30K = netPay(30_000).toLocaleString("en-US");
+/** 實發 on NT$30,000 on the official brackets in force today (lib/payroll), never typed. */
+const net30k = () => netPay(30_000).toLocaleString("en-US");
 
 export default function Module19() {
   return (
@@ -42,7 +42,7 @@ export default function Module19() {
 
       <Scenario color={C}>
         <p>
-          如果合約寫月薪 NT$30,000，實領卻是 NT${NET_30K}，這中間的差額主要跑去哪裡了？試著列出可能的三個扣款項目。
+          如果合約寫月薪 NT$30,000，實領卻是 NT${net30k()}，這中間的差額主要跑去哪裡了？試著列出可能的三個扣款項目。
         </p>
       </Scenario>
     </>

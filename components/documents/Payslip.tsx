@@ -7,12 +7,12 @@ import s from "./documents.module.css";
 
 /**
  * 薪資單. Deductions come from payslipFor (lib/payroll/payslip.ts, the
- * official 2026 bracket tables), never from content.
+ * official bracket tables in force in the slip's own month), never from content.
  *
  * `gross` is the monthly salary (本薪). 勞保/健保/勞退 are looked up on its
  * brackets; 加班費 is added to 應發 and to 實發 without changing the insured
  * amounts (an employer declares the regular wage). With no overtime, 實發
- * equals netPay(gross), the figure content answers use.
+ * equals netPay(gross, month), the figure content answers use.
  *
  * Field ids: company, month, base, overtime, gross, labor, health, pension, net
  */
@@ -22,7 +22,8 @@ export default function Payslip({
   highlight,
   headingLevel,
 }: { data: PayslipData } & DocumentProps) {
-  const p = payslipFor(data.gross, { pensionRate: data.pensionRate ?? 0 });
+  // A document uses the tables of its own month (decision D10): 2026/08 stays on 2026's.
+  const p = payslipFor(data.gross, { pensionRate: data.pensionRate ?? 0, on: data.month });
   const overtime = data.overtime ?? 0;
   const total = data.gross + overtime;
   const net = total - p.labor - p.health - p.pensionSelf;

@@ -52,7 +52,7 @@ test("compute: card statement of 6,390 → minimum 600, interest 107 next statem
 });
 
 test("compute: netPay, depositInterest, goalMonthly", () => {
-  assert.equal(netPay(32000), 30651);
+  assert.equal(netPay(32000, "2026/08"), 30651);
   assert.equal(depositInterest(50000), 850);
   assert.equal(goalMonthly({ amount: 30000, months: 12 }), 2500);
   assert.equal(goalMonthly({ amount: 30001, months: 12 }), 2600);
@@ -83,8 +83,10 @@ test("compute: studentLoanMonthly equals the 學貸 simulation's monthlyRepaymen
 
 test("compute: resolveNumber", () => {
   assert.equal(resolveNumber(1234), 1234);
-  assert.equal(resolveNumber({ fn: "netPay", gross: 32000 }), 30651);
-  assert.equal(resolveNumber({ fn: "netPayMinus", gross: 32000, minus: 651 }), 30000);
+  assert.equal(resolveNumber({ fn: "netPay", gross: 32000, on: "2026/08" }), 30651);
+  assert.equal(resolveNumber({ fn: "netPayMinus", gross: 32000, minus: 651, on: "2026/08" }), 30000);
+  // A ref with no month is not scorable (content must date its pay slip).
+  assert.equal(resolveNumber({ fn: "netPay", gross: 32000 } as never), null);
   assert.equal(resolveNumber({ fn: "cardMinimum", total: 6390 }), 600);
   assert.equal(resolveNumber({ fn: "cardInterestIfMinimum", total: 6390 }), 107);
   assert.equal(resolveNumber({ fn: "studentLoanMonthly", principal: 400000 }), studentLoanMonthly(400000));
@@ -215,7 +217,7 @@ test("score find: (hits − false clicks) / targets, floored at 0", () => {
 });
 
 test("score number: exact, within tolerance, compute refs", () => {
-  const n: NumberStep = { id: "n", type: "number", prompt: "p", explanation: "e", answer: { fn: "netPay", gross: 32000 } };
+  const n: NumberStep = { id: "n", type: "number", prompt: "p", explanation: "e", answer: { fn: "netPay", gross: 32000, on: "2026/08" } };
   assert.equal(scoreStep(n, { value: 30651 }).credit, 1);
   assert.equal(scoreStep(n, { value: "30,651" }).credit, 1);
   assert.equal(scoreStep(n, { value: 30650 }).credit, 0);

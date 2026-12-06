@@ -28,7 +28,7 @@
  * characters' incomes and withholding are illustrative.
  */
 
-import { MIN_MONTHLY_WAGE } from "@/lib/payroll/brackets";
+import { minimumWage } from "@/lib/payroll/brackets";
 import { payslipFor as sharedPayslip } from "@/lib/payroll/payslip";
 
 /**
@@ -72,8 +72,8 @@ export const TAX_YEAR = {
     { upTo: Infinity, rate: 0.4, offset: 949100 },
   ],
   // Payroll (勞保, 健保) is no longer here: the payslip in step 1 comes from
-  // the site's one pay slip, lib/payroll/payslip.ts, on the official 2026
-  // bracket tables (docs/sources.md items 29 to 32). A monthly wage under
+  // the site's one pay slip, lib/payroll/payslip.ts, on the income year's
+  // official bracket tables (docs/sources.md items 29 to 32). A monthly wage under
   // the minimum is a part-timer's (小明) and goes on the part-time brackets.
 } as const;
 
@@ -215,7 +215,9 @@ export interface Payslip {
 
 export function payslipFor(c: TaxCharacter): Payslip {
   const monthlySalary = Math.round(c.annualIncome / 12);
-  const slip = sharedPayslip(monthlySalary, { partTime: monthlySalary < MIN_MONTHLY_WAGE });
+  // The income year's tables: 115年度 is income earned in 2026 (民國 + 1911).
+  const incomeYear = String(TAX_YEAR.year + 1911);
+  const slip = sharedPayslip(monthlySalary, { partTime: monthlySalary < minimumWage(incomeYear).monthly, on: incomeYear });
   const laborInsurance = slip.labor;
   const healthInsurance = slip.health;
   const taxWithheld = Math.round(c.withheld / 12);

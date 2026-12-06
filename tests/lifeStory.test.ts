@@ -10,7 +10,7 @@ import { newGame, type GameContext } from "@/lib/lifeGame/engine";
 import { LifeStateSchema } from "@/lib/lifeGame/types";
 import { STATE_VERSION } from "@/lib/lifeGame/constants";
 import { CHAPTERS, CHAPTER_PARTS, partOf } from "@/lib/lifeGame/chapters";
-import { PART_TIME, PROLOGUE_CARDS, PROLOGUE_MONTHS, ALLOWANCE, MIN_HOURLY_WAGE_2026 } from "@/lib/lifeGame/prologueCards";
+import { PART_TIME, PROLOGUE_CARDS, PROLOGUE_MONTHS, ALLOWANCE, partTimeHourly, cardBody } from "@/lib/lifeGame/prologueCards";
 import {
   applyStoryAction,
   newStory,
@@ -113,8 +113,9 @@ test("payday puts the allowance in and saves first; month end pays the phone pla
 });
 
 test("the part-time slip: 勞保 on the part-time bracket, 健保 with the parents, no tax", () => {
-  assert.equal(MIN_HOURLY_WAGE_2026, 196);
-  const slip = partTimeSlip(PART_TIME.hoursPerMonth);
+  const in2026 = "2026-12-06T12:00:00+08:00";
+  assert.equal(partTimeHourly(in2026), 196);
+  const slip = partTimeSlip(PART_TIME.hoursPerMonth, 0, in2026);
   assert.equal(slip.gross, 40 * 196);
   // 7,840 is insured at 11,100: the official 勞保局 table's employee share is 277.
   assert.equal(slip.labor, 277);
@@ -122,13 +123,33 @@ test("the part-time slip: 勞保 on the part-time bracket, 健保 with the paren
   assert.equal(slip.taxWithheld, 0);
   assert.equal(slip.net, slip.gross - slip.labor);
   // 自提 is on the 月提繳工資 bracket: 7,840 → 8,700, 6% = 522.
-  const withPension = partTimeSlip(40, 0.06);
+  const withPension = partTimeSlip(40, 0.06, in2026);
   assert.equal(withPension.pensionSelf, 522);
   assert.equal(withPension.net, withPension.gross - withPension.labor - withPension.pensionSelf);
   // The summer job's 80 hours (15,680) go on the below-minimum bracket 15,840.
-  assert.equal(partTimeSlip(80).labor, 396);
+  assert.equal(partTimeSlip(80, 0, in2026).labor, 396);
   // At or over the monthly minimum the full-time table applies: 31,360 → 31,800.
-  assert.equal(partTimeSlip(160).labor, 795);
+  assert.equal(partTimeSlip(160, 0, in2026).labor, 795);
+});
+
+test("the part-time slip moves to 2027's rules on 2027-01-01 (Taipei time, D10)", () => {
+  // 2026-12-31 16:00 UTC is 2027-01-01 00:00 in Taipei.
+  assert.equal(partTimeHourly("2026-12-31T15:59:59Z"), 196);
+  assert.equal(partTimeHourly("2026-12-31T16:00:00Z"), 205);
+  const on = "2027-01-01T09:00:00+08:00";
+  const slip = partTimeSlip(40, 0, on);
+  assert.equal(slip.gross, 40 * 205); // 8,200
+  // Still the part-time bracket 11,100; 2027's share at 12% + 1% is 288.
+  assert.equal(slip.labor, 288);
+  assert.equal(partTimeSlip(40, 0.06, on).pensionSelf, 522); // 8,200 → 8,700
+  // 80 hours = 16,400 → the below-minimum bracket 16,500: 429.
+  assert.equal(partTimeSlip(80, 0, on).labor, 429);
+  // 160 hours = 32,800, over 2027's 30,900: the full-time 33,300 → 866.
+  assert.equal(partTimeSlip(160, 0, on).labor, 866);
+  // The job offer's text names the hourly wage of the day.
+  const offer = PROLOGUE_CARDS.find((c) => c.id === "partTimeOffer")!;
+  assert.match(cardBody(offer, "2026-12-06"), /時薪 196，/);
+  assert.match(cardBody(offer, on), /時薪 205，/);
 });
 
 test("taking the weekend job brings a pay slip from the next payday", () => {

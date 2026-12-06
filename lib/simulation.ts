@@ -11,18 +11,22 @@ import { payslipFor } from "@/lib/payroll/payslip";
 // --- Fixed monthly figures (NT$) ---
 export const GROSS_SALARY = 36000; // MoL average new-graduate starting salary
 
-// Employee-side deductions, from the site's one pay slip (lib/payroll/payslip.ts,
-// official 2026 brackets): 36,000 is insured at 36,300 for both 勞保 and 健保.
-const SLIP = payslipFor(GROSS_SALARY);
-export const LABOR_INSURANCE = SLIP.labor; // 勞保自付 908
-export const NHI_PREMIUM = SLIP.health; // 健保自付 563
+// Employee-side deductions, from the site's one pay slip (lib/payroll/payslip.ts),
+// looked up on every call so the tables in force that day apply (2026's until
+// 2027-01-01, then 2027's): 36,000 is insured at 36,300 for both 勞保 and 健保.
+function slipToday() {
+  return payslipFor(GROSS_SALARY);
+}
 export const INCOME_TAX = 0; // ~0 at this income after standard deductions
 
-export const NET_SALARY = GROSS_SALARY - LABOR_INSURANCE - NHI_PREMIUM - INCOME_TAX; // 34,529
+/** 實發 today: gross less 勞保, 健保 and tax. */
+export function netSalary(): number {
+  const slip = slipToday();
+  return GROSS_SALARY - slip.labor - slip.health - INCOME_TAX;
+}
 
 // Employer contributes 6% to your Labor Pension account ON TOP of salary, on
 // the 月提繳工資 bracket. Not deducted from take-home.
-export const EMPLOYER_PENSION = SLIP.pensionEmployer; // 2,178
 
 // Baseline living costs (food, phone, daily necessities) excluding rent + transit.
 export const LIVING_COST = 12000;
@@ -122,7 +126,7 @@ export function computeRentOutcome(
   const rate = clampRate(savingsRate);
   const rentCost = getRentOption(rent).cost;
   const transitCost = transitCostFor(tpass);
-  const leftover = NET_SALARY - rentCost - transitCost - LIVING_COST;
+  const leftover = netSalary() - rentCost - transitCost - LIVING_COST;
   const deficit = leftover < 0;
   const monthlySavings = deficit ? 0 : Math.round((leftover * rate) / 100);
   const monthlySpending = leftover - monthlySavings; // negative if in deficit
@@ -147,13 +151,14 @@ export function computeSimulation(input: SimInput): SimOutcome {
   );
   const chosen = all.find((o) => o.rent === input.rent);
   if (!chosen) throw new Error(`Unknown rent choice: ${input.rent}`);
+  const slip = slipToday();
   return {
     gross: GROSS_SALARY,
-    laborInsurance: LABOR_INSURANCE,
-    nhi: NHI_PREMIUM,
+    laborInsurance: slip.labor,
+    nhi: slip.health,
     incomeTax: INCOME_TAX,
-    net: NET_SALARY,
-    employerPension: EMPLOYER_PENSION,
+    net: GROSS_SALARY - slip.labor - slip.health - INCOME_TAX,
+    employerPension: slip.pensionEmployer,
     livingCost: LIVING_COST,
     tpass: input.tpass,
     transitCost,

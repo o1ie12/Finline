@@ -24,6 +24,7 @@ import {
 } from "@/components/life/ui/icons";
 import { CHARACTERS, DEFAULT_AVATAR, type Avatar, type Mood } from "@/lib/avatar";
 import { payslipFor } from "@/lib/lifeGame/payroll";
+import { minimumWage } from "@/lib/payroll/brackets";
 import { CharacterPicker, withCharacter } from "@/components/life/CharacterPicker";
 import s from "./kit.module.css";
 
@@ -187,7 +188,8 @@ function SheetScreen() {
 
 function MomentScreen() {
   const [open, setOpen] = useState(true);
-  const slip = payslipFor(29_500);
+  const min = minimumWage();
+  const slip = payslipFor(min.monthly);
   return (
     <>
       <TapButton block onClick={() => setOpen(true)}>
@@ -197,7 +199,7 @@ function MomentScreen() {
         open={open}
         kicker="第一份全職薪水"
         title="薪資單"
-        lead="範例：月薪 NT$ 29,500（2026 年最低工資）。"
+        lead={`範例：月薪 NT$ ${min.monthly.toLocaleString("en-US")}（${min.year} 年最低工資）。`}
         onDismiss={() => setOpen(false)}
         actions={
           <TapButton tone="go" block onClick={() => setOpen(false)}>

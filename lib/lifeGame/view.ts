@@ -6,7 +6,7 @@
 
 import { billSheet, billsTotal, monthlyEssentials, type BillItem } from "./bills";
 import { calendarMonth, publicState, readinessProblem, stressInputs, type GameContext } from "./engine";
-import { payslipFor, type Payslip } from "./payroll";
+import { jobPayslip, type Payslip } from "./payroll";
 import { dataMonthAt, priceAt } from "./prices";
 import {
   cardBalance,
@@ -80,7 +80,7 @@ export function turnView(s: LifeState, ctx: GameContext): TurnView {
     calendarMonth: calendarMonth(s.turn),
     monthNumber: s.turn + 1,
     dataMonth: dataMonthAt(s.prices.startIndex, s.turn),
-    payslip: s.jobless ? null : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }),
+    payslip: s.jobless ? null : jobPayslip(s.job.grossMonthly, s.pension.rate),
     unemploymentBenefit: s.jobless ? s.jobless.benefit : null,
     bills,
     billsTotal: billsTotal(bills),

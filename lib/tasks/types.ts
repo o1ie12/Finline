@@ -318,8 +318,9 @@ export interface FindStep extends StepBase {
 }
 
 export type ComputeRef =
-  | { fn: "netPay"; gross: number }
-  | { fn: "netPayMinus"; gross: number; minus: number }
+  // `on`: the pay slip document's month (「2026/08」), so the answer uses that month's tables.
+  | { fn: "netPay"; gross: number; on: string }
+  | { fn: "netPayMinus"; gross: number; minus: number; on: string }
   | { fn: "cardMinimum"; total: number }
   | { fn: "cardInterestIfMinimum"; total: number }
   | { fn: "studentLoanMonthly"; principal: number }

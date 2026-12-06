@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { MIN_MONTHLY_WAGE_2026 } from "./constants";
+import { minimumWage } from "./constants";
+import type { PayDate } from "@/lib/payroll/brackets";
 import { CHAPTERS, CHAPTER_PARTS, type ChapterPart, type Skill } from "./chapters";
 import {
   ALLOWANCE,
   PART_TIME,
+  partTimeHourly,
   PROLOGUE_MONTHS,
   PROLOGUE_START_AGE_MONTHS,
   PROLOGUE_START_BANK,
@@ -239,13 +241,14 @@ export function prologueHours(month: number, summerJob: boolean): number {
  * 0 (with the parents, under 12 hours a week, docs/sources.md item 27);
  * 勞退自提 as chosen; no tax withheld (far under the withholding threshold).
  */
-export function partTimeSlip(hours: number, pensionRate = 0): PrologueSlip {
-  const gross = hours * PART_TIME.hourly;
-  const p = payslipFor(gross, { partTime: true, healthWithParents: true, pensionRate });
+export function partTimeSlip(hours: number, pensionRate = 0, on?: PayDate): PrologueSlip {
+  const hourly = partTimeHourly(on);
+  const gross = hours * hourly;
+  const p = payslipFor(gross, { partTime: true, healthWithParents: true, pensionRate, on });
   return {
     gross,
     hours,
-    hourly: PART_TIME.hourly,
+    hourly,
     labor: p.labor,
     health: 0,
     pensionSelf: p.pensionSelf,
@@ -255,9 +258,9 @@ export function partTimeSlip(hours: number, pensionRate = 0): PrologueSlip {
   };
 }
 
-/** A full-time slip for the bridge (work path) at the monthly minimum wage. */
-export function bridgeMonthlyNet(): number {
-  return payslipFor(MIN_MONTHLY_WAGE_2026).net;
+/** A full-time slip for the bridge (work path) at the monthly minimum wage in force on the day. */
+export function bridgeMonthlyNet(on?: PayDate): number {
+  return payslipFor(minimumWage(on).monthly, { on }).net;
 }
 
 // --- prologue turn -------------------------------------------------------------------
@@ -458,7 +461,7 @@ function prologueAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResu
     let income = ALLOWANCE;
     p.slip = null;
     if (p.hasJob) {
-      p.slip = partTimeSlip(prologueHours(p.month, ctx.summerJob), ctx.pensionRate);
+      p.slip = partTimeSlip(prologueHours(p.month, ctx.summerJob), ctx.pensionRate, ctx.nowIso);
       income += p.slip.net;
       addMilestone(s, "firstPay");
     }
@@ -601,11 +604,12 @@ export function bridgeCard(year: number): BridgeCard | null {
 }
 
 /** One bridge year's money before the card, 示意. */
-export function bridgeYearMoney(path: "university" | "work"): { income: number; spending: number; loan: number; note: string } {
+export function bridgeYearMoney(path: "university" | "work", on?: PayDate): { income: number; spending: number; loan: number; note: string } {
   if (path === "work") {
-    const income = bridgeMonthlyNet() * 12;
+    const income = bridgeMonthlyNet(on) * 12;
     const spending = BRIDGE.workLivingMonthly * 12;
-    return { income, spending, loan: 0, note: `全職，月薪 ${MIN_MONTHLY_WAGE_2026.toLocaleString("en-US")}（2026 年最低工資）` };
+    const min = minimumWage(on);
+    return { income, spending, loan: 0, note: `全職，月薪 ${min.monthly.toLocaleString("en-US")}（${min.year} 年最低工資）` };
   }
   return { income: BRIDGE.uniPartTimeYear, spending: BRIDGE.uniLivingYear, loan: BRIDGE.uniLoanYear, note: "念大學，課餘打工" };
 }
@@ -629,7 +633,7 @@ function bridgeAction(s: Story, action: StoryAction, ctx: StoryCtx): StoryResult
     if (!card) return { ok: false, error: "no_card" };
     const o = card.options.find((x) => x.id === action.option);
     if (!o) return { ok: false, error: "unknown_option" };
-    const m = bridgeYearMoney(b.path);
+    const m = bridgeYearMoney(b.path, ctx.nowIso);
     const saved = m.income - m.spending + o.bank;
     const nwStart = b.cash + b.bank - b.loan;
     b.bank = Math.max(b.bank + saved, 0);

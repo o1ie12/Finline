@@ -58,7 +58,7 @@ import { billSheet, installmentPayment, paymentOrder, billsTotal, type BillConte
 import { applyPayment, interestOn, lateFeeFor, minimumPaymentFor, NO_CARRY } from "@/lib/sims/creditCard";
 import { findPath } from "@/lib/sims/careers";
 import { PERSONAL_EXEMPTION, SALARY_DEDUCTION_CAP, STANDARD_DEDUCTION, correctTax } from "@/lib/sims/taxFiling";
-import { payslipFor, unemploymentBenefit } from "./payroll";
+import { jobPayslip, unemploymentBenefit } from "./payroll";
 import { monthReturn, priceAt, SERIES_LENGTH, wrapsUpTo, type Fund } from "./prices";
 import { draw, drawInt, drawNormal, streamFor } from "./rng";
 import {
@@ -118,7 +118,8 @@ export function calendarMonth(turn: number): number {
 /**
  * Four entries from 職涯線's paths, one per interest bucket: one near the
  * minimum wage, one about NT$32,000, two more in the same starting range.
- * Only three paths from different buckets fall between NT$29,500 and
+ * Only three paths from different buckets fall between NT$29,500 (2026's
+ * minimum; payday never pays under the minimum in force, payroll.ts) and
  * NT$32,000, so the fourth is 技術工 at NT$35,000 (plan.md C6).
  */
 export const STARTER_JOB_IDS = ["art-designer", "biz-accounting", "svc-care", "voc-tech"] as const;
@@ -444,7 +445,7 @@ function doPayday(s: LifeState): void {
     receive(s, s.jobless.benefit, "other");
     note(s, `這個月領失業給付 NT$${s.jobless.benefit.toLocaleString("en-US")}。`);
   } else {
-    const slip = payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate });
+    const slip = jobPayslip(s.job.grossMonthly, s.pension.rate);
     s.pending.flows.grossPay += slip.gross;
     s.pending.flows.netPay += slip.net;
     s.pension.balance += slip.pensionSelf;
@@ -990,7 +991,7 @@ function resolveEvent(
 ): EventResolution | { error: string } {
   const r: EventResolution = { id: e.id, option: choice?.option ?? null, cost: 0, paid: 0, covered: 0, gain: 0, note: "" };
   const opt = choice?.option;
-  const netPayRef = s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net;
+  const netPayRef = s.jobless ? s.jobless.benefit : jobPayslip(s.job.grossMonthly, s.pension.rate).net;
   const bigHit = (paid: number) => {
     if (paid > netPayRef * 0.5) s.pending.bigEventHit = true;
   };
@@ -1355,7 +1356,7 @@ function monthEnd(s: LifeState, ctx: GameContext): void {
 
 function computeStats(s: LifeState, ctx: GameContext, p: Pending, interestThisMonth: number, afterMove = false) {
   const ef = efMonths(s, billCtx(ctx));
-  const netPayRef = s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net;
+  const netPayRef = s.jobless ? s.jobless.benefit : jobPayslip(s.job.grossMonthly, s.pension.rate).net;
   const { score } = stressParts({
     efMonths: ef,
     cardRevolving: cardRevolving(s),
@@ -1381,7 +1382,7 @@ export function stressInputs(s: LifeState, ctx: GameContext) {
     efMonths: efMonths(s, billCtx(ctx)),
     cardRevolving: cardRevolving(s),
     debtPayments: monthlyDebtPayments(s),
-    netPay: s.jobless ? s.jobless.benefit : payslipFor(s.job.grossMonthly, { pensionRate: s.pension.rate }).net,
+    netPay: s.jobless ? s.jobless.benefit : jobPayslip(s.job.grossMonthly, s.pension.rate).net,
     overdue: s.debts.overdueBills > 0,
     bigEventHit: s.pending.bigEventHit,
     coveredByInsurance: s.pending.coveredByInsurance,

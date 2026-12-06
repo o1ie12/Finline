@@ -6,7 +6,7 @@ never accepted as a source. Full quotes and notes follow the summary.
 
 | # | Figure | Result | Value used | Primary source |
 |---|---|---|---|---|
-| 1 | 2026 最低工資 (monthly) | Verified | NT$29,500 from 2026-01-01. 2027 rate NT$30,900 reported to 行政院 on 2026-10-01, not yet in force | 勞動部 歷年最低工資調整 |
+| 1 | 2026 最低工資 (monthly) | Verified | NT$29,500 from 2026-01-01. 2027 rate NT$30,900 / NT$205 published 2026-10-16 (item 33) | 勞動部 歷年最低工資調整 |
 | 2 | 勞退自提 up to 6%, not taxed that year | Verified | 0 to 6%; excluded from that year's salary income | 勞工退休金條例 §14 III |
 | 3 | TPASS 基北北桃 monthly | Verified | NT$1,200; no student price | 臺北捷運 / 悠遊卡 |
 | 4 | 定存 early break | Verified (lesson only) | 80% of the posted rate on the deposit day for the period held; under one month earns nothing | 臺灣銀行 開戶總約定書 共同約定事項 四 |
@@ -338,3 +338,39 @@ All four tables are data in `lib/payroll/brackets.ts`, read by the one pay slip 
 - **Value used:** 62 levels, 1,500 to 150,000 (「147,901元以上」); the employer's 6% and the worker's 自提 are shares of this bracket, rounded to the yuan.
 - **Source:** 勞動部勞工保險局, 勞工退休金月提繳工資分級表, 勞動部勞動福3字第1140153598號令 (114-11-24) https://www.bli.gov.tw/0013083.html, file https://www.bli.gov.tw/Files/25708 (odt; pdf /Files/25709).
 - **Date checked:** 2026-12-05
+
+## 2027 pay rules (master fix spec A1, read 2026-12-06)
+
+Added as a second year in `lib/payroll/brackets.ts` (`PAYROLL_2027`); the 2026 tables above are unchanged. Documents use the rules of their own date; the 人生 game uses the rules in force on the real date it is played (decision D10).
+
+### Item 33 — 2027 (民國116年) 最低工資
+
+- **Value used:** NT$30,900 a month, NT$205 an hour, from 2027-01-01.
+- **Quote (勞動部, 歷年最低工資/基本工資調整):** 「民國115年10月16日發布，自116年1月1日起實施，訂定每月最低工資為30,900元，每小時最低工資為205元。」
+- **URL:** https://www.mol.gov.tw/1607/28162/28166/28180/99861/28184/29016/post (the item 1 URL now answers 410; this is the page's current address)
+- **Date checked:** 2026-12-06
+- **Note:** item 1's caveat (reported to 行政院, not yet published) is settled: the rate was published on 2026-10-16.
+
+### Item 34 — 勞工保險投保薪資分級表 (in force 2027-01-01)
+
+- **Value used:** 10 levels, 30,900 (「30,900元以下」) to 45,800 (「43,901元以上」); 備註 二 below-minimum brackets 13,500 to 29,500 (16 levels; pay above 29,500 and under the minimum wage goes on level 1); 備註 三 part-time 11,100 and 12,540, unchanged.
+- **Source:** 勞動部勞工保險局, 「勞工保險投保薪資分級表(116年1月1日起適用)」, 勞動部勞動保2字第1150092891號令 (115-11-17). Page https://www.bli.gov.tw/0100493.html, file https://www.bli.gov.tw/Files/26683 (odt; pdf /Files/26684).
+- **Date checked:** 2026-12-06
+
+### Item 35 — 勞工保險 + 就業保險 保險費分擔金額表 (in force 2027-01-01)
+
+- **Value used:** the 30-day 勞工 column for every 投保薪資, e.g. 11,100 → 288, 30,900 → 804, 34,800 → 905, 45,800 → 1,191. The table's header gives 普通事故 12.00% and 就業保險 1.00% (13% together, up from 12.5%); the worker pays 20%, each part rounded.
+- **Source:** 勞動部勞工保險局, 「勞工保險普通事故及就業保險合計之保險費分擔金額表(自116年1月1日起適用)」 (一般受僱勞工). Page https://www.bli.gov.tw/0011588.html, file https://www.bli.gov.tw/Files/26672 (ods; pdf /Files/26671).
+- **Date checked:** 2026-12-06
+
+### Item 36 — 勞工退休金月提繳分級表 (in force 2027-01-01)
+
+- **Value used:** 62 levels, 1,500 to 150,000 (「147,901元以上」); the only change from 2026 is 30,300 → 30,900 (「29,501元至30,900元」).
+- **Source:** 勞動部勞工保險局, 「勞工退休金月提繳分級表-116年1月1日生效」, 勞動部勞動福3字第1150154418號令 (115-11-20). Page https://www.bli.gov.tw/0013083.html, file https://www.bli.gov.tw/Files/26718 (odt; pdf /Files/26719).
+- **Date checked:** 2026-12-06
+
+### Item 37 — 全民健康保險 2027: not yet published
+
+- **Status:** NOT FOUND on 2026-12-06. 健保署's 投保金額分級表 list (https://www.nhi.gov.tw/ch/np-2569-1.html) and 保險費負擔金額表 list (https://www.nhi.gov.tw/ch/np-2576-1.html) end at 115年 (2026-01-01); 全國法規資料庫 lists only the 115年 衛生福利部令. The 5.17% rate for 2027 could not be confirmed on 健保署's site either.
+- **Value used:** 2027 uses the tables in force, item 30's (2026). By law the first level follows the minimum wage, so a 116年 table is expected; until it is added, a 2027 wage of 30,900 is insured at 31,800 (493) instead of the level that table will set.
+- **To do:** when 健保署 publishes the 116年 tables, add them as `PAYROLL_2027.healthLevels` / `healthEmployeePremium`, set `healthTableYear: 2027`, and update `tests/payroll.test.ts` (its test names this).

@@ -10,7 +10,7 @@
  */
 
 import { DEMAND_SAVINGS, TIME_DEPOSIT_1Y } from "@/lib/rates";
-import { MIN_MONTHLY_WAGE } from "@/lib/payroll/brackets";
+import { minimumWage } from "@/lib/payroll/brackets";
 import { BROKER_FEE_RATE, ETF_TAX_RATE } from "@/lib/tradingCosts";
 
 /** 2: 人生 added `story` (types.ts migrateState reads version 1 saves). */
@@ -37,10 +37,11 @@ export const LIFESTYLE_SAVE_STRESS_CAP = 15;
 // --- payroll -----------------------------------------------------------------
 
 /**
- * 2026 最低工資 (monthly). 勞動部 公告: 115年1月1日起 每月最低工資 NT$29,500.
- * See docs/sources.md item 1 for the URL and quote.
+ * 最低工資 in force on a date (lib/payroll/brackets.ts): NT$29,500 a month in
+ * 2026, NT$30,900 from 2027-01-01 (docs/sources.md items 1 and 33). The game
+ * looks it up on the real date it is played (decision D10).
  */
-export const MIN_MONTHLY_WAGE_2026 = MIN_MONTHLY_WAGE;
+export { minimumWage };
 
 /**
  * 勞退自提: 0 to 6% of wage, voluntary, deductible from that year's salary

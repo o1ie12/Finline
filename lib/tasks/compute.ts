@@ -42,10 +42,12 @@ function finite(n: unknown): n is number {
   return typeof n === "number" && Number.isFinite(n);
 }
 
-/** 實發: gross minus 勞保 and 健保 自付 on the official brackets, no 自提 (lib/payroll/payslip.ts). */
-export function netPay(gross: number): number {
-  return payrollNetPay(gross);
+/** 實發: gross minus 勞保 and 健保 自付 on the official brackets in force on `on`, no 自提 (lib/payroll/payslip.ts). */
+export function netPay(gross: number, on: string): number {
+  return payrollNetPay(gross, on);
 }
+
+const isMonth = (on: unknown): on is string => typeof on === "string" && /^\d{4}\/\d{2}$/.test(on);
 
 /** 最低應繳 for a statement of `total` (lib/sims/creditCard.ts). */
 export function cardMinimum(total: number): number {
@@ -174,9 +176,9 @@ export function resolveNumber(ref: number | ComputeRef, ctx: ComputeContext = {}
   if (!ref || typeof ref !== "object") return null;
   switch (ref.fn) {
     case "netPay":
-      return finite(ref.gross) ? netPay(ref.gross) : null;
+      return finite(ref.gross) && isMonth(ref.on) ? netPay(ref.gross, ref.on) : null;
     case "netPayMinus":
-      return finite(ref.gross) && finite(ref.minus) ? netPay(ref.gross) - ref.minus : null;
+      return finite(ref.gross) && finite(ref.minus) && isMonth(ref.on) ? netPay(ref.gross, ref.on) - ref.minus : null;
     case "cardMinimum":
       return finite(ref.total) ? cardMinimum(ref.total) : null;
     case "cardInterestIfMinimum":

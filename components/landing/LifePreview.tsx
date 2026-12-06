@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { DEFAULT_AVATAR } from "@/lib/avatar";
 import { PART_TIME } from "@/lib/lifeGame/prologueCards";
 import { partTimeSlip } from "@/lib/lifeGame/story";
+import { minimumWage } from "@/lib/payroll/brackets";
 import { LifeRoom } from "@/components/life/LifeRoom";
 import { Payslip } from "@/components/life/Payslip";
 import { LifeShell } from "@/components/life/ui/LifeShell";
@@ -26,7 +27,6 @@ import s from "./lifePreview.module.css";
 const LifeCharacter = dynamic(() => import("@/components/life/LifeCharacter").then((m) => m.LifeCharacter), { ssr: false });
 
 const PLACE = "家裡，你的房間";
-const SLIP = partTimeSlip(PART_TIME.hoursPerMonth);
 
 export function LifePreview({ startHref }: { startHref: string }) {
   const router = useRouter();
@@ -62,9 +62,9 @@ export function LifePreview({ startHref }: { startHref: string }) {
           <PhoneNotice app="bank" when="今天" title="薪水入帳" body="週末飲料店這個月的薪水。" onOpen={() => router.push(startHref)} />
         </div>
         <div className={s.slip}>
-          <Payslip slip={SLIP} employer={PART_TIME.employer} />
+          <Payslip slip={partTimeSlip(PART_TIME.hoursPerMonth)} employer={PART_TIME.employer} />
         </div>
-        <figcaption className={s.caption}>人生第一章的畫面。工時是示意，時薪和扣款照 2026 年的規定。</figcaption>
+        <figcaption className={s.caption}>人生第一章的畫面。工時是示意，時薪和扣款照 {minimumWage().year} 年的規定。</figcaption>
       </figure>
     </LifeShell>
   );

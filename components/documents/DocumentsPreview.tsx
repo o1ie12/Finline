@@ -12,7 +12,7 @@ import type { Material, NewsCardData, PriceChartData } from "@/lib/tasks/types";
 import { materialTitle, renderMaterial, type CellState } from "./index";
 import p from "./preview.module.css";
 
-const INCOME = netPay(32000);
+const INCOME = netPay(32000, "2026/08");
 
 const LEDGER_ROWS: { label: string; value: number | null }[] = [
   { label: "月初現金", value: 5000 },
