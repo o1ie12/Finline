@@ -37,6 +37,14 @@
   min-height: auto;
   overflow: visible;
 }
+/* The board's top space goes above the switch, so the switch is not pressed
+   against the top edge with a gap under it (board.module.css .inner). */
+.hub[data-framed][data-fit="board"] {
+  padding-top: 24px;
+}
+.hub[data-framed][data-fit="board"] > :not(.band) > * {
+  padding-top: 0;
+}
 @media (min-width: 840px) {
   .hub {
     --route-pad: 32px;
@@ -49,6 +57,9 @@
 @media (min-width: 1024px) {
   .hub[data-fit="board"] {
     --route-pad: 40px;
+  }
+  .hub[data-framed][data-fit="board"] {
+    padding-top: 48px;
   }
 }
 /* The switch, the map and 轉乘站 share the list's left edge. */
