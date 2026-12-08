@@ -307,7 +307,7 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   width: 260px;
   padding: 14px 16px;
   box-sizing: border-box;

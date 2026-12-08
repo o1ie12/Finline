@@ -499,7 +499,7 @@
 .dot {
   width: 18px;
   height: 18px;
-  margin-top: 5px;
+  margin-top: 4px;
   border-radius: 9px;
   box-sizing: border-box;
   background: var(--surface);

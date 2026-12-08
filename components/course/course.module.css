@@ -624,7 +624,7 @@
   display: grid;
   grid-template-columns: 6.5em minmax(0, 1fr);
   gap: 12px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--hairline);
 }
 .details > div:first-child {
@@ -1096,7 +1096,7 @@
   display: grid;
   grid-template-columns: 7em minmax(0, 1fr);
   gap: 12px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--hairline);
   font-size: 0.9375rem;
   line-height: 1.6;

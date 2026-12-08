@@ -775,7 +775,7 @@ button.kicker[aria-expanded="true"] svg {
     gap: var(--s-3);
     margin: var(--s-5) 0 var(--s-5);
     padding: var(--s-3);
-    border-radius: 16px;
+    border-radius: 8px; /* the card's 24px minus its 16px padding */
     background: var(--life-bg);
   }
   .head {
@@ -823,7 +823,7 @@ button.kicker[aria-expanded="true"] svg {
     align-items: center;
     min-height: 44px;
     padding: 0 var(--s-4);
-    border-radius: 12px;
+    border-radius: 8px;
     font-size: 16px;
     font-weight: 500;
     color: var(--life-ink-2);

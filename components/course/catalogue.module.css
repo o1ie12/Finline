@@ -524,7 +524,7 @@
 .areas dd a {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 44px;
   color: var(--ink);
   font-weight: 500;

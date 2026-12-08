@@ -126,7 +126,7 @@ function LedgerAnswers({ record, result }: { record: TurnRecord; result: LedgerR
   return (
     <section aria-label="記帳結果" className={s.stepBody}>
       {right === LEDGER_ROWS.length ? (
-        <Notice tone="good">全部答對！你的帳記得很清楚。</Notice>
+        <Notice tone="good">全部答對，你的帳記得很清楚。</Notice>
       ) : (
         <Notice tone="info">
           答對 {right} / {LEDGER_ROWS.length} 格。看看答案，下次記帳會更快。

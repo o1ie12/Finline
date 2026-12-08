@@ -756,7 +756,7 @@ button.fact:focus-visible {
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  padding: 9px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--life-line);
 }
 .skillName {
@@ -1733,7 +1733,7 @@ button.link {
     gap: 0;
   }
   .dash .legendItem {
-    padding: 5px 0;
+    padding: 4px 0;
   }
 }
 
