@@ -172,7 +172,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
         <div className="mt-5 space-y-4">
           <div>
             <label htmlFor="name" className="block text-sm font-medium">
-              暱稱或名字
+              暱稱
             </label>
             <input
               id="name"

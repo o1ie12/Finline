@@ -18,6 +18,8 @@ import { comparablePrePost, getPrePostQuestions } from "@/lib/prePostQuestions";
 import { lineStatus, moduleDoneSet } from "@/lib/progressModel";
 import { getCurrentStudent } from "@/lib/session";
 import { lineContent } from "@/lib/tasks/registry";
+import { JsonLd } from "@/components/JsonLd";
+import { courseData } from "@/lib/structuredData";
 import type { LineTest, ModuleProgress, SimulationRun, Student, TaskResultRow } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -142,6 +144,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
 
   const body = (
     <div style={{ ...lineVars(line), display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+      <JsonLd data={courseData(outline)} />
       <CoursePage v={view} />
     </div>
   );

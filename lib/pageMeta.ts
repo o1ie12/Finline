@@ -5,8 +5,8 @@ import type { Metadata } from "next";
  * share card. Next replaces openGraph and twitter whole when a page sets
  * them, so every page goes through here and keeps the share image.
  */
-export function pageMeta({ title, description, path }: { title: string; description: string; path: string }): Metadata {
-  const shareTitle = `${title} | 錢途 Finline`;
+export function pageMeta({ title, description, path, shareTitle: whole }: { title: string; description: string; path: string; /** The share title as is, for a title that already carries the brand. */ shareTitle?: string }): Metadata {
+  const shareTitle = whole ?? `${title} | 錢途 Finline`;
   return {
     title,
     description,
