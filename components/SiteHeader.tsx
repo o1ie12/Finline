@@ -111,7 +111,9 @@ export default function SiteHeader() {
           <span className="text-[22px] font-medium">錢途</span>
           <span className="hidden text-[13px] font-medium text-ink-soft sm:inline" style={{ fontFamily: "var(--font-sign)" }}>Finline</span>
         </Link>
-        <nav aria-label="主要導覽" className="min-w-0">
+        {/* Under 360px the row cannot hold 課程目錄 beside 登入 and 免費註冊; a returning
+            student needs 登入 more, and the page itself links to the catalogue. */}
+        <nav aria-label="主要導覽" className="min-w-0 max-[359px]:hidden">
           <ul className="flex items-center gap-0.5">
             {NAV.map((item) => {
               const active = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -148,7 +150,7 @@ export default function SiteHeader() {
           </>
         ) : (
           <>
-            <Link href="/signup#login" className={`${pill} hidden font-medium text-ink hover:bg-black/5 sm:flex`}>
+            <Link href="/signup#login" className={`${pill} font-medium text-ink hover:bg-black/5`}>
               登入
             </Link>
             <Link href="/signup" className={`${pill} bg-ink px-5 font-medium text-white`}>

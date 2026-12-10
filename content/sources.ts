@@ -9,6 +9,12 @@ export interface Source {
   issuer: string;
   url: string;
   checkedOn: string;
+  /**
+   * The last day the source says what the note says (a rule with an end
+   * date). tests/sourcesFresh.test.ts fails the day after, so the note is
+   * checked again before it reads as current.
+   */
+  validThrough?: string;
   /** What the source says that the claim rests on, in one line. */
   note: string;
 }
@@ -19,6 +25,7 @@ export const SOURCES = {
     issuer: "全國法規資料庫（法務部）",
     url: "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=G0340078&flno=2",
     checkedOn: "2026-12-06",
+    validThrough: "2026-12-31",
     note: "股票千分之三；公司債及其他經政府核准之有價證券（含 ETF 受益憑證）千分之一。以債券為主的 ETF 停徵到 2026-12-31（第 2 條之 1）。",
   },
   capitalGains: {
