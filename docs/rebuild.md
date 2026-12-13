@@ -121,7 +121,7 @@ A visitor can use all four tabs without an account. An account is only for keepi
 **What already exists and stays** (do not rebuild these):
 
 - The life engine in `lib/lifeGame/`, which already starts at 16 with a prologue, a bridge and adult years, and lets a guest play months 0 and 1.
-- The 13 sims in `components/sims/` and `lib/sims/`, the no-account scam game at `/try/scam`, and the 練習 shelf.
+- The 12 sims in `components/sims/` and `lib/sims/` (named in section 7), the no-account scam game at `/try/scam`, and the 練習 shelf.
 - The course platform, grades, 錯題夾, teacher pages and class mode.
 - 組隊 (groups, join codes, the weekly board).
 - The avatar, `DocArt`, `Payslip`, `PhoneNotice`, `NumberTicker`, `MomentCard`.
@@ -172,7 +172,7 @@ A Taiwanese high school student, 15 to 18, on a phone, with two minutes and no r
 4. Minors' data: store the least we can. No real names. Never log an access code.
 5. A student never has to read before they can play.
 6. No fear, guilt or regret pitches. Show what happens and let them decide.
-7. Copy rules in scripts/check-content.ts stay: no emoji, no 我們, no 證書/認證/證照/資格.
+7. Copy rules stay: no emoji and no 我們 (scripts/check-design-static.mjs), no 證書/認證/證照/資格 (scripts/check-content.ts).
 8. The brand book (docs/brand.md) is frozen. A change to it needs both owners.
 
 ## Ask first
@@ -388,7 +388,26 @@ Notes for the copy:
 
 - `content/games.ts`: a typed list. Each game has an id, a hook written as a situation, a skill tag, minutes, the component it runs, the course unit that explains it, and whether it has a quick round.
 - Skill tags come from the type that already exists in `lib/lifeGame/chapters.ts`: 賺 管 借 守 長.
-- Fill the list from the 13 existing sims and the stock replay.
+- Fill the list from the 12 existing sims and the stock replay. These 13 games are the whole list:
+
+  | Game | Component | Course |
+  | --- | --- | --- |
+  | 職涯 | `CareerSim` | 職涯線 |
+  | 消費 | `SpendingSim` | 消費線 |
+  | 存錢 | `SavingsSim` | 存錢線 |
+  | 信用卡 | `CreditCardSim` | 信用線 |
+  | 投資 | `InvestingSim` | 投資線 |
+  | 詐騙 | `FraudSim` | 詐騙線 |
+  | 學貸 | `StudentLoanSim` | 學貸線 |
+  | 報稅 | `TaxSim` | 報稅線 |
+  | 租屋 | `LeaseSim` | 租屋線 |
+  | 保險 | `InsuranceSim` | 保險線 |
+  | 創業 | `EntrepreneurSim` | 創業線 |
+  | 買房或租房 | `BuyVsRentSim` | 財務決策線 |
+  | 歷史回放 | `InvestReplay` (`/invest-replay`, becomes `/games/invest` in Phase 7) | 投資線 |
+
+  The names in the first column are working labels; each game's hook is written in Phase 4 by the voice rules in 4.5.
+- Not in the list: `InvestLinkoutSim` (a reflection form for an outside TWSE tool, off behind `NEXT_PUBLIC_INVEST_LINKOUT`, with no confirmed link) and `LineSim` (it only picks the sim for a course).
 - A game row shows the hook, the minutes, the tag and the student's last result in words. It is a row on the page with a hairline under it and its document as the picture. It is not a card.
 - Filter by tag. Sort by "not played yet" first.
 - Every game is open. Nothing is locked.
@@ -496,7 +515,7 @@ Each is 5 to 10 minutes with a 2-minute quick round, scored on the server, liste
 
 ## 11. Phases
 
-Each phase is one branch and one PR. Done means the listed checks pass on a 375px phone screen.
+Each phase is one branch and one PR. The branch names in the table are suggestions: a session that is given its own branch uses that one. Done means the listed checks pass on a 375px phone screen.
 
 | Phase | Branch | What | Done when |
 | --- | --- | --- | --- |
@@ -504,7 +523,7 @@ Each phase is one branch and one PR. Done means the listed checks pass on a 375p
 | 1 | `rebuild/brand` | Rulebook in `CLAUDE.md`. `docs/brand.md`. One token file. Type and tap floors. Money colours. One public header. Wider design check. | `npm run check` passes with the wider check. Both owners signed `docs/brand.md` |
 | 2 | `rebuild/tabs` | Four tabs behind the flag. One frame for public and signed-in pages. New onboarding. Phone 登入. Sign-up wording. Stronger codes. | A new visitor goes from `/` to a finished game in under 60 seconds with no account |
 | 3 | `rebuild/landing` | The five scenes. Sources in `content/sources.ts`. One sentence everywhere. Founders' photo. | Every figure on the page traces to a source or to code. Five scenes run at 6x CPU throttle and under reduced motion |
-| 4 | `rebuild/games` | Catalogue, open games, guest play, quick rounds, story results, share image, same-seed challenge. | Every one of the 13 sims plays from `/games` as a guest and as a student |
+| 4 | `rebuild/games` | Catalogue, open games, guest play, quick rounds, story results, share image, same-seed challenge. | Every one of the 13 games in section 7 (12 sims and the stock replay) plays from `/games` as a guest and as a student |
 | 5 | `rebuild/life` | Cliffhanger, stopping point, one sentence per screen, phone fixes, event-to-game links. | `scripts/life-playthrough.mjs` passes. Class life rooms work |
 | 6 | `rebuild/learn` | Tags, plain words, glossary, dates, numbers from code, the rest of the search work, static pages. | No unit quotes a legal figure without a date. Sitemap has no query strings |
 | 7 | `rebuild/invest` | Stock game v2. | A full game and a quick round both finish and score on the server |
@@ -522,7 +541,7 @@ Use this for every phase. Change only the number.
 ```text
 Read CLAUDE.md, AGENTS.md and docs/rebuild.md in full before anything else.
 
-Do Phase N of docs/rebuild.md, and only Phase N, on a new branch named as the phase table says.
+Do Phase N of docs/rebuild.md, and only Phase N, on its own branch (the name in the phase table is a suggestion; use the branch this session was given if it has one).
 
 Rules:
 - Section 2 of docs/rebuild.md is settled. Do not reopen it.
