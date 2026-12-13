@@ -56,6 +56,28 @@ export const SOURCES = {
     checkedOn: "2026-11-03",
     note: "自 2015 年 9 月 1 日起，信用卡循環信用利率不得超過年利率 15%。",
   },
+  // Landing v2 (2026-12-13): the scam offer's number, the lease playtest and the pay slip.
+  youthFraudSuspects: {
+    title: "警政統計通報 114 年第 42 週",
+    issuer: "內政部警政署",
+    url: "https://www.npa.gov.tw/ch/app/data/doc?module=wg063&detailNo=1463078847984439296&type=s",
+    checkedOn: "2026-12-13",
+    note: "114 年 1 到 8 月（初步數）查獲 12 到 23 歲青少年詐欺嫌疑犯 1 萬 7,942 人，其中擔任車手 8,336 人，占 46.46%。",
+  },
+  leaseDeposit: {
+    title: "租賃住宅市場發展及管理條例 第 7 條",
+    issuer: "全國法規資料庫（法務部）",
+    url: "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=D0060125&flno=7",
+    checkedOn: "2026-12-13",
+    note: "押金之金額，不得逾二個月之租金總額。",
+  },
+  laborPremium: {
+    title: "勞工保險普通事故及就業保險保險費分擔金額表（自 116 年 1 月 1 日起）",
+    issuer: "勞動部勞工保險局",
+    url: "https://www.bli.gov.tw/0011588.html",
+    checkedOn: "2026-12-13",
+    note: "部分工時投保薪資 11,100 元，勞工每月自付 288 元。跟家人一起投保健保的打工學生，不另外繳健保費。",
+  },
 } satisfies Record<string, Source>;
 
 export type SourceId = keyof typeof SOURCES;

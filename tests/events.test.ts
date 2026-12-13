@@ -33,6 +33,8 @@ test("props not listed for the event are dropped; listed ones with the wrong sha
 
 test("every spec event is listed, and none can carry free text", () => {
   const spec = ["landing_view", "hero_click", "courses_link_click", "game_start", "game_done", "game_to_life", "life_start_done", "first_choice", "guest_wall", "signup_done", "chapter_open", "chapter_done", "practice_play", "practice_locked_tap", "home_set", "session_ping"];
+  // Landing v2 (spec 2026-12-13, section 9).
+  spec.push("landing_v2_view", "hero_walk_progress", "offer_answer", "playtest_enter", "playtest_played", "playtest_exit", "ring_spun", "ring_skip", "card_nick_typed", "signin_click", "guest_start_click");
   assert.deepEqual(Object.keys(EVENTS).sort(), [...spec].sort());
   // a long string never passes any check
   for (const [name, props] of Object.entries(EVENTS)) for (const k of Object.keys(props)) assert.equal(cleanEvent(name, { [k]: "x".repeat(200) })!.props[k], undefined, `${name}.${k}`);

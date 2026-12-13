@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>錢途 首頁動態草稿 v2</title>
+<meta name="claude:search" content="Draft of a scroll-driven landing page for a Traditional Chinese money game for high school students. A WebGL storm of real money paperwork (receipts, pay slips, bank notices, scam texts) turns from a vortex into a ring and a tilted wall; a pay figure that loses slices of itself to deductions; a scam job offer whose pay keeps climbing until you refuse; a frozen three-chapter demo; a draggable ring of twelve games; testimonial placeholders; partners; and a 3D sign-up card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14171a;--page:#f2f3f4;--amber:#f8b61c;--paper:#fffdf6;--soft:#3d4650;--mute:#5c6670;--line:rgba(20,23,26,.14);--pad:clamp(20px,4.4vw,72px);--tc:'Noto Sans TC','Noto Sans CJK TC',system-ui,sans-serif;--num:'Barlow Condensed','Noto Sans TC',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.6 var(--tc);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}a{color:inherit}button,input{font:inherit;color:inherit}
+.num{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:.9}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:var(--page);font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}.btn.amb{background:var(--amber);color:var(--ink)}.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn i{font-style:normal;transition:transform .2s}.btn:hover i{transform:translateX(4px)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ph{display:inline-block;font:700 11px/1 var(--tc);padding:4px 6px;border:1px dashed currentColor;border-radius:4px;opacity:.7;letter-spacing:.02em}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* chrome */
+#cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;display:none;mix-blend-mode:difference}
+#cur b{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;transition:width .25s,height .25s,margin .25s}
+#cur.big b{width:56px;height:56px;margin:-28px 0 0 -28px}
+@media (pointer:fine){#cur{display:block}}
+.top{position:fixed;inset:0 0 auto;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:14px var(--pad);pointer-events:none;mix-blend-mode:difference;color:#fff}
+.top>*{pointer-events:auto}
+.mark{font-weight:900;font-size:22px;text-decoration:none;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.mark i{width:9px;height:9px;border-radius:50%;background:#fff;display:block}
+.top .btn{background:#fff;color:#000;min-height:44px;font-size:15px;padding:0 18px}
+#bar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--amber);transform-origin:0 50%;transform:scaleX(0);z-index:61}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="cur" aria-hidden="true"><b></b></div>
+<header class="top"><a class="mark" href="#hero" data-go="#hero"><i></i>錢途</a><a class="btn" href="#card" data-go="#card">登入</a></header>
+
+<!-- 1 · a walk from 16 to 22 -->
+<style>
+#hero{position:relative;height:100vh}
+.stage{position:relative;height:100vh;overflow:hidden;background:var(--page)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hhead{position:absolute;left:var(--pad);top:clamp(96px,15vh,150px);max-width:760px}
+.hhead h1{font-size:clamp(46px,6.2vw,104px);font-weight:900;line-height:1.02;letter-spacing:-.035em}
+.hhead h1 span{display:block;overflow:hidden;padding-bottom:.06em}.hhead h1 em{display:block;font-style:normal}
+.hhead p{margin-top:20px;max-width:30em;font-size:17px;color:var(--soft)}
+.hhead .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.ticker{position:absolute;left:var(--pad);top:clamp(80px,12vh,120px);display:flex;align-items:flex-start;gap:10px;opacity:0;pointer-events:none}
+.tk-age{display:block;height:1em;overflow:hidden;font-size:clamp(120px,22vh,230px)}
+.tk-age>span{display:flex;flex-direction:column}.tk-age>span>i{font-style:normal;height:1em;line-height:1}
+.tk-unit{font-size:clamp(22px,2.6vw,36px);font-weight:900;margin-top:.6em}
+.mcap{position:absolute;left:var(--pad);top:calc(clamp(80px,12vh,120px) + clamp(130px,24vh,250px));max-width:min(340px,40vw);opacity:0;pointer-events:none}
+.mcap b{display:block;font-size:clamp(20px,1.9vw,28px);font-weight:900;line-height:1.3;letter-spacing:-.01em}
+.mcap small{display:block;margin-top:8px;font-size:14px;color:var(--mute)}
+.cue{position:absolute;right:var(--pad);bottom:28px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.cue i{width:1px;height:46px;background:var(--ink);transform-origin:top;animation:cue 1.6s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.agebar{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;font:700 15px/1 var(--num);color:var(--mute);opacity:0}
+.agebar b{display:flex;align-items:center;gap:10px;justify-content:flex-end;font-weight:700}
+.agebar b::after{content:"";width:16px;height:2px;background:currentColor;transition:width .3s}
+.agebar b.on{color:var(--ink)}.agebar b.on::after{width:40px}
+@media (max-width:760px){.hhead{top:90px;right:var(--pad)}.hhead h1{font-size:clamp(40px,11.4vw,58px)}.hhead p{font-size:15px}.agebar{display:none}.mcap{max-width:none;right:var(--pad)}.tk-age{font-size:110px}.mcap{top:210px}.cue span{display:none}}
+</style>
+<section id="hero" aria-labelledby="h1a">
+<div class="stage">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="hhead" id="hhead">
+<h1 id="h1a"><span><em>第一次自己管錢，</em></span><span><em>先在這裡搞砸。</em></span></h1>
+<p>錢途是給高中生的金錢模擬。從 16 歲走到 22 歲，打工、帳單、詐騙訊息全都會來。玩錯了，不會真的少錢。學生永遠免費。</p>
+<div class="cta"><a class="btn amb" href="#demo" data-go="#demo">直接試玩 <i>→</i></a><a class="btn ghost" href="#card" data-go="#card">登入</a></div>
+</div>
+<div class="ticker" id="ticker" aria-hidden="true"><span class="num tk-age"><span id="tkCol"><i>16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i></span></span><span class="tk-unit">歲</span></div>
+<div class="mcap" id="mcap" aria-live="polite"><b id="mcapT"></b><small id="mcapS">在錢途裡，這是一關。</small></div>
+<div class="agebar" id="agebar" aria-hidden="true"><b>16</b><b>17</b><b>18</b><b>19</b><b>20</b><b>21</b><b>22</b></div>
+<div class="cue" id="cue"><span>往下滑，從 16 歲開始走</span><i></i></div>
+</div>
+</section>
+
+<!-- 2 · the headline that gets taxed -->
+<style>
+#tax{position:relative;height:100vh;background:var(--page)}
+.tx{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad)}
+.tx .eyebrow{position:absolute;top:110px;left:var(--pad)}
+.tx h2{position:absolute;top:136px;left:var(--pad);font-size:clamp(26px,2.8vw,42px);font-weight:900;max-width:16em;line-height:1.2}
+.figure{position:relative;font-family:var(--num);font-weight:800;font-size:min(34vw,58vh);line-height:1;letter-spacing:-.04em;height:1em;margin-top:12vh;white-space:nowrap}
+.figure .band{position:absolute;left:0;top:0;will-change:transform}
+.dg{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.dg>span{display:flex;flex-direction:column}.dg>span>i{font-style:normal;height:1em;line-height:1}
+.chips{position:absolute;right:var(--pad);bottom:12vh;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.chip{display:flex;align-items:baseline;gap:14px;background:#fff;border-radius:999px;padding:10px 20px;box-shadow:0 10px 30px -18px rgba(20,23,26,.5);opacity:0}
+.chip span{font-size:15px;color:var(--soft)}.chip .num{font-size:30px}
+.netlbl{position:absolute;left:var(--pad);bottom:10vh;font-size:clamp(20px,2vw,28px);font-weight:900;opacity:0}
+.netlbl small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:4px}
+@media (max-width:760px){.figure{font-size:29vw;margin-top:4vh}.chips{left:var(--pad);right:auto;align-items:flex-start;bottom:20vh}.tx h2{top:120px}.tx .eyebrow{top:92px}}
+</style>
+<section id="tax" aria-labelledby="taxH">
+<div class="tx">
+<p class="eyebrow">你的第一張薪資單</p>
+<h2 id="taxH">時薪 205，週末做 40 小時。<br>老闆說的是這個數字：</h2>
+<div class="figure" id="fig" aria-label="8,200 扣掉勞保 288 之後，實領 7,912"></div>
+<div class="chips" id="chips">
+<div class="chip"><span>勞保自付</span><b class="num">− 288</b></div>
+<div class="chip"><span>健保（跟家人一起保）</span><b class="num">0</b></div>
+<div class="chip"><span>勞退自提 0%</span><b class="num">0</b></div>
+</div>
+<p class="netlbl" id="netlbl">實際進你帳戶的。<small>依 2027 年 1 月 1 日起的費率試算。週末時數為示意。</small></p>
+</div>
+</section>
+
+<!-- 3 · the offer that keeps going up -->
+<style>
+#offer{position:relative;height:100vh;background:var(--ink);color:var(--page)}
+.of{position:relative;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 var(--pad)}
+.of .from{position:absolute;top:96px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-size:14px;color:#a9b3bb;white-space:nowrap}
+.of .from i{width:28px;height:28px;border-radius:50%;background:#3a4148;display:block}
+#bid{font-weight:400;font-size:clamp(56px,9vw,150px);line-height:1;letter-spacing:-.02em;transition:font-variation-settings .3s;white-space:nowrap}
+#bid .n{font-family:var(--num);font-weight:inherit}
+#bidSub{margin-top:18px;font-size:clamp(17px,1.6vw,22px);color:#c9d3db;min-height:1.6em}
+.push{position:absolute;inset:0;pointer-events:none}
+.push span{position:absolute;max-width:44vw;white-space:normal!important;background:#f2f3f4;color:var(--ink);font-size:16px;font-weight:700;padding:10px 16px;border-radius:4px 18px 18px 18px;opacity:0;white-space:nowrap}
+.of .ans{position:absolute;bottom:clamp(28px,8vh,72px);display:flex;gap:12px}
+.of .ans .btn{background:#f2f3f4;color:var(--ink);min-width:120px}.of .ans .btn.amb{background:var(--amber)}
+.of .ans{align-items:center}.oskip{background:none;border:0;color:#8a949c;font-size:14px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
+.otoast{position:absolute;top:150px;left:50%;transform:translateX(-50%);background:var(--page);color:var(--ink);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;white-space:nowrap}
+.of .ans .btn{min-height:60px;font-size:19px;min-width:150px}
+.oprompt{position:absolute;bottom:calc(clamp(28px,8vh,72px) + 78px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(18px,1.6vw,22px);font-weight:900;color:var(--amber);opacity:0;pointer-events:none;white-space:nowrap}
+.oprompt i{font-style:normal;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.of.locked .ans .btn{animation:ring 1.6s ease-out infinite}
+.of.locked .ans .btn:nth-child(2){animation-delay:.3s}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(248,182,28,.6)}70%{box-shadow:0 0 0 18px rgba(248,182,28,0)}100%{box-shadow:0 0 0 0 rgba(248,182,28,0)}}
+.ohand{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(242,243,244,.92);pointer-events:none;opacity:0;z-index:5}
+.ohand::after{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--amber)}
+.of .out{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;gap:18px;background:var(--ink);padding:0 var(--pad)}
+.of .out .big{font-size:clamp(34px,4.6vw,72px);font-weight:900;line-height:1.15;max-width:15em}
+.of .out p{color:#c9d3db;max-width:34em}
+.of .out .num{font-size:clamp(64px,9vw,128px);color:var(--amber)}
+.of .out small{color:#8a949c;font-size:13px}
+.notice{background:#fff;color:var(--ink);text-align:left;padding:22px 26px;border-radius:6px;position:relative;width:min(440px,100%)}
+.notice small{color:var(--mute)!important}.notice p{color:var(--ink)!important;font-size:21px;font-weight:900;margin-top:6px}
+.stamp{position:absolute;right:18px;bottom:16px;border:4px solid #c8102e;color:#c8102e;font-weight:900;font-size:22px;padding:2px 10px;transform:rotate(-12deg)}
+</style>
+<section id="offer" aria-labelledby="bid">
+<div class="of">
+<div class="from"><i></i>陌生帳號 · 徵 在家打工 · 剛剛</div>
+<h2 id="bid"><span id="bidT">時薪</span> <span class="n" id="bidN">800</span></h2>
+<p id="bidSub">在家就能做。只要借我們你的帳戶收款。</p>
+<div class="push" id="push"></div>
+<div class="ans" id="ans"><button class="btn amb" data-a="take" type="button">好，我做</button><button class="btn" data-a="no" type="button">不接</button><button class="oskip" id="oSkip" type="button">跳過</button></div>
+<div class="otoast" id="oToast" role="status"></div>
+<div class="oprompt" id="oPrompt">換你回他了，選一個<i>↓</i></div>
+<div class="ohand" id="oHand" aria-hidden="true"></div>
+<div class="out" id="offerOut" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- 4 · five locked playtests -->
+<style>
+#demo{position:relative;height:100vh;background:var(--page)}
+.dm{position:relative;height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:86px var(--pad) 70px}
+.frame{position:relative;width:min(1180px,100%);height:min(620px,100%);border:1px solid var(--line);transition:border-color .4s}
+.frame.locked{border-color:var(--ink)}
+.frame>i{position:absolute;width:18px;height:18px}
+.frame>i::before,.frame>i::after{content:"";position:absolute;background:var(--ink)}
+.frame>i::before{left:8px;top:0;width:2px;height:18px}.frame>i::after{top:8px;left:0;height:2px;width:18px}
+.frame>i:nth-child(1){left:-9px;top:-9px}.frame>i:nth-child(2){right:-9px;top:-9px}.frame>i:nth-child(3){left:-9px;bottom:-9px}.frame>i:nth-child(4){right:-9px;bottom:-9px}
+.tabs{position:absolute;left:0;right:0;top:-48px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tabs .t{display:flex;gap:4px}
+.tabs button{border:0;background:transparent;font-size:14px;font-weight:700;color:var(--mute);padding:8px 12px;border-radius:999px;cursor:pointer;min-height:36px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tabs button.on{background:var(--ink);color:var(--page)}
+.tabs button.done::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.lockinfo{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.lockinfo .pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--page);padding:6px 12px;border-radius:999px;font-weight:700;opacity:0;transform:translateY(-6px);transition:.3s}
+.frame.locked .lockinfo .pill{opacity:1;transform:none}
+.lockinfo .pill b{width:8px;height:8px;border-radius:50%;background:var(--amber);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.lockinfo button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.ch{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;padding:clamp(24px,4vw,56px);visibility:hidden}
+.ch.on{visibility:visible}
+.ch .k{font:700 14px/1 var(--num);letter-spacing:.06em;color:var(--mute)}
+.ch h3{margin-top:10px;font-size:clamp(30px,3.8vw,56px);font-weight:900;line-height:1.08;letter-spacing:-.02em}
+.ch .lead{margin-top:14px;color:var(--soft);max-width:26em}
+.ch .hint{margin-top:18px;font-size:13px;color:var(--mute)}
+.qwrap{position:relative;height:290px}
+.qm{position:absolute;inset:0;background:#fff;border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -36px rgba(20,23,26,.6);cursor:grab;touch-action:none}
+.qm small{color:var(--mute);font-size:13px}.qm p{font-size:21px;line-height:1.55;font-weight:500}
+.qm .stamp2{position:absolute;top:22px;right:22px;font-weight:900;font-size:24px;padding:2px 12px;border:4px solid;transform:rotate(-10deg);opacity:0}
+.qbtn{display:flex;gap:10px;margin-top:18px}
+.why{margin-top:16px;min-height:4.8em;font-size:16px}
+.cups{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.cups label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.cups input{width:100%;accent-color:var(--ink);min-height:40px}
+.cups .num{font-size:34px}
+.big22{font-family:var(--num);font-weight:800;font-size:clamp(56px,6.6vw,112px);line-height:.85;letter-spacing:-.03em}
+.cmp{display:flex;gap:28px;margin-top:18px;color:var(--soft);font-size:15px}.cmp b{display:block;font-family:var(--num);font-size:34px;color:var(--ink)}
+.picks{display:grid;gap:10px;margin-top:20px;max-width:420px}
+.picks .btn,.month .opts .btn{border-radius:12px;justify-content:space-between;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.picks .btn:hover,.month .opts .btn:hover{background:var(--ink);color:var(--page)}
+.picks .btn.right{background:var(--amber)!important;color:var(--ink)!important}.picks .btn.wrong{opacity:.45}
+.bars{display:grid;gap:18px}
+.bar{display:grid;gap:6px}.bar span{font-size:14px;color:var(--soft)}
+.bar .track{height:46px;border-radius:8px;background:#e4e7ea;overflow:hidden;display:flex}
+.bar .seg{height:100%;transform-origin:left;transform:scaleX(0)}
+.bar .num{font-size:32px}
+.lease{background:var(--paper);border-radius:6px;padding:26px 28px;box-shadow:0 30px 60px -36px rgba(20,23,26,.6)}
+.lease h4{font-size:22px;margin:0 0 6px}.lease small{color:var(--mute);font-size:13px}
+.cl{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:0;border-top:1px dashed rgba(20,23,26,.25);padding:14px 6px;font-size:17px;cursor:pointer;border-radius:4px;transition:background .2s}
+.cl:hover{background:rgba(248,182,28,.18)}
+.cl b{font-family:var(--num);font-size:18px;color:var(--mute);min-width:1.4em}
+.cl.bad{background:rgba(200,16,46,.1);box-shadow:inset 3px 0 0 #c8102e}.cl.ok{opacity:.5}
+.month{background:#fff;border-radius:18px;padding:24px;box-shadow:0 30px 60px -36px rgba(20,23,26,.6)}
+.month .app{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.month h4{margin:6px 0 4px;font-size:24px}
+.month .opts{display:grid;gap:10px;margin-top:16px}
+.wal{display:flex;gap:28px;margin-top:22px}.wal div{display:flex;flex-direction:column}.wal small{font-size:13px;color:var(--mute)}.wal .num{font-size:44px}
+.hand{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(20,23,26,.88);box-shadow:0 0 0 0 rgba(248,182,28,.7);pointer-events:none;opacity:0;z-index:5}
+.hand::after{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--amber)}
+.toast{position:absolute;left:50%;bottom:-54px;transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none}
+.nextc{position:absolute;left:50%;bottom:-56px;transform:translateX(-50%);display:none}
+.nextc .btn{background:var(--amber);color:var(--ink);min-height:44px;font-size:15px}
+.nextc .btn i{display:inline-block;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@media (max-width:860px){.dm{padding:92px 14px 74px}.ch{grid-template-columns:1fr;gap:16px;align-content:center;padding:20px}.ch h3{font-size:28px}.qwrap{height:200px}.qm p{font-size:17px}.tabs{top:-46px}.tabs .t button{padding:6px 8px;font-size:12px}.tabs .t button b{display:none}.lockinfo>span{display:none}.lockinfo .pill{display:none}.big22{font-size:15vw}.ch .lead.long{display:none}.wal .num{font-size:30px}.cl{font-size:15px;padding:10px 4px}.lease{padding:16px}.bar .track{height:30px}.toast{font-size:12px;white-space:normal;width:90%;text-align:center}}
+</style>
+<section id="demo" aria-labelledby="demoH">
+<div class="dm">
+<div class="frame" id="frame"><i></i><i></i><i></i><i></i>
+<div class="tabs"><div class="t" role="tablist" id="tabs">
+<button class="on" data-c="0" role="tab">01 <b>詐騙</b></button><button data-c="1" role="tab">02 <b>手搖</b></button><button data-c="2" role="tab">03 <b>分期</b></button><button data-c="3" role="tab">04 <b>租約</b></button><button data-c="4" role="tab">05 <b>第一個月</b></button></div>
+<div class="lockinfo"><span class="pill"><b></b>試玩中，畫面先停在這</span><button id="skip" type="button">跳過試玩</button></div></div>
+
+<div class="ch on" data-c="0">
+<div><p class="k">01 / 05 · 詐騙線</p><h3 id="demoH">三則訊息，<br>你分得出來嗎？</h3><p class="lead">把訊息往左丟是詐騙，往右丟是正常。內容都是真實手法改寫的。</p><div class="qbtn"><button class="btn ghost" id="qL" type="button">← 詐騙</button><button class="btn ghost" id="qR" type="button">正常 →</button></div><p class="why" id="why" aria-live="polite"></p></div>
+<div class="qwrap" id="qwrap" data-cur></div>
+</div>
+
+<div class="ch" data-c="1">
+<div><p class="k">02 / 05 · 消費線</p><h3>每天一杯手搖，<br>到 22 歲是多少？</h3><p class="lead long">不是叫你不要喝。是讓你知道它多少錢。拉拉看。</p>
+<div class="cups"><label>一杯 <span class="num" id="pO">NT$65</span></label><input id="pr" type="range" min="40" max="120" step="5" value="65" aria-label="一杯的價格"><label>一週 <span class="num" id="cO">7 杯</span></label><input id="cu" type="range" min="1" max="14" value="7" aria-label="一週幾杯"></div></div>
+<div><p class="eyebrow">16 歲喝到 22 歲</p><div class="big22" id="t22">NT$141,960</div><div class="cmp"><span>到 18 歲<b id="t18">47,320</b></span><span>到 30 歲<b id="t30">331,240</b></span></div><p class="hint">一週杯數 × 價格 × 52 週，單純加總，沒有算利息。</p></div>
+</div>
+
+<div class="ch" data-c="2">
+<div><p class="k">03 / 05 · 消費線</p><h3>新手機 0 元帶回家。<br>36 個月總共付多少？</h3><p class="lead long">手機 30,000 分 30 期 0 利率，但要綁 36 個月的 999 方案。猜一個。</p>
+<div class="picks" id="picks"><button class="btn" data-v="30000" type="button">大約 3 萬 <span>手機錢而已</span></button><button class="btn" data-v="45000" type="button">大約 4.5 萬</button><button class="btn" data-v="66000" type="button">大約 6.6 萬</button></div></div>
+<div class="bars" id="bars" aria-live="polite">
+<div class="bar"><span>分期＋綁 999 方案，36 個月</span><div class="track"><i class="seg" style="background:var(--ink);width:45.5%"></i><i class="seg" style="background:#5c6670;width:54.5%"></i></div><b class="num" id="b1">?</b></div>
+<div class="bar"><span>直接買手機＋399 方案，36 個月</span><div class="track"><i class="seg" style="background:var(--ink);width:45.5%"></i><i class="seg" style="background:#5c6670;width:21.8%"></i></div><b class="num" id="b2">?</b></div>
+<p class="hint">深色是手機，灰色是月租。數字是示意，真實方案每家不同。</p>
+</div>
+</div>
+
+<div class="ch" data-c="3">
+<div><p class="k">04 / 05 · 租屋線</p><h3>這份租約，<br>哪一條有問題？</h3><p class="lead long">22 歲，第一次自己租房。點你覺得不對的那一條。</p><p class="why" id="lwhy" aria-live="polite"></p></div>
+<div class="lease"><h4>房屋租賃契約</h4><small>雅房 · 月租 6,500</small>
+<div id="clauses" style="margin-top:12px">
+<button class="cl" data-ok="1" type="button"><b>1</b>租期一年，到期前一個月通知是否續租。</button>
+<button class="cl" data-ok="0" type="button"><b>2</b>押金為三個月租金，共 19,500 元。</button>
+<button class="cl" data-ok="1" type="button"><b>3</b>每月 5 日前繳交當月租金。</button>
+<button class="cl" data-ok="1" type="button"><b>4</b>電費依台電帳單，按房間分攤。</button>
+</div></div>
+</div>
+
+<div class="ch" data-c="4">
+<div><p class="k">05 / 05 · 人生</p><h3>人生的第一個月。<br>選一次看看。</h3><p class="lead long">高二、16 歲、9 月。這是錢途「人生」的開頭，真的遊戲有 22 個月的高中，接著大學和出社會。</p>
+<div class="wal" aria-live="polite"><div><small>現金</small><span class="num" id="wC">2,000</span></div><div><small>存款</small><span class="num" id="wB">5,000</span></div><div><small>每月要付</small><span class="num" id="wM">0</span></div></div></div>
+<div class="month" id="month"></div>
+</div>
+
+<div class="hand" id="hand" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="nextc" id="nextc"><button class="btn" type="button" id="nextBtn">下一個 <i>↓</i></button></div>
+</div>
+</div>
+</section>
+
+<!-- 5 · the ring of games -->
+<style>
+#games{position:relative;background:var(--ink);color:var(--page);height:100vh;padding:clamp(84px,11vh,120px) 0 0;overflow:hidden;display:flex;flex-direction:column}
+#games .head{padding:0 var(--pad);display:flex;flex-wrap:wrap;gap:16px 60px;align-items:flex-end;justify-content:space-between}
+#games h2{font-size:clamp(34px,4.4vw,70px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+#games .head p{max-width:24em;color:#c9d3db}
+.ringStage{flex:1;min-height:0;perspective:1400px;margin-top:10px;cursor:grab;touch-action:pan-y;user-select:none}
+.ring{position:relative;width:min(240px,30vh);aspect-ratio:3/4;margin:4vh auto 0;transform-style:preserve-3d}
+.gcard{position:absolute;inset:0;border-radius:14px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;backface-visibility:hidden}
+.gcard .no{font-family:var(--num);font-weight:700;font-size:20px;opacity:.85}
+.gcard h3{font-size:34px;font-weight:900;line-height:1.05}
+.gcard p{font-size:14px;opacity:.92;margin-top:8px}
+.spinbar{display:flex;justify-content:center;align-items:center;gap:14px;padding:0 var(--pad) clamp(24px,5vh,48px)}
+.spinpill{display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--page);color:var(--ink);border-radius:999px;padding:12px 26px;font-weight:900;font-size:clamp(16px,1.4vw,19px)}
+.spinpill i{display:block;width:180px;height:4px;border-radius:2px;background:#d5d9dd;overflow:hidden}.spinpill i b{display:block;height:100%;width:100%;background:var(--amber);transform-origin:left;transform:scaleX(0)}
+#games.locked .spinpill{animation:ring 1.6s ease-out infinite}
+.rskip{background:none;border:0;color:#8a949c;text-decoration:underline;font-size:14px;cursor:pointer;min-height:44px}
+.rhand{position:absolute;left:50%;top:58%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(242,243,244,.92);pointer-events:none;opacity:0;z-index:5}
+.rhand::after{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--amber)}
+.gcard{transition:filter .3s}.gcard.dim{filter:brightness(.55) saturate(.7)}
+@media (max-width:760px){.ring{width:180px;height:240px}.gcard h3{font-size:26px}}
+</style>
+<section id="games" aria-labelledby="gamesH">
+<div class="head"><h2 id="gamesH">12 個遊戲。<br>在人生裡遇到，就會開。</h2><p>每個遊戲對應一門課。玩過的都會放在練習架上，可以一直重玩，結果不會改變你的人生。</p></div>
+<div class="ringStage" id="ringStage" data-cur><div class="ring" id="ring"></div></div>
+<div class="spinbar"><div class="spinpill" id="spinPill"><span id="spinTxt">拖曳或滑動滾輪，把它轉一圈</span><i><b id="spinFill"></b></i></div><button class="rskip" id="ringSkip" type="button">跳過</button></div>
+<div class="rhand" id="rHand" aria-hidden="true"></div>
+</section>
+
+<!-- 5b · groups -->
+<style>
+#groups{background:var(--page);padding:clamp(90px,13vh,150px) var(--pad) clamp(40px,6vh,80px);overflow:hidden}
+#groups .top2{display:flex;flex-wrap:wrap;gap:24px 60px;justify-content:space-between;align-items:flex-end}
+#groups h2{font-size:clamp(38px,5.4vw,84px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.join{display:flex;align-items:center;gap:14px;background:#fff;border-radius:999px;padding:10px 12px 10px 22px;box-shadow:0 14px 40px -26px rgba(20,23,26,.5)}
+.join span{font-size:14px;color:var(--mute)}
+.flap{display:flex;gap:5px}
+.flap b{width:44px;height:58px;border-radius:8px;background:var(--ink);color:var(--page);font:800 38px/58px var(--num);text-align:center;position:relative;overflow:hidden}
+.flap b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.18)}
+.race{margin-top:56px;display:grid;gap:16px}
+.rrow{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr) 70px;align-items:center;gap:16px}
+.rrow .who{display:flex;align-items:center;gap:10px;font-weight:700}
+.rrow .who i{display:flex;font-style:normal}.rrow .who i em{width:28px;height:28px;border-radius:50%;margin-right:-8px;border:2px solid var(--page);font-style:normal;font-size:12px;display:grid;place-items:center;color:#fff;font-weight:700}
+.rrow .tr{height:20px;border-radius:999px;background:#e4e7ea;position:relative}
+.rrow .tr s{position:absolute;inset:0;border-radius:999px;background:var(--ink);transform-origin:left;transform:scaleX(0);text-decoration:none}
+.rrow .tr u{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px var(--page);text-decoration:none;left:0}
+.rrow .num{font-size:30px;text-align:right}
+.rrow.me .tr s{background:var(--amber)}.rrow.me .who{color:var(--ink)}
+#groups .fine{margin-top:18px;font-size:13px;color:var(--mute)}
+@media (max-width:760px){.rrow{grid-template-columns:1fr 54px;gap:6px 12px}.rrow .tr{grid-column:1/-1;grid-row:2}.flap b{width:34px;height:46px;font-size:30px;line-height:46px}.join{padding-left:16px}}
+</style>
+<section id="groups" aria-labelledby="groupsH">
+<div class="top2"><h2 id="groupsH">跟同學組隊。<br>比誰學完，不比誰有錢。</h2>
+<div class="join"><span>小組代碼</span><div class="flap" id="flap"><b>-</b><b>-</b><b>-</b><b>-</b></div></div></div>
+<div class="race" id="race"></div>
+<p class="fine">看板只算完成的章節、人生里程碑和徽章，從來不排誰的錢比較多。小組和數字是示意。</p>
+</section>
+
+<!-- 5c · for teachers -->
+<style>
+#teach{background:var(--ink);color:var(--page);padding:clamp(80px,10vh,110px) var(--pad) clamp(30px,5vh,60px);overflow:hidden}
+#teach .top2{display:flex;flex-wrap:wrap;gap:20px 60px;justify-content:space-between;align-items:flex-end}
+#teach h2{font-size:clamp(32px,4.2vw,64px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+#teach .top2 p{max-width:26em;color:#c9d3db}
+.dash{margin-top:clamp(20px,4vh,44px);background:#1d2126;border-radius:16px;padding:22px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;transform-origin:50% 0}
+.dash .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#a9b3bb}
+.dash .hd b{color:var(--page);font-size:18px}
+.panel{background:#262b30;border-radius:12px;padding:18px}
+.panel h4{margin:0 0 14px;font-size:15px;color:#c9d3db;font-weight:700}
+.heat{display:grid;grid-template-columns:70px repeat(12,min(3.6vh,4.4vw));gap:4px;font-size:12px;color:#8a949c;align-items:center}
+.heat i{aspect-ratio:1;border-radius:3px;background:#30363c;display:block}
+.prepost{display:grid;gap:18px}
+.pp span{font-size:13px;color:#a9b3bb}
+.pp .tr{height:16px;background:#30363c;border-radius:999px;margin-top:6px;overflow:hidden}
+.pp .tr i{display:block;height:100%;border-radius:999px;transform-origin:left;transform:scaleX(0)}
+.pp .num{font-size:30px}
+#teach .fine{margin-top:14px;font-size:13px;color:#8a949c}
+@media (max-width:860px){.dash{grid-template-columns:1fr}.heat{grid-template-columns:56px repeat(12,minmax(0,1fr));gap:2px;font-size:10px}}
+</style>
+<section id="teach" aria-labelledby="teachH">
+<div class="top2"><h2 id="teachH">給老師：<br>全班的進度，一眼看完。</h2><p>給全班一個代碼就能加入。誰卡在哪一個單元、前測和後測差多少，都在同一頁。學生只用暱稱，不用本名。</p></div>
+<div class="dash" id="dash">
+<div class="hd"><b>高二 3 班 · 32 人</b><span>本週 · 全部單元</span></div>
+<div class="panel"><h4>單元完成度</h4><div class="heat" id="heat"></div></div>
+<div class="panel prepost"><h4>前測 → 後測（全班平均）</h4>
+<div class="pp"><span>前測</span><div class="tr"><i style="width:100%;background:#5c6670" data-s=".52"></i></div><b class="num" data-v="52">0</b></div>
+<div class="pp"><span>後測</span><div class="tr"><i style="width:100%;background:var(--amber)" data-s=".78"></i></div><b class="num" data-v="78">0</b></div>
+<div class="pp"><span>完成人生第一年</span><div class="tr"><i style="width:100%;background:var(--page)" data-s=".66"></i></div><b class="num" data-v="21">0</b></div>
+</div>
+</div>
+<p class="fine">畫面示意，數字是假資料。</p>
+</section>
+
+<!-- 6 · voices fly past -->
+<style>
+#voices{position:relative;height:100vh;background:var(--page)}
+.vs{position:relative;height:100vh;overflow:hidden;perspective:1100px}
+.vs h2{position:absolute;left:var(--pad);top:clamp(86px,12vh,120px);font-size:clamp(28px,3vw,44px);font-weight:900;letter-spacing:-.02em;white-space:nowrap;color:var(--ink)}
+.vworld{position:absolute;inset:0;transform-style:preserve-3d}
+.vq{position:absolute;left:50%;top:54%;width:min(620px,86vw);background:#fff;border-radius:18px;padding:clamp(24px,3vw,40px);box-shadow:0 20px 50px -30px rgba(20,23,26,.5)}
+.vq p{font-size:clamp(22px,2.4vw,34px);line-height:1.45;font-weight:900;letter-spacing:-.01em}.vq .who{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:15px;color:var(--mute)}
+.vq.am{background:var(--amber)}.vq.ik{background:var(--ink);color:var(--page)}.vq.ik .who{color:#a9b3bb}
+</style>
+<section id="voices" aria-labelledby="voicesH">
+<div class="vs"><h2 id="voicesH">玩過的人說</h2><div class="vworld" id="vworld"></div></div>
+</section>
+
+<!-- 7 · partners -->
+<style>
+#partners{background:var(--page);padding:clamp(60px,8vw,120px) var(--pad) clamp(90px,10vw,140px)}
+#partners .eyebrow{margin-bottom:24px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22em);gap:12px 48px;align-items:end;padding:28px 0;border-top:1px solid var(--line)}
+.pr .nm{font-size:clamp(40px,7vw,120px);font-weight:900;line-height:.95;letter-spacing:-.03em;overflow:hidden}
+.pr .nm span{display:block;white-space:nowrap}
+.pr p{color:var(--soft)}.pr p b{display:block;color:var(--ink);font-size:18px}
+@media (max-width:760px){.pr{grid-template-columns:1fr}}
+</style>
+<section id="partners" aria-labelledby="partnersH">
+<p class="eyebrow" id="partnersH">一起做這件事的</p>
+<div class="pr"><div class="nm"><span>FINLEA</span></div><p><b>財金智慧教育推廣協會</b>專做金融教育的協會。錢途的方向和遊戲，參考了他們的課堂。</p></div>
+<div class="pr"><div class="nm"><span>Northwestern</span></div><p><b>顧問 Dr. Nathan Libbey</b>Northwestern University。幫錢途看產品和推廣的方向。</p></div>
+</section>
+
+<!-- 8 · the card -->
+<style>
+#card{position:relative;background:var(--ink);color:var(--page);min-height:100vh;padding:clamp(100px,10vw,140px) var(--pad) 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 64px;align-items:center;overflow:hidden}
+#card h2{font-size:clamp(48px,7vw,120px);font-weight:900;line-height:.98;letter-spacing:-.03em}
+#card .sub{margin-top:18px;color:#c9d3db;max-width:28em}
+#card form{margin-top:30px;display:grid;gap:12px;max-width:420px}
+#card label{font-size:14px;font-weight:700;display:grid;gap:6px}
+#card input{min-height:54px;padding:0 18px;border-radius:999px;border:0;background:#262b30;color:var(--page);font-size:18px}
+#card .btn{background:var(--page);color:var(--ink)}#card .btn.amb{background:var(--amber)}#card .btn.ghost{background:transparent;color:var(--page)}
+#card .note{font-size:13px;color:#8a949c}
+.cstage{perspective:1200px;display:flex;justify-content:center;cursor:grab;touch-action:pan-y;user-select:none;padding:40px 0}
+.c3d{position:relative;width:min(420px,80vw);aspect-ratio:1.586;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;overflow:hidden;padding:24px 26px;display:flex;flex-direction:column;justify-content:space-between}
+.face.f{background:var(--amber);color:var(--ink)}
+.face.b{background:#f2f3f4;color:var(--ink);transform:rotateY(180deg)}
+.face .row{display:flex;justify-content:space-between;align-items:flex-start}
+.face .wm{font-weight:900;font-size:26px;letter-spacing:.02em}
+.face .nick{font-weight:900;font-size:clamp(28px,3vw,40px)}
+.face .meta{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.face .chipx{width:46px;height:36px;border-radius:6px;background:linear-gradient(135deg,#e2c46c,#b8913a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.face .gl{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,30%) var(--gy,20%),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:soft-light;pointer-events:none}
+.edge{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:#b98510;transform:rotateX(90deg)}
+.foot{background:var(--ink);color:#8a949c;padding:24px var(--pad) 40px;font-size:13px;border-top:1px solid #262b30;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media (max-width:860px){#card{grid-template-columns:1fr}}
+</style>
+<section id="card" aria-labelledby="cardH">
+<div>
+<h2 id="cardH">拿你的卡。</h2>
+<p class="sub">取一個暱稱，卡就是你的。用 Google 帳號，或老師給你的登入代碼。學生永遠免費。</p>
+<form id="signF">
+<label>暱稱（不要用本名）<input id="nick" maxlength="8" placeholder="小宇" autocomplete="off"></label>
+<button class="btn amb" type="submit">用 Google 帳號開始 <i>→</i></button>
+<button class="btn ghost" type="button">我有登入代碼</button>
+<p class="note" id="signMsg" aria-live="polite">這是草稿，按鈕不會真的登入。</p>
+</form>
+</div>
+<div class="cstage" id="cstage" data-cur>
+<div class="c3d" id="c3d">
+<div class="face f"><div class="gl"></div><div class="row"><span class="wm">錢途</span><span class="chipx"></span></div><div><div class="nick" id="cardNick">你的暱稱</div><div class="meta"><span>16 歲 · 高二 · 9 月</span><span>學生 · 免費</span></div></div></div>
+<div class="face b"><div class="row"><span class="wm">錢途</span><span style="font-size:13px;font-weight:700">FINLINE</span></div><div style="font-size:15px;line-height:1.6">現金 2,000<br>存款 5,000<br>接下來 22 個月，看你怎麼選。</div></div>
+</div>
+</div>
+</section>
+<footer class="foot"><span>學生永遠免費。所有情境都是教學用，不是投資或理財建議。</span><span>給老師 · 關於 · 隱私權 · 服務條款</span></footer>
+
+<script>{{BUNDLE}}</script>
+</body>
+</html>

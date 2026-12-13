@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { LearnCard } from "@/components/LearnCard";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,6 +38,17 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
   const router = useRouter();
 
   const [name, setName] = useState("");
+  // Landing v2's boarding card keeps the nickname typed there in this tab's
+  // sessionStorage (never a URL); it fills the field once, if still empty.
+  useEffect(() => {
+    try {
+      const draft = sessionStorage.getItem("finline:nickDraft");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only storage, read after mount
+      if (draft) setName((n) => n || draft);
+    } catch {
+      // storage off
+    }
+  }, []);
   const [school, setSchool] = useState("");
   const [grade, setGrade] = useState(GRADES[0]);
   const [submitting, setSubmitting] = useState(false);

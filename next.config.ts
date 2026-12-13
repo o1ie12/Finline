@@ -34,6 +34,13 @@ const player = process.env.NEXT_PUBLIC_PLAYER ?? "1";
  */
 const lifeMain = process.env.NEXT_PUBLIC_LIFE_MAIN ?? "1";
 
+/**
+ * The motion landing (landing v2, 2026-12): on for preview builds and local
+ * dev, off in production until the owners turn it on. An explicit
+ * NEXT_PUBLIC_LANDING_V2 (0 or 1) wins (lib/flags.ts LANDING_V2).
+ */
+const landingV2 = process.env.NEXT_PUBLIC_LANDING_V2 ?? (process.env.VERCEL_ENV === "production" ? "0" : "1");
+
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_FLOW_V2: flowV2,
@@ -41,6 +48,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_LIFE_SIM: lifeSim,
     NEXT_PUBLIC_PLAYER: player,
     NEXT_PUBLIC_LIFE_MAIN: lifeMain,
+    NEXT_PUBLIC_LANDING_V2: landingV2,
   },
   // 人生's character: the Rive runtime (1 MB gzipped) and the rig load once
   // and then come from the phone's cache. A4.5: only names that carry a

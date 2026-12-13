@@ -49,3 +49,19 @@ export const MY_HOME = LIFE_MAIN ? "我的人生" : "我的學習";
  * only for the club test week.
  */
 export const LANDING_SPLIT = process.env.NEXT_PUBLIC_LANDING_SPLIT === "1";
+
+/**
+ * The motion landing (landing v2, 2026-12). Off: the current landing.
+ * Inlined from NEXT_PUBLIC_LANDING_V2, which next.config.ts derives (on for
+ * preview builds, off for production, an explicit value wins). When on, it
+ * takes the signed-out landing over from the LANDING_SPLIT hero test.
+ */
+export const LANDING_V2 = process.env.NEXT_PUBLIC_LANDING_V2 === "1";
+
+/**
+ * Landing v2 testimonials are invented placeholders. Never on in production.
+ * Read on the server only (app/(site)/page.tsx): VERCEL_ENV is not inlined
+ * into the browser, so a client read would be wrong.
+ */
+export const SHOW_PLACEHOLDER_VOICES =
+  process.env.NEXT_PUBLIC_VOICES_PLACEHOLDERS === "1" && process.env.VERCEL_ENV !== "production";

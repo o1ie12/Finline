@@ -64,3 +64,10 @@
 - **Tour offer**: `story.tourOffered`, `STATE_VERSION` 5, the `tourOffer` story action (guest-safe).
 - **練習**: `lib/practiceShelf.ts` decides met lines; `lineMeetsAt()` in `lib/lifeGame/chapters.ts`. The page never creates a save.
 - Report and screenshots: `docs/archive/redesign/user-flow/`. Tests: `tests/userFlow.test.ts`, `tests/events.test.ts`, `tests/funnel.test.ts`.
+
+## Landing v2, the motion landing (2026-12-13, branch `feat/landing-v2`)
+
+- `NEXT_PUBLIC_LANDING_V2` (`lib/flags.ts`): on for preview builds, off in production unless set (`next.config.ts`). On, the signed-out `/` renders `components/landingV2/LandingV2.tsx` and the LANDING_SPLIT test stops (`proxy.ts` sets no `fs_v`). The old `components/landing/` is untouched.
+- Motion: GSAP ScrollTrigger + Lenis in `motion/MotionProvider.tsx`; pin an inner div, never the `<section>`; scenes that wait for an answer use `motion/lock.ts`. Pure math in `motion/plateau.ts`.
+- Colours only from `--lv-*` in `components/landingV2/tokens.css`. Placeholder quotes only behind `SHOW_PLACEHOLDER_VOICES` (never production; `tests/landingV2.test.ts`).
+- Report and screenshots: `docs/archive/redesign/landing-v2/`. The prototype is kept in `docs/landing-v2-prototype/` for reference only.
