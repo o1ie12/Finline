@@ -31,3 +31,13 @@
     display: none;
   }
 }
+/* Rebuild Phase 2: a visitor's header above the screen on a phone (登入 is
+   always there); on a desktop the sidebar holds 登入 and the header goes. */
+.guestBar {
+  display: contents;
+}
+@media (min-width: 840px) {
+  .guestBar {
+    display: none;
+  }
+}

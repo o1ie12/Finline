@@ -1315,6 +1315,14 @@
 .publicBar {
   display: contents;
 }
-.publicBar ~ .inner .tabs {
-  top: calc(var(--bar-h) + var(--s-2));
+@media (max-width: 839px) {
+  .publicBar ~ .inner .tabs {
+    top: calc(var(--bar-h) + var(--s-2));
+  }
+}
+/* Rebuild Phase 2: on a desktop the sidebar holds the brand, 登入 and 免費註冊. */
+@media (min-width: 840px) {
+  .publicBar {
+    display: none;
+  }
 }

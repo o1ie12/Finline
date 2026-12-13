@@ -155,7 +155,13 @@ test("tokens.css: the rebuild's look sits behind data-v2 and leaves today's valu
 test("the flag: data-v2 comes from NEXT_PUBLIC_TABS_V2 only, and the public layout picks the header by it", () => {
   assert.match(read("lib/flags.ts"), /export const TABS_V2 = process\.env\.NEXT_PUBLIC_TABS_V2 === "1";/);
   assert.match(read("app/layout.tsx"), /data-v2=\{TABS_V2 \? "" : undefined\}/);
-  assert.match(read("app/(site)/layout.tsx"), /\{TABS_V2 \? <PublicHeader \/> : <SiteHeader \/>\}/);
+  // Phase 2: with the flag the public layout is the shared frame (flat header, four tabs); without it, the old header.
+  const siteLayout = read("app/(site)/layout.tsx");
+  const [withFlag, without] = [siteLayout.slice(siteLayout.indexOf("if (TABS_V2) {")), siteLayout.slice(siteLayout.lastIndexOf("return ("))];
+  assert.ok(siteLayout.includes("if (TABS_V2) {"));
+  assert.match(withFlag.slice(0, withFlag.indexOf("\n  }\n")), /<PublicHeader \/>[\s\S]*<SiteFooter \/>/);
+  assert.match(without, /<SiteHeader \/>/);
+  assert.doesNotMatch(without, /PublicHeader|SiteTabs/);
   // The flat header: no glass, no blur, no pill, nothing amber.
   const css = read("components/site/publicHeader.module.css");
   for (const banned of ["--glass", "backdrop-filter", "--r-pill", "--signal", "box-shadow"]) assert.ok(!css.includes(banned), banned);

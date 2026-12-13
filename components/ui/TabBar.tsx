@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { LIFE_MAIN, LIFE_SIM } from "@/lib/flags";
+import { LIFE_MAIN, LIFE_SIM, TABS_V2 } from "@/lib/flags";
 import { useTourOptional } from "@/components/tour/TourProvider";
 import { TOUR_TARGETS } from "@/lib/tour";
 import { activeTab } from "@/lib/activeTab";
@@ -17,7 +17,16 @@ import s from "./ui.module.css";
  * a course platform's three (my learning, the catalogue, grades). With the
  * life simulation on (lib/flags.ts) its two tabs come back.
  */
-export const TABS: { href: string; label: string; icon: IconName }[] = LIFE_MAIN
+export const TABS: { href: string; label: string; icon: IconName }[] = TABS_V2
+  ? // Rebuild Phase 2 (docs/rebuild.md section 5): the four tabs, the same for a visitor and a student.
+    // 練習 became 遊戲; 組隊 opens from 遊戲; 設定 opens from the avatar.
+    [
+      { href: "/", label: "首頁", icon: "today" },
+      { href: "/games", label: "遊戲", icon: "bolt" },
+      { href: "/life", label: "人生", icon: "me" },
+      { href: "/map", label: "課程", icon: "map" },
+    ]
+  : LIFE_MAIN
   ? // 人生 (Phase 4): the life first; LIFE_SIM no longer decides the tabs.
     [
       { href: "/life", label: "人生", icon: "today" },
@@ -72,11 +81,94 @@ function useSearch(): string {
 
 const TAB_HREFS = TABS.map((t) => t.href);
 
-export function TabBar({ profile = null }: { profile?: AvatarData | null }) {
+/** The student's head, small: the phone bar's way to 設定 with the four tabs. */
+function Head({ profile }: { profile: AvatarData }) {
+  return (
+    <span className={s.tabFace} aria-hidden>
+      <Avatar avatar={profile} size={54} />
+    </span>
+  );
+}
+
+/**
+ * `guest` (rebuild Phase 2): the visitor is signed out. The bar is the same
+ * four tabs; on a desktop the sidebar ends with 登入 and 免費註冊 (on a phone
+ * the page's header holds them), and there is no 設定.
+ */
+export function TabBar({ profile = null, guest = false, next }: { profile?: AvatarData | null; guest?: boolean; /** Where sign-up returns to. */ next?: string }) {
   const path = usePathname();
   const search = useSearch();
   const active = activeTab(path, search, TAB_HREFS);
   const tour = useTourOptional();
+  if (TABS_V2) {
+    const onLife = path === "/life" || path.startsWith("/life/");
+    const settingsOn = path.startsWith("/settings");
+    return (
+      <nav className={s.tabbar} aria-label="主要分頁" data-no-print="">
+        <Link href="/" className={s.tabBrand}>
+          <span className={s.tabBrandName}>錢途</span>
+          <span className={s.tabBrandEn}>Finline</span>
+        </Link>
+        {/* Desktop: who is signed in. The card is the way to 設定. */}
+        {profile && !guest ? (
+          <Link href="/settings" className={`${s.tabProfile} ${s.tabProfileLink}`} aria-current={settingsOn ? "page" : undefined}>
+            <span className={s.tabHead} aria-hidden>
+              <Avatar avatar={profile} size={112} />
+            </span>
+            <span className={s.tabWho}>
+              <b>{profile.name}</b>
+              <span>設定</span>
+            </span>
+          </Link>
+        ) : null}
+        {TABS.map((t) => {
+          const on = active === t.href;
+          return (
+            <Link key={t.href} href={t.href} className={s.tab} aria-current={on ? "page" : undefined} data-tour-id={TAB_TOUR[t.href]}>
+              <Icon name={t.icon} size={24} filled />
+              <Label>{t.label}</Label>
+            </Link>
+          );
+        })}
+        {/* 使用說明: where a tour exists (the signed-in frame; on /life the life's own). */}
+        {!guest && (tour || onLife) ? (
+          <button
+            type="button"
+            className={`${s.tab} ${s.tabButton} ${s.tabHelp}`}
+            onClick={() => (onLife ? window.dispatchEvent(new Event("life:tour")) : tour?.start())}
+            data-tour-id={TOUR_TARGETS.tabHelp}
+          >
+            <Icon name="help" size={24} />
+            <Label>使用說明</Label>
+          </button>
+        ) : null}
+        {guest ? (
+          <span className={s.tabGuest}>
+            <Link href="/signup#login" className={s.tab}>
+              <Label>登入</Label>
+            </Link>
+            <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className={`${s.tab} ${s.tabJoin}`}>
+              <Label>免費註冊</Label>
+            </Link>
+          </span>
+        ) : (
+          // A phone: the student's head is the fifth cell and opens 設定. A desktop: the row at the foot of the sidebar.
+          <Link
+            href="/settings"
+            className={`${s.tab} ${s.tabSettings} ${s.tabSettingsPhone} ${tour || onLife ? "" : s.tabFoot}`}
+            aria-current={settingsOn ? "page" : undefined}
+            data-tour-id={TOUR_TARGETS.tabSettings}
+          >
+            {profile ? <Head profile={profile} /> : null}
+            <span className={profile ? s.tabMeIcon : undefined}>
+              <Icon name="me" size={24} filled />
+            </span>
+            <Label>設定</Label>
+          </Link>
+        )}
+      </nav>
+    );
+  }
   return (
     <nav className={s.tabbar} aria-label="主要分頁">
       {/* Desktop only: the brand at the top of the sidebar. */}

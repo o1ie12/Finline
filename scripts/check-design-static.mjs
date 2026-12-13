@@ -41,7 +41,11 @@ const SCOPE = [
   "components/groups",
   // The rebuild, Phase 1 (2026-12-13): the public site and the games.
   "components/landing",
-  "components/games", // arrives in Phase 4
+  "components/games",
+  // Phase 2: the sign-up ask, the 遊戲 tab and its list.
+  "components/onboarding",
+  "app/(app)/(tabs)/games",
+  "content/games.ts",
   "components/sims",
   "components/play",
   "components/site",

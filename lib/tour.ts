@@ -23,6 +23,7 @@
  * the tour starts. A step with no target is a centred card (a welcome or a
  * closing line).
  */
+import { TABS_V2 } from "@/lib/flags";
 
 /**
  * Bumping this shows the tour again to students who have already seen it.
@@ -163,7 +164,7 @@ export const HOME_TOUR_STEPS: TourStep[] = [
     id: "settings",
     target: TOUR_TARGETS.tabSettings,
     title: "設定",
-    body: "你的 6 碼登入代碼在這裡，換手機或電腦時要用。這段說明也可以從這裡重看。",
+    body: `你的${TABS_V2 ? "" : " 6 碼"}登入代碼在這裡，換手機或電腦時要用。這段說明也可以從這裡重看。`,
   },
   {
     // The side panel only (it is not on a phone, so this step drops there).

@@ -7,9 +7,12 @@ import { safeNext } from "@/lib/safeNext";
 import {
   ACCESS_COOKIE,
   HAS_SESSION_COOKIE,
+  UID_COOKIE,
   accessCookieOptions,
   hasSessionCookieOptions,
+  uidCookieFor,
 } from "@/lib/session";
+import { TABS_V2 } from "@/lib/flags";
 import { SIGNUPS_PER_IP, TOO_MANY_SIGNUPS, clientAddress, hit, retryAfterSeconds } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -35,7 +38,8 @@ export async function POST(req: Request) {
   const next = safeNext(typeof b?.next === "string" ? b.next : undefined);
   const home = homeFromNext(next);
 
-  if (!name || !grade) {
+  // Rebuild Phase 2: with the four tabs on, sign-up asks for a nickname only; the grade column keeps "".
+  if (!name || (!grade && !TABS_V2)) {
     return NextResponse.json({ error: "missing_fields" }, { status: 400 });
   }
 
@@ -50,14 +54,16 @@ export async function POST(req: Request) {
       );
     }
     const student = await createStudent({ name, school, grade });
-    // Before migration-37 the choice cannot be stored: the student lands on 人生.
-    const stored = home === "courses" && (await setStudentHome(student.id, "courses")) === "ok" ? "courses" : "life";
+    // Before migration-37 the choice cannot be stored (migration-38 for 遊戲): the student lands on 人生.
+    const stored = home !== "life" && (await setStudentHome(student.id, home)) === "ok" ? home : "life";
     const res = NextResponse.json({
       access_code: student.access_code,
       name: student.name,
       destination: homeFor(stored),
     });
     res.cookies.set(ACCESS_COOKIE, student.access_code, accessCookieOptions());
+    const uid = uidCookieFor(student);
+    if (uid) res.cookies.set(UID_COOKIE, uid, accessCookieOptions());
     res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
     res.cookies.set(HOME_COOKIE, stored, hasSessionCookieOptions());
     await logEvent("signup_done", { had_guest_life: new RegExp(`(?:^|;\\s*)${GUEST_COOKIE}=`).test(req.headers.get("cookie") ?? "") }, { studentId: student.id });

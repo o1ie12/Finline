@@ -16,6 +16,8 @@ import { firstChoice } from "@/lib/firstRun";
 import { track } from "@/lib/track";
 import { BadgeShareSheet } from "@/components/groups/BadgeShelf";
 import { TABS } from "@/components/ui/TabBar";
+import { KeepProgress } from "@/components/onboarding/KeepProgress";
+import { TABS_V2 } from "@/lib/flags";
 import { badgeNoticeTitle, type BadgeCard } from "@/lib/groups/badgeMoment";
 import type { Avatar } from "@/lib/avatar";
 import { CHAPTERS, type Skill } from "@/lib/lifeGame/chapters";
@@ -974,17 +976,24 @@ export function LifeHome({
         <MomentCard
           open={moment === "signup"}
           kicker={v.main.kind === "signup" ? "兩個月過完了" : "存下你的人生"}
-          title="存下這個人生，下次接著過"
+          title={TABS_V2 ? "留住你的進度" : "存下這個人生，下次接著過"}
           lead="建一個帳號，角色、學校和這兩個月的每個選擇都會跟著你。沒有存的話，只留在這台裝置上。"
           onDismiss={() => setMoment(null)}
           actions={
             <div className={s.choices}>
-              <TapLink tone="go" block href="/signup?next=/life" icon={ArrowRightIcon}>
-                建立帳號，繼續過
-              </TapLink>
-              <TapButton block onClick={() => setMoment(null)}>
-                先不要
-              </TapButton>
+              {TABS_V2 ? (
+                // Rebuild Phase 2: one field, here, with the character's nickname already in it.
+                <KeepProgress bare next="/life" defaultName={avatar.name} onDecline={() => setMoment(null)} />
+              ) : (
+                <>
+                  <TapLink tone="go" block href="/signup?next=/life" icon={ArrowRightIcon}>
+                    建立帳號，繼續過
+                  </TapLink>
+                  <TapButton block onClick={() => setMoment(null)}>
+                    先不要
+                  </TapButton>
+                </>
+              )}
             </div>
           }
         />
@@ -992,7 +1001,8 @@ export function LifeHome({
 
       {/* ---------- C4: the tour offer, once ---------- */}
       <MomentCard
-        open={v.tourOffer && !offerAnswered && moment === null && !tour}
+        // Rebuild Phase 2: the tour is offered after sign-up, never to a guest (the story keeps it un-offered until then).
+        open={v.tourOffer && !(TABS_V2 && guest) && !offerAnswered && moment === null && !tour}
         title="要看一下畫面怎麼看嗎？"
         onDismiss={() => answerTourOffer(false)}
         actions={

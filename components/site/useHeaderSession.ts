@@ -11,7 +11,7 @@ import { onSessionChange } from "@/lib/sessionEvents";
  * (rebuild Phase 1) so the flat header reads the same thing; the logic is
  * unchanged.
  */
-export function useHeaderSession(): { logoHref: string; signedIn: boolean; name: string | null } {
+export function useHeaderSession(): { logoHref: string; signedIn: boolean; name: string | null; /** The student's stored character (rebuild Phase 2; unchecked, read it with readAvatar). */ avatar: unknown } {
   const pathname = usePathname();
 
   // Deliberately state+effect, not read-during-render: this attribute
@@ -30,6 +30,7 @@ export function useHeaderSession(): { logoHref: string; signedIn: boolean; name:
   // The signed-in student's name, read from GET /api/session on the client
   // so the root layout stays static.
   const [name, setName] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<unknown>(null);
 
   // On mount and after a sign-in or sign-out elsewhere on the page
   // (lib/sessionEvents): re-read the session. No cookie: signed out, no
@@ -48,10 +49,12 @@ export function useHeaderSession(): { logoHref: string; signedIn: boolean; name:
       setLogoHref(readHomeHref());
       fetch("/api/session", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((d: { student?: { name?: string } | null } | null) => {
+        .then((d: { student?: { name?: string; avatar?: unknown } | null } | null) => {
           if (!alive || !d) return;
-          if (d.student) setName(d.student.name ?? null);
-          else {
+          if (d.student) {
+            setName(d.student.name ?? null);
+            setAvatar(d.student.avatar ?? null);
+          } else {
             setSignedIn(false);
             setName(null);
             setLogoHref("/");
@@ -84,5 +87,5 @@ export function useHeaderSession(): { logoHref: string; signedIn: boolean; name:
     // clicking home would send the student back to 學習.
   }, [pathname]);
 
-  return { logoHref, signedIn, name };
+  return { logoHref, signedIn, name, avatar };
 }

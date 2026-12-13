@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { refuseIfBlocked, roomClosed, wrongCode } from "@/lib/classGuard";
-import { isRoomOpen } from "@/lib/classRooms";
+import { ROOM_CODE_LENGTH, isRoomOpen } from "@/lib/classRooms";
 import { getClassParticipants, getClassRoomByCode, joinClassRoom, touchClassRoom } from "@/lib/db";
 import { normalizeAccessCode } from "@/lib/accessCode";
 import { DISPLAY_NAME_MAX, normalizeTeam } from "@/lib/lifeGame/class";
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
   const b = (body ?? {}) as Record<string, unknown>;
-  const code = typeof b.code === "string" ? normalizeAccessCode(b.code) : "";
+  const code = typeof b.code === "string" ? normalizeAccessCode(b.code, ROOM_CODE_LENGTH) : "";
   const team = normalizeTeam(b.team);
   if (!code) return NextResponse.json({ error: "invalid_code" }, { status: 400 });
   if (!team) return NextResponse.json({ error: "invalid_team" }, { status: 400 });

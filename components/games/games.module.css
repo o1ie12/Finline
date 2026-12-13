@@ -1,0 +1,67 @@
+/*
+  遊戲 (rebuild Phase 2). A game is a row on the page with a hairline under
+  it, not a card (docs/rebuild.md section 7). Tokens from app/tokens.css;
+  --line from lineVars.
+*/
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline-strong);
+}
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  text-decoration: none;
+}
+.row:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .row:hover {
+    background: var(--surface-2);
+  }
+}
+.row:active {
+  background: var(--track);
+}
+/* The line's colour, once per row; ink where the row has no line. */
+.mark {
+  width: 6px;
+  align-self: stretch;
+  background: var(--line, var(--ink));
+}
+.words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.words b {
+  font: 700 1.125rem/1.35 var(--font-voice);
+}
+.words span {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--ink-inv);
+  font: 500 0.9375rem/1 var(--font-ui);
+  white-space: nowrap;
+}

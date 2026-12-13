@@ -113,3 +113,15 @@ Dated notes on how the site is built, oldest first. The rulebook above wins wher
 - `npm run test` loads `tests/env.mjs`, which sets `NEXT_PUBLIC_LIFE_MAIN=1` the way `next.config.ts` does.
 - Owner's answers (2026-12-13): `/about` and the founders' sentences may say 我們; a switch stays round (`--r-switch`); Phase 3 does decision 11 (學生永遠免費).
 - Report and screenshots: `docs/archive/redesign/rebuild-phase-1-report.md`, `docs/archive/redesign/rebuild-phase-1/`.
+
+## Rebuild Phase 2: four tabs, one frame, the sign-up ask, longer codes (2026-12-13)
+
+All behind `NEXT_PUBLIC_TABS_V2`.
+
+- **Tabs.** `TABS` in `components/ui/TabBar.tsx` has a fourth branch: 首頁 `/`, 遊戲 `/games`, 人生 `/life`, 課程 `/map`, the same for a visitor (`guest`) and a student. `lib/activeTab.ts` decides the lit tab; 組隊, `/try/…` and a practice run belong to 遊戲. 設定 opens from the avatar; 組隊 from the 跟朋友比 row on 遊戲.
+- **One frame.** Public pages sit beside the same bar: `app/(site)/layout.tsx` + `components/site/SiteTabs.tsx` + `siteFrame.module.css` (no glass on a public page). `PublicHeader` is phone-only now and has no links; on a desktop the sidebar holds 登入 and 免費註冊. `TabFrame` gives a visitor that header (`header={false}` when the page draws it, as the course page does).
+- **遊戲.** `app/(app)/(tabs)/games/page.tsx`, open to a visitor; `content/games.ts` lists the games that run with no account (one until Phase 4). The student's shelf comes from `components/practice/loadShelf.ts`, shared with 練習. `/practice` redirects to `/games`.
+- **Home `games`.** `StudentHome` gains `games` (migration-38 and its down file, applied by hand). `HOME_HREF` did not change: a new account stores `games` (`homeFromNext`), everyone else keeps their home. Before migration-38 `setStudentHome` answers "unavailable" (23514) and the account lands on 人生.
+- **The ask.** `lib/guestPlays.ts` counts a guest's finished games on the device (`fs_guest_plays`); `components/onboarding/KeepProgress.tsx` (留住你的進度, one field) shows after the second, and in the guest life's last card. Sign-up takes a nickname only; `grade` is stored as `""`. A guest is not offered the tour; it comes after sign-up.
+- **Codes.** `lib/codeLength.ts` (client-safe) and `lib/accessCode.ts`: new codes are 8 characters with a letter and a digit, 6-character codes keep working, a class room code stays 6. Wrong codes go through `codeLoginShut` / `countWrongCode` in `lib/rateLimit.ts`: the address's limit, plus `LOGIN_FAILS_SITE` (300 an hour, the whole site, counters from migration-29). A code session also carries the signed `fs_uid` (`uidCookieFor` in `lib/session.ts`) so a site-wide stop does not sign it out.
+- Report, open questions and screenshots: `docs/archive/redesign/rebuild-phase-2-report.md`, `docs/archive/redesign/rebuild-phase-2/`. Tests: `tests/rebuildTabs.test.ts`.

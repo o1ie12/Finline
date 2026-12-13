@@ -9,11 +9,15 @@ import {
   hasSessionCookieOptions,
   getCurrentStudent,
   readAccessCode,
+  readUid,
+  uidCookieFor,
 } from "@/lib/session";
-import { normalizeAccessCode } from "@/lib/accessCode";
+import { CODE_LENGTHS, normalizeAccessCode } from "@/lib/accessCode";
+import { readAvatar } from "@/lib/avatar";
+import { TABS_V2 } from "@/lib/flags";
 import { homeFor } from "@/lib/modeModel";
 import { HOME_COOKIE } from "@/lib/home";
-import { LOGIN_FAILS_PER_IP, TOO_MANY_TRIES, clientAddress, hit, isLimited, retryAfterSeconds } from "@/lib/rateLimit";
+import { clientAddress, codeLoginShut, countWrongCode, currentAddress, retryAfterSeconds, shutMessage } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -24,17 +28,24 @@ export async function GET() {
   try {
     const student = await getCurrentStudent();
     const res = NextResponse.json({
-      student: student ? { name: student.name } : null,
+      // Rebuild Phase 2: the student's own character, for the shared frame's 設定 link on a public page.
+      student: student ? (TABS_V2 ? { name: student.name, avatar: readAvatar(student.avatar) } : { name: student.name }) : null,
     });
     // A code cookie that matches no one (an old or made-up code) is cleared
     // here, so it is not counted as a wrong code on every page after this.
     // A real code refused only because its address is over the limit keeps
     // its cookie.
+    // While code login is shut for this address (or the site), nothing is
+    // looked up here either: a cleared cookie would say "wrong code".
     const cookieCode = student ? null : await readAccessCode();
-    if (cookieCode && !(await getStudentByCode(cookieCode))) {
+    if (cookieCode && !(await codeLoginShut(await currentAddress())) && !(await getStudentByCode(cookieCode))) {
       res.cookies.set(ACCESS_COOKIE, "", { ...accessCookieOptions(), maxAge: 0 });
       res.cookies.set(HAS_SESSION_COOKIE, "", { ...hasSessionCookieOptions(), maxAge: 0 });
     }
+    // Rebuild Phase 2: a code session gains the signed fs_uid, so it stays
+    // signed in while code login is shut site-wide (lib/rateLimitCore.ts).
+    const uid = student && !(await readUid()) ? uidCookieFor(student) : null;
+    if (uid) res.cookies.set(UID_COOKIE, uid, accessCookieOptions());
     return res;
   } catch (e) {
     if (isNotConfigured(e)) {
@@ -67,15 +78,18 @@ export async function POST(req: Request) {
     // Wrong codes are counted per network address (lib/rateLimit.ts); past
     // the limit no code is looked up, right or wrong, until the window ends.
     const address = clientAddress(req.headers);
-    if (await isLimited(LOGIN_FAILS_PER_IP, address)) {
+    const shut = await codeLoginShut(address);
+    if (shut) {
       return NextResponse.json(
-        { ok: false, error: "too_many_attempts", message: TOO_MANY_TRIES },
-        { status: 429, headers: { "Retry-After": String(retryAfterSeconds(LOGIN_FAILS_PER_IP)) } },
+        { ok: false, error: "too_many_attempts", message: shutMessage(shut) },
+        { status: 429, headers: { "Retry-After": String(retryAfterSeconds(shut)) } },
       );
     }
-    const student = await getStudentByCode(code);
+    // A code is 6 characters (an older account) or 8; any other length is
+    // wrong without a lookup, and counts as a wrong code all the same.
+    const student = CODE_LENGTHS.includes(code.length) ? await getStudentByCode(code) : null;
     if (!student) {
-      await hit(LOGIN_FAILS_PER_IP, address);
+      await countWrongCode(address);
       return NextResponse.json(
         { ok: false, error: "not_found" },
         { status: 404 },
@@ -89,6 +103,8 @@ export async function POST(req: Request) {
       destination: homeFor(student.home),
     });
     res.cookies.set(ACCESS_COOKIE, code, accessCookieOptions());
+    const uid = uidCookieFor(student);
+    if (uid) res.cookies.set(UID_COOKIE, uid, accessCookieOptions());
     res.cookies.set(HAS_SESSION_COOKIE, "1", hasSessionCookieOptions());
     res.cookies.set(HOME_COOKIE, student.home ?? "life", hasSessionCookieOptions());
     // Mirror the stored mode so a returning student lands on the destination

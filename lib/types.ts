@@ -34,7 +34,8 @@ export interface Student {
 }
 
 /** Where a student lands when they open 錢途 (migration-37). */
-export type StudentHome = "life" | "courses";
+/** Where a student lands. `games` (rebuild Phase 2) needs migration-38; a new account gets it with NEXT_PUBLIC_TABS_V2. */
+export type StudentHome = "life" | "courses" | "games";
 
 /**
  * sim_first — go straight to the simulation; core stations appear as inline

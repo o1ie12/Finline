@@ -5,15 +5,17 @@ import { LearnCard } from "@/components/LearnCard";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { emitSessionChange } from "@/lib/sessionEvents";
-import { HOME_HREF } from "@/lib/flags";
+import { CODE_PLACEHOLDER, MAX_CODE_LENGTH } from "@/lib/codeLength";
+import { HOME_HREF, TABS_V2 } from "@/lib/flags";
 import { SIGNUP_WORDS } from "@/lib/signupWords";
 
 const GRADES = ["高一", "高二", "高三", "其他"];
 
-function errorMessage(code: string | undefined): string {
+/** The words for a sign-up or login error code; shared with 留住你的進度 (components/onboarding/KeepProgress.tsx). */
+export function signupError(code: string | undefined): string {
   switch (code) {
     case "missing_fields":
-      return "請填寫暱稱與年級。";
+      return TABS_V2 ? "請填一個暱稱。" : "請填寫暱稱與年級。";
     case "backend_not_configured":
       return "系統的資料庫尚未設定，暫時無法建立帳號。請稍後再試或聯絡老師。";
     case "not_found":
@@ -61,11 +63,12 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
       const res = await fetch("/api/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, school, grade, next }),
+        // Rebuild Phase 2: with the four tabs on, sign-up asks for a nickname only.
+        body: JSON.stringify(TABS_V2 ? { name, next } : { name, school, grade, next }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(errorMessage(data?.error));
+        setError(signupError(data?.error));
         return;
       }
       setCode(data.access_code as string);
@@ -91,7 +94,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setResumeError(errorMessage(data?.error));
+        setResumeError(signupError(data?.error));
         return;
       }
       emitSessionChange();
@@ -166,7 +169,7 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
       >
         <h2 className="text-[22px] font-medium">你的學習卡</h2>
         <p className="mt-1 text-sm text-ink-soft">
-          只需要暱稱，學校選填。不收真實姓名、電話或金融帳號。
+          {TABS_V2 ? "只需要暱稱。不收真實姓名、電話或金融帳號。" : "只需要暱稱，學校選填。不收真實姓名、電話或金融帳號。"}
         </p>
 
         <div className="mt-5 space-y-4">
@@ -188,6 +191,8 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
             />
           </div>
 
+          {TABS_V2 ? null : (
+          <>
           <div>
             <label htmlFor="school" className="block text-sm font-medium">
               學校（選填）
@@ -223,6 +228,8 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
               ))}
             </select>
           </div>
+          </>
+          )}
         </div>
 
         {error && (
@@ -262,11 +269,11 @@ export default function SignupForm({ googleLogin = null, next = null }: { google
             type="text"
             inputMode="text"
             autoCapitalize="characters"
-            maxLength={6}
+            maxLength={MAX_CODE_LENGTH}
             value={resumeCode}
             onChange={(e) => setResumeCode(e.target.value.toUpperCase())}
             className="money h-13 w-full flex-1 rounded-xl border border-black/[.14] bg-white px-4 text-lg outline-none focus:border-[var(--focus)]"
-            placeholder="輸入 6 碼"
+            placeholder={CODE_PLACEHOLDER}
           />
           <button
             type="submit"

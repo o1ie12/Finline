@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { MY_HOME } from "@/lib/flags";
 import HelpButton from "@/components/tour/HelpButton";
 import SignOutButton from "@/components/SignOutButton";
@@ -14,16 +13,15 @@ import s from "./publicHeader.module.css";
  * The metro stripe above it is the brand mark, once per page. Nothing in it
  * is amber: the page's own next step is.
  *
- * Shown only with NEXT_PUBLIC_TABS_V2 (app/(site)/layout.tsx and the
- * signed-out course page); SiteHeader stays as it is until Phase 9. Phase 2
- * adds the four tabs to this frame.
+ * Shown only with NEXT_PUBLIC_TABS_V2, and since Phase 2 only on a phone:
+ * above a public page (app/(site)/layout.tsx), the signed-out course page
+ * and a visitor's tab screens (components/ui/TabFrame.tsx). On a desktop the
+ * sidebar holds the brand, 登入 and 免費註冊. SiteHeader stays until Phase 9.
  *
  * `next`: where sign-up returns to (a course page passes its own path).
  */
 export default function PublicHeader({ next }: { next?: string }) {
-  const pathname = usePathname();
   const { logoHref, signedIn, name } = useHeaderSession();
-  const onCatalogue = pathname === "/lines" || pathname.startsWith("/lines/");
   const signup = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
 
   return (
@@ -34,13 +32,8 @@ export default function PublicHeader({ next }: { next?: string }) {
           <Link href={logoHref} className={s.brand}>
             錢途 <span>Finline</span>
           </Link>
-          {/* Under 360px the row cannot hold 課程目錄 beside 登入 and 免費註冊; a returning
-              student needs 登入 more (PR #31), and the page itself links to the catalogue. */}
-          <nav aria-label="主要導覽" className={s.nav}>
-            <Link href="/lines" aria-current={onCatalogue ? "page" : undefined} className={s.link}>
-              課程目錄
-            </Link>
-          </nav>
+          {/* Phase 2: no links here. The four tabs under the page are the navigation, so the
+              row always has room for 登入 (PR #31), down to the narrowest phone. */}
           <span className={s.gap} />
           <HelpButton signedIn={signedIn} />
           {signedIn ? (

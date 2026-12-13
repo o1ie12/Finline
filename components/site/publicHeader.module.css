@@ -51,14 +51,6 @@
     display: inline;
   }
 }
-.nav {
-  min-width: 0;
-}
-@media (max-width: 359px) {
-  .nav {
-    display: none;
-  }
-}
 .gap {
   flex: 1;
 }

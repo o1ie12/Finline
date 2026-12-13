@@ -1,0 +1,72 @@
+/*
+  The public pages' frame (rebuild Phase 2, NEXT_PUBLIC_TABS_V2): the page
+  beside the four tabs. A phone: the bar floats at the bottom, the header on
+  top keeps 登入. A desktop: the sidebar, and the header goes (the sidebar
+  holds the brand, 登入 and 免費註冊).
+*/
+.frame {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  /* room for the floating tab bar on a phone, as in the app (tabs.module.css) */
+  padding-bottom: calc(82px + max(16px, env(safe-area-inset-bottom)));
+}
+.top {
+  display: contents;
+}
+.side {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+/* No glass on a public page (docs/brand.md): the bar is solid, with its hairline. */
+.dock {
+  --glass: var(--surface);
+  --glass-blur: none;
+  --glass-edge: var(--hairline-strong);
+  display: contents;
+}
+@media (min-width: 840px) {
+  .frame {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .col {
+    align-self: stretch;
+    padding-bottom: 0;
+  }
+  .top {
+    display: none;
+  }
+  .side {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    display: flex;
+    flex: none;
+    height: 100dvh;
+    background: var(--paper);
+  }
+}
+@media print {
+  .side {
+    display: none;
+  }
+  .col {
+    padding-bottom: 0;
+  }
+}

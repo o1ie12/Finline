@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test harness for the redesign migrations (21..37). Builds a throwaway
+# Test harness for the redesign migrations (21..38). Builds a throwaway
 # Postgres cluster in a temp dir on its own port and socket, so it never
 # touches a running server, the qidian_dev database or Supabase:
 #
@@ -78,8 +78,10 @@ UPS=(
   migration-35-class-room-keep.sql
   migration-36-product-events.sql
   migration-37-student-home.sql
+  migration-38-student-home-games.sql
 )
 DOWNS=(
+  migration-38-student-home-games-down.sql
   migration-37-student-home-down.sql
   migration-36-product-events-down.sql
   migration-35-class-room-keep-down.sql
@@ -229,6 +231,9 @@ assert_up_state() { # assert_up_state <label>
   expect "$1: students.home text not null default 'life'" "NO|'life'::text" \
     "select is_nullable, column_default from information_schema.columns where table_name='students' and column_name='home';"
   expect "$1: existing students land on life" "0" "select count(*) from students where home <> 'life';"
+  # migration 38 (遊戲 as a home)
+  expect "$1: the home check allows games" "t" "select pg_get_constraintdef(oid) like '%games%' from pg_constraint where conname='students_home_check';"
+  expect "$1: exactly one home check" "1" "select count(*) from pg_constraint where conname='students_home_check';"
   expect "$1: every ledger foreign key cascades" "c|c|c" \
     "select string_agg(confdeltype::text, '|' order by conrelid::regclass::text) from pg_constraint where contype='f' and conrelid in ('public.task_first_answers'::regclass, 'public.score_events'::regclass, 'public.student_badges'::regclass);"
 }
@@ -310,7 +315,7 @@ expect "caiwujuece is a seeded line (life rooms use it as line_slug)" "1" \
 banner "2. baseline snapshot"
 q "$SNAPSHOT_SQL" | tee "$TMP/snap-before.txt"
 
-banner "3. up 21..37 (34 runs alone, in section 7)"
+banner "3. up 21..38 (34 runs alone, in section 7)"
 for m in "${UPS[@]}"; do apply "$m"; done
 assert_up_state "up"
 compare_snapshot "up"
@@ -567,8 +572,16 @@ expect "an event keeps its row when the student goes; old rows are cleaned" $'1\
   select delete_old_product_events();
   select (select student_id is null from product_events where name='signup_done'), (select count(*) from product_events);
   rollback;"
-# migration 37: only life and courses.
-expect_error "a home outside life/courses is refused" 23514 "update students set home = 'map';"
+# migration 37 and 38: only life, courses and games.
+expect_error "a home outside life/courses/games is refused" 23514 "update students set home = 'map';"
+expect "a student can land on games" "games" "begin; update students set home = 'games' where id = (select id from students limit 1); select home from students where home = 'games' limit 1; rollback;"
+# migration 38 down on its own: a games student lands on life again, courses stays, games is refused; then up again.
+q "update students set home = 'games' where id = (select id from students order by id limit 1); update students set home = 'courses' where id = (select id from students order by id desc limit 1);" >/dev/null
+apply migration-38-student-home-games-down.sql
+expect "38 down: no one is left on games, courses stays" "0|1" "select count(*) filter (where home = 'games'), count(*) filter (where home = 'courses') from students;"
+expect_error "38 down: games is refused again" 23514 "update students set home = 'games';"
+apply migration-38-student-home-games.sql
+q "update students set home = 'life';" >/dev/null
 expect "a student can land on courses" "courses" "begin; update students set home = 'courses' where id = (select id from students limit 1); select home from students where home = 'courses' limit 1; rollback;"
 
 # Remove what the behaviour step added to pre-existing tables, so the
@@ -576,7 +589,7 @@ expect "a student can land on courses" "courses" "begin; update students set hom
 q "delete from class_rooms where code in ('QUIZNEW', 'LIFE01');" >/dev/null
 compare_snapshot "after behaviour cleanup"
 
-banner "5. down 37..21"
+banner "5. down 38..21"
 for m in "${DOWNS[@]}"; do apply "$m"; done
 assert_down_state "down"
 compare_snapshot "down"

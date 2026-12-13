@@ -69,16 +69,25 @@ test("COACH_DAILY_CAP sets the site-wide coach cap", () => {
 const src = (p: string) => readFileSync(p, "utf8");
 
 test("every route that takes an access code is limited", () => {
+  // Rebuild Phase 2: the address's limit (and the site's, with the flag) sits behind two
+  // helpers in lib/rateLimit.ts; every code path calls both.
+  const limiter = src("lib/rateLimit.ts");
+  assert.match(limiter, /export async function codeLoginShut[\s\S]*?countOf\(LOGIN_FAILS_PER_IP, address\)/);
+  assert.match(limiter, /export async function countWrongCode[\s\S]*?hit\(LOGIN_FAILS_PER_IP, address\)/);
   const session = src("app/api/session/route.ts");
-  assert.match(session, /isLimited\(LOGIN_FAILS_PER_IP/);
-  assert.match(session, /hit\(LOGIN_FAILS_PER_IP/);
+  assert.match(session, /codeLoginShut\(address\)/);
+  assert.match(session, /countWrongCode\(address\)/);
+  // GET never looks a cookie's code up while code login is shut (a cleared cookie would say "wrong").
+  assert.match(session, /cookieCode && !\(await codeLoginShut\(await currentAddress\(\)\)\) && !\(await getStudentByCode\(cookieCode\)\)/);
   const link = src("app/api/auth/google/link-by-code/route.ts");
+  assert.match(link, /codeLoginShut\(address\)/);
+  assert.match(link, /countWrongCode\(address\)/);
   assert.match(link, /isLimited\(LOGIN_FAILS_PER_CODE/);
   assert.match(link, /hit\(LOGIN_FAILS_PER_CODE/);
   // The code cookie is a code too.
   const sessionLib = src("lib/session.ts");
-  assert.match(sessionLib, /hit\(LOGIN_FAILS_PER_IP/);
-  assert.match(sessionLib, /isLimited\(LOGIN_FAILS_PER_IP/);
+  assert.match(sessionLib, /countWrongCode\(address\)/);
+  assert.match(sessionLib, /if \(await codeLoginShut\(address\)\) return null/);
   // Class codes have their own limit (migration-27).
   for (const p of ["app/api/class/join/route.ts", "app/api/class/life/join/route.ts"]) assert.match(src(p), /refuseIfBlocked/);
   assert.match(src("app/api/signup/route.ts"), /hit\(SIGNUPS_PER_IP/);

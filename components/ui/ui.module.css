@@ -902,6 +902,88 @@
   }
 }
 
+/* ---------- rebuild Phase 2: the four tabs (NEXT_PUBLIC_TABS_V2) ---------- */
+/* One frame for the public pages and the app: the desktop sidebar is flat,
+   a hairline and no drop shadow (docs/brand.md bans soft shadows on a public page). */
+@media (min-width: 1024px) {
+  :global([data-v2]) .tabbar {
+    box-shadow: 0 0 0 1px var(--hairline-strong);
+  }
+}
+/* A phone: the student's head is the way to 設定. */
+.tabFace {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--track);
+}
+.tabFace > * {
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  transform: translateX(-50%);
+}
+/* With a head, the plain person icon is the desktop row's. */
+.tabMeIcon {
+  display: none;
+}
+.tabGuest {
+  display: none;
+}
+.tabWho {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tabWho > span {
+  font: 500 0.8125rem/1.2 var(--font-ui);
+  color: var(--ink-3);
+}
+.tabProfileLink {
+  text-decoration: none;
+  transition: background-color 200ms var(--ease-out);
+}
+.tabProfileLink:hover {
+  background: var(--track);
+}
+.tabProfileLink[aria-current="page"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+@media (min-width: 840px) {
+  .tabFace {
+    display: none;
+  }
+  .tabMeIcon {
+    display: inline-flex;
+  }
+  /* 設定 alone at the foot (no 使用說明 above it). */
+  .tabFoot {
+    margin-top: auto;
+  }
+  /* A visitor: 登入 and 免費註冊 at the foot of the sidebar. */
+  .tabGuest {
+    display: grid;
+    gap: 6px;
+    margin-top: auto;
+  }
+  .tabGuest .tab {
+    justify-content: center;
+    border: 1px solid var(--hairline-strong);
+  }
+  .tabGuest .tabJoin,
+  .tabGuest .tabJoin:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--ink-inv);
+  }
+  .tabGuest .tab::before {
+    display: none;
+  }
+}
+
 /* ---------- segmented control (E7.6, E8.8) ---------- */
 .seg {
   display: grid;
