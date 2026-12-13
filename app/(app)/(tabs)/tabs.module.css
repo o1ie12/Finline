@@ -41,3 +41,12 @@
     display: none;
   }
 }
+/* 全螢幕 on 人生 (components/life/FullScreen.tsx): the tabs and a visitor's
+   header go; the screen takes the whole window. */
+:global([data-life-full]) .frame > :not(.screen),
+:global([data-life-full]) .guestBar {
+  display: none;
+}
+:global([data-life-full]) .screen {
+  padding-bottom: 0;
+}

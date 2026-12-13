@@ -134,3 +134,4 @@ All behind `NEXT_PUBLIC_TABS_V2`.
 - Component styles for the look are `:global([data-v2])` blocks at the end of the module they change (`ui.module.css`, `lifePreview.module.css`, `payslip.module.css`, `landing.module.css`, `sample.module.css`). `PlatformPanel` is flat forest with the flag on.
 - `scripts/check-contrast.mjs` has a `v2` set for this palette.
 - Report and screenshots: `docs/archive/redesign/look-2026-12-13-report.md`, `docs/archive/redesign/look-2026-12-13/`.
+- **Tabs on 人生, 全螢幕 (same day).** `/life/start` sits in `TabFrame` with the flag on. `components/life/FullScreen.tsx` sets `data-life-full` on `<html>`; `tabs.module.css` and `dash.module.css` hide the tabs, a visitor's header and the home's left card. Nothing is stored; unmount clears it.

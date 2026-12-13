@@ -35,7 +35,8 @@ A real phone. The flag-off site by eye (every style is under `[data-v2]`; the th
 
 ## New Chinese lines
 
-None.
+- 全螢幕
+- 離開全螢幕
 
 ## Questions
 
@@ -43,3 +44,13 @@ None.
 2. Invest screens: Taiwan shows a rise in red. Jade up and coral down there, or ink as before?
 3. The four-colour stripe above the phone header next to the new mark: keep or drop?
 4. The room art and the phone-app tiles are still cool blue-grey. Recolour in the next batch?
+
+## Follow-up the same day: tabs on 人生, and 全螢幕
+
+Ryan: "once you go into life the tab dissapears i dont want that make it so theres a full screen option".
+
+- `/life/start` (the first-run screen) had no tab frame. With the flag on it now sits in `TabFrame`, for a visitor and a student.
+- `components/life/FullScreen.tsx`: a 全螢幕 button on the first-run screen and on the 人生 home. It hides the tabs, a visitor's header and the home's own left card, and asks the browser for real full screen where there is one (an iPhone has none; the tabs still go). 離開全螢幕 or Esc brings them back. Nothing is stored: a reload or leaving 人生 resets it.
+- Checked in the browser at 375 and 1440: tabs present on `/life/start` and `/life`, gone in full screen, back after leaving it and on `/games`. A month's sheet opens over the home in both modes.
+- Not verified: a real phone; real browser full screen (headless Chromium refuses it, so only the tab hiding was seen).
+- Screenshots: `life-start-*`, `life-*`, `life-full-*` in the same folder.

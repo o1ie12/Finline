@@ -16,6 +16,8 @@ import { firstChoice } from "@/lib/firstRun";
 import { track } from "@/lib/track";
 import { BadgeShareSheet } from "@/components/groups/BadgeShelf";
 import { TABS } from "@/components/ui/TabBar";
+import { FullScreenToggle } from "./FullScreen";
+import fs from "./fullScreen.module.css";
 import { KeepProgress } from "@/components/onboarding/KeepProgress";
 import { TABS_V2 } from "@/lib/flags";
 import { badgeNoticeTitle, type BadgeCard } from "@/lib/groups/badgeMoment";
@@ -488,6 +490,7 @@ export function LifeHome({
           </p>
           <LifeCharacter avatar={avatar} mood={v.mood} size={278} className={d.hero} title={`${avatar.name}，${MOOD_WORD[v.mood]}`} />
         </div>
+        {TABS_V2 ? <FullScreenToggle className={fs.onScene} /> : null}
       </section>
 
       {/* The next step: one bar under the character. */}

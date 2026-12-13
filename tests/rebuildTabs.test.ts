@@ -214,3 +214,15 @@ test("migration 38: up and down files, in the harness, and the fallback before i
   assert.match(read("lib/db.ts"), /home === "games" && error\?\.code === "23514"/);
   assert.ok(existsSync(join(ROOT, "supabase/migration-37-student-home.sql")));
 });
+
+test("人生 keeps the tabs on its first-run screen, and 全螢幕 is the way to put them away", () => {
+  const start = read("app/(app)/life/start/page.tsx");
+  assert.match(start, /if \(TABS_V2\) return <TabFrame next="\/life">/);
+  assert.match(start, /if \(TABS_V2\) return <TabFrame>/);
+  const toggle = read("components/life/FullScreen.tsx");
+  // Nothing is stored, and leaving the screen brings the tabs back.
+  assert.doesNotMatch(toggle.replace(/\/\*[\s\S]*?\*\//g, ""), /localStorage|sessionStorage|cookie/);
+  assert.match(toggle, /return \(\) => \{[\s\S]*removeAttribute\(ATTR\)/);
+  assert.match(read("app/(app)/(tabs)/tabs.module.css"), /:global\(\[data-life-full\]\) \.frame > :not\(\.screen\)/);
+  assert.match(read("components/life/LifeHome.tsx"), /TABS_V2 \? <FullScreenToggle/);
+});

@@ -1002,3 +1002,13 @@ button.kicker[aria-expanded="true"] svg {
     transition: none;
   }
 }
+
+/* 全螢幕 (FullScreen.tsx): the home's own left card goes with the tabs, and the room takes its place. */
+@media (min-width: 1024px) {
+  :global([data-life-full]) .home {
+    --side-w: 0px;
+  }
+  :global([data-life-full]) .side {
+    display: none;
+  }
+}
