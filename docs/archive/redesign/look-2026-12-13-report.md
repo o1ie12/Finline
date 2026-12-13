@@ -54,3 +54,13 @@ Ryan: "once you go into life the tab dissapears i dont want that make it so ther
 - Checked in the browser at 375 and 1440: tabs present on `/life/start` and `/life`, gone in full screen, back after leaving it and on `/games`. A month's sheet opens over the home in both modes.
 - Not verified: a real phone; real browser full screen (headless Chromium refuses it, so only the tab hiding was seen).
 - Screenshots: `life-start-*`, `life-*`, `life-full-*` in the same folder.
+
+## Follow-up: the 人生 first-run screen gets the game's picture
+
+Ryan sent the landing's hero panel: "life tab on open should have graphic like this its hella plain right now".
+
+- `/life/start` (what a visitor sees when they open 人生) now shows the same panel as the landing: the room, the bank notice, the pay slip (`LifePreview`, new `avatar` and `compact` props). The character in the room is the one being picked, and changes as you pick.
+- Desktop (1100px and up): the form on the left, the panel on the right. Narrower: the room and the notice above the form; the pay slip and the caption wait for a wider screen so the form stays near the top.
+- The form's own small character is gone with the flag on (it stands in the room now).
+- No new Chinese lines. Screenshots: `life-start-375.png`, `life-start-1024.png`, `life-start-1440.png`, `life-start-2-1440.png`.
+- Not verified: a real phone; the 人生 home itself is unchanged (it is already the room).

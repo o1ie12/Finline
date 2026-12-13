@@ -19,6 +19,9 @@ import { ArrowRightIcon, ShuffleIcon } from "./ui/icons";
 import { lifeStartDone, startFrom } from "@/lib/firstRun";
 import { COURSES_HOME_HREF } from "@/lib/home";
 import s from "./home.module.css";
+import p from "./startSplit.module.css";
+import { LifePreview } from "@/components/landing/LifePreview";
+import { TABS_V2 } from "@/lib/flags";
 
 /** A guest's character and school from before the guest life (they played a station first); still carried over. */
 export const LIFE_GUEST = "finline:life:guest";
@@ -198,13 +201,29 @@ export function LifeStart({
     );
   }
 
+  // 2026-12-13: with the tabs on, the first run opens on the game's own picture
+  // (the room, the bank notice, the pay slip) with the character being picked in it.
+  const withPreview = (body: React.ReactNode) =>
+    TABS_V2 ? (
+      <div className={p.split}>
+        <div className={p.form}>{body}</div>
+        <div className={p.preview}>
+          <LifePreview avatar={a} compact />
+        </div>
+      </div>
+    ) : (
+      body
+    );
+
   if (step === 1) {
-    return (
+    return withPreview(
       <div className={s.body}>
         <h1 className={s.stepTitle}>這是你</h1>
-        <div className={s.stage}>
-          <LifeCharacter avatar={a} mood="calm" size={132} title={`${a.name}的角色`} />
-        </div>
+        {TABS_V2 ? null : (
+          <div className={s.stage}>
+            <LifeCharacter avatar={a} mood="calm" size={132} title={`${a.name}的角色`} />
+          </div>
+        )}
         <CharacterPicker value={a} onChange={setA} />
         <TapButton small icon={ShuffleIcon} onClick={() => setA(withCharacter(a, randomOf(CHARACTERS).id))}>
           隨機
@@ -226,11 +245,11 @@ export function LifeStart({
           </TapButton>
         ) : null}
         {coursesLink}
-      </div>
+      </div>,
     );
   }
 
-  return (
+  return withPreview(
     <div className={s.body}>
       <h1 className={s.stepTitle}>你念哪一種學校？</h1>
       <p className={s.lead}>高二，九月。這會決定故事裡的一些細節，以後的工作選擇也會不一樣。</p>
@@ -263,6 +282,6 @@ export function LifeStart({
       <TapButton block onClick={() => setStep(1)}>
         回上一步
       </TapButton>
-    </div>
+    </div>,
   );
 }

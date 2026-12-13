@@ -160,3 +160,41 @@
     max-width: none;
   }
 }
+
+/* ---------- compact (the 人生 first-run screen, beside its form) ----------
+   One column at every width: the room, the bank notice under it (never over
+   the character being picked), then the pay slip. On a phone the slip and
+   the caption wait for a wider screen, so the form stays near the top. */
+.stage[data-compact] .scene {
+  height: 200px;
+}
+.stage[data-compact] .character {
+  margin-bottom: 0;
+}
+.stage[data-compact] .notice,
+:global([data-v2]) .stage[data-compact] .notice {
+  position: static;
+  width: auto;
+}
+@media (max-width: 1099px) {
+  .stage[data-compact] .slip,
+  .stage[data-compact] .caption {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  :global([data-v2]) .stage[data-compact] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 12px;
+  }
+  :global([data-v2]) .stage[data-compact] .scene {
+    grid-row: auto;
+    height: 240px;
+    min-height: 0;
+    margin-right: 0;
+  }
+  :global([data-v2]) .stage[data-compact] .character {
+    margin-bottom: 12px;
+  }
+}
