@@ -129,6 +129,8 @@
   --r-30: 30px;
   --r-32: 32px;
   --r-40: 40px;
+  /* A switch (a track with a thumb that slides) stays round too (owner, 2026-12-13). */
+  --r-switch: 999px;
   --r-tabbar: 33px;
   --r-tab: 27px;
 
@@ -544,7 +546,7 @@
 [data-v2] .game-shell,
 [data-v2] .fl-shell {
   /* Corners: 4px on small things, 8px on large ones. No pills except the tab
-     bar (--r-tabbar, --r-tab keep their values). A circle is 50%, not a pill. */
+     bar and a switch (--r-tabbar, --r-tab, --r-switch keep their values). A circle is 50%, not a pill. */
   --r-5: 4px;
   --r-xs: 4px;
   --r-7: 4px;

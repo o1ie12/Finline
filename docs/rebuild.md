@@ -377,6 +377,8 @@ Notes for the copy:
 - One main action per screen. The only amber button at any moment is the next thing to do.
 - Take `/partnerships` out of the footer and the sitemap until a partner signs. Put 「想合作？寫信給我們」 on `/about`.
 - Fix the page title so the brand appears once, and pass the one sentence as the description.
+- Decision 11 lands here (owner, 2026-12-13): replace 完全免費 and 沒有廣告 with 學生永遠免費 on the landing page (`components/landing/FareGate.tsx`), `/about` and `/privacy`.
+- `/about` and the founders' two sentences may say 我們. The rule stays everywhere else.
 
 ---
 

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --import ./tests/env.mjs --test tests/*.test.ts",
     "check": "npm run test && tsx scripts/check-sim-contract.ts && tsx scripts/check-content.ts && node scripts/check-contrast.mjs && node scripts/check-design-static.mjs",
     "check:screens": "node scripts/check-screens.mjs",
     "check:names": "tsx scripts/check-names.ts",

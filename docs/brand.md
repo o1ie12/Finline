@@ -5,7 +5,7 @@ One page. Written in rebuild Phase 1 (2026-12-13) from `docs/rebuild.md` section
 
 | Owner | Signed | Date |
 | --- | --- | --- |
-| Ryan | not yet | |
+| Ryan | signed | 2026-12-13 |
 | Oliver | not yet | |
 
 The tokens are in `app/tokens.css`, the only token file. `scripts/check-design-static.mjs` enforces what a script can check; the rest is checked by eye against the banned list before a screen is called done.
@@ -59,7 +59,7 @@ Taiwan's stock apps show a rise in red and a fall in green; a Western app does t
 ## 5. Shape
 
 - Corners: **4px on small things, 8px on large ones.** A document has square corners, like paper.
-- No pill shapes except the tab bar. A circle (a dot, an avatar) is `50%`, not a pill.
+- No pill shapes except the tab bar and a switch (a track with a thumb that slides, `--r-switch`). A circle (a dot, an avatar) is `50%`, not a pill.
 - Every radius in a stylesheet is a `--r-*` token. A drawing that needs its own shape marks the line with an `art` comment.
 - No soft shadows on public pages. Inside the app only something that floats (a sheet, a popover) casts one.
 
@@ -87,7 +87,7 @@ The way a 17-year-old would say it to a friend. Short. Concrete. A little dry.
 - One sentence per game screen. A paragraph belongs in 課程.
 - A headline is a question or a situation, never a topic.
 - No lists of three adjectives. No 「不只是…更是…」.
-- No 我們. No emoji. No 證書, 認證, 證照 or 資格. (The privacy policy and the terms keep 我們 until the lawyer's review.)
+- No 我們. No emoji. No 證書, 認證, 證照 or 資格. The two exceptions: `/about` and the founders' two sentences speak as 我們, and the privacy policy and the terms keep it until the lawyer's review.
 - No fear, guilt or regret. Say what happened and stop.
 - Metro words are decoration; the label says what the thing does (轉乘站 becomes 跨課主題). Course codes show only on `/teachers`.
 - Ryan reads every new Chinese line out loud before it merges.

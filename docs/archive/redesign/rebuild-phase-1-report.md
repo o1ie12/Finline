@@ -55,7 +55,7 @@ Small, carried on:
 ## 4. What was verified, and what was not
 
 - `NEXT_PUBLIC_LIFE_MAIN=1 npm run check` passes: 448 tests, contract, content, contrast, design (0 problems).
-- **Without `NEXT_PUBLIC_LIFE_MAIN=1`, two tests fail, on `main` as well** (`guest sign-up: the life is replayed…` and `F1: with 人生 on…`). They read a flag that `next.config.ts` sets and the test runner does not. Not caused by this phase and not fixed here.
+- **Without `NEXT_PUBLIC_LIFE_MAIN=1`, two tests failed, on `main` as well; fixed after the owner's answer (section 7)** (`guest sign-up: the life is replayed…` and `F1: with 人生 on…`). They read a flag that `next.config.ts` sets and the test runner does not. Not caused by this phase and not fixed here.
 - `tsc --noEmit`, `eslint` on the touched files, and `next build` with the flag on: clean.
 - **Flag off, against `main`:** 20 public and kit pages at 375px and 1440px, screenshots compared pixel by pixel. The only differences are the copy changes in section 5. (`/design-preview` differs from itself between two runs of `main`; `/` at 375px once differed in glyph anti-aliasing only and matched on the next run.)
 - **Flag on:** screenshots in `docs/archive/redesign/rebuild-phase-1/` (11 at 375px, 3 at 1440px).
@@ -68,9 +68,6 @@ All of these exist only because the check now forbids 我們, emoji and the reti
 | Where | Was | Now |
 | --- | --- | --- |
 | Header and footer link, `/about` title and heading, `llms.txt` | 關於我們 | 關於錢途 |
-| `/about` | 我們是兩個還在念高中的學生。 | 錢途是兩個還在念高中的學生做的。 |
-| `/about` | 沒人教我們怎麼看懂薪資單 | 沒人教高中生怎麼看懂薪資單 |
-| `/about` | 我們相信理財教育不該是有錢家庭的特權 | 理財教育不該是有錢家庭的特權 |
 | `/about`, `/teachers` heading | 聯絡我們 | 聯絡錢途 |
 | `/about` | 歡迎寫信給我們。 | 歡迎寫信來。 |
 | `/teachers` | 我們不收真實姓名、電話、email 或任何金融帳號。 | 錢途不收真實姓名、電話、email 或任何金融帳號。 |
@@ -92,3 +89,11 @@ All of these exist only because the check now forbids 我們, emoji and the reti
 3. **Pills.** With the flag on, switches, chips and progress tracks have 4px corners, as 4.2 says. Look at the 人生 home on the preview and say if any of them should stay round.
 4. **Decision 11** (學生永遠免費, drop 沒有廣告) has no phase. Phase 3 replaces the landing page; should Phase 3 also fix `/about` and `/privacy`?
 5. **The two tests that fail without `NEXT_PUBLIC_LIFE_MAIN=1`.** Should `npm run test` set that variable itself, so `npm run check` passes on a clean checkout?
+
+## 7. Owner's answers (Ryan, 2026-12-13)
+
+1. Ryan signed `docs/brand.md`. Oliver signs separately; it is frozen once he does.
+2. `/about` and the founders' two sentences may say 我們. The two founder paragraphs on `/about` are back to their original wording and `/about` is exempt from that one rule. The page title and nav label stay 關於錢途, and 聯絡錢途 / 歡迎寫信來 stay as changed.
+3. Switches stay round: `--r-switch` keeps its pill with the flag on. The only sliding switch in the code is `ModeToggle` (shown only with `NEXT_PUBLIC_FLOW_V2=0`); on/off settings are native checkboxes, which the corners never touched. If a different control was meant, name it.
+4. Decision 11 (學生永遠免費) is now written into Phase 3 in `docs/rebuild.md` for the landing page, `/about` and `/privacy`.
+5. `npm run test` loads `tests/env.mjs`, which sets `NEXT_PUBLIC_LIFE_MAIN=1` unless the shell already set it. `npm run check` passes on a clean checkout.

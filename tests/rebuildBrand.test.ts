@@ -140,7 +140,7 @@ test("tokens.css: the rebuild's look sits behind data-v2 and leaves today's valu
   const radii = [...v2.matchAll(/--(?:r|radius)-[a-z0-9]+:\s*([^;]+);/g)].map((m) => m[1]);
   assert.ok(radii.length > 20);
   for (const r of radii) assert.ok(["4px", "8px", "0px"].includes(r), `v2 radius ${r}`);
-  assert.ok(!/--r-tab(bar)?:/.test(v2));
+  assert.ok(!/--r-(tab(bar)?|switch):/.test(v2), "the tab bar and a switch keep their pill");
   assert.ok(v2.includes("--delta-up: var(--ink);") && v2.includes("--delta-down: var(--ink);"));
   assert.ok(v2.includes("--color-up: var(--ink);") && v2.includes("--color-down: var(--ink);"));
   // Every numbered radius a stylesheet reads is defined.

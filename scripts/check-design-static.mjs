@@ -57,7 +57,8 @@ const ART = ["components/art", "components/transition/Train.tsx", "components/li
 const HEX_OK = ["lib/design/themeColor.ts"];
 // The privacy policy and the terms speak as 我們 until the lawyer's review
 // (docs/rebuild.md section 13); every other rule still applies to them.
-const WE_OK = ["app/(site)/privacy/", "app/(site)/terms/"];
+// /about is the founders speaking for themselves (owner, 2026-12-13).
+const WE_OK = ["app/(site)/privacy/", "app/(site)/terms/", "app/(site)/about/"];
 const ROOT = new URL("..", import.meta.url).pathname;
 // An art file inside a checked folder (the 人生 room) keeps its colors; the other rules still apply to it.
 const isArt = (rel) => ART.some((a) => rel === a || rel.startsWith(a + "/"));
