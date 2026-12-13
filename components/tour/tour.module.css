@@ -17,7 +17,7 @@
   position: fixed;
   box-sizing: border-box;
   padding: 16px 18px 14px;
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   /* Solid, not frosted: over a dimmed page the page's own text showed
      through a translucent card and the two read on top of each other. */
   background: var(--surface);
@@ -53,7 +53,7 @@
   min-height: 36px;
   padding: 0 10px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: none;
   color: var(--ink-3);
   font: 400 14px/1 var(--font-voice);
@@ -70,7 +70,7 @@
   min-height: 36px;
   padding: 0 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--ink);
   color: var(--ink-inv);
   font: 500 14px/1 var(--font-voice);
@@ -79,7 +79,7 @@
   white-space: nowrap;
 }
 .pill:hover {
-  background: color-mix(in oklab, var(--ink), #fff 14%);
+  background: color-mix(in oklab, var(--ink), var(--white) 14%);
 }
 .go {
   display: flex;

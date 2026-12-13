@@ -8,6 +8,7 @@ import { SessionPing } from "@/components/events/SessionPing";
 import { SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationData } from "@/lib/structuredData";
+import { TABS_V2 } from "@/lib/flags";
 
 // 2026-11-03: one type system: Barlow for Latin and numbers (the metro
 // signs' face), Noto Sans TC for Chinese. No Inter or Space Grotesk.
@@ -84,6 +85,8 @@ export default function RootLayout({
     <html
       lang="zh-Hant-TW"
       className={`${barlowText.variable} ${ibmPlexMono.variable} h-full`}
+      // The rebuild's look (docs/brand.md): app/tokens.css reads this attribute.
+      data-v2={TABS_V2 ? "" : undefined}
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />

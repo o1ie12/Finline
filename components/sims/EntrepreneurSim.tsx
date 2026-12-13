@@ -17,6 +17,8 @@ import { useSimRun } from "@/components/sims/useSimRun";
 import PlatformPanel from "@/components/mrt/PlatformPanel";
 import StampReveal from "@/components/mrt/StampReveal";
 import CoachPanel from "@/components/CoachPanel";
+import { TABS_V2 } from "@/lib/flags";
+import { arrowWhen } from "@/lib/moneyDirection";
 
 export default function EntrepreneurSim({ color }: { color: string; colorInk: string }) {
   const [priceId, setPriceId] = useState<PriceId>("mid");
@@ -31,7 +33,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
     const lastDay = o.days[o.days.length - 1];
     return (
       <div className="space-y-8">
-        <PlatformPanel color={o.survived ? color : "#c8102e"} eyebrow="手搖飲攤位 · 結果">
+        <PlatformPanel color={o.survived ? color : "var(--color-negative)"} eyebrow="手搖飲攤位 · 結果">
           <h2 className="text-3xl font-bold">
             {o.survived ? `撐過 30 天，現金 ` : `第 ${o.bankruptDay} 天倒閉，現金 `}
             <span className="money">{formatNT(Math.max(0, o.finalCash))}</span>
@@ -70,8 +72,9 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
                     </td>
                     <td
                       className="money px-3 py-2"
-                      style={{ color: d.profit >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}
+                      style={{ color: d.profit >= 0 ? "var(--color-up)" : "var(--color-down)" }}
                     >
+                      {arrowWhen(TABS_V2, d.profit)}
                       {d.profit >= 0 ? "+" : ""}
                       {formatNT(d.profit)}
                     </td>
@@ -134,7 +137,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
       // Closed before the shock arrives: there is no decision left to make.
       return (
         <div className="space-y-6">
-          <PlatformPanel color="#c8102e" eyebrow={`手搖飲攤位 · 第 ${sofar.bankruptDay} 天`}>
+          <PlatformPanel color="var(--color-negative)" eyebrow={`手搖飲攤位 · 第 ${sofar.bankruptDay} 天`}>
             <h2 className="text-2xl font-bold">還沒撐到第 {COST_SHOCK_DAY} 天，現金就見底了</h2>
           </PlatformPanel>
           <button
@@ -150,7 +153,7 @@ export default function EntrepreneurSim({ color }: { color: string; colorInk: st
     }
     return (
       <div className="space-y-6">
-        <PlatformPanel color={sofar.survived ? color : "#c8102e"} eyebrow={`手搖飲攤位 · 第 ${COST_SHOCK_DAY} 天`}>
+        <PlatformPanel color={sofar.survived ? color : "var(--color-negative)"} eyebrow={`手搖飲攤位 · 第 ${COST_SHOCK_DAY} 天`}>
           <h2 className="text-2xl font-bold">茶葉批發價上漲了</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-white/85">
             前 {sofar.days.length} 天你賣了 {sofar.days.reduce((n, d) => n + d.cupsSold, 0)} 杯，現金{" "}

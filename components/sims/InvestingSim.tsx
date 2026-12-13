@@ -20,6 +20,7 @@ import CoachPanel from "@/components/CoachPanel";
 import PlatformPanel from "@/components/mrt/PlatformPanel";
 import StampReveal from "@/components/mrt/StampReveal";
 import type { OutcomeTitle } from "@/lib/outcomeTitle";
+import { TABS_V2 } from "@/lib/flags";
 
 export default function InvestingSim({
   color,
@@ -123,7 +124,7 @@ export default function InvestingSim({
       <section className="rounded-2xl border border-hairline bg-surface p-5">
         <p className="text-sm leading-relaxed text-ink-soft">
           <span className="font-medium text-ink">重要觀念：</span>
-          投資沒有保證數字。同一筆錢，一年後可能變多、也可能變少——我們會給你一個「範圍」，而不是單一答案。
+          投資沒有保證數字。同一筆錢，一年後可能變多、也可能變少——這裡給你的是一個「範圍」，不是單一答案。
           {preview.chosen.sellable &&
             `（而且只要賣出，就要繳 ${taxRateLabel(preview.chosen.taxRate)} 證交稅——這是 ETF 的稅率，股票是 0.3%；買進和賣出還各要付一次券商手續費。）`}
         </p>
@@ -161,13 +162,13 @@ function BandBar({ band, color }: { band: InvestBand; color: string }) {
   }
   return (
     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <span className="money text-base text-negative">{formatNT(band.low)}</span>
+      <span className="money text-base text-down">{TABS_V2 ? "▼ " : ""}{formatNT(band.low)}</span>
       <span className="text-ink-faint">→</span>
       <span className="money text-lg font-medium" style={{ color }}>
         {formatNT(band.mid)}
       </span>
       <span className="text-ink-faint">→</span>
-      <span className="money text-base text-positive">{formatNT(band.high)}</span>
+      <span className="money text-base text-up">{TABS_V2 ? "▲ " : ""}{formatNT(band.high)}</span>
     </div>
   );
 }
@@ -322,7 +323,7 @@ function InvestOutcomeView({
       </section>
 
       <p className="rounded-lg bg-line-1/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">
-        ⚠️ 這是教育性的模擬與示意數字，不是個人化的投資建議。真實投資有賺有賠，請自行評估。
+        這是教育性的模擬與示意數字，不是個人化的投資建議。真實投資有賺有賠，請自行評估。
       </p>
 
       <CoachPanel runId={runId} />
@@ -384,7 +385,7 @@ function TimingComparison({
               {l.label}
               {l.id === mine && (
                 <span
-                  className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
+                  className="ml-2 rounded-full px-2 py-0.5 text-xs font-medium text-white"
                   style={{ background: color }}
                 >
                   你的選擇

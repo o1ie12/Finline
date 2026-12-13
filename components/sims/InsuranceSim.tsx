@@ -17,6 +17,8 @@ import StampReveal from "@/components/mrt/StampReveal";
 import CoachPanel from "@/components/CoachPanel";
 import { formatNT } from "@/components/Money";
 import { TIME_DEPOSIT_1Y, pct } from "@/lib/rates";
+import { TABS_V2 } from "@/lib/flags";
+import { arrowWhen } from "@/lib/moneyDirection";
 
 type RoundPhase = "pitch" | "truth";
 
@@ -93,7 +95,7 @@ export default function InsuranceSim({ color, colorInk }: { color: string; color
                     <p className="text-sm font-medium text-ink-faint">{p.name}</p>
                     <span
                       className="rounded-full px-3 py-1 text-xs font-medium text-white"
-                      style={{ background: bought ? colorInk : "#8a8a8a" }}
+                      style={{ background: bought ? colorInk : "var(--color-off)" }}
                     >
                       {bought ? "買了" : "婉拒"}
                     </span>
@@ -266,7 +268,7 @@ function SurrenderTable({ colorInk }: { colorInk: string }) {
               <tr key={y} className="border-t border-hairline">
                 <td className="money py-1">{y}</td>
                 <td className="money py-1">{formatNT(paid)}</td>
-                <td className={`money py-1 ${back < paid ? "text-negative" : "text-positive"}`}>{formatNT(back)}</td>
+                <td className={`money py-1 ${back < paid ? "text-down" : "text-up"}`}>{arrowWhen(TABS_V2, back - paid)}{formatNT(back)}</td>
               </tr>
             );
           })}

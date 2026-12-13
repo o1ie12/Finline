@@ -183,7 +183,7 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
                 onChange={() => setLineSlug(l.slug)}
                 className="sr-only"
               />
-              <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: l.color }} aria-hidden="true" />
+              <span className="h-3 w-3 shrink-0 rounded-[50%]" style={{ background: l.color }} aria-hidden="true" />
               <span className="font-medium">{l.name}</span>
             </label>
           ))}

@@ -67,7 +67,7 @@
   align-items: center;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink);
@@ -129,7 +129,7 @@
 /* ---- hero ---- */
 .hero {
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--r-20);
 }
 .heroTop {
   display: grid;
@@ -202,7 +202,7 @@
   position: relative;
   min-height: 250px;
   overflow: hidden;
-  background: linear-gradient(160deg, var(--line-soft), color-mix(in oklab, var(--line), #fff 76%));
+  background: linear-gradient(160deg, var(--line-soft), color-mix(in oklab, var(--line), var(--white) 76%));
 }
 .heroDoc,
 .heroNote {
@@ -212,7 +212,7 @@
   width: 460px;
   transform: rotate(-2.5deg);
   transform-origin: top left;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   box-shadow: 0 2px 4px rgba(20, 23, 26, 0.08), 0 28px 60px rgba(20, 23, 26, 0.18);
   pointer-events: none;
   user-select: none;
@@ -357,7 +357,7 @@
   color: var(--line-on);
 }
 .strip li[data-final] .stopDot {
-  border-radius: 5px;
+  border-radius: var(--r-5);
 }
 .strip li[data-state="done"] .stopDot {
   background: var(--line);
@@ -392,7 +392,7 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--glass-strong);
@@ -411,7 +411,7 @@
   align-items: center;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   font-size: 0.9375rem;
   font-weight: 500;
   color: var(--ink-2);
@@ -433,7 +433,7 @@
 }
 .main {
   min-width: 0;
-  border-radius: 20px;
+  border-radius: var(--r-20);
 }
 .aside {
   order: -1;
@@ -441,7 +441,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px;
-  border-radius: 18px;
+  border-radius: var(--r-18);
 }
 @media (min-width: 960px) {
   .cols {
@@ -477,7 +477,7 @@
 }
 .meter {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--track);
   overflow: hidden;
 }
@@ -695,7 +695,7 @@
   color: var(--line-on);
 }
 .module[data-final] .modNo {
-  border-radius: 5px;
+  border-radius: var(--r-5);
 }
 .module[data-state="done"] .modNo {
   background: var(--line);
@@ -717,7 +717,7 @@
   padding: 8px 8px 8px 0;
   cursor: pointer;
   list-style: none;
-  border-radius: 10px;
+  border-radius: var(--r-10);
 }
 .module summary::-webkit-details-marker {
   display: none;
@@ -749,7 +749,7 @@
   font-style: normal;
   font-weight: 500;
   padding: 1px 6px;
-  border-radius: 4px;
+  border-radius: var(--r-4);
   background: var(--surface-2);
   color: var(--ink-2);
 }
@@ -806,7 +806,7 @@
   margin: 4px 0 0;
   padding: 4px 16px;
   list-style: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
 }
 .items li {
@@ -835,7 +835,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
   background: var(--track);
 }
 .itemType[data-type="hook"]::before {
@@ -892,7 +892,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   font-size: 0.9375rem;
@@ -959,7 +959,7 @@
   min-height: 56px;
   justify-content: center;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink);
   text-decoration: none;
@@ -1007,7 +1007,7 @@
 .tableWrap {
   overflow-x: auto;
   margin-top: 4px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .table {
@@ -1060,7 +1060,7 @@
   color: var(--ink-3);
 }
 .fold {
-  border-radius: 12px;
+  border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
 .fold summary {
@@ -1128,7 +1128,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink);
   text-decoration: none;
@@ -1171,7 +1171,7 @@
 .afterText blockquote {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   background: var(--surface-2);
   color: var(--ink);
 }
@@ -1181,7 +1181,7 @@
 /* a paper record, on the line's tint */
 .record {
   padding: 20px 20px 16px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 18px 40px rgba(20, 23, 26, 0.1);
   transform: rotate(1.5deg);
@@ -1307,5 +1307,14 @@
 .page :is(a, summary):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
+}
+
+/* Rebuild Phase 1: the shared public header replaces .bar for a visitor.
+   display: contents keeps its sticky header sticking to the page. */
+.publicBar {
+  display: contents;
+}
+.publicBar ~ .inner .tabs {
+  top: calc(var(--bar-h) + var(--s-2));
 }

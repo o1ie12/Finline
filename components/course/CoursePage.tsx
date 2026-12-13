@@ -12,6 +12,8 @@ import { SampleQuestion } from "./SampleQuestion";
 import k from "./kit.module.css";
 import s from "./course.module.css";
 import { Dock, Roll } from "@/components/ui/Roll";
+import PublicHeader from "@/components/site/PublicHeader";
+import { TABS_V2 } from "@/lib/flags";
 
 export interface ModuleState {
   status: "done" | "current" | "next";
@@ -116,6 +118,12 @@ export function CoursePage({ v }: { v: CourseView }) {
     <div className={s.page} id="top">
       {v.signedIn ? <GuestSync /> : null}
       {!v.signedIn ? (
+        TABS_V2 ? (
+          // Rebuild Phase 1: the same flat header as every other public page.
+          <div className={s.publicBar}>
+            <PublicHeader next={`/line/${line.slug}`} />
+          </div>
+        ) : (
         <header className={s.bar}>
           <Link href="/" className={s.brand}>
             錢途 <span>Finline</span>
@@ -128,6 +136,7 @@ export function CoursePage({ v }: { v: CourseView }) {
             </Link>
           </nav>
         </header>
+        )
       ) : null}
 
       <div className={s.inner} data-framed={v.signedIn || undefined}>

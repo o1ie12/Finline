@@ -64,13 +64,13 @@ export default async function SignupPage({
             {SIGNUP_WORDS.headline[1]}
           </h1>
           <p className="max-w-[460px] text-lg leading-[1.75] text-ink-soft">
-            只需要暱稱，學校選填。建立後你會拿到一組 6 碼代碼，換手機或電腦都用它登入。不收真實姓名、電話或金融帳號。用代碼登入就不需要 email 或密碼；選 Google 登入的話，我們只存 Google 給的帳號識別碼和 email，用來登入。
+            只需要暱稱，學校選填。建立後你會拿到一組 6 碼代碼，換手機或電腦都用它登入。不收真實姓名、電話或金融帳號。用代碼登入就不需要 email 或密碼；選 Google 登入的話，錢途只存 Google 給的帳號識別碼和 email，用來登入。
           </p>
           {/* 11 LEGAL-1: until a legal review, a plain line; no claim of compliance. */}
           <p className="max-w-[460px] text-base font-medium leading-[1.7] text-ink">未滿 18 歲請讓家長或老師知道你在使用。</p>
           <div
             aria-hidden="true"
-            className="mt-2 hidden h-[188px] w-[300px] -rotate-[4deg] overflow-hidden rounded-[20px] bg-ink shadow-[0_16px_40px_rgba(20,23,26,.18)] lg:block"
+            className="mt-2 hidden h-[188px] w-[300px] -rotate-[4deg] overflow-hidden rounded-[var(--r-20)] bg-ink shadow-[0_16px_40px_rgba(20,23,26,.18)] lg:block"
           >
             <div className="h-2.5" style={{ background: "var(--stripe)" }} />
             <div className="flex flex-col gap-1.5 px-6 py-6 text-white">

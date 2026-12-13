@@ -1,5 +1,42 @@
 @AGENTS.md
 
+# Finline rulebook (read this first)
+
+## Who decides
+Ryan and Oliver. Anything on the ask-first list needs a yes from one of them in the chat before it is built.
+
+## The reader
+A Taiwanese high school student, 15 to 18, on a phone, with two minutes and no reason to trust us yet. They are afraid of looking stupid about money. Teachers and partners are the second reader and live in 課程 and /teachers.
+
+## The one sentence
+錢途是給台灣高中生的理財遊戲：先玩兩分鐘的一局，再從 16 歲過一次自己的人生。
+
+## Rules that never break
+1. Education, not advice. Never tell a student what to buy, sell or sign up for. No single stocks. No "you should".
+2. Every number a student might repeat comes from code or from content/sources.ts with a checkedOn date. Never type a figure into prose.
+3. No outcome claims, reviews or user counts without real data.
+4. Minors' data: store the least we can. No real names. Never log an access code.
+5. A student never has to read before they can play.
+6. No fear, guilt or regret pitches. Show what happens and let them decide.
+7. Copy rules stay: no emoji and no 我們 (scripts/check-design-static.mjs), no 證書/認證/證照/資格 (scripts/check-content.ts).
+8. The brand book (docs/brand.md) is frozen. A change to it needs both owners.
+
+## Ask first
+- Any migration, any change to auth, access codes, cookies or what we store.
+- Any new third-party service, script or font.
+- Any change to docs/brand.md, the tab list, or the one sentence.
+- Deleting a route, a table or a test.
+- Anything that sends student data anywhere new.
+
+## How to work
+- Read node_modules/next/dist/docs before using a Next.js API (see AGENTS.md).
+- One phase per branch. npm run check must pass. Write a report in docs/archive/redesign/.
+- Never point .env.local at production. Migrations are applied by hand.
+
+# Architecture notes
+
+Dated notes on how the site is built, oldest first. The rulebook above wins where they disagree.
+
 ## Architecture after the 2026-10 redesign
 
 - **Route groups.** `app/(site)` = public pages (landing, lines catalogue, signup, class mode) with the site header and footer. `app/(game)` = every page after login, inside the game shell (`app/(game)/layout.tsx`: station scene, top bar with streak and settings menu, no header or footer). Tokens live in `app/(game)/game.css`, scoped to `.game-shell`. No URL changed.
@@ -64,3 +101,14 @@
 - **Tour offer**: `story.tourOffered`, `STATE_VERSION` 5, the `tourOffer` story action (guest-safe).
 - **練習**: `lib/practiceShelf.ts` decides met lines; `lineMeetsAt()` in `lib/lifeGame/chapters.ts`. The page never creates a save.
 - Report and screenshots: `docs/archive/redesign/user-flow/`. Tests: `tests/userFlow.test.ts`, `tests/events.test.ts`, `tests/funnel.test.ts`.
+
+## Rebuild Phase 1: brand, one token file, floors (2026-12-13)
+
+- **`docs/brand.md`** is the design language (frozen once both owners sign). The rulebook at the top of this file is `docs/rebuild.md` section 3; `tests/rebuildBrand.test.ts` holds it word for word.
+- **`app/tokens.css` is the only token file**: `--life-*`, `--tt-*`, the Tailwind `@theme`, the station palette. No stylesheet outside it holds a hex colour, and every radius reads a `--r-*` token (a drawing marks its line with an `art` comment).
+- **`NEXT_PUBLIC_TABS_V2`** (`TABS_V2`, `lib/flags.ts`): the root layout sets `data-v2` on `<html>`; the `[data-v2]` block at the end of `app/tokens.css` folds corners to 4px and 8px (the tab bar keeps `--r-tabbar` / `--r-tab`), turns money direction to ink and drops IBM Plex Mono. Off in Production until Phase 9, which folds the block into the values above it.
+- **Money direction** is `--delta-up` / `--delta-down` (and `text-up` / `text-down` in the older sims) with a sign and an arrow (`lib/moneyDirection.ts`). `--good` / `--bad` are for answers and status. `--life-up` and `--life-down` no longer exist.
+- **`components/site/PublicHeader.tsx`** is the one public header (flat, no glass), on `app/(site)` and the signed-out course page with the flag on; `useHeaderSession` is shared with `SiteHeader`, which stays for production until Phase 9.
+- **`scripts/check-design-static.mjs`** (rules in `scripts/lib/designRules.mjs`): hex in stylesheets, text under 12px, px radius and stray tokens everywhere; copy and component hex in the rebuilt folders, now with the public site and the sims. 我們 is allowed only in `/privacy` and `/terms` until the lawyer's review.
+- Two tests need `NEXT_PUBLIC_LIFE_MAIN=1` (as `next.config.ts` sets it) to pass; that was already so on `main`.
+- Report and screenshots: `docs/archive/redesign/rebuild-phase-1-report.md`, `docs/archive/redesign/rebuild-phase-1/`.

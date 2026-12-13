@@ -94,7 +94,7 @@ export default function LineNetworkPanel({
   const pct = counted.length > 0 ? Math.round((done / counted.length) * 100) : 0;
 
   return (
-    <section className="rounded-[22px] border border-hairline bg-surface p-6">
+    <section className="rounded-[var(--r-22)] border border-hairline bg-surface p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <p className="font-display text-sm font-medium text-ink-faint">
           路網地圖 · 點一條線看站點
@@ -116,18 +116,18 @@ export default function LineNetworkPanel({
                     selected
                       ? {
                           border: `2px solid ${line.color}`,
-                          borderRadius: 8,
+                          borderRadius: "var(--r-sm)",
                           padding: "5px 10px",
                         }
                       : {
                           border: "2px solid transparent",
-                          borderRadius: 999,
+                          borderRadius: "var(--r-pill)",
                           padding: "7px 14px",
                         }
                   }
                 >
                   <span
-                    className="h-[11px] w-[11px] shrink-0 rounded-full"
+                    className="h-[11px] w-[11px] shrink-0 rounded-[50%]"
                     style={{ background: line.color }}
                     aria-hidden="true"
                   />
@@ -219,7 +219,7 @@ export default function LineNetworkPanel({
                     {station.label}
                   </span>
                   {station.terminal && (
-                    <span className="money ml-1.5 rounded-full bg-bg px-1.5 py-0.5 text-[9px] font-medium text-ink-faint">
+                    <span className="money ml-1.5 rounded-full bg-bg px-1.5 py-0.5 text-xs font-medium text-ink-faint">
                       模擬
                     </span>
                   )}
@@ -266,7 +266,7 @@ export default function LineNetworkPanel({
           style={{ padding: "12px 6px 0" }}
         >
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
+            className="h-2.5 w-2.5 shrink-0 rounded-[50%]"
             style={{ background: current.line.color }}
             aria-hidden="true"
           />

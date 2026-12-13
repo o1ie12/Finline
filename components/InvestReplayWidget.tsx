@@ -3,6 +3,8 @@ import Link from "next/link";
 import { formatNT } from "@/components/Money";
 import Sparkline from "@/components/Sparkline";
 import type { SimPortfolioView } from "@/lib/simPortfolioModel";
+import { TABS_V2 } from "@/lib/flags";
+import { arrowWhen } from "@/lib/moneyDirection";
 
 const LINE_COLOR = "#8E44AD";
 
@@ -41,8 +43,9 @@ export default function InvestReplayWidget({ view }: { view: SimPortfolioView | 
             {formatNT(view.value)}
             <span
               className="ml-2 text-sm font-medium"
-              style={{ color: gain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}
+              style={{ color: gain >= 0 ? "var(--color-up)" : "var(--color-down)" }}
             >
+              {arrowWhen(TABS_V2, gain)}
               {gain >= 0 ? "+" : ""}
               {gainPct.toFixed(1)}%
             </span>

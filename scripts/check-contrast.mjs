@@ -93,11 +93,9 @@ for (const [set, t] of [["light", light], ["more light", moreLight]]) {
   check(set, "ink-3 on track (disabled label)", t["ink-3"], t.track, 4.5, true);
 }
 
-// --- 人生 (components/life/ui/life.css): the game's own colors ------------------
+// --- 人生 (the .life block in app/tokens.css): the game's own colors -----------
 {
-  const lifeCss = readFileSync(new URL("../components/life/ui/life.css", import.meta.url), "utf8");
-  const L = {};
-  for (const m of lifeCss.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g)) L[m[1]] = m[2].toLowerCase();
+  const L = block(".life {");
   const t = light;
   check("life", "white on go (main button)", L["life-go-ink"], L["life-go"], 4.5);
   check("life", "white on warn button", L["life-warn-ink"], L["life-warn"], 4.5);
@@ -113,7 +111,7 @@ for (const [set, t] of [["light", light], ["more light", moreLight]]) {
   for (const k of ["earn", "manage", "borrow", "protect", "grow"]) check("life", `white on skill-${k} (seal)`, "#ffffff", L[`skill-${k}`], 4.5);
   check("life", "go on white (tour step count)", L["life-go"], t.surface, 4.5);
   // The net-worth bar on its white card: each piece is a graphic (3:1).
-  for (const [name, fg] of [["cash", "#7b8794"], ["savings", L["life-go"]], ["invested", t.good], ["debt", t.bad]])
+  for (const [name, fg] of [["cash", L["money-cash-quiet"]], ["savings", L["life-go"]], ["invested", t.good], ["debt", t.bad]])
     check("life", `money bar ${name} on white`, fg, t.surface, 3);
   check("life", "right answer (good on good-soft)", t.good, t["good-soft"], 4.5);
   check("life", "wrong answer (bad on bad-soft)", t.bad, t["bad-soft"], 4.5);

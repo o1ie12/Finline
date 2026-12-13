@@ -9,7 +9,7 @@
     margin: 15mm;
   }
   body:has([data-lesson-plan]) {
-    background: #fff !important;
+    background: var(--white) !important;
   }
   body:has([data-lesson-plan]) :is(header, footer, nav, button, [data-no-print], nextjs-portal) {
     display: none !important;

@@ -64,7 +64,7 @@ export function PartSwatch<K extends PartKind>({
         // A shape cue as well as the border, so color is never the only signal.
         <span
           aria-hidden="true"
-          className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--ink)]"
+          className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-[50%] bg-[var(--ink)]"
         >
           <svg
             viewBox="0 0 24 24"

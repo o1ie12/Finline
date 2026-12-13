@@ -19,7 +19,7 @@
   min-height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--life-ink-2);
   font-size: 15px;
   text-decoration: none;

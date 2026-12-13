@@ -17,7 +17,7 @@
   justify-items: center;
   align-content: end;
   height: 320px;
-  border-radius: 24px;
+  border-radius: var(--r-24);
   background: var(--life-bg-2);
   box-shadow: var(--e2);
   overflow: hidden;
@@ -35,7 +35,7 @@
   top: 12px;
   left: 12px;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--phone);
   box-shadow: inset 0 0 0 1px var(--life-line);
   font-size: 13px;
@@ -54,7 +54,7 @@
   width: min(300px, calc(100% - 24px));
 }
 .slip {
-  border-radius: 20px;
+  border-radius: var(--r-20);
   background: var(--life-card);
   box-shadow: var(--e2);
 }

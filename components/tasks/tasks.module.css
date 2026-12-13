@@ -163,7 +163,7 @@
   min-height: 48px;
   padding: 12px 22px;
   border: 2px solid var(--ink);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--card-strong);
   color: var(--ink);
   font-family: inherit;
@@ -248,7 +248,7 @@
   min-height: 52px;
   padding: 12px 16px;
   border: 2px solid var(--track);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--ink-inverse);
   color: var(--ink);
   font-family: inherit;
@@ -395,7 +395,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--ink);
   color: var(--ink-inverse);
   font-family: var(--font-sign);
@@ -617,7 +617,7 @@
   min-height: 48px;
   padding: 10px 14px;
   border: 2px solid var(--track);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--ink-inverse);
   font-size: var(--text-body);
   line-height: 1.5;
@@ -663,7 +663,7 @@
   height: 20px;
   box-sizing: border-box;
   border: 2px solid var(--ink-muted);
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--ink-inverse);
 }
 
@@ -771,7 +771,7 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--ink);
   color: var(--ink-inverse);
   font-family: var(--font-sign);
@@ -815,7 +815,7 @@
   min-height: 64px;
   padding: 8px 6px;
   border: 2px solid var(--track);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--ink-inverse);
   text-align: center;
   cursor: pointer;
@@ -879,7 +879,7 @@
   align-items: stretch;
   max-width: 320px;
   border: 2px solid var(--ink-muted);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--ink-inverse);
   overflow: hidden;
 }
@@ -931,7 +931,7 @@
   min-width: 0;
   padding: var(--space-5);
   border: 2px dashed var(--ink-muted);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--card-strong);
   transition: border-color var(--dur-quick) var(--ease-out);
 }
@@ -1055,7 +1055,7 @@
   min-height: 44px;
   padding: 6px 10px;
   border: 1px solid var(--ink-muted);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--ink-inverse);
   color: var(--ink);
   font-family: inherit;
@@ -1116,7 +1116,7 @@
   gap: var(--space-3) var(--space-5);
   padding: var(--space-3) var(--space-4);
   border: 2px solid var(--track);
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--ink-inverse);
 }
 
@@ -1126,7 +1126,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--ink);
   color: var(--ink-inverse);
   font-family: var(--font-sign);
@@ -1485,7 +1485,7 @@
   place-items: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   border: 2px solid var(--ink);
   font-family: var(--font-sign);
   font-size: 15px;
@@ -1540,7 +1540,7 @@
 /* ::backdrop does not inherit custom properties in every browser, so the
    token carries its 01 §2.1 value as a fallback. */
 .modal::backdrop {
-  background: color-mix(in srgb, var(--station-tunnel, #1b232b) 60%, transparent);
+  background: color-mix(in srgb, var(--station-tunnel) 60%, transparent);
 }
 
 @keyframes ga-modal-in {
@@ -1585,7 +1585,7 @@
   height: 44px;
   padding: 0;
   border: 1px solid var(--ink-muted);
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--ink-inverse);
   color: var(--ink);
   cursor: pointer;

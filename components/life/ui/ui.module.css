@@ -69,8 +69,8 @@
   --fill: var(--life-ink);
   --edge: var(--life-ink);
   --ink: var(--life-card);
-  --hover: color-mix(in oklab, var(--life-ink), #ffffff 14%);
-  border-radius: 999px;
+  --hover: color-mix(in oklab, var(--life-ink), var(--white) 14%);
+  border-radius: var(--r-pill);
 }
 .warn {
   --fill: var(--life-warn);
@@ -200,7 +200,7 @@ button.chip:focus-visible {
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   background: var(--life-bg);
   color: var(--life-ink-2);
 }
@@ -227,14 +227,29 @@ button.chip:focus-visible {
   font-family: var(--life-num);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   transition: background-color var(--life-dur-card) ease-out;
 }
 .ticker[data-dir="up"] {
-  color: var(--life-up);
+  color: var(--delta-up);
 }
 .ticker[data-dir="down"] {
-  color: var(--life-down);
+  color: var(--delta-down);
+}
+/* Rebuild 4.6: with NEXT_PUBLIC_TABS_V2 the colour is ink, so an arrow says
+   which way the money went (the sign is already in the number). The second
+   content line gives the arrow an empty spoken name where that is supported. */
+:global([data-v2]) .ticker[data-dir="up"]::before {
+  content: "▲";
+  content: "▲" / "";
+  margin-right: 0.25em;
+  font-size: 0.7em;
+}
+:global([data-v2]) .ticker[data-dir="down"]::before {
+  content: "▼";
+  content: "▼" / "";
+  margin-right: 0.25em;
+  font-size: 0.7em;
 }
 
 /* ---------- bottom sheet ---------- */
@@ -266,7 +281,7 @@ button.chip:focus-visible {
   width: 40px;
   height: 5px;
   margin: var(--s-1) auto var(--s-3);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   background: var(--life-line-strong);
   flex: none;
 }
@@ -292,7 +307,7 @@ button.chip:focus-visible {
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--life-bg);
   color: var(--life-ink-2);
   cursor: pointer;
@@ -349,7 +364,7 @@ button.chip:focus-visible {
   top: var(--s-2);
   bottom: var(--s-2);
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
   background: var(--stripe-c, var(--app-school));
 }
 .noticeRow[data-app="bank"] { --stripe-c: var(--app-bank); }
@@ -388,7 +403,7 @@ button.chip:focus-visible {
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   color: var(--app-ink);
 }
 .app-bank {
@@ -449,7 +464,7 @@ button.chip:focus-visible {
   display: grid;
   gap: var(--s-4);
   padding: var(--s-5);
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--life-card);
   box-shadow: var(--life-shadow-float);
   color: var(--life-ink);

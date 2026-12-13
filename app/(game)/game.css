@@ -12,62 +12,8 @@
 */
 
 .game-shell {
-  /* 2.1 Station (background scene) */
-  --station-wall: #d5dde3;
-  --station-tile-line: #c3cdd5;
-  --station-tunnel: #1b232b;
-  --station-glass: #2e3b47;
-  --station-glass-shine: rgba(255, 255, 255, 0.06);
-  --station-mullion: #8c99a3;
-  --station-door-header: #2b3440;
-  --station-floor: #aeb8c0;
-  --station-floor-seam: rgba(22, 32, 42, 0.05);
-  --station-edge: #f2c200;
-  --station-edge-dark: #ddb100;
-
-  /* The older names (--card, --ink-muted ...) are mapped onto the Part E
-     tokens in app/tokens.css, for this shell and the Part E shell alike. */
-
-  /* 3 Type. --font-noto-tc and --font-barlow come from next/font in the
-     game layout; the fallbacks keep text readable without them. */
-  --font-body: var(--font-ui);
-  --text-hero: 34px;
-  --text-card-number: 26px;
-  --text-title: 22px;
-  --text-question: 20px;
-  --text-body: 15px;
-  --text-label: 13px;
-  --text-caption: 12px;
-
-  /* 4 Spacing */
-  --space-1: 4px;
-  --space-2: 6px;
-  --space-3: 8px;
-  --space-4: 10px;
-  --space-5: 12px;
-  --space-6: 14px;
-  --space-7: 16px;
-  --space-8: 18px;
-  --space-9: 20px;
-  --space-10: 24px;
-  --space-11: 28px;
-  --space-12: 32px;
-  --card-pad: 18px;
-  --card-gap: 14px;
-  --column-gap: 24px;
-
-  /* 4 Motion */
-  /* --ease-out, --dur-quick, --dur-base and --dur-ride come from
-     app/tokens.css. */
-  --ease-in-fast: var(--ease-in);
-  --dur-slow: 600ms;
-  /* Opacity-only fades. Equal to --dur-base normally, 120ms under reduced
-     motion (the one duration that does not drop to 0). */
-  --dur-fade: 290ms;
-  --stagger: 40ms;
-  --count-ms: 500ms;
-  --flash-ms: 600ms;
-
+  /* The station palette and the older type, spacing and motion names live
+     in app/tokens.css (one token file, rebuild Phase 1). */
   position: relative;
   isolation: isolate;
   min-height: 100vh;
@@ -384,7 +330,7 @@
      StatBar sets --p (0 to 1). */
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--fill, var(--ink));
   transform: scaleX(var(--p, 0));
   transform-origin: left center;
@@ -415,11 +361,10 @@
   transition: color var(--dur-fade) linear;
 }
 .game-shell .g-anim-num--gain {
-  /* --good-ink, not --good: --good is 4.0:1 on white, short of 4.5:1. */
-  color: var(--good-ink);
+  color: var(--delta-up);
 }
 .game-shell .g-anim-num--loss {
-  color: var(--bad);
+  color: var(--delta-down);
 }
 
 /* ---------- Chip ---------- */
@@ -459,7 +404,7 @@
   min-height: 48px;
   padding: 0 22px;
   border: none;
-  border-radius: 24px;
+  border-radius: var(--r-24);
   background: var(--ink);
   color: var(--ink-inverse);
   font-family: var(--font-ui, inherit);
@@ -547,7 +492,7 @@
   gap: var(--space-3);
   max-width: 100%;
   padding: 8px 14px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--card-strong);
   box-shadow: 0 8px 20px rgba(22, 32, 42, 0.16);
   font-size: 14px;
@@ -558,7 +503,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--mood);
 }
 .game-shell .g-mood-icon {
@@ -624,7 +569,7 @@
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--line-color);
 }
 .game-shell .g-linechip-name {
@@ -706,7 +651,7 @@
   height: 44px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--card);
   box-shadow: var(--shadow-pill);
   color: var(--ink);
@@ -750,7 +695,7 @@
   width: 100%;
   padding: 8px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink);
   font-family: inherit;
@@ -889,7 +834,7 @@
   min-height: 0;
   overflow-y: auto;
   padding: 16px;
-  border-radius: var(--radius-card, 18px);
+  border-radius: var(--radius-card);
   background: var(--card-strong);
   box-shadow: var(--shadow-card);
 }

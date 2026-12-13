@@ -257,10 +257,10 @@ export function ActionsStep({
           <span className={s.hintNarrow}>，往下看全部</span>
         </span>
         <span className={s.moveRowNav}>
-          <button type="button" className={s.moveRowBtn} onClick={() => page(-1)} aria-label="上一張卡">
+          <button type="button" className={s.moveRowBtn} onClick={() => page(-1)} aria-label="前一張卡">
             ‹
           </button>
-          <button type="button" className={s.moveRowBtn} onClick={() => page(1)} aria-label="下一張卡">
+          <button type="button" className={s.moveRowBtn} onClick={() => page(1)} aria-label="後一張卡">
             ›
           </button>
         </span>

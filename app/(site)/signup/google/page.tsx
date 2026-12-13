@@ -25,7 +25,7 @@ export default async function GoogleChoicePage() {
       <div className="mb-6">
         <h1 className="text-3xl font-bold">快好了</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-          已經用 Google 帳號（{pending.google_email}）完成登入，但我們還沒看過這個帳號。
+          已經用 Google 帳號（{pending.google_email}）完成登入，但錢途還沒看過這個帳號。
         </p>
       </div>
       <GoogleChoiceForms />

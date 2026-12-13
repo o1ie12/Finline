@@ -10,7 +10,7 @@
 }
 .hole {
   position: absolute;
-  border-radius: 18px;
+  border-radius: var(--r-18);
   box-shadow:
     0 0 0 3px var(--life-go),
     0 0 0 200vmax var(--life-scrim);
@@ -65,7 +65,7 @@
 .dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--life-line-strong);
 }
 .dot[data-on] {

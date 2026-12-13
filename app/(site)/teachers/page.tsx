@@ -125,7 +125,7 @@ export default function TeachersPage() {
         <h2 id="data-h" className={s.h2}>
           學生的資料
         </h2>
-        <p className={s.text}>學生只需要暱稱，學校和年級選填。我們不收真實姓名、電話、email 或任何金融帳號。課堂模式的排名看財務健康分，不比誰最有錢。</p>
+        <p className={s.text}>學生只需要暱稱，學校和年級選填。錢途不收真實姓名、電話、email 或任何金融帳號。課堂模式的排名看財務健康分，不比誰最有錢。</p>
         <p className={s.text}>
           <Link href="/privacy" className={s.link}>
             看隱私權政策
@@ -135,9 +135,9 @@ export default function TeachersPage() {
 
       <section className={s.section} aria-labelledby="mail-h">
         <h2 id="mail-h" className={s.h2}>
-          聯絡我們
+          聯絡錢途
         </h2>
-        <p className={s.text}>想在班上試用、需要協助，或發現內容有錯，寫信給我們。</p>
+        <p className={s.text}>想在班上試用、需要協助，或發現內容有錯，寫信來。</p>
         {/* The repo's rule (lib/site.ts): never a mailto that goes nowhere. */}
         {CONTACT_EMAIL ? (
           <a href={`mailto:${CONTACT_EMAIL}${MAIL_QUERY}`} className={k.go}>

@@ -1,47 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/*
-  Design tokens — grounded in the Taipei Metro system. Platform-tile grey
-  background (not the warm-cream that's become an AI-design tell), near-black
-  charcoal ink, steel-grey rail for structural dividers, safety-orange alert
-  reserved for 常見錯誤 callouts and warning states, near-black+amber board
-  colors used only inside the 情報站 split-flap component.
-*/
-@theme {
-  --color-bg: #f3f4f5; /* finline-bg */
-  --color-surface: #ffffff;
-  --color-ink: #14171a; /* finline-ink */
-  --color-ink-soft: #4b5563;
-  --color-ink-faint: #5b6672; /* AA (>=4.5:1) on both bg and white */
-  --color-hairline: #c7ccd1; /* finline-rail — steel-grey, like handrails */
-
-  --color-alert: #e8542a; /* finline-alert — safety-orange, 常見錯誤 + warnings only */
-  --color-board: #0b0e11; /* finline-board — 情報站 split-flap background */
-  --color-board-text: #f2c744; /* finline-board-text — 情報站 split-flap digits */
-
-  /* Taipei Metro line colors, one per module (chrome accents, not the same
-     as a course line's own wayfinding color — see lib/lines.ts for those) */
-  --color-line-1: #e3002c; /* 紅線  Module 1 */
-  --color-line-2: #0070bd; /* 藍線  Module 2 */
-  --color-line-3: #008659; /* 綠線  Module 3 */
-  --color-line-4: #f8b61c; /* 橘線  Module 4 */
-  --color-line-5: #c48c31; /* 棕線  Module 5 */
-
-  /* Text-safe (AA on off-white) variants for the lighter lines */
-  --color-line-4-ink: #8a5a00;
-  --color-line-5-ink: #7f5a1e;
-
-  --color-positive: #008659;
-  --color-negative: #c8102e;
-
-  --font-display: var(--font-text), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui,
-    sans-serif;
-  --font-mono: var(--font-ibm-plex-mono);
-
-  --radius-card: 16px;
-}
+/* The Tailwind theme (@theme) lives in app/tokens.css with every other token. */
 
 @layer base {
   :root {
@@ -82,7 +42,7 @@
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 3px solid var(--color-line-2);
     outline-offset: 2px;
-    border-radius: 3px;
+    border-radius: var(--r-3);
   }
 
   /* A label wrapping a visually-hidden control has to carry that control's

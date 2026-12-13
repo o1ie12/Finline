@@ -6,22 +6,23 @@
  */
 .doc {
   --d-surface: var(--card-strong, rgba(255, 255, 255, 0.94));
-  --d-border: var(--doc-border, #d3dbe2);
-  --d-ink: var(--ink, #16202a);
-  --d-muted: var(--ink-muted, #4e5b66);
-  --d-inverse: var(--ink-inverse, #ffffff);
-  --d-track: var(--track, #dde3e8);
-  --d-chip: var(--chip-off, #eef1f4);
-  --d-focus: var(--focus, #1f5fb8);
-  --d-good: var(--good, #13906b);
-  --d-good-ink: var(--good-ink, #0e6b50);
-  --d-good-soft: var(--good-soft, #e3f3ec);
-  --d-warn: var(--warn, #e07a00);
-  --d-warn-soft: var(--warn-soft, #fff1de);
-  --d-bad: var(--bad, #c62828);
-  --d-bad-soft: var(--bad-soft, #fde7e7);
-  --d-info: var(--info, #1f6fd1);
-  --d-radius: var(--radius-inner, 10px);
+  --d-border: var(--doc-border);
+  --d-ink: var(--ink);
+  --d-muted: var(--ink-muted);
+  --d-inverse: var(--ink-inverse);
+  --d-track: var(--track);
+  --d-chip: var(--chip-off);
+  --d-focus: var(--focus);
+  --d-good: var(--good);
+  --d-good-ink: var(--good-ink);
+  --d-good-soft: var(--good-soft);
+  --d-warn: var(--warn);
+  --d-warn-soft: var(--warn-soft);
+  --d-bad: var(--bad);
+  --d-bad-soft: var(--bad-soft);
+  --d-info: var(--info);
+  /* Paper has square corners once the rebuild's look is on (--r-doc, app/tokens.css). */
+  --d-radius: var(--r-doc, var(--radius-inner, var(--r-10)));
   --d-pick: color-mix(in srgb, var(--d-info) 12%, var(--d-surface));
   --d-dur: var(--dur-quick, 160ms);
 
@@ -73,7 +74,7 @@
   line-height: 1;
   padding: 4px 8px;
   border: 1px solid var(--d-muted);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--d-muted);
   letter-spacing: 0.08em;
 }
@@ -185,7 +186,7 @@
   margin: 0;
   background: var(--d-surface);
   border: 1px solid var(--d-border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
   transition: background-color var(--d-dur) ease, border-color var(--d-dur) ease;
 }
@@ -226,7 +227,7 @@
   flex: none;
   width: 22px;
   height: 22px;
-  border-radius: 999px;
+  border-radius: 50%;
   border: 2px solid var(--d-muted);
   display: inline-flex;
   align-items: center;
@@ -257,7 +258,7 @@
 .hl {
   background: var(--d-warn-soft);
   box-shadow: inset 0 0 0 2px var(--d-warn);
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   padding-left: 6px;
   padding-right: 6px;
 }
@@ -274,7 +275,7 @@
   font-weight: 500;
   line-height: 1.4;
   border: 1px solid var(--d-warn);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   color: var(--d-ink);
   background: var(--d-surface);
   vertical-align: 1px;
@@ -364,7 +365,7 @@
   margin: -4px -2px;
   background: transparent;
   border: 1px solid var(--d-border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
   text-align: left;
   white-space: nowrap;
@@ -455,7 +456,7 @@
   margin-top: 12px;
   padding: 4px 12px;
   border: 2px solid var(--d-ink);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 /* --- card statement ------------------------------------------------------- */
@@ -466,7 +467,7 @@
   padding: 8px 12px;
   margin-bottom: 10px;
   border: 2px solid var(--d-ink);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .dueBox .v {
@@ -486,7 +487,7 @@
   flex: 1 1 160px;
   padding: 4px 12px;
   border: 2px solid var(--d-ink);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .scoreBox .v {
@@ -509,7 +510,7 @@
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--d-ink);
   color: var(--d-inverse);
   display: inline-flex;
@@ -532,7 +533,7 @@
   display: grid;
   gap: 10px;
   background: var(--d-chip);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .msg {
@@ -559,7 +560,7 @@
 
 .bubble {
   padding: 8px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--d-surface);
   border: 1px solid var(--d-border);
   overflow-wrap: anywhere;
@@ -567,13 +568,13 @@
 }
 
 .msgThem .bubble {
-  border-bottom-left-radius: 4px;
+  border-bottom-left-radius: var(--r-4);
 }
 
 .msgMe .bubble {
   background: color-mix(in srgb, var(--d-info) 14%, var(--d-surface));
   border-color: color-mix(in srgb, var(--d-info) 35%, var(--d-surface));
-  border-bottom-right-radius: 4px;
+  border-bottom-right-radius: var(--r-4);
 }
 
 .time {
@@ -588,7 +589,7 @@
   justify-items: center;
   width: min(200px, 100%);
   padding: 18px 10px 10px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   background: var(--d-track);
   color: var(--d-muted);
   font-size: 12px;
@@ -612,7 +613,7 @@
   padding: 0;
   background: transparent;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   cursor: pointer;
   max-width: 100%;
 }
@@ -708,7 +709,7 @@
   margin: 0;
   background: transparent;
   border: 1px solid var(--d-border);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   cursor: pointer;
 }
 
@@ -762,7 +763,7 @@
   color: var(--d-ink);
   background: var(--d-surface);
   border: 1px solid var(--d-muted);
-  border-radius: 6px;
+  border-radius: var(--r-xs);
 }
 
 .cellInput:focus-visible {
@@ -836,7 +837,7 @@
   flex: none;
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--d-muted);
   transform: translateY(-2px);
 }
@@ -949,7 +950,7 @@
   position: absolute;
   width: 12px;
   height: 12px;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--d-bad);
   border: 2px solid var(--d-surface);
   transform: translate(-50%, -50%);
@@ -962,7 +963,7 @@
   font-size: 12px;
   font-weight: 500;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--d-bad);
   background: var(--d-surface);
   color: var(--d-ink);

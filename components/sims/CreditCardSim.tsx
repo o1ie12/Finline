@@ -96,7 +96,7 @@ export default function CreditCardSim({
         {bills.map((_, i) => (
           <span
             key={i}
-            className="h-2 w-2 rounded-full transition-colors"
+            className="h-2 w-2 rounded-[50%] transition-colors"
             style={{
               background: i <= currentRound ? color : "var(--color-hairline)",
             }}

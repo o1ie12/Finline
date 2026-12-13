@@ -29,7 +29,7 @@ export default function StationRail({
         {Array.from({ length: total }).map((_, i) => (
           <span
             key={i}
-            className="h-2 w-2 shrink-0 rounded-full"
+            className="h-2 w-2 shrink-0 rounded-[50%]"
             style={
               i <= index
                 ? { background: color }

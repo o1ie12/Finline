@@ -49,3 +49,12 @@ export const MY_HOME = LIFE_MAIN ? "我的人生" : "我的學習";
  * only for the club test week.
  */
 export const LANDING_SPLIT = process.env.NEXT_PUBLIC_LANDING_SPLIT === "1";
+
+/**
+ * The rebuild (docs/rebuild.md, 2026-12): one flag for everything new, on in
+ * Preview and off in Production until Phase 9. With it on, the root layout
+ * sets data-v2 on <html>, and app/tokens.css reads that to switch the look
+ * (4px and 8px corners, money in ink, no IBM Plex Mono); the public pages get
+ * the flat header (components/site/PublicHeader.tsx).
+ */
+export const TABS_V2 = process.env.NEXT_PUBLIC_TABS_V2 === "1";
