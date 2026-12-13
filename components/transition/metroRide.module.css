@@ -29,7 +29,7 @@
   height: 44px;
   padding: 0 14px;
   border: 0;
-  border-radius: 22px;
+  border-radius: 22px; /* art */
   background: var(--glass-strong);
   box-shadow: var(--e1);
   display: grid;
@@ -50,7 +50,7 @@
   max-width: 100%;
   box-sizing: border-box;
   padding: 32px 36px 28px;
-  border-radius: 36px;
+  border-radius: 36px; /* art */
   background: var(--glass-strong);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -102,7 +102,7 @@
   gap: 10px;
   height: 40px;
   padding: 0 16px;
-  border-radius: 20px;
+  border-radius: 20px; /* art */
   background: var(--ink);
   color: var(--ink-inv);
   white-space: nowrap;
@@ -146,7 +146,7 @@
   top: 40px;
   width: 200px;
   height: 180px;
-  border-radius: 28px;
+  border-radius: 28px; /* art */
   background: var(--board);
   color: var(--board-amber);
   display: flex;
@@ -158,7 +158,7 @@
   animation: pulse 1.6s ease-out infinite;
 }
 .reader[data-ok] {
-  color: #3ddc84;
+  color: var(--board-go);
   animation: pop 0.3s ease-out both;
 }
 @keyframes pulse {
@@ -181,7 +181,7 @@
   z-index: 2;
   width: 230px;
   height: 146px;
-  border-radius: 18px;
+  border-radius: 18px; /* art */
   background: var(--sign);
   color: var(--sign-ink);
   box-shadow: 0 24px 50px rgba(20, 23, 26, 0.32);
@@ -230,7 +230,7 @@
   height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: 22px;
+  border-radius: 22px; /* art */
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink);
@@ -249,7 +249,7 @@
 .streak2 {
   position: absolute;
   height: 3px;
-  border-radius: 2px;
+  border-radius: 2px; /* art */
   background: rgba(20, 23, 26, 0.22);
   animation: streak 0.9s linear infinite;
 }
@@ -283,8 +283,8 @@
   top: 10px;
   width: min(1180px, 160vw);
   height: 200px;
-  border-radius: 60px 90px 90px 60px;
-  background: linear-gradient(180deg, #ffffff, #e6ebf1);
+  border-radius: 60px 90px 90px 60px; /* art */
+  background: linear-gradient(180deg, var(--white), var(--ride-car-shade));
   box-shadow: 0 30px 60px rgba(20, 23, 26, 0.25);
   overflow: hidden;
   animation: run 2.2s cubic-bezier(0.65, 0, 0.35, 1) both;
@@ -328,14 +328,14 @@
 .windows i {
   width: 120px;
   height: 70px;
-  border-radius: 16px;
-  background: #1b2633;
+  border-radius: 16px; /* art */
+  background: var(--ride-dark);
 }
 .windows b {
   width: 64px;
   height: 92px;
-  border-radius: 12px;
-  background: #2a3644;
+  border-radius: 12px; /* art */
+  background: var(--ride-dark-2);
 }
 .cab {
   position: absolute;
@@ -343,8 +343,8 @@
   top: 26px;
   width: 150px;
   height: 70px;
-  border-radius: 16px 50px 16px 16px;
-  background: #1b2633;
+  border-radius: 16px 50px 16px 16px; /* art */
+  background: var(--ride-dark);
 }
 .carText {
   position: absolute;

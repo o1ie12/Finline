@@ -19,7 +19,7 @@
   padding: 0 22px;
   box-sizing: border-box;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   font: 500 1rem/1 var(--font-ui);
   text-decoration: none;
   white-space: nowrap;
@@ -37,7 +37,7 @@
 }
 @media (hover: hover) {
   .go:hover {
-    background: color-mix(in oklab, var(--ink), #fff 14%);
+    background: color-mix(in oklab, var(--ink), var(--white) 14%);
   }
   .ghost:hover {
     background: var(--surface-2);
@@ -62,7 +62,7 @@
   height: 24px;
   padding: 0 8px;
   box-sizing: border-box;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   background: var(--line);
   color: var(--line-on);
   font: 500 0.75rem/1 var(--font-ui);
@@ -72,7 +72,7 @@
 
 /* A white surface: a hairline and the faintest lift. */
 .card {
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.04);
 }
@@ -93,7 +93,7 @@
 /* The dark platform sign: where you are going next. */
 .sign {
   display: flex;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--sign);
   color: var(--sign-ink);
@@ -126,7 +126,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.04);
   color: var(--ink);
@@ -179,7 +179,7 @@
   background: currentColor;
 }
 .dots span:last-child {
-  border-radius: 3px;
+  border-radius: var(--r-3);
 }
 .dots span[data-done] {
   background: currentColor;

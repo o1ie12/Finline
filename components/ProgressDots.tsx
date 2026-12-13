@@ -20,7 +20,7 @@ export default function ProgressDots({
         return (
           <span
             key={i}
-            className="shrink-0 rounded-full"
+            className="shrink-0 rounded-[50%]"
             style={
               filled
                 ? { width: size, height: size, background: color }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isLineSlug } from "@/lib/lines";
 import { getPrePostQuestions, publicQuestions } from "@/lib/prePostQuestions";
 import { refuseIfBlocked, roomClosed, wrongCode } from "@/lib/classGuard";
-import { isRoomOpen } from "@/lib/classRooms";
+import { ROOM_CODE_LENGTH, isRoomOpen } from "@/lib/classRooms";
 import { getClassRoomByCode, joinClassRoom, isNotConfigured, touchClassRoom } from "@/lib/db";
 import { normalizeAccessCode } from "@/lib/accessCode";
 import { CLASS_PARTICIPANT_COOKIE, accessCookieOptions } from "@/lib/session";
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   }
 
   const b = (body ?? {}) as Record<string, unknown>;
-  const code = typeof b.code === "string" ? normalizeAccessCode(b.code) : "";
+  const code = typeof b.code === "string" ? normalizeAccessCode(b.code, ROOM_CODE_LENGTH) : "";
   const displayName = typeof b.display_name === "string" ? b.display_name.trim().slice(0, 40) : "";
 
   if (!code) return NextResponse.json({ error: "invalid_code" }, { status: 400 });

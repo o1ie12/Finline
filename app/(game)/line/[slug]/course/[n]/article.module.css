@@ -71,7 +71,7 @@
   min-width: 36px;
   height: 26px;
   padding: 0 6px;
-  border-radius: 7px;
+  border-radius: var(--r-7);
   background: var(--line);
   color: var(--line-on);
   font: 500 0.75rem/1 var(--font-ui);
@@ -121,7 +121,7 @@
   justify-content: center;
   gap: 6px;
   min-height: 52px;
-  border-radius: 26px;
+  border-radius: var(--r-26);
   background: var(--ink);
   color: var(--ink-inv);
   font: 500 1rem/1 var(--font-ui);

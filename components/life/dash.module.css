@@ -288,7 +288,7 @@ button.kicker[aria-expanded="true"] svg {
   color: var(--life-ink-2);
 }
 .error {
-  color: var(--life-down);
+  color: var(--bad);
 }
 .after {
   margin: 0;
@@ -314,7 +314,7 @@ button.kicker[aria-expanded="true"] svg {
   top: var(--s-3);
   bottom: 0;
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
   background: var(--offer);
 }
 .offerText {
@@ -389,7 +389,7 @@ button.kicker[aria-expanded="true"] svg {
   top: var(--s-2);
   bottom: var(--s-2);
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
   background: var(--life-line-strong);
 }
 .answeredMeta {
@@ -433,7 +433,7 @@ button.kicker[aria-expanded="true"] svg {
 .barPiece {
   flex-basis: 0;
   min-width: 6px;
-  border-radius: 3px;
+  border-radius: var(--r-3);
 }
 /* Phase E (E5): saving slides money from 現金 to 存款 */
 @media (prefers-reduced-motion: no-preference) {
@@ -443,7 +443,7 @@ button.kicker[aria-expanded="true"] svg {
 }
 .barPiece[data-piece="cash"],
 .swatch[data-piece="cash"] {
-  background: #7d8894;
+  background: var(--life-dot);
 }
 .barPiece[data-piece="savings"],
 .swatch[data-piece="savings"] {
@@ -456,7 +456,7 @@ button.kicker[aria-expanded="true"] svg {
 /* Debt is light grey, never red. */
 .barPiece[data-piece="debt"],
 .swatch[data-piece="debt"] {
-  background: #c7ccd1;
+  background: var(--life-dot-off);
 }
 .moneyRows {
   display: grid;
@@ -485,7 +485,7 @@ button.kicker[aria-expanded="true"] svg {
 .swatch {
   width: 8px;
   height: 8px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
 }
 .ef {
   display: grid;
@@ -556,7 +556,7 @@ button.kicker[aria-expanded="true"] svg {
 }
 .segs i {
   height: 5px;
-  border-radius: 3px;
+  border-radius: var(--r-3);
   background: var(--life-bg-2);
 }
 .segs i[data-on] {
@@ -742,7 +742,7 @@ button.kicker[aria-expanded="true"] svg {
     display: flex;
     flex-direction: column;
     padding: var(--s-6) var(--s-4) var(--s-4);
-    border-radius: 24px;
+    border-radius: var(--r-24);
     background: var(--life-card);
     box-shadow: var(--life-shadow-float);
     overflow-y: auto;
@@ -775,7 +775,7 @@ button.kicker[aria-expanded="true"] svg {
     gap: var(--s-3);
     margin: var(--s-5) 0 var(--s-5);
     padding: var(--s-3);
-    border-radius: 8px; /* the card's 24px minus its 16px padding */
+    border-radius: var(--r-sm); /* the card's 24px minus its 16px padding */
     background: var(--life-bg);
   }
   .head {
@@ -823,7 +823,7 @@ button.kicker[aria-expanded="true"] svg {
     align-items: center;
     min-height: 44px;
     padding: 0 var(--s-4);
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     font-size: 16px;
     font-weight: 500;
     color: var(--life-ink-2);
@@ -889,7 +889,7 @@ button.kicker[aria-expanded="true"] svg {
     width: var(--right-w);
     display: flex;
     flex-direction: column;
-    border-radius: 24px;
+    border-radius: var(--r-24);
     background: var(--life-card);
     box-shadow: var(--life-shadow-float);
     overflow: hidden;
@@ -914,8 +914,8 @@ button.kicker[aria-expanded="true"] svg {
     overflow-y: auto;
     align-content: start;
     padding-bottom: var(--s-5);
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(to bottom, var(--black) calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to bottom, var(--black) calc(100% - 28px), transparent);
   }
   .money {
     flex: none;
@@ -933,7 +933,7 @@ button.kicker[aria-expanded="true"] svg {
     width: min(600px, calc(100% - var(--stage-l) - var(--stage-r) - 32px));
     transform: translateX(-50%);
     padding: var(--s-4) var(--s-5) var(--s-3);
-    border-radius: 24px;
+    border-radius: var(--r-24);
     box-shadow: var(--life-shadow-float);
   }
   /* the parts open upward, over the room */
@@ -1000,5 +1000,15 @@ button.kicker[aria-expanded="true"] svg {
   .navItem,
   button.kicker svg {
     transition: none;
+  }
+}
+
+/* 全螢幕 (FullScreen.tsx): the home's own left card goes with the tabs, and the room takes its place. */
+@media (min-width: 1024px) {
+  :global([data-life-full]) .home {
+    --side-w: 0px;
+  }
+  :global([data-life-full]) .side {
+    display: none;
   }
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { refuseIfBlocked, wrongCode } from "@/lib/classGuard";
-import { isRoomOpen } from "@/lib/classRooms";
+import { ROOM_CODE_LENGTH, isRoomOpen } from "@/lib/classRooms";
 import { getClassRoomByCode, isNotConfigured } from "@/lib/db";
 import { normalizeAccessCode } from "@/lib/accessCode";
 
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 // Polled by a waiting student to find out when the teacher starts the round.
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const code = normalizeAccessCode(url.searchParams.get("code") ?? "");
+  const code = normalizeAccessCode(url.searchParams.get("code") ?? "", ROOM_CODE_LENGTH);
   if (!code) return NextResponse.json({ error: "invalid_code" }, { status: 400 });
 
   try {

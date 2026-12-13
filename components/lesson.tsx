@@ -29,7 +29,7 @@ export function Bullets({ items }: { items: ReactNode[] }) {
       {items.map((it, i) => (
         <li key={i} className="flex gap-3 text-[16px] leading-[1.8] text-ink/90">
           <span
-            className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/40"
+            className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-[50%] bg-ink/40"
             aria-hidden="true"
           />
           <span>{it}</span>
@@ -102,19 +102,19 @@ export function InfoBoard({
         style={{ borderBottom: "1px solid rgba(255,255,255,0.1)" }}
       >
         <span
-          className="font-display text-[10px] font-medium "
+          className="font-display text-xs font-medium "
           style={{ color: "color-mix(in srgb, var(--color-board-text) 70%, transparent)" }}
         >
           情報站
         </span>
         <span
-          className="h-1.5 w-1.5 rounded-full"
+          className="h-1.5 w-1.5 rounded-[50%]"
           style={{ background: "color-mix(in srgb, var(--color-board-text) 70%, transparent)" }}
           aria-hidden="true"
         />
       </div>
       <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-medium text-white/50">
+        <p className="text-xs font-medium text-white/50">
           {label}
         </p>
         {stat && (
@@ -130,7 +130,7 @@ export function InfoBoard({
           {children}
         </div>
         {source && (
-          <p className="mt-2.5 money text-[11px] text-white/40">{source}</p>
+          <p className="mt-2.5 money text-xs text-white/40">{source}</p>
         )}
       </div>
     </div>

@@ -14,47 +14,7 @@
  */
 
 .tt-overlay {
-  /* Station palette (01 §2.1). Fallbacks until game.css lands. */
-  --tt-wall: var(--station-wall, #d5dde3);
-  --tt-tile: var(--station-tile-line, #c3cdd5);
-  --tt-tunnel: var(--station-tunnel, #1b232b);
-  --tt-glass: var(--station-glass, #2e3b47);
-  --tt-mullion: var(--station-mullion, #8c99a3);
-  --tt-header: var(--station-door-header, #2b3440);
-  --tt-floor: var(--station-floor, #aeb8c0);
-  --tt-edge: var(--station-edge, #f2c200);
-  --tt-edge-dark: var(--station-edge-dark, #ddb100);
-
-  /* Surfaces, text, focus, shape (01 §2.2, §2.5, §3, §4). */
-  --tt-ink: var(--ink, #16202a);
-  --tt-ink-muted: var(--ink-muted, #4e5b66);
-  --tt-ink-inverse: var(--ink-inverse, #ffffff);
-  --tt-ink-inverse-muted: var(--ink-inverse-muted, #c9d3db);
-  --tt-card: var(--card-strong, rgba(255, 255, 255, 0.94));
-  --tt-shadow: var(--shadow-float, 0 16px 36px rgba(22, 32, 42, 0.22));
-  --tt-radius-card: var(--radius-card, 18px);
-  --tt-radius-sign: var(--radius-sign, 8px);
-  --tt-focus: var(--focus, #1f5fb8);
-  --tt-font-body: var(
-    --font-body,
-    "Noto Sans TC",
-    "PingFang TC",
-    "Microsoft JhengHei",
-    sans-serif
-  );
-  --tt-font-sign: var(--font-sign, "Barlow Condensed", "Arial Narrow", sans-serif);
-  --tt-ease-out: var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
-  --tt-ease-ride: var(--ease-in-fast, cubic-bezier(0.55, 0, 1, 0.45));
-  --tt-dur-doors: var(--dur-slow, 600ms);
-  --tt-dur-ride: var(--dur-ride, 900ms);
-
-  /* Scene art (mockup values; not UI tokens). */
-  --tt-train-body: var(--chip-off, #eef1f4);
-  --tt-train-door-panel: var(--track, #dde3e8);
-  --tt-glass-pane: rgba(170, 190, 205, 0.22);
-  --tt-door-pane: rgba(190, 205, 216, 0.55);
-  --tt-speed-line: rgba(255, 255, 255, 0.65);
-  --tt-next-label: var(--money-ink, #8a6508); /* 5.6:1 on --card-strong */
+  /* The --tt-* tokens live in app/tokens.css. */
 
   /* One mockup pixel. 380 = open doors (312) plus side margin. */
   --u: min(calc(100vw / 380), calc(100vh / 720));
@@ -250,7 +210,7 @@
   align-items: center;
   background: var(--tt-edge);
   color: var(--tt-ink);
-  border-radius: 4px;
+  border-radius: var(--r-4);
   font-size: 12px;
   font-weight: 700;
   line-height: 1.4;
@@ -399,7 +359,7 @@
   min-height: 44px;
   padding: 12px 22px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--tt-ink);
   color: var(--tt-ink-inverse);
   font-family: inherit;

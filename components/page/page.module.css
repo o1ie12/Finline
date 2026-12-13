@@ -36,7 +36,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 22px 24px;
-  border-radius: 28px;
+  border-radius: var(--r-28);
   background: var(--surface);
   box-shadow: var(--e2);
 }
@@ -63,7 +63,7 @@
   gap: 6px;
   min-height: 48px;
   padding: 0 20px;
-  border-radius: 24px;
+  border-radius: var(--r-24);
   font: 500 0.9375rem/1 var(--font-ui);
   text-decoration: none;
 }
@@ -86,7 +86,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 18px;
-  border-radius: 20px;
+  border-radius: var(--r-20);
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-top: 5px solid var(--line, var(--ink));
@@ -184,7 +184,7 @@
 .linkRow:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 /* A page header above a full-height tool (the map). */
 .frameHead {

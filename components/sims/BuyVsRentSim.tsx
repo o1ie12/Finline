@@ -57,7 +57,7 @@ function RecapRow({
           {value}
         </span>
         {!known && (
-          <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium text-ink-soft">
+          <span className="rounded-full bg-black/[0.06] px-2 py-0.5 text-xs font-medium text-ink-soft">
             {unknownHint}
           </span>
         )}

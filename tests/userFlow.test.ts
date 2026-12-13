@@ -234,8 +234,12 @@ test("D: a line is met through the life, 課程 or an earlier run; met lines sor
 
 test("D: the 練習 page reads the save without creating one, and the shelf logs its taps", () => {
   const page = code("app/(app)/(tabs)/practice/page.tsx");
-  assert.match(page, /getSoloLifeSave/);
-  assert.doesNotMatch(page, /loadLife|loadOrCreateSolo|persist\(/);
+  // Rebuild Phase 2: the read moved to a loader that 練習 and 遊戲 share.
+  const loader = code("components/practice/loadShelf.ts");
+  assert.match(page, /await loadShelf\(student\)/);
+  assert.match(code("app/(app)/(tabs)/games/page.tsx"), /await loadShelf\(student\)/);
+  assert.match(loader, /getSoloLifeSave/);
+  for (const f of [page, loader, code("app/(app)/(tabs)/games/page.tsx")]) assert.doesNotMatch(f, /loadLife|loadOrCreateSolo|persist\(/);
   assert.match(page, /你在人生裡遇過的遊戲，都可以在這裡重玩。每次情況都不一樣，結果不會改變你的人生。/);
   const shelf = code("components/practice/PracticeShelf.tsx");
   assert.match(shelf, /在人生裡遇到才會開 · \{l\.when\}/);
@@ -263,7 +267,7 @@ test("E2: POST /api/account/home is signed in only, rate limited, logs home_set,
   assert.match(route, /logEvent\("home_set", \{ home \}, \{ studentId: student\.id \}\)/);
   assert.match(route, /res\.cookies\.set\(HOME_COOKIE, home/);
   const settings = code("app/(app)/(tabs)/settings/page.tsx");
-  assert.match(settings, /<Row title="打開錢途時先到" hint="兩邊的進度會互相算。">/);
+  assert.match(settings, /<Row title="打開錢途時先到" hint=\{TABS_V2 \? "進度都會互相算。" : "兩邊的進度會互相算。"\}>/);
   const choice = code("components/settings/HomeChoice.tsx");
   assert.match(choice, /role="radiogroup"/);
   assert.match(choice, /label: "人生"[\s\S]*label: "課程"/);

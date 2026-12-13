@@ -8,7 +8,7 @@
 }
 .sample {
   display: grid;
-  border-radius: 18px;
+  border-radius: var(--r-18);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 18px 44px rgba(20, 23, 26, 0.08);
   overflow: hidden;
@@ -41,7 +41,7 @@
 .paper {
   width: 100%;
   max-width: 440px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   box-shadow: 0 1px 2px rgba(20, 23, 26, 0.08), 0 16px 36px rgba(20, 23, 26, 0.14);
 }
 .ask {
@@ -107,7 +107,7 @@
   min-height: 48px;
   padding: 12px 14px;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -165,7 +165,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 16px 18px 18px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--warn-soft);
 }
 .result[data-full] {
@@ -199,7 +199,7 @@
   gap: 4px;
   padding: 4px;
   margin-bottom: 16px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
@@ -207,7 +207,7 @@
   flex: 1;
   min-height: 44px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: transparent;
   font: 600 0.9375rem/1 var(--font-voice);
   color: var(--ink-2);
@@ -251,5 +251,57 @@
   }
   .job {
     display: flex;
+  }
+}
+
+/* ---------- 2026-12-13 look (NEXT_PUBLIC_TABS_V2) ----------
+   Each job is its own card with a bar on top (A jade, B amber), so the two
+   read as two things to compare. The answers are the part you tap: a jade
+   edge when pointed at, a jade tint when picked. */
+:global([data-v2]) .sample {
+  box-shadow: var(--e-lift);
+}
+:global([data-v2]) .paper {
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+:global([data-v2]) .jobs,
+:global([data-v2]) .desk {
+  background: var(--surface-2);
+}
+:global([data-v2]) .job {
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border-top: 4px solid var(--accent);
+  background: var(--surface);
+  box-shadow: var(--e1);
+}
+:global([data-v2]) .job + .job {
+  border-top-color: var(--amber);
+}
+:global([data-v2]) .jobName {
+  font-size: 1.0625rem;
+}
+:global([data-v2]) .jobTab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--ink-inv);
+}
+:global([data-v2]) .opt {
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+:global([data-v2]) .opt input {
+  accent-color: var(--accent);
+}
+:global([data-v2]) .opt:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+}
+@media (hover: hover) {
+  :global([data-v2]) .group:not(:disabled) .opt:hover {
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--surface);
+  }
+  :global([data-v2]) .group:not(:disabled) .opt:has(input:checked):hover {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    background: var(--accent-soft);
   }
 }

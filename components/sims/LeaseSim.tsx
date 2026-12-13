@@ -80,7 +80,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
             </h3>
             <div className="mt-3 space-y-3">
               {o.missed.map((c) => (
-                <div key={c.id} className="rounded-2xl border border-hairline bg-surface p-4" style={{ borderLeft: "4px solid #c8102e" }}>
+                <div key={c.id} className="rounded-2xl border border-hairline bg-surface p-4" style={{ borderLeft: "4px solid var(--color-negative)" }}>
                   <p className="text-sm font-medium text-ink-faint">第 {c.number} 條</p>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink/90">{c.text}</p>
                   <p className="mt-2 rounded-lg bg-bg px-3 py-2 text-sm leading-relaxed text-ink-soft">{c.explain}</p>
@@ -139,7 +139,7 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
         <span className="money text-sm text-ink-faint">已標記 {flagged.size} 條</span>
         <span
           className="money rounded-full px-3 py-1 text-sm font-medium text-white"
-          style={{ background: timeLeft <= 15 ? "#c8102e" : colorInk }}
+          style={{ background: timeLeft <= 15 ? "var(--color-negative)" : colorInk }}
         >
           {timeUp ? "結算中…" : `${timeLeft}s`}
         </span>
@@ -157,14 +157,14 @@ export default function LeaseSim({ color, colorInk }: { color: string; colorInk:
               className={`w-full rounded-2xl border-2 p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
  isFlagged ? "bg-negative/5" : "border-hairline bg-surface hover:border-ink/30"
  }`}
-              style={isFlagged ? { borderColor: "#c8102e" } : undefined}
+              style={isFlagged ? { borderColor: "var(--color-negative)" } : undefined}
             >
               <div className="flex items-start gap-3">
                 <span
                   className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-medium text-white"
-                  style={{ background: isFlagged ? "#c8102e" : "var(--color-hairline)" }}
+                  style={{ background: isFlagged ? "var(--color-negative)" : "var(--color-hairline)" }}
                 >
-                  {isFlagged ? "✕" : c.number}
+                  {isFlagged ? "×" : c.number}
                 </span>
                 <span className="text-[15px] leading-relaxed text-ink/90">{c.text}</span>
               </div>

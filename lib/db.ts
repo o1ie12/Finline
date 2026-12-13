@@ -2815,8 +2815,12 @@ export async function devProductEvents(): Promise<ProductEvent[]> {
 function lacksMigration37(error: { code?: string } | null): boolean {
   return !!error && ["42703", "PGRST204"].includes(error.code ?? "");
 }
+/** Before migration-38 `students_home_check` refuses `games` (23514, a check violation). */
+function lacksMigration38(error: { code?: string } | null, home: StudentHome): boolean {
+  return home === "games" && error?.code === "23514";
+}
 
-/** Set where a student lands. "unavailable" before migration-37. */
+/** Set where a student lands. "unavailable" before migration-37, and for `games` before migration-38. */
 export async function setStudentHome(studentId: string, home: StudentHome): Promise<"ok" | "not_found" | "unavailable"> {
   const b = backend();
   if (b === "none") throw new BackendNotConfiguredError();
@@ -2829,7 +2833,7 @@ export async function setStudentHome(studentId: string, home: StudentHome): Prom
     });
   }
   const { data, error } = await supabase().from("students").update({ home }).eq("id", studentId).select("id");
-  if (lacksMigration37(error)) return "unavailable";
+  if (lacksMigration37(error) || lacksMigration38(error, home)) return "unavailable";
   if (error) throw new Error(`setStudentHome failed: ${error.message}`);
   return data && data.length ? "ok" : "not_found";
 }

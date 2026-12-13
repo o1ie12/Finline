@@ -17,7 +17,7 @@
   justify-items: center;
   align-content: end;
   height: 320px;
-  border-radius: 24px;
+  border-radius: var(--r-24);
   background: var(--life-bg-2);
   box-shadow: var(--e2);
   overflow: hidden;
@@ -35,7 +35,7 @@
   top: 12px;
   left: 12px;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: var(--phone);
   box-shadow: inset 0 0 0 1px var(--life-line);
   font-size: 13px;
@@ -54,7 +54,7 @@
   width: min(300px, calc(100% - 24px));
 }
 .slip {
-  border-radius: 20px;
+  border-radius: var(--r-20);
   background: var(--life-card);
   box-shadow: var(--e2);
 }
@@ -91,5 +91,110 @@
   }
   .caption {
     max-width: calc(100% - 340px);
+  }
+}
+
+/* ---------- 2026-12-13 look (NEXT_PUBLIC_TABS_V2) ----------
+   One panel holds the room, the bank notice and the pay slip, so nothing
+   hangs off the room's edge. The notice and the slip are the two lifted
+   things; the notice slides in once. */
+:global([data-v2]) .stage {
+  padding: 12px;
+  border-radius: var(--r-xl);
+  background: var(--surface-2);
+  box-shadow: var(--e1);
+}
+:global([data-v2]) .scene {
+  border-radius: var(--r-md);
+  box-shadow: none;
+}
+:global([data-v2]) .notice {
+  top: 60px;
+  right: 24px;
+  width: min(300px, calc(100% - 48px));
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-lift);
+  animation: noticeIn 520ms var(--spring-soft) 500ms both;
+}
+:global([data-v2]) .slip {
+  border-radius: var(--r-lg);
+  box-shadow: var(--e-lift);
+}
+:global([data-v2]) .caption {
+  padding: 0 4px 2px;
+}
+@keyframes noticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 1024px) {
+  :global([data-v2]) .stage {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    padding: 16px;
+  }
+  :global([data-v2]) .scene {
+    grid-row: 1 / 3;
+    height: auto;
+    min-height: 440px;
+    margin-right: 0;
+  }
+  :global([data-v2]) .notice {
+    position: static;
+    width: auto;
+  }
+  :global([data-v2]) .slip {
+    position: static;
+    width: auto;
+    align-self: start;
+  }
+  :global([data-v2]) .caption {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+}
+
+/* ---------- compact (the 人生 first-run screen, beside its form) ----------
+   One column at every width: the room, the bank notice under it (never over
+   the character being picked), then the pay slip. On a phone the slip and
+   the caption wait for a wider screen, so the form stays near the top. */
+.stage[data-compact] .scene {
+  height: 200px;
+}
+.stage[data-compact] .character {
+  margin-bottom: 0;
+}
+.stage[data-compact] .notice,
+:global([data-v2]) .stage[data-compact] .notice {
+  position: static;
+  width: auto;
+}
+@media (max-width: 1099px) {
+  .stage[data-compact] .slip,
+  .stage[data-compact] .caption {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  :global([data-v2]) .stage[data-compact] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 12px;
+  }
+  :global([data-v2]) .stage[data-compact] .scene {
+    grid-row: auto;
+    height: 240px;
+    min-height: 0;
+    margin-right: 0;
+  }
+  :global([data-v2]) .stage[data-compact] .character {
+    margin-bottom: 12px;
   }
 }

@@ -25,6 +25,19 @@ const DAY = 24 * HOUR;
 export const LOGIN_FAILS_PER_IP: Limit = { name: "login-ip", windowMs: 15 * MINUTE, max: 30 };
 /** Wrong tries on one code in 15 minutes (link-by-code: a code that exists but belongs to another Google account). */
 export const LOGIN_FAILS_PER_CODE: Limit = { name: "login-code", windowMs: 15 * MINUTE, max: 10 };
+/**
+ * Wrong access codes from the whole site in an hour (rebuild Phase 2, with
+ * NEXT_PUBLIC_TABS_V2). The per-address limit does nothing against guesses
+ * spread over many addresses; this one caps them all together. Past it, no
+ * code is looked up, right or wrong, until the hour ends: the code form,
+ * link-by-code and the code cookie. A session that carries the signed fs_uid
+ * cookie is not a code lookup and stays signed in. 300 an hour is 7,200
+ * guesses a day against 887 million 6-character codes; a school day's honest
+ * typos are far under it.
+ */
+export const LOGIN_FAILS_SITE: Limit = { name: "login-all", windowMs: HOUR, max: 300 };
+/** The one subject a site-wide limit counts. */
+export const SITE = "all";
 /** New accounts from one network address in an hour. A class signs up from one address, so the 人生 guest path (no account) is the way in for a whole room. */
 export const SIGNUPS_PER_IP: Limit = { name: "signup-ip", windowMs: HOUR, max: 5 };
 /** AI coach replies one student may ask for in a Taiwan day. */
@@ -75,4 +88,20 @@ export function retryAfterSeconds(limit: Limit, now: number = Date.now()): numbe
 
 /** The words a student sees on a 429. */
 export const TOO_MANY_TRIES = "試太多次了，請 15 分鐘後再試。";
+export const CODE_LOGIN_PAUSED = "現在暫時不能用代碼登入，請一小時後再試。";
+
+/**
+ * Which limit shuts code login, given the two counts: the address's own
+ * first (its message names 15 minutes), then the site's. Pure.
+ */
+export function shutBy(addressCount: number, siteCount: number, siteOn: boolean): Limit | null {
+  if (addressCount >= LOGIN_FAILS_PER_IP.max) return LOGIN_FAILS_PER_IP;
+  if (siteOn && siteCount >= LOGIN_FAILS_SITE.max) return LOGIN_FAILS_SITE;
+  return null;
+}
+
+/** The words for the limit that shut it. */
+export function shutMessage(limit: Limit): string {
+  return limit.name === LOGIN_FAILS_SITE.name ? CODE_LOGIN_PAUSED : TOO_MANY_TRIES;
+}
 export const TOO_MANY_SIGNUPS = "這個網路這一小時已經建立太多帳號了，請稍後再試，或先用訪客身分開始你的人生。";

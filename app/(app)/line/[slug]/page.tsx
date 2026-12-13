@@ -12,7 +12,7 @@ import { lineVars } from "@/lib/design/lineVars";
 import { bestAttempts } from "@/lib/grades";
 import { branchesForLine } from "@/lib/branches";
 import { getLine, type LineSlug } from "@/lib/lines";
-import { FLOW_V2, LIFE_SIM } from "@/lib/flags";
+import { FLOW_V2, LIFE_SIM, TABS_V2 } from "@/lib/flags";
 import { effectiveMode } from "@/lib/modeModel";
 import { comparablePrePost, getPrePostQuestions } from "@/lib/prePostQuestions";
 import { lineStatus, moduleDoneSet } from "@/lib/progressModel";
@@ -149,5 +149,7 @@ export default async function LinePage({ params }: { params: Promise<{ slug: str
     </div>
   );
   // Signed in, the course page sits beside the sidebar (the tab bar on a phone).
+  // Rebuild Phase 2: with the four tabs a visitor gets the same frame; the page draws the phone header itself.
+  if (TABS_V2 && !student) return <TabFrame header={false} next={`/line/${line.slug}`}>{body}</TabFrame>;
   return student ? <TabFrame>{body}</TabFrame> : body;
 }

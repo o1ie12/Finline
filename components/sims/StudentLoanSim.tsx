@@ -248,7 +248,7 @@ function StudentLoanOutcomeView({
       )}
 
       <p className="rounded-lg bg-line-1/10 px-4 py-3 text-xs leading-relaxed text-ink-soft">
-        ⚠️ 學費、住宿費為教學用途的示意數字，實際金額請以教育部與學校最新公告為準。
+        學費、住宿費為教學用途的示意數字，實際金額請以教育部與學校最新公告為準。
       </p>
 
       <CoachPanel runId={runId} />

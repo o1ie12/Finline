@@ -235,7 +235,7 @@ export default function FraudSim({
         </span>
         <span
           className="money rounded-full px-3 py-1 text-sm font-medium text-white"
-          style={{ background: timeLeft <= 10 ? "#c8102e" : colorInk }}
+          style={{ background: timeLeft <= 10 ? "var(--color-negative)" : colorInk }}
         >
           {timeLeft}s
         </span>

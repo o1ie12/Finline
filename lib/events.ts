@@ -37,7 +37,7 @@ export const EVENTS = {
   chapter_done: { key: partKey },
   practice_play: { line },
   practice_locked_tap: { line },
-  home_set: { home: oneOf("life", "courses") },
+  home_set: { home: oneOf("life", "courses", "games") },
   session_ping: { area: oneOf("life", "practice", "courses") },
 } satisfies Record<string, Record<string, Check>>;
 
@@ -68,7 +68,8 @@ export function cleanEvent(name: unknown, props: unknown): { name: EventName; pr
 /** Where a session_ping comes from, by path; null where minutes are not counted. */
 export function areaOf(pathname: string): "life" | "practice" | "courses" | null {
   if (pathname === "/life" || pathname.startsWith("/life/")) return pathname.startsWith("/life/start") ? null : "life";
-  if (pathname === "/practice") return "practice";
+  // Rebuild Phase 2: 遊戲 is where 練習 moved; its minutes count under the same name.
+  if (pathname === "/practice" || pathname === "/games") return "practice";
   if (pathname === "/map" || pathname.startsWith("/line/")) return "courses";
   return null;
 }

@@ -64,8 +64,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, var(--black) calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, var(--black) calc(100% - 24px), transparent);
   padding-bottom: var(--s-5);
 }
 .inner {

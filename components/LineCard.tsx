@@ -33,7 +33,7 @@ export default function LineCard({
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span
-            className="h-2 w-2 shrink-0 rounded-full"
+            className="h-2 w-2 shrink-0 rounded-[50%]"
             style={{ background: line.color }}
             aria-hidden="true"
           />
@@ -44,7 +44,7 @@ export default function LineCard({
             {line.name}
           </span>
           <span
-            className="font-display text-[11px] font-medium "
+            className="font-display text-xs font-medium "
             style={{ color: line.colorInk }}
           >
             {line.enName}

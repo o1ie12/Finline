@@ -1,7 +1,8 @@
 import "server-only";
 import { headers } from "next/headers";
 import { rateLimitCount, rateLimitHit } from "@/lib/db";
-import { clientAddress, limitKey, windowStart, type Limit } from "@/lib/rateLimitCore";
+import { TABS_V2 } from "@/lib/flags";
+import { LOGIN_FAILS_PER_IP, LOGIN_FAILS_SITE, SITE, clientAddress, limitKey, shutBy, windowStart, type Limit } from "@/lib/rateLimitCore";
 
 /**
  * Rate limits that hold across serverless instances (pre-pilot Phase 3).
@@ -34,6 +35,10 @@ export {
   GROUP_JOINS_PER_IP,
   LOGIN_FAILS_PER_CODE,
   LOGIN_FAILS_PER_IP,
+  LOGIN_FAILS_SITE,
+  CODE_LOGIN_PAUSED,
+  shutBy,
+  shutMessage,
   SIGNUPS_PER_IP,
   TOO_MANY_SIGNUPS,
   TOO_MANY_TRIES,
@@ -110,3 +115,18 @@ export async function hit(limit: Limit, subject: string, now: number = Date.now(
   return fromMemory(key, start, true);
 }
 
+
+/**
+ * Code login (rebuild Phase 2): the limit that shuts it for this address
+ * right now, or null. The address's own limit as before; with
+ * NEXT_PUBLIC_TABS_V2 the site-wide one too (lib/rateLimitCore.ts).
+ */
+export async function codeLoginShut(address: string): Promise<Limit | null> {
+  const [mine, all] = await Promise.all([countOf(LOGIN_FAILS_PER_IP, address), TABS_V2 ? countOf(LOGIN_FAILS_SITE, SITE) : 0]);
+  return shutBy(mine, all, TABS_V2);
+}
+
+/** A wrong code: counted for the address and, with the flag, for the site. The code itself is never part of a key or a log. */
+export async function countWrongCode(address: string): Promise<void> {
+  await Promise.all([hit(LOGIN_FAILS_PER_IP, address), TABS_V2 ? hit(LOGIN_FAILS_SITE, SITE) : null]);
+}

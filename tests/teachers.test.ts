@@ -164,7 +164,7 @@ test("teachers-e: /teachers has the spec's sections in order, its copy, and is i
   const src = read("app/(site)/teachers/page.tsx");
   // The headings as the page draws them (the metadata above also says 課堂模式).
   const body = src.slice(src.indexOf("return ("));
-  const order = [">在課堂上用錢途<", "\n          一節課怎麼上\n", "\n          各課教案\n", "\n          課堂模式\n", "\n          學生的資料\n", "\n          聯絡我們\n"].map((h) => body.indexOf(h));
+  const order = [">在課堂上用錢途<", "\n          一節課怎麼上\n", "\n          各課教案\n", "\n          課堂模式\n", "\n          學生的資料\n", "\n          聯絡錢途\n"].map((h) => body.indexOf(h));
   assert.ok(order.every((i) => i > 0), "a section heading is missing");
   assert.deepEqual([...order].sort((a, b) => a - b), order, "sections are out of order");
   assert.equal((src.match(/<h1/g) ?? []).length, 1);
@@ -176,8 +176,8 @@ test("teachers-e: /teachers has the spec's sections in order, its copy, and is i
     "討論和收尾 10 分鐘：用教案裡的討論題，請學生說說一開始怎麼想、後來為什麼改，最後每個人寫下一件帶走的事。",
     "想讓全班一起作答？開一個房間，學生輸入代碼就能加入。題目來自每門課的前後測題庫。",
     "開房間要先登入。房間在最後一次使用後 48 小時自動關閉，前一晚開好的房間隔天上課也能用。",
-    "學生只需要暱稱，學校和年級選填。我們不收真實姓名、電話、email 或任何金融帳號。課堂模式的排名看財務健康分，不比誰最有錢。",
-    "想在班上試用、需要協助，或發現內容有錯，寫信給我們。",
+    "學生只需要暱稱，學校和年級選填。錢途不收真實姓名、電話、email 或任何金融帳號。課堂模式的排名看財務健康分，不比誰最有錢。",
+    "想在班上試用、需要協助，或發現內容有錯，寫信來。",
     "?subject=錢途課堂使用&body=學校：%0A年級和班級人數：%0A想用的課程：%0A預計日期：",
     "在課堂上用錢途：每門課約 1 到 2 節課，附教案、學習單和課堂模式。免費。",
   ]) {

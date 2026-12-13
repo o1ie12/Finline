@@ -4,7 +4,7 @@ import LinkGoogleAccount from "@/components/LinkGoogleAccount";
 import { feedbackFrom } from "@/components/home/HomePage";
 import { isGoogleAuthConfigured } from "@/lib/supabaseAuth";
 import ModeToggle from "@/components/ModeToggle";
-import { FLOW_V2 } from "@/lib/flags";
+import { FLOW_V2, TABS_V2 } from "@/lib/flags";
 import SignOutButton from "@/components/SignOutButton";
 import { ChangeCode } from "@/components/settings/ChangeCode";
 import { ResetGame } from "@/components/settings/ResetGame";
@@ -48,7 +48,7 @@ export default async function SettingsPage({
             <ChangeCode name={student.name} />
           </Row>
         ) : null}
-        <Row title="打開錢途時先到" hint="兩邊的進度會互相算。">
+        <Row title="打開錢途時先到" hint={TABS_V2 ? "進度都會互相算。" : "兩邊的進度會互相算。"}>
           <HomeChoice initial={student.home ?? "life"} />
         </Row>
         <Row title="使用說明" hint="再看一次每個部分怎麼用">

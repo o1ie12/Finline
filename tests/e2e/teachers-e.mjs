@@ -44,7 +44,7 @@ const post = (p, body, headers = { "content-type": "application/json" }) => fetc
   check(res.status === 200, "teachers-e: /teachers returns 200");
   check((html.match(/<h1[\s>]/g) ?? []).length === 1, "teachers-e: one h1");
   const t = text(html);
-  const order = ["在課堂上用錢途", "一節課怎麼上", "各課教案", "學生的資料", "聯絡我們"].map((h) => t.indexOf(h));
+  const order = ["在課堂上用錢途", "一節課怎麼上", "各課教案", "學生的資料", "聯絡錢途"].map((h) => t.indexOf(h));
   check(order.every((i) => i >= 0) && order.join() === [...order].sort((a, b) => a - b).join(), "teachers-e: sections in order");
   const plans = anchors(html).filter((a) => a.text === "看教案");
   check(plans.length === 12, `teachers-e: 12 看教案 links (${plans.length})`);

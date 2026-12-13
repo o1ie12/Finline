@@ -78,7 +78,7 @@ export default function CoachPanel({
             deterministic reply under an "AI" badge is a label claiming more
             than the thing behind it delivers. */}
         {status === "done" && aiGenerated && (
-          <span className="rounded-full bg-line-3/15 px-2 py-0.5 text-[11px] font-medium text-line-3">
+          <span className="rounded-full bg-line-3/15 px-2 py-0.5 text-xs font-medium text-line-3">
             AI 生成
           </span>
         )}
@@ -93,7 +93,7 @@ export default function CoachPanel({
         {status === "loading" && (
           <div className="flex items-center gap-3 text-sm text-ink-soft">
             <span
-              className="h-4 w-4 animate-spin rounded-full border-2 border-line-3 border-t-transparent"
+              className="h-4 w-4 animate-spin rounded-[50%] border-2 border-line-3 border-t-transparent"
               aria-hidden="true"
             />
             教練正在看你的選擇…

@@ -172,7 +172,7 @@ export default function RouteNetworkView({
                 <div className="flex flex-col gap-1.5">
                   <span className="flex items-center gap-2">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-[50%]"
                       style={{ background: next.line.color }}
                       aria-hidden="true"
                     />
@@ -190,7 +190,7 @@ export default function RouteNetworkView({
                   <p className="mt-1 text-sm text-[#A9AEB4]">{bannerSubtitle}</p>
                 </div>
                 <span
-                  className="shrink-0 whitespace-nowrap rounded-[10px] px-6 py-3.5 text-[15px] font-medium text-white"
+                  className="shrink-0 whitespace-nowrap rounded-[var(--r-10)] px-6 py-3.5 text-[15px] font-medium text-white"
                   style={{ background: next.line.color }}
                 >
                   繼續前往 <span aria-hidden="true">→</span>
@@ -258,7 +258,7 @@ export default function RouteNetworkView({
                 {stamps.map((s) => (
                   <span
                     key={s.lineSlug}
-                    className="h-3 w-3 shrink-0 rounded-full"
+                    className="h-3 w-3 shrink-0 rounded-[50%]"
                     style={
                       s.earned
                         ? { background: s.color }
@@ -296,7 +296,7 @@ export default function RouteNetworkView({
                     className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-medium transition-colors hover:border-ink"
                   >
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-[50%]"
                       style={{ background: line.color }}
                       aria-hidden="true"
                     />

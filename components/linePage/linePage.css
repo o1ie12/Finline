@@ -174,7 +174,7 @@
   min-height: 48px;
   padding: 0 20px;
   border: 1px solid var(--hairline-strong, var(--track));
-  border-radius: 24px;
+  border-radius: var(--r-24);
   background: var(--surface, var(--ink-inverse));
   color: var(--ink);
   font-size: 16px;
@@ -253,7 +253,7 @@
   /* Reach through this row's bottom padding and the next row's top padding,
      so the line runs dot to dot. Positioned, so it paints over row hovers. */
   margin-bottom: -12px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
   background: var(--track);
 }
 .game-shell .lp-seg--on {
@@ -270,7 +270,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: var(--ink-inverse);
   border: 3px solid var(--track);
   color: var(--ink-inverse);
@@ -495,7 +495,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   border: 2.5px dashed var(--track);
   color: var(--ink-muted);
 }
@@ -604,7 +604,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
 }
 .game-shell .lp-cert-score {
   flex: none;
@@ -832,7 +832,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
 }
 .game-shell .lp-pass-points {
@@ -880,7 +880,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
+  border-radius: 50%;
   border: 2.5px dashed var(--track);
   color: var(--ink-muted);
 }

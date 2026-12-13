@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import WindowMotif from "@/components/mrt/WindowMotif";
 import TrainGlyph from "@/components/mrt/TrainGlyph";
+import { TABS_V2 } from "@/lib/flags";
 
 /**
  * The shared shell for "full immersive" MRT-themed moments: dashboard,
@@ -28,7 +29,8 @@ export default function PlatformPanel({
     <section
       className={`relative overflow-hidden rounded-3xl p-6 text-white sm:p-8 ${className}`}
       style={{
-        background: `linear-gradient(135deg, #151a21 0%, color-mix(in srgb, ${color} 20%, #151a21) 100%)`,
+        // 2026-12-13 look: flat forest ink, no gradient; the line's colour is the bar on top.
+        background: TABS_V2 ? "var(--ink)" : `linear-gradient(135deg, #151a21 0%, color-mix(in srgb, ${color} 20%, #151a21) 100%)`,
         borderTop: `4px solid ${color}`,
       }}
     >

@@ -94,7 +94,7 @@
   min-height: 44px;
   padding: 0 var(--s-4);
   border: 0;
-  border-radius: calc(var(--r-sm) - 3px);
+  border-radius: calc(var(--r-sm) - var(--r-3));
   background: transparent;
   font: 500 0.9375rem/1.25rem var(--font-ui);
   color: var(--ink-2);

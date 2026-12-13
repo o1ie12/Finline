@@ -143,11 +143,11 @@
 }
 .turn :global(.g-btn:active) {
   transform: scale(0.97);
-  background: color-mix(in oklab, var(--ink), #fff 14%);
+  background: color-mix(in oklab, var(--ink), var(--white) 14%);
 }
 @media (hover: hover) {
   .turn :global(.g-btn:hover) {
-    background: color-mix(in oklab, var(--ink), #fff 8%);
+    background: color-mix(in oklab, var(--ink), var(--white) 8%);
   }
 }
 .turn :global(.g-btn[aria-disabled="true"]),
@@ -179,11 +179,11 @@
 }
 .up,
 .cash:global(.g-anim-num--gain) {
-  color: var(--good);
+  color: var(--delta-up);
 }
 .down,
 .cash:global(.g-anim-num--loss) {
-  color: var(--bad);
+  color: var(--delta-down);
 }
 @media (max-width: 380px) {
   .change {
@@ -255,7 +255,7 @@
   gap: 10px;
   align-items: flex-start;
   padding: 8px 10px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   color: var(--ink-3);
 }
 .flowList li b {
@@ -279,7 +279,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--surface-2);
   font: 500 0.75rem/1 var(--font-ui);
 }
@@ -299,7 +299,7 @@
 }
 .flowNums div {
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   background: var(--surface-2);
 }
 .flowNums dt {

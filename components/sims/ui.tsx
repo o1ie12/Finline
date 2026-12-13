@@ -23,9 +23,9 @@ export function Row({
   const prefix = sign === "minus" ? "−" : sign === "plus" ? "+" : "";
   const toneClass =
     tone === "negative"
-      ? "text-negative"
+      ? "text-down"
       : tone === "positive"
-        ? "text-positive"
+        ? "text-up"
         : "text-ink";
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
@@ -80,14 +80,14 @@ export function SelectCard({
         className="sr-only"
       />
       <span
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[50%]"
         style={{
           background: selected ? color : "var(--color-bg)",
           boxShadow: selected ? undefined : "0 0 0 3px var(--color-hairline)",
         }}
         aria-hidden="true"
       >
-        {selected && <span className="h-2 w-2 rounded-full bg-white" />}
+        {selected && <span className="h-2 w-2 rounded-[50%] bg-white" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline justify-between gap-x-3">

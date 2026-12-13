@@ -133,7 +133,7 @@ export default function DesignPreviewPage() {
               style={{
                 width: "min(210px, 50vw)",
                 aspectRatio: "210 / 306",
-                borderRadius: 999,
+                borderRadius: "var(--r-pill)",
                 border: "2px dashed var(--ink-muted)",
                 display: "grid",
                 placeItems: "center",

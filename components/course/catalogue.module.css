@@ -30,7 +30,7 @@
 .head {
   position: relative;
   display: grid;
-  border-radius: 20px;
+  border-radius: var(--r-20);
   overflow: hidden;
 }
 @media (min-width: 940px) {
@@ -116,7 +116,7 @@
 .sheet {
   position: absolute;
   width: 400px;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   box-shadow: 0 2px 4px rgba(20, 23, 26, 0.08), 0 28px 60px rgba(20, 23, 26, 0.16);
   pointer-events: none;
   user-select: none;
@@ -163,7 +163,7 @@
   min-height: 44px;
   padding: 0 14px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink-2);
@@ -224,7 +224,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.04);
   overflow: hidden;
@@ -404,7 +404,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 18px 20px 18px;
-  background: linear-gradient(160deg, var(--line-soft), color-mix(in oklab, var(--line), #fff 80%));
+  background: linear-gradient(160deg, var(--line-soft), color-mix(in oklab, var(--line), var(--white) 80%));
 }
 .tileKicker {
   display: flex;
@@ -464,7 +464,7 @@
 
 /* ---- one ruled sheet of text ---- */
 .paper {
-  border-radius: 20px;
+  border-radius: var(--r-20);
 }
 .section {
   display: flex;
@@ -654,7 +654,7 @@
 .page :is(a, summary):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
 }
 
 /* spec 12 TCH-2: the public catalogue's line for teachers */

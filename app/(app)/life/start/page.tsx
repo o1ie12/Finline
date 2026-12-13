@@ -4,7 +4,10 @@ import { LifeStart } from "@/components/life/LifeStart";
 import { LifeShell } from "@/components/life/ui/LifeShell";
 import s from "@/components/life/home.module.css";
 import { DEFAULT_AVATAR, readAvatar } from "@/lib/avatar";
-import { LIFE_MAIN } from "@/lib/flags";
+import { LIFE_MAIN, TABS_V2 } from "@/lib/flags";
+import { TabFrame } from "@/components/ui/TabFrame";
+import { FullScreenToggle } from "@/components/life/FullScreen";
+import fs from "@/components/life/fullScreen.module.css";
 import { currentGuestLife, readGuestCookie } from "@/lib/lifeGame/guestServer";
 import { loadLife } from "@/lib/lifeGame/lifeServer";
 import { VOCATIONAL_DEPTS } from "@/lib/lifeGame/story";
@@ -26,11 +29,10 @@ export default async function LifeStartPage({ searchParams }: { searchParams: Pr
   if (!student) {
     // A guest who has started a life goes back to it.
     if (await currentGuestLife()) redirect("/life");
-    return (
-      <LifeShell className={s.page}>
-        <LifeStart initial={DEFAULT_AVATAR} hasCharacter={false} depts={[...VOCATIONAL_DEPTS]} firstHref="/life?first=1" guest from={from ?? null} />
-      </LifeShell>
-    );
+    const start = <LifeStart initial={DEFAULT_AVATAR} hasCharacter={false} depts={[...VOCATIONAL_DEPTS]} firstHref="/life?first=1" guest from={from ?? null} />;
+    // The tabs stay beside the first run (owner, 2026-12-13); 全螢幕 puts them away.
+    if (TABS_V2) return <TabFrame next="/life">{framed(start)}</TabFrame>;
+    return <LifeShell className={s.page}>{start}</LifeShell>;
   }
   // Just signed up with a guest life on this device: the server carries it over (B5).
   if (await readGuestCookie()) redirect("/api/life/guest/claim");
@@ -38,15 +40,21 @@ export default async function LifeStartPage({ searchParams }: { searchParams: Pr
   if ("error" in life) throw new Error(`life load failed: ${life.error}`);
   if (life.story.onboarded) redirect("/life");
   const avatar = readAvatar(student.avatar);
+  const start = (
+    <LifeStart initial={avatar ?? skipAvatar(student.name)} hasCharacter={!!avatar} depts={[...VOCATIONAL_DEPTS]} firstHref="/life?first=1" from={from ?? null} />
+  );
+  if (TABS_V2) return <TabFrame>{framed(start)}</TabFrame>;
+  return <LifeShell className={s.page}>{start}</LifeShell>;
+}
+
+/** The first run inside the tab frame: 全螢幕 on its own row above the form. */
+function framed(start: React.ReactNode) {
   return (
     <LifeShell className={s.page}>
-      <LifeStart
-        initial={avatar ?? skipAvatar(student.name)}
-        hasCharacter={!!avatar}
-        depts={[...VOCATIONAL_DEPTS]}
-        firstHref="/life?first=1"
-        from={from ?? null}
-      />
+      <div className={fs.row}>
+        <FullScreenToggle />
+      </div>
+      {start}
     </LifeShell>
   );
 }

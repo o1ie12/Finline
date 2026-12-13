@@ -5,6 +5,8 @@ import { TICKERS, STARTING_CASH, REVEAL_MIN_SIM_DAYS, REVEAL_AUTO_SIM_DAYS } fro
 import { formatNT } from "@/components/Money";
 import Sparkline from "@/components/Sparkline";
 import type { SimPortfolioView } from "@/lib/simPortfolioModel";
+import { TABS_V2 } from "@/lib/flags";
+import { arrowWhen } from "@/lib/moneyDirection";
 
 const LINE_COLOR = "#8E44AD"; // 投資線's color — this feature only unlocks from that line
 
@@ -173,7 +175,8 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-hairline bg-surface p-5">
             <p className="text-sm text-ink-faint">你的配置</p>
-            <p className="money mt-1 text-2xl font-bold" style={{ color: gain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}>
+            <p className="money mt-1 text-2xl font-bold" style={{ color: gain >= 0 ? "var(--color-up)" : "var(--color-down)" }}>
+              {arrowWhen(TABS_V2, gain)}
               {gain >= 0 ? "+" : ""}
               {gainPct.toFixed(1)}%
             </p>
@@ -181,7 +184,8 @@ export default function InvestReplay({ initialView }: { initialView: SimPortfoli
           </div>
           <div className="rounded-2xl border border-hairline bg-surface p-5">
             <p className="text-sm text-ink-faint">均分買進持有（對照組）</p>
-            <p className="money mt-1 text-2xl font-bold" style={{ color: benchGain >= 0 ? "var(--color-positive)" : "var(--color-negative)" }}>
+            <p className="money mt-1 text-2xl font-bold" style={{ color: benchGain >= 0 ? "var(--color-up)" : "var(--color-down)" }}>
+              {arrowWhen(TABS_V2, benchGain)}
               {benchGain >= 0 ? "+" : ""}
               {((benchGain / 100000) * 100).toFixed(1)}%
             </p>

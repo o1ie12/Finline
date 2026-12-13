@@ -1,5 +1,6 @@
 "use client";
 
+import { CODE_NOUN, CODE_PLACEHOLDER, MAX_CODE_LENGTH } from "@/lib/codeLength";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { HOME_HREF } from "@/lib/flags";
@@ -133,7 +134,7 @@ export default function GoogleChoiceForms() {
           ← 返回
         </button>
         <h2 className="mt-3 text-xl font-bold">輸入你的代碼</h2>
-        <p className="mt-1 text-sm text-ink-soft">用建立帳號時拿到的 6 碼，接續你的進度。</p>
+        <p className="mt-1 text-sm text-ink-soft">用建立帳號時拿到的{CODE_NOUN === "代碼" ? CODE_NOUN : ` ${CODE_NOUN}`}，接續你的進度。</p>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <label htmlFor="google-link-code" className="sr-only">
             你的代碼
@@ -142,11 +143,11 @@ export default function GoogleChoiceForms() {
             id="google-link-code"
             type="text"
             autoCapitalize="characters"
-            maxLength={6}
+            maxLength={MAX_CODE_LENGTH}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             className="money w-full flex-1 rounded-lg border border-hairline bg-bg px-3.5 py-2.5 text-lg outline-none focus:border-line-2"
-            placeholder="輸入 6 碼"
+            placeholder={CODE_PLACEHOLDER}
           />
           <button
             type="submit"

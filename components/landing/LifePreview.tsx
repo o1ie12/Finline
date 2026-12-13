@@ -14,7 +14,7 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { DEFAULT_AVATAR } from "@/lib/avatar";
+import { DEFAULT_AVATAR, type Avatar } from "@/lib/avatar";
 import { PART_TIME } from "@/lib/lifeGame/prologueCards";
 import { partTimeSlip } from "@/lib/lifeGame/story";
 import { minimumWage } from "@/lib/payroll/brackets";
@@ -28,7 +28,18 @@ const LifeCharacter = dynamic(() => import("@/components/life/LifeCharacter").th
 
 const PLACE = "家裡，你的房間";
 
-export function LifePreview({ startHref }: { startHref: string }) {
+export function LifePreview({
+  startHref,
+  avatar = DEFAULT_AVATAR,
+  compact = false,
+}: {
+  /** Where the bank notice leads; without it the notice is only a picture. */
+  startHref?: string;
+  /** Whose character stands in the room (the first-run screen shows the one being picked). */
+  avatar?: Avatar;
+  /** One column at every width: the first-run screen puts this beside its form. */
+  compact?: boolean;
+}) {
   const router = useRouter();
   const [showCharacter, setShowCharacter] = useState(false);
 
@@ -52,14 +63,14 @@ export function LifePreview({ startHref }: { startHref: string }) {
 
   return (
     <LifeShell className={s.wrap}>
-      <figure className={s.stage}>
+      <figure className={s.stage} data-compact={compact ? "" : undefined}>
         <div className={s.scene}>
           <LifeRoom place={PLACE} month={9} mood="calm" />
           <span className={s.place}>{PLACE}</span>
-          <div className={s.character}>{showCharacter ? <LifeCharacter avatar={DEFAULT_AVATAR} mood="calm" size={150} /> : null}</div>
+          <div className={s.character}>{showCharacter ? <LifeCharacter avatar={avatar} mood="calm" size={150} /> : null}</div>
         </div>
         <div className={s.notice}>
-          <PhoneNotice app="bank" when="今天" title="薪水入帳" body="週末飲料店這個月的薪水。" onOpen={() => router.push(startHref)} />
+          <PhoneNotice app="bank" when="今天" title="薪水入帳" body="週末飲料店這個月的薪水。" onOpen={startHref ? () => router.push(startHref) : undefined} />
         </div>
         <div className={s.slip}>
           <Payslip slip={partTimeSlip(PART_TIME.hoursPerMonth)} employer={PART_TIME.employer} />

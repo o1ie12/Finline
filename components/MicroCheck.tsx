@@ -34,7 +34,7 @@ export function MicroCheck({
       style={{ borderLeft: `3px solid ${color}` }}
     >
       <p
-        className="text-[11px] font-medium "
+        className="text-xs font-medium "
         style={{ color }}
       >
         快速回想

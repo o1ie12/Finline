@@ -15,7 +15,7 @@ export default function PartnershipsPage() {
         合作夥伴
       </p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-        我們正在與致力於財金教育的機構建立合作關係
+        錢途正在與致力於財金教育的機構建立合作關係
       </h1>
       <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-ink-soft">
         目前還沒有正式確定的合作夥伴。這裡會在合作關係確定後更新。

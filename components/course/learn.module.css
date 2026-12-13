@@ -51,7 +51,7 @@
 /* ---- the course you are in ---- */
 .cont {
   display: grid;
-  border-radius: 20px;
+  border-radius: var(--r-20);
   overflow: hidden;
 }
 @media (min-width: 760px) {
@@ -105,7 +105,7 @@
   justify-content: center;
   gap: 14px;
   padding: 24px;
-  background: linear-gradient(160deg, var(--line-soft), color-mix(in oklab, var(--line), #fff 76%));
+  background: linear-gradient(160deg, var(--line-soft), color-mix(in oklab, var(--line), var(--white) 76%));
 }
 .contArt > :first-child {
   box-shadow: 0 12px 30px rgba(20, 23, 26, 0.22);
@@ -116,7 +116,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--glass-strong);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
@@ -136,7 +136,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 24px;
-  border-radius: 20px;
+  border-radius: var(--r-20);
 }
 .cardTitle {
   margin: 0;
@@ -180,7 +180,7 @@
   width: 20px;
   height: 20px;
   box-sizing: border-box;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
   border: 2px solid var(--line);
   background: var(--surface);
   transition: transform 120ms var(--ease-out);
@@ -247,7 +247,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.04);
   overflow: hidden;
@@ -271,7 +271,7 @@
   font-variant-numeric: tabular-nums;
 }
 .gradeCard {
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.04);
   overflow: hidden;
@@ -358,7 +358,7 @@
   max-width: 100%;
   height: 6px;
   margin-bottom: 6px;
-  border-radius: 3px;
+  border-radius: var(--r-3);
   background: var(--track);
 }
 .score span {
@@ -376,7 +376,7 @@
   bottom: -3px;
   width: 2px;
   margin-left: -1px;
-  border-radius: 1px;
+  border-radius: var(--r-1);
   background: var(--ink-2);
 }
 .grade {
@@ -398,7 +398,7 @@
   align-items: flex-start;
   gap: 16px;
   padding: 28px 24px 30px;
-  border-radius: 16px;
+  border-radius: var(--r-xl);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--hairline);
 }
@@ -417,7 +417,7 @@
 .page :is(a):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--r-xs);
 }
 
 /* ---- this week and 錯題夾 (2026-11-13) ---- */
@@ -435,7 +435,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 22px 24px;
-  border-radius: 20px;
+  border-radius: var(--r-20);
 }
 .backText {
   margin: 0;
@@ -522,7 +522,7 @@
   min-height: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-10);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
   color: var(--ink);

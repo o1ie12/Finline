@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import FraudSim from "@/components/sims/FraudSim";
 import PlatformPanel from "@/components/mrt/PlatformPanel";
 import { FRAUD_CARDS, type FraudOutcome } from "@/lib/sims/fraud";
 import { GUEST_GAME_KEY, guestGame, readGuestGame, type GuestGame } from "@/lib/tryGame";
 import { track } from "@/lib/track";
+import { KeepProgress } from "@/components/onboarding/KeepProgress";
+import { hasSessionCookie } from "@/lib/clientCookies";
+import { TABS_V2 } from "@/lib/flags";
+import { afterDecline, afterGame, askNow, loadGuestPlays, saveGuestPlays } from "@/lib/guestPlays";
 
 /** Told when this tab's stored game changes (sessionStorage fires no event in its own tab). */
 const CHANGED = "fs-guest-game";
@@ -45,13 +49,31 @@ export default function ScamTry({ color, colorInk }: { color: string; colorInk: 
   // Kept here too, for a tab where sessionStorage cannot be written.
   const [local, setLocal] = useState<GuestGame | null>(null);
   const [round, setRound] = useState(0);
+  // Rebuild Phase 2: 留住你的進度, after a guest's second finished game, once.
+  const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    // Browser-only state (localStorage, a cookie), read after mount: a refresh on the result keeps the ask.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (TABS_V2) setAsk(askNow(loadGuestPlays(), hasSessionCookie()));
+  }, []);
 
   const done = useCallback((outcome: FraudOutcome, answers: Record<string, boolean>) => {
     const g = guestGame(outcome, answers, new Date());
     track("game_done", { game: "scam", caught: g.caught, total: g.total });
     setLocal(g);
     store(g);
+    if (TABS_V2) {
+      const plays = saveGuestPlays(afterGame(loadGuestPlays()));
+      const due = askNow(plays, hasSessionCookie());
+      setAsk(due);
+      if (due) track("guest_wall");
+    }
   }, []);
+
+  function notNow() {
+    saveGuestPlays(afterDecline(loadGuestPlays()));
+    setAsk(false);
+  }
 
   function again() {
     setLocal(null);
@@ -89,6 +111,8 @@ export default function ScamTry({ color, colorInk }: { color: string; colorInk: 
         </section>
       )}
 
+      {ask ? <KeepProgress next="/games" onDecline={notNow} /> : null}
+
       <div className="flex flex-wrap items-center gap-3">
         <Link
           href="/life/start?from=game"
@@ -97,13 +121,24 @@ export default function ScamTry({ color, colorInk }: { color: string; colorInk: 
         >
           開始你的人生
         </Link>
-        <button
-          type="button"
-          onClick={again}
-          className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-hairline bg-surface px-5 py-3 text-base font-medium hover:border-ink"
-        >
-          再玩一次
-        </button>
+        {TABS_V2 ? (
+          // Rebuild Phase 2 (onboarding step 2): 再玩一局 goes to 遊戲; this game starts fresh next time.
+          <Link
+            href="/games"
+            onClick={() => store(null)}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-hairline bg-surface px-5 py-3 text-base font-medium hover:border-ink"
+          >
+            再玩一局
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={again}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-hairline bg-surface px-5 py-3 text-base font-medium hover:border-ink"
+          >
+            再玩一次
+          </button>
+        )}
       </div>
       <Link
         href="/lines"

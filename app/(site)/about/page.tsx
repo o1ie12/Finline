@@ -4,7 +4,7 @@ import k from "@/components/course/kit.module.css";
 import { CONTACT_EMAIL, CONTACT_UNAVAILABLE_TEXT } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
-  title: "關於我們",
+  title: "關於錢途",
   description: "錢途是兩個還在念高中的學生做的免費理財課，給台灣高中生，用台灣的規則和數字。",
   path: "/about",
 });
@@ -31,7 +31,7 @@ export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="font-display text-sm font-medium text-ink-soft">
-        關於我們
+        關於錢途
       </p>
       <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
         錢途，是給台灣高中生的第一堂真正用得到的理財課
@@ -66,10 +66,10 @@ export default function AboutPage() {
 
       <section aria-labelledby="contact-heading" className="mt-12">
         <h2 id="contact-heading" className="text-xl font-bold">
-          聯絡我們
+          聯絡錢途
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-          有想法、合作提案，或發現內容有錯，歡迎寫信給我們。
+          有想法、合作提案，或發現內容有錯，歡迎寫信來。
         </p>
         {CONTACT_EMAIL ? (
           <a

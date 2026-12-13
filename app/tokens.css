@@ -16,6 +16,9 @@
   color-scheme: light;
   /* ---- color, light (E2.2) ---- */
   /* 2026-10-24 redesign: 錢途 palette (the site's own) + Taipei Metro colors. */
+  /* Pure white and black, for color-mix() and masks only. */
+  --white: #ffffff;
+  --black: #000000;
   --paper: #f2f3f4;
   --surface: #ffffff;
   --surface-2: #f6f7f9;
@@ -35,6 +38,12 @@
   --bad: #b3261e;
   --info: #1f5fb8;
   --money: #8a6508;
+  /* Money going up or down (docs/brand.md, money colours). Today's look
+     until NEXT_PUBLIC_TABS_V2: green and red. With the flag on they are ink,
+     and the sign and the arrow carry the direction. --good and --bad are
+     for right and wrong answers and for status. */
+  --delta-up: var(--good);
+  --delta-down: var(--bad);
   --good-soft: #e3f3ec;
   --warn-soft: #fff1de;
   --bad-soft: #fde7e7;
@@ -95,6 +104,37 @@
   --r-lg: 14px;
   --r-xl: 16px;
   --r-pill: 999px;
+  /* Rebuild Phase 1 (2026-12-13): every radius in a stylesheet is a token.
+     The numbered steps hold the sizes the older screens used, so nothing
+     moved when the raw px went away. With NEXT_PUBLIC_TABS_V2 on, the block
+     at the end of this file folds the whole scale to 4px and 8px
+     (docs/brand.md). --r-tabbar and --r-tab are the tab bar's own pill, the
+     one pill that stays. */
+  --r-1: 1px;
+  --r-2: 2px;
+  --r-3: 3px;
+  --r-4: 4px;
+  --r-5: 5px;
+  --r-7: 7px;
+  --r-9: 9px;
+  --r-10: 10px;
+  --r-13: 13px;
+  --r-18: 18px;
+  --r-20: 20px;
+  --r-22: 22px;
+  --r-24: 24px;
+  --r-26: 26px;
+  --r-28: 28px;
+  --r-29: 29px;
+  --r-30: 30px;
+  --r-32: 32px;
+  --r-40: 40px;
+  /* A switch (a track with a thumb that slides) stays round too (owner, 2026-12-13). */
+  --r-switch: 999px;
+  /* A badge (one figure or one word); only the 2026-12-13 look draws one. */
+  --r-badge: 999px;
+  --r-tabbar: 33px;
+  --r-tab: 27px;
 
   /* ---- elevation (E2.6) ---- */
   /* 2026-11-03: cards sit on the page with a hairline, not a soft cloud;
@@ -183,18 +223,8 @@
 
 /* The older shell's spacing, type and motion names, for older components
    (step views, documents) shown inside the Part E shell. */
+.game-shell,
 .fl-shell {
-  --station-wall: #d5dde3;
-  --station-tile-line: #c3cdd5;
-  --station-tunnel: #1b232b;
-  --station-glass: #2e3b47;
-  --station-glass-shine: rgba(255, 255, 255, 0.06);
-  --station-mullion: #8c99a3;
-  --station-door-header: #2b3440;
-  --station-floor: #aeb8c0;
-  --station-floor-seam: rgba(22, 32, 42, 0.05);
-  --station-edge: #f2c200;
-  --station-edge-dark: #ddb100;
   --font-body: var(--font-ui);
   --text-hero: 34px;
   --text-card-number: 26px;
@@ -224,6 +254,215 @@
   --stagger: 40ms;
   --count-ms: 500ms;
   --flash-ms: 600ms;
+}
+
+/*
+  Rebuild Phase 1 (2026-12-13): one token file. Everything below this line
+  lived in four other files (app/globals.css, app/(game)/game.css,
+  components/life/ui/life.css, components/transition/train-transition.css)
+  and as fallbacks inside var(). The values did not change.
+*/
+
+/* Tailwind's theme (the older pages and the sims read these as utilities:
+   bg-bg, text-ink-soft, text-negative ...). Platform-tile grey ground,
+   charcoal ink, steel-grey rail, safety-orange for 常見錯誤 and warnings. */
+@theme {
+  --color-bg: #f3f4f5;
+  --color-surface: #ffffff;
+  --color-ink: #14171a;
+  --color-ink-soft: #4b5563;
+  --color-ink-faint: #5b6672; /* AA (>=4.5:1) on both bg and white */
+  --color-hairline: #c7ccd1; /* steel-grey, like handrails */
+
+  --color-alert: #e8542a; /* 常見錯誤 + warnings only */
+  --color-board: #0b0e11; /* 情報站 split-flap background */
+  --color-board-text: #f2c744; /* 情報站 split-flap digits */
+
+  /* Taipei Metro line colors, one per module (chrome accents, not a course
+     line's own wayfinding color: lib/lines.ts holds those). */
+  --color-line-1: #e3002c;
+  --color-line-2: #0070bd;
+  --color-line-3: #008659;
+  --color-line-4: #f8b61c;
+  --color-line-5: #c48c31;
+  /* Text-safe (AA on off-white) variants for the lighter lines. */
+  --color-line-4-ink: #8a5a00;
+  --color-line-5-ink: #7f5a1e;
+
+  /* Right and wrong, errors and status in the older pages. */
+  --color-positive: #008659;
+  --color-negative: #c8102e;
+  /* Money going up or down in the older sims (text-up, text-down). The same
+     green and red until NEXT_PUBLIC_TABS_V2; ink after (the end of this file). */
+  /* A switch that is off (the insurance sim's 未投保 tag). */
+  --color-off: #8a8a8a;
+  --color-up: #008659;
+  --color-down: #c8102e;
+
+  --font-display: var(--font-text), "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-tc: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono);
+
+  --radius-card: 16px;
+}
+
+/* The station scene's palette (the game shell, the train transition, the
+   document preview), and the values the documents and the transition fell
+   back to outside a shell. Inside a shell the block above re-points the
+   older names at the Part E tokens. */
+:root {
+  --station-wall: #d5dde3;
+  --station-tile-line: #c3cdd5;
+  --station-tunnel: #1b232b;
+  --station-glass: #2e3b47;
+  --station-glass-shine: rgba(255, 255, 255, 0.06);
+  --station-mullion: #8c99a3;
+  --station-door-header: #2b3440;
+  --station-floor: #aeb8c0;
+  --station-floor-seam: rgba(22, 32, 42, 0.05);
+  --station-edge: #f2c200;
+  --station-edge-dark: #ddb100;
+
+  --ink-muted: #4e5b66;
+  --ink-inverse: #ffffff;
+  --ink-inverse-muted: #c9d3db;
+  --chip-off: #eef1f4;
+  --doc-border: #d3dbe2;
+  --good-ink: #0e6b50;
+  --money-ink: #8a6508;
+  --card-strong: rgba(255, 255, 255, 0.94);
+  --shadow-float: 0 16px 36px rgba(22, 32, 42, 0.22);
+  --radius-sign: var(--r-sm);
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --ease-in-fast: var(--ease-in);
+  --dur-slow: 600ms;
+
+  /* The landing page's two tints, its quiet inverse text and its slider track. */
+  --tint-blue: #d7e7f6;
+  --tint-amber: #fcebc2;
+  --ink-inv-3: #a9b3bf;
+  --track-2: #dce0e4;
+  /* The ride between stations (components/transition/metroRide.module.css). */
+  --ride-car-shade: #e6ebf1;
+  --ride-dark: #1b2633;
+  --ride-dark-2: #2a3644;
+}
+
+/* ---- 人生 (was components/life/ui/life.css) ----
+   Scoped to .life so the course platform keeps its own look. 2026-12-04
+   restyle: flat buttons with a hairline, one deep-blue main action. */
+.life {
+  --life-font: var(--font-voice);
+  --life-num: var(--font-ui);
+
+  --life-bg: #f6f7f9;
+  --life-bg-2: #eceff2;
+  --life-card: var(--surface);
+  --life-ink: var(--ink);
+  --life-ink-2: var(--ink-2);
+  --life-ink-3: var(--ink-3);
+  --life-line: var(--hairline);
+  --life-line-strong: var(--hairline-strong);
+
+  /* One main action per screen, deep blue; the rest are white with a hairline. */
+  --life-go: #1f5fb8;
+  --life-go-edge: #174a90; /* hover, and the text of a picked option */
+  --life-go-soft: #eaf1fb;
+  --life-go-ink: #ffffff;
+  --life-plain: #ffffff;
+  --life-plain-edge: #d5dbe1;
+  --life-plain-ink: var(--ink);
+  --life-warn: #c2410c;
+  --life-warn-edge: #9a3412;
+  --life-warn-ink: #ffffff;
+
+  /* No --life-up or --life-down (rebuild 4.6): money direction reads
+     --delta-up / --delta-down, answers and status read --good / --bad. */
+
+  /* The phone's apps: one color each, used for the icon tile only. */
+  --app-bank: #1f5fb8;
+  --app-chat: #0e8259;
+  --app-bill: #8f4b00;
+  --app-alert: #b3261e;
+  --app-school: #6b4fb8;
+  --app-ink: #ffffff;
+  --phone: rgba(255, 255, 255, 0.86);
+  /* The phone drawn on the home: its metal, its glass, the sky behind it. */
+  --phone-metal-1: #d9dce1;
+  --phone-metal-2: #a9aeb6;
+  --phone-metal-3: #e4e6ea;
+  --phone-metal-4: #9ea3ab;
+  --phone-button: #a3a8b0;
+  --phone-bezel: #0b0c0e;
+  --phone-deep: #10131a;
+  --life-sky: #dfe8f1;
+  --life-dot: #7d8894;
+  --life-dot-off: #c7ccd1;
+
+  /* The money bar on the home: what net worth is made of. */
+  --money-cash: #e0a526;
+  --money-cash-quiet: #7b8794;
+  --money-savings: #1f5fb8;
+  --money-invested: #15803d;
+  --money-debt: #b3261e;
+
+  /* The five skills: one seal color each, white text on it. */
+  --skill-earn: #c2410c;
+  --skill-manage: #1f5fb8;
+  --skill-borrow: #6b4fb8;
+  --skill-protect: #0e7490;
+  --skill-grow: #15803d;
+
+  --life-r-btn: var(--r-10);
+  --life-r-card: var(--r-lg);
+  --life-r-sheet: var(--r-20);
+  /* Cards sit on the page with a hairline and a small shadow; only the one
+     thing to do next sits higher. Neutral, never tinted. */
+  --life-shadow-card: 0 0 0 1px var(--hairline), 0 1px 2px rgba(20, 23, 26, 0.05);
+  --life-shadow-lift: 0 0 0 1px var(--hairline), 0 8px 24px rgba(20, 23, 26, 0.07);
+  --life-shadow-float: 0 1px 2px rgba(20, 23, 26, 0.06), 0 16px 40px rgba(20, 23, 26, 0.14);
+  --life-scrim: rgba(14, 20, 27, 0.45);
+
+  --life-dur-tap: 120ms;
+  --life-dur-card: 240ms;
+  --life-dur-moment: 280ms;
+}
+
+/* ---- the train transition (was components/transition/train-transition.css) ---- */
+.tt-overlay {
+  --tt-wall: var(--station-wall);
+  --tt-tile: var(--station-tile-line);
+  --tt-tunnel: var(--station-tunnel);
+  --tt-glass: var(--station-glass);
+  --tt-mullion: var(--station-mullion);
+  --tt-header: var(--station-door-header);
+  --tt-floor: var(--station-floor);
+  --tt-edge: var(--station-edge);
+  --tt-edge-dark: var(--station-edge-dark);
+
+  --tt-ink: var(--ink);
+  --tt-ink-muted: var(--ink-muted);
+  --tt-ink-inverse: var(--ink-inverse);
+  --tt-ink-inverse-muted: var(--ink-inverse-muted);
+  --tt-card: var(--card-strong);
+  --tt-shadow: var(--shadow-float);
+  --tt-radius-card: var(--radius-card);
+  --tt-radius-sign: var(--radius-sign);
+  --tt-focus: var(--focus);
+  --tt-font-body: var(--font-body);
+  --tt-font-sign: var(--font-sign);
+  --tt-ease-out: var(--ease-out);
+  --tt-ease-ride: var(--ease-in-fast);
+  --tt-dur-doors: var(--dur-slow);
+  --tt-dur-ride: var(--dur-ride);
+
+  /* Scene art (mockup values; not UI tokens). */
+  --tt-train-body: var(--chip-off);
+  --tt-train-door-panel: var(--track);
+  --tt-glass-pane: rgba(170, 190, 205, 0.22);
+  --tt-door-pane: rgba(190, 205, 216, 0.55);
+  --tt-speed-line: rgba(255, 255, 255, 0.65);
+  --tt-next-label: var(--money-ink); /* 5.6:1 on --card-strong */
 }
 
 /* linear() needs Chrome 113, Safari 17.2, Firefox 112 (E12). */
@@ -297,4 +536,143 @@
     animation-iteration-count: 1 !important;
     transition-duration: 120ms !important;
   }
+}
+
+/* ============================================================================
+   The rebuild's look (docs/brand.md). Only with NEXT_PUBLIC_TABS_V2: the root
+   layout then sets data-v2 on <html>. Off in Production until Phase 9, so
+   nothing here reaches a student before then. Phase 9 folds these values into
+   the blocks above and deletes this one.
+   ========================================================================== */
+[data-v2],
+[data-v2] .game-shell,
+[data-v2] .fl-shell {
+  /* Barlow's tabular figures cover the numbers: IBM Plex Mono is not used. */
+  --font-mono: var(--font-ui);
+
+  /* ---- the 2026-12-13 look (owner's brief; docs/brand.md, proposed revision) ----
+     Warm stone paper, white cards with a warm hairline, deep forest ink, jade
+     for the thing to do and for money coming in, coral for money going out,
+     amber for a warning. Every text colour here is AA on white and on paper
+     (scripts/check-contrast.mjs, the "v2" rows). */
+  --paper: #f8f7f4;
+  --surface: #ffffff;
+  --surface-2: #f2f0ea;
+  --ink: #0f2922;
+  --ink-2: #33433d;
+  --ink-3: #5a6862;
+  --ink-inv: #ffffff;
+  --ink-inv-2: #c5d3cd;
+  --hairline: #e6e4dd;
+  --hairline-strong: #d0cdc3;
+  --track: #e9e6df;
+  --sign: #0f2922;
+  --sign-ink-2: #c5d3cd;
+  /* Jade: --accent fills and marks (a graphic), --accent-ink is the text. */
+  --accent: #059669;
+  --accent-ink: #047857;
+  --accent-soft: #e1f3ec;
+  --focus: #047857;
+  --info: #047857;
+  --info-soft: #e1f3ec;
+  --good: #047857;
+  --good-soft: #e1f3ec;
+  --warn: #a34707;
+  --warn-soft: #fcefd9;
+  --amber: #d97706;
+  --bad: #be123c;
+  --bad-soft: #fde8ec;
+  --coral: #e11d48;
+  /* Money: coral out, jade in, always with its sign (lib/moneyDirection.ts). */
+  --delta-up: var(--good);
+  --delta-down: var(--bad);
+  --color-up: var(--good);
+  --color-down: var(--bad);
+
+  /* Corners: 6px small, 12px large. A badge (one figure, one word) may be round. */
+  --r-5: 6px;
+  --r-xs: 6px;
+  --r-7: 6px;
+  --r-sm: 6px;
+  --r-9: 10px;
+  --r-10: 10px;
+  --r-md: 10px;
+  --r-13: 12px;
+  --r-lg: 12px;
+  --r-xl: 12px;
+  --r-18: 12px;
+  --r-20: 12px;
+  --r-22: 12px;
+  --r-24: 12px;
+  --r-26: 12px;
+  --r-28: 12px;
+  --r-29: 12px;
+  --r-30: 12px;
+  --r-32: 12px;
+  --r-40: 12px;
+  --r-pill: 6px;
+  /* Documents are paper: square. */
+  --r-doc: 0px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
+  --radius-card: 12px;
+
+  /* A card sits on the page with its hairline; the one thing that is lifted
+     (the hero's pay slip, a sheet) casts --e-lift. */
+  --e1: 0 0 0 1px var(--hairline);
+  --e2: 0 0 0 1px var(--hairline);
+  --e-lift: 0 0 0 1px var(--hairline), 0 12px 32px rgba(15, 41, 34, 0.08);
+  --e3: 0 2px 4px rgba(15, 41, 34, 0.05), 0 24px 56px rgba(15, 41, 34, 0.12);
+  --glass-shadow: 0 0 0 1px var(--hairline);
+  --backdrop: rgba(15, 41, 34, 0.45);
+
+  /* Tailwind's colours in the older pages and the sims. */
+  --color-bg: #f8f7f4;
+  --color-ink: #0f2922;
+  --color-ink-soft: #33433d;
+  --color-ink-faint: #5a6862;
+  --color-hairline: #d0cdc3;
+  --color-positive: #047857;
+  --color-negative: #be123c;
+
+  /* The older names outside a shell, and the landing's tints. */
+  --ink-muted: #5a6862;
+  --chip-off: #f2f0ea;
+  --doc-border: #e6e4dd;
+  --good-ink: #047857;
+  --tint-blue: #e1f3ec;
+  --tint-amber: #fcefd9;
+  --track-2: #e9e6df;
+}
+/* 人生 in the same palette: forest for the one main action, jade for a pick. */
+[data-v2] .life {
+  --life-bg: #f8f7f4;
+  --life-bg-2: #efede6;
+  --life-go: #0f2922;
+  --life-go-edge: #047857;
+  --life-go-soft: #e1f3ec;
+  --life-plain-edge: #d0cdc3;
+  --life-warn: #a34707;
+  --life-warn-edge: #853a06;
+  --life-sky: #e4ece6;
+  --life-shadow-card: 0 0 0 1px var(--hairline);
+  --life-shadow-lift: 0 0 0 1px var(--hairline), 0 12px 32px rgba(15, 41, 34, 0.08);
+  --life-shadow-float: 0 1px 2px rgba(15, 41, 34, 0.06), 0 16px 40px rgba(15, 41, 34, 0.14);
+  --life-scrim: rgba(15, 41, 34, 0.45);
+  --money-savings: #0f766e;
+  --money-invested: #059669;
+  --money-debt: #be123c;
+}
+/* Every figure lines up down a column. */
+[data-v2] body {
+  font-variant-numeric: tabular-nums;
+}
+/* The game shell and the Part E shell point --radius-card at --r-lg again; with
+   the flag on that is already 8px, so nothing more is needed there. */
+[data-v2] .rounded-full {
+  border-radius: var(--r-pill);
 }

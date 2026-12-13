@@ -4,7 +4,7 @@
   display: grid;
   gap: 24px;
   padding: 24px;
-  border-radius: 28px;
+  border-radius: var(--r-28);
   background: var(--surface);
   box-shadow: var(--e2);
 }
@@ -29,7 +29,7 @@
   min-width: 34px;
   padding: 0 6px;
   box-sizing: border-box;
-  border-radius: 7px;
+  border-radius: var(--r-7);
   background: var(--line);
   color: var(--line-on);
   font-size: 0.75rem;
@@ -56,7 +56,7 @@
   flex: 1;
   max-width: 280px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: var(--r-3);
   background: color-mix(in srgb, var(--line) 18%, var(--surface));
 }
 .progTrack i {
@@ -77,7 +77,7 @@
   gap: 12px;
   height: 52px;
   padding: 0 24px 0 26px;
-  border-radius: 26px;
+  border-radius: var(--r-26);
   background: var(--ink);
   color: var(--ink-inv);
   font-size: 1rem;
@@ -109,7 +109,7 @@
   top: 18px;
   bottom: 18px;
   width: 4px;
-  border-radius: 2px;
+  border-radius: var(--r-2);
   background: color-mix(in srgb, var(--line) 25%, var(--surface));
 }
 .unit {

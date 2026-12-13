@@ -177,11 +177,11 @@ export default function ModeToggle({
       data-segmented
       aria-label="學習方式"
       data-tour-id={TOUR_TARGETS.modeToggle}
-      className="relative inline-grid w-auto shrink-0 grid-cols-2 self-start rounded-full bg-black/[0.06] p-1"
+      className="relative inline-grid w-auto shrink-0 grid-cols-2 self-start rounded-[var(--r-switch)] bg-black/[0.06] p-1"
     >
       <span
         aria-hidden="true"
-        className="absolute bottom-1 top-1 left-1 rounded-full bg-surface shadow-sm motion-reduce:transition-none"
+        className="absolute bottom-1 top-1 left-1 rounded-[var(--r-switch)] bg-surface shadow-sm motion-reduce:transition-none"
         style={{
           width: "calc((100% - 0.5rem) / 2)",
           transform: `translateX(${activeIndex * 100}%)`,
@@ -197,7 +197,7 @@ export default function ModeToggle({
             onClick={() => pick(seg.mode, seg.href)}
             aria-pressed={active}
             disabled={busy !== null}
-            className={`relative z-10 rounded-full font-medium transition-[color,transform] duration-200 active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${
+            className={`relative z-10 rounded-[var(--r-switch)] font-medium transition-[color,transform] duration-200 active:scale-[0.97] disabled:opacity-60 motion-reduce:transition-none motion-reduce:active:scale-100 ${
  big
  ? "px-4 py-1.5 text-sm sm:px-6 sm:py-2 sm:text-base"
  : "px-3 py-1.5 text-sm sm:px-4"

@@ -78,7 +78,7 @@ export default function TermsPage() {
             ].map((item) => (
               <li key={item} className="flex gap-3">
                 <span
-                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink/40"
+                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-[50%] bg-ink/40"
                   aria-hidden="true"
                 />
                 <span>{item}</span>

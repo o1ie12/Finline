@@ -57,7 +57,7 @@ export function Payslip({ slip, employer }: { slip: PayslipView; employer?: stri
       ) : null}
       <ul className={s.lines}>
         {lines.map((l, i) => (
-          <motion.li key={l.label} className={s.line} {...row(i)}>
+          <motion.li key={l.label} className={s.line} data-out={l.value < 0 ? "" : undefined} {...row(i)}>
             <span>
               {l.label}
               {l.note ? <span className={s.note}>{l.note}</span> : null}

@@ -1,9 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { readUidCookie, uidCookieValid } from "@/lib/accessCodeHash";
+import { accessCodeSecret, readUidCookie, signUidCookie, uidCookieValid } from "@/lib/accessCodeHash";
+import { TABS_V2 } from "@/lib/flags";
 import { getStudentByCode, getStudentById } from "@/lib/db";
-import { LOGIN_FAILS_PER_IP, currentAddress, hit, isLimited } from "@/lib/rateLimit";
+import { codeLoginShut, countWrongCode, currentAddress } from "@/lib/rateLimit";
 import type { Student } from "@/lib/types";
 
 export const ACCESS_COOKIE = "fs_access_code";
@@ -107,8 +108,9 @@ export async function getCurrentStudent(): Promise<Student | null> {
 /**
  * The code cookie is a code like any other: a made-up cookie is a guess. A
  * miss counts against the address with the code form's misses
- * (lib/rateLimit.ts); an address past the limit is signed out until the
- * window ends, even when its guess is right. Once per request (a page calls
+ * (lib/rateLimit.ts) and, with NEXT_PUBLIC_TABS_V2, against the whole site;
+ * an address past the limit is signed out until the window ends, even when
+ * its guess is right. Once per request (a page calls
  * getCurrentStudent from several places); GET /api/session clears a cookie
  * that misses, so a stale one is not counted page after page.
  */
@@ -116,9 +118,23 @@ const studentFromCodeCookie = cache(async (code: string): Promise<Student | null
   const student = await getStudentByCode(code);
   const address = await currentAddress();
   if (!student) {
-    await hit(LOGIN_FAILS_PER_IP, address);
+    await countWrongCode(address);
     return null;
   }
-  if (await isLimited(LOGIN_FAILS_PER_IP, address)) return null;
+  // Past the address's limit, or (rebuild Phase 2) the site's, a code signs
+  // no one in, right or wrong. A session with the signed fs_uid is not a
+  // code lookup and never reaches here.
+  if (await codeLoginShut(address)) return null;
   return student;
 });
+
+/**
+ * Rebuild Phase 2: the signed fs_uid value to set beside the code cookie, so
+ * a code session stays signed in while code login is shut site-wide. Null
+ * without NEXT_PUBLIC_TABS_V2 or without the signing secret (an unsigned id
+ * is never written here).
+ */
+export function uidCookieFor(student: { id: string; session_epoch?: number | null }): string | null {
+  if (!TABS_V2 || !accessCodeSecret()) return null;
+  return signUidCookie(student.id, student.session_epoch ?? 0);
+}
