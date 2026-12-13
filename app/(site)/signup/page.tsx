@@ -64,7 +64,7 @@ export default async function SignupPage({
             {SIGNUP_WORDS.headline[1]}
           </h1>
           <p className="max-w-[460px] text-lg leading-[1.75] text-ink-soft">
-            只需要暱稱，學校選填。建立後你會拿到一組 6 碼代碼，換手機或電腦都用它登入。不收真實姓名、電話或金融帳號，也不用 email 或密碼。
+            只需要暱稱，學校選填。建立後你會拿到一組 6 碼代碼，換手機或電腦都用它登入。不收真實姓名、電話或金融帳號。用代碼登入就不需要 email 或密碼；選 Google 登入的話，我們只存 Google 給的帳號識別碼和 email，用來登入。
           </p>
           {/* 11 LEGAL-1: until a legal review, a plain line; no claim of compliance. */}
           <p className="max-w-[460px] text-base font-medium leading-[1.7] text-ink">未滿 18 歲請讓家長或老師知道你在使用。</p>

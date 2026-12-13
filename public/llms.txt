@@ -1,0 +1,18 @@
+# 錢途 Finline
+
+> 錢途是給台灣高中生的免費理財遊戲。從 16 歲開始過一次人生：打工領薪水、繳帳單、存錢、遇到詐騙訊息，每個決定都會留下來。也可以只上理財課程。
+
+錢途用台灣的制度和數字（勞保、健保、所得稅、信用卡循環利率、學貸），不是翻譯自美國的教材。所有情境與數字皆為教學用途，非個人化投資或財務建議。學生用暱稱和一組代碼登入，不需要真實姓名。
+
+## 主要頁面
+
+- [首頁](https://www.finlinetw.org/): 遊戲的入口和一題試做題
+- [課程目錄](https://www.finlinetw.org/lines): 12 門課，每門課的大綱、時間和評分方式
+- [詐騙線試玩](https://www.finlinetw.org/try/scam): 不用帳號就能玩的詐騙辨識遊戲
+- [給老師](https://www.finlinetw.org/teachers): 每門課的教案、學習單和課堂模式
+- [關於我們](https://www.finlinetw.org/about): 團隊和聯絡方式
+
+## 政策
+
+- [隱私權政策](https://www.finlinetw.org/privacy)
+- [服務條款](https://www.finlinetw.org/terms)

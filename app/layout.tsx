@@ -6,6 +6,8 @@ import MotionRoot from "@/components/MotionRoot";
 import FontLink from "@/components/FontLink";
 import { SessionPing } from "@/components/events/SessionPing";
 import { SITE_URL } from "@/lib/site";
+import { JsonLd } from "@/components/JsonLd";
+import { organizationData } from "@/lib/structuredData";
 
 // 2026-11-03: one type system: Barlow for Latin and numbers (the metro
 // signs' face), Noto Sans TC for Chinese. No Inter or Space Grotesk.
@@ -106,6 +108,7 @@ export default function RootLayout({
             lives in the site header and in the game shell's settings menu,
             so the engine has to sit above both. Header and footer belong to
             app/(site)/layout.tsx; the game shell (app/(game)) has neither. */}
+        <JsonLd data={organizationData()} />
         <MotionRoot>
           <TourProvider>{children}</TourProvider>
           <SessionPing />

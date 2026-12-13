@@ -1,0 +1,7 @@
+/**
+ * One schema.org block. "<" is escaped so a value can never close the script
+ * tag (the data is ours, but course text is long and edited by hand).
+ */
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}

@@ -7,6 +7,9 @@ import { lineVars } from "@/lib/design/lineVars";
 import { stationLetterCode } from "@/lib/design/lineCode";
 import { LINES, getLine, getLineByModule } from "@/lib/lines";
 import { getModule } from "@/lib/modules";
+import { pageMeta } from "@/lib/pageMeta";
+import { JsonLd } from "@/components/JsonLd";
+import { lessonData } from "@/lib/structuredData";
 import { getCurrentStudent } from "@/lib/session";
 import { lessonForStation } from "@/lib/tasks/registry";
 import type { Student } from "@/lib/types";
@@ -17,10 +20,11 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; n: string }> }): Promise<Metadata> {
-  const { n } = await params;
+  const { slug, n } = await params;
   const mod = getModule(Number(n));
   if (!mod) return { title: "找不到課程" };
-  return { title: `${mod.station} · ${mod.title}`, description: mod.subtitle };
+  // One address per article: ?read=1 and ?hook= point back to the clean path.
+  return pageMeta({ title: `${mod.station} · ${mod.title}`, description: mod.subtitle, path: `/line/${slug}/course/${n}` });
 }
 
 /**
@@ -65,6 +69,7 @@ export default async function ArticlePage({
 
   return (
     <div className={s.page} style={lineVars(line)}>
+      <JsonLd data={lessonData({ slug: line.slug, lineName: line.name, n: num, title: mod.title, description: mod.subtitle, minutes: mod.minutes })} />
       <nav className={s.crumbs} aria-label="位置">
         <Link href={student ? "/map" : "/lines"}>路線圖</Link>
         <Icon name="chevron" size={14} />

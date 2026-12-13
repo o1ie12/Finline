@@ -187,7 +187,7 @@ export default function GoogleChoiceForms() {
       <div className="mt-5 space-y-4">
         <div>
           <label htmlFor="google-name" className="block text-sm font-medium">
-            暱稱或名字
+            暱稱
           </label>
           <input
             id="google-name"

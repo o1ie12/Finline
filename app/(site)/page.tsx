@@ -12,6 +12,8 @@ export const metadata: Metadata = {
     title: "錢途 Finline | 從 16 歲開始，過一次你的人生",
     description: "錢途是給台灣高中生的免費理財遊戲。從 16 歲開始過一次人生：打工領薪水、繳帳單、存錢、遇到詐騙訊息，每個決定都會留下來。也可以只上理財課程。",
     path: "/",
+    // The title already carries the brand; the share card does not add it again.
+    shareTitle: "錢途 Finline | 從 16 歲開始，過一次你的人生",
   }),
   title: { absolute: "錢途 Finline | 從 16 歲開始，過一次你的人生" },
 };

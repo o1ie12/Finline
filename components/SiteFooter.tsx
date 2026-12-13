@@ -7,7 +7,6 @@ const LINKS = [
   { href: "/teachers", label: "給老師" },
   { href: "/lines#transfer", label: "轉乘站" },
   { href: "/about", label: "關於我們" },
-  { href: "/partnerships", label: "合作夥伴" },
   { href: "/privacy", label: "隱私權政策" },
   { href: "/terms", label: "服務條款" },
   { href: "/credits", label: "素材來源" },
