@@ -95,3 +95,21 @@ The way a 17-year-old would say it to a friend. Short. Concrete. A little dry.
 ## 8. The header
 
 One header for every public page: `components/site/PublicHeader.tsx`. Flat on the paper with a hairline under it, the stripe above it, the brand on the left, 登入 always visible on a phone.
+
+## 9. Proposed revision (2026-12-13, not in force until both owners sign)
+
+Ryan asked for a warmer, more product-like look the same day he signed sections 1 to 8. It is built behind `NEXT_PUBLIC_TABS_V2` in the `[data-v2]` block of `app/tokens.css`. Where it disagrees with the sections above, the sections above stand until both names are here.
+
+| Owner | Signed | Date |
+| --- | --- | --- |
+| Ryan | asked for it in chat | 2026-12-13 |
+| Oliver | not yet | |
+
+What changes:
+
+- **Colour (replaces section 3's palette).** Warm stone paper (`--paper`), white cards with a warm hairline, deep forest ink (`--ink`) for text and the main button. Jade (`--accent`, text in `--accent-ink`) marks the thing to do and the current tab. Amber (`--amber`, text in `--warn`) is for a warning. Coral (`--coral`, text in `--bad`) is for a wrong answer and for money going out. Link blue is gone.
+- **Money (replaces "ink only").** Money out is coral, money in is jade, and both still carry the sign and the arrow, so colour is never the only signal. Open question: the invest screens, where Taiwan's apps show a rise in red.
+- **Shape (replaces 4px and 8px).** 6px small, 10px and 12px large. A badge holding one figure or one word may be round (`--r-badge`).
+- **Shadow (relaxes the ban).** A card sits on a hairline. One lifted thing per screen may cast `--e-lift` (the hero's pay slip, the sample question).
+- **The mark.** `components/site/BrandMark.tsx`: a route climbing through two stations on a forest tile, beside the name in the sidebar and the phone header. The four-colour stripe stays above the phone header.
+- **Unchanged:** the typefaces (no new font; figures are tabular everywhere), the banned list's other lines, motion, voice, the header.

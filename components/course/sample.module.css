@@ -253,3 +253,55 @@
     display: flex;
   }
 }
+
+/* ---------- 2026-12-13 look (NEXT_PUBLIC_TABS_V2) ----------
+   Each job is its own card with a bar on top (A jade, B amber), so the two
+   read as two things to compare. The answers are the part you tap: a jade
+   edge when pointed at, a jade tint when picked. */
+:global([data-v2]) .sample {
+  box-shadow: var(--e-lift);
+}
+:global([data-v2]) .paper {
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+:global([data-v2]) .jobs,
+:global([data-v2]) .desk {
+  background: var(--surface-2);
+}
+:global([data-v2]) .job {
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border-top: 4px solid var(--accent);
+  background: var(--surface);
+  box-shadow: var(--e1);
+}
+:global([data-v2]) .job + .job {
+  border-top-color: var(--amber);
+}
+:global([data-v2]) .jobName {
+  font-size: 1.0625rem;
+}
+:global([data-v2]) .jobTab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--ink-inv);
+}
+:global([data-v2]) .opt {
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+:global([data-v2]) .opt input {
+  accent-color: var(--accent);
+}
+:global([data-v2]) .opt:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+}
+@media (hover: hover) {
+  :global([data-v2]) .group:not(:disabled) .opt:hover {
+    box-shadow: inset 0 0 0 1px var(--accent);
+    background: var(--surface);
+  }
+  :global([data-v2]) .group:not(:disabled) .opt:has(input:checked):hover {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    background: var(--accent-soft);
+  }
+}

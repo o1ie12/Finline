@@ -5,6 +5,7 @@ import { MY_HOME } from "@/lib/flags";
 import HelpButton from "@/components/tour/HelpButton";
 import SignOutButton from "@/components/SignOutButton";
 import { useHeaderSession } from "./useHeaderSession";
+import { BrandMark } from "./BrandMark";
 import s from "./publicHeader.module.css";
 
 /**
@@ -30,6 +31,7 @@ export default function PublicHeader({ next }: { next?: string }) {
       <header className={s.bar} data-no-print="">
         <div className={s.row}>
           <Link href={logoHref} className={s.brand}>
+            <BrandMark />
             錢途 <span>Finline</span>
           </Link>
           {/* Phase 2: no links here. The four tabs under the page are the navigation, so the

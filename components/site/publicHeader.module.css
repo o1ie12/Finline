@@ -114,3 +114,9 @@
     display: inline-flex;
   }
 }
+
+/* 2026-12-13 look: the mark sits beside the name. */
+:global([data-v2]) .brand {
+  align-items: center;
+  gap: 10px;
+}

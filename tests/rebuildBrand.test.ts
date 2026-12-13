@@ -136,13 +136,18 @@ test("tokens.css: the rebuild's look sits behind data-v2 and leaves today's valu
   for (const decl of ["--r-xs: 6px;", "--r-sm: 8px;", "--r-md: 12px;", "--r-lg: 14px;", "--r-xl: 16px;", "--r-pill: 999px;", "--delta-up: var(--good);", "--delta-down: var(--bad);"]) {
     assert.ok(live.includes(decl), `live ${decl}`);
   }
-  // The rebuild's look: 4px and 8px only, money in ink, the tab bar's pill untouched.
+  // The rebuild's look (the 2026-12-13 revision of docs/brand.md): 6px, 10px and 12px,
+  // money out in coral and in in jade (the sign still says which way), the tab bar's pill untouched.
   const radii = [...v2.matchAll(/--(?:r|radius)-[a-z0-9]+:\s*([^;]+);/g)].map((m) => m[1]);
   assert.ok(radii.length > 20);
-  for (const r of radii) assert.ok(["4px", "8px", "0px"].includes(r), `v2 radius ${r}`);
+  for (const r of radii) assert.ok(["6px", "10px", "12px", "0px"].includes(r), `v2 radius ${r}`);
   assert.ok(!/--r-(tab(bar)?|switch):/.test(v2), "the tab bar and a switch keep their pill");
-  assert.ok(v2.includes("--delta-up: var(--ink);") && v2.includes("--delta-down: var(--ink);"));
-  assert.ok(v2.includes("--color-up: var(--ink);") && v2.includes("--color-down: var(--ink);"));
+  assert.ok(v2.includes("--delta-up: var(--good);") && v2.includes("--delta-down: var(--bad);"));
+  assert.ok(v2.includes("--color-up: var(--good);") && v2.includes("--color-down: var(--bad);"));
+  // One declaration per token: nothing in the block is overridden further down it.
+  const block = v2.slice(0, v2.indexOf("}"));
+  const names = [...block.matchAll(/^\s*(--[a-z0-9-]+):/gm)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length, "a token is declared twice in the data-v2 block");
   // Every numbered radius a stylesheet reads is defined.
   const defined = new Set([...live.matchAll(/(--r-[a-z0-9]+):/g)].map((m) => m[1]));
   const used = new Set<string>();

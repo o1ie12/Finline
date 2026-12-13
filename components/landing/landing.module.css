@@ -1005,3 +1005,29 @@
     display: none;
   }
 }
+
+/* ---------- 2026-12-13 look (NEXT_PUBLIC_TABS_V2) ---------- */
+/* A second way in is quiet text, underlined when pointed at; never link blue. */
+:global([data-v2]) .more {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out);
+}
+:global([data-v2]) .more:hover {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+:global([data-v2]) .hero {
+  gap: 48px;
+  padding-top: 56px;
+}
+:global([data-v2]) .lineCard {
+  border-top-width: 4px;
+  transition: box-shadow var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out);
+}
+:global([data-v2]) .lineCard:hover {
+  box-shadow: 0 0 0 1px var(--line), var(--e-lift);
+  transform: translateY(-2px);
+}

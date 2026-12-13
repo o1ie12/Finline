@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { LIFE_MAIN, LIFE_SIM, TABS_V2 } from "@/lib/flags";
+import { BrandMark } from "@/components/site/BrandMark";
 import { useTourOptional } from "@/components/tour/TourProvider";
 import { TOUR_TARGETS } from "@/lib/tour";
 import { activeTab } from "@/lib/activeTab";
@@ -106,6 +107,7 @@ export function TabBar({ profile = null, guest = false, next }: { profile?: Avat
     return (
       <nav className={s.tabbar} aria-label="主要分頁" data-no-print="">
         <Link href="/" className={s.tabBrand}>
+          <BrandMark />
           <span className={s.tabBrandName}>錢途</span>
           <span className={s.tabBrandEn}>Finline</span>
         </Link>

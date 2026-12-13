@@ -53,3 +53,33 @@
   font-size: 24px;
   color: var(--life-ink);
 }
+
+/* ---------- 2026-12-13 look (NEXT_PUBLIC_TABS_V2) ----------
+   Money out is coral and keeps its minus sign; what lands in the account is
+   the one jade figure. A line of 0 stays quiet. */
+:global([data-v2]) .slip {
+  background: var(--surface);
+}
+:global([data-v2]) .lines {
+  border-top-style: solid;
+  border-bottom-style: solid;
+  border-color: var(--hairline);
+}
+:global([data-v2]) .line[data-out] .num {
+  color: var(--delta-down);
+  font-weight: 500;
+}
+:global([data-v2]) .line:not([data-out]) .num {
+  color: var(--ink-3);
+}
+:global([data-v2]) .net {
+  align-items: center;
+}
+:global([data-v2]) .netNum {
+  padding: 4px 12px;
+  border-radius: var(--r-badge);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 22px;
+  font-weight: 700;
+}

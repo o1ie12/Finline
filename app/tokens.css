@@ -131,6 +131,8 @@
   --r-40: 40px;
   /* A switch (a track with a thumb that slides) stays round too (owner, 2026-12-13). */
   --r-switch: 999px;
+  /* A badge (one figure or one word); only the 2026-12-13 look draws one. */
+  --r-badge: 999px;
   --r-tabbar: 33px;
   --r-tab: 27px;
 
@@ -545,48 +547,129 @@
 [data-v2],
 [data-v2] .game-shell,
 [data-v2] .fl-shell {
-  /* Corners: 4px on small things, 8px on large ones. No pills except the tab
-     bar and a switch (--r-tabbar, --r-tab, --r-switch keep their values). A circle is 50%, not a pill. */
-  --r-5: 4px;
-  --r-xs: 4px;
-  --r-7: 4px;
-  --r-sm: 4px;
-  --r-9: 8px;
-  --r-10: 8px;
-  --r-md: 8px;
-  --r-13: 8px;
-  --r-lg: 8px;
-  --r-xl: 8px;
-  --r-18: 8px;
-  --r-20: 8px;
-  --r-22: 8px;
-  --r-24: 8px;
-  --r-26: 8px;
-  --r-28: 8px;
-  --r-29: 8px;
-  --r-30: 8px;
-  --r-32: 8px;
-  --r-40: 8px;
-  --r-pill: 4px;
-  /* Documents are paper: square. */
-  --r-doc: 0px;
-  /* Tailwind's own radius steps (rounded-md ... rounded-3xl) in the older pages. */
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-xl: 8px;
-  --radius-2xl: 8px;
-  --radius-3xl: 8px;
-  --radius-4xl: 8px;
-  --radius-card: 8px;
-
-  /* Money direction is ink; the sign and the arrow say which way. */
-  --delta-up: var(--ink);
-  --delta-down: var(--ink);
-  --color-up: var(--ink);
-  --color-down: var(--ink);
-
   /* Barlow's tabular figures cover the numbers: IBM Plex Mono is not used. */
   --font-mono: var(--font-ui);
+
+  /* ---- the 2026-12-13 look (owner's brief; docs/brand.md, proposed revision) ----
+     Warm stone paper, white cards with a warm hairline, deep forest ink, jade
+     for the thing to do and for money coming in, coral for money going out,
+     amber for a warning. Every text colour here is AA on white and on paper
+     (scripts/check-contrast.mjs, the "v2" rows). */
+  --paper: #f8f7f4;
+  --surface: #ffffff;
+  --surface-2: #f2f0ea;
+  --ink: #0f2922;
+  --ink-2: #33433d;
+  --ink-3: #5a6862;
+  --ink-inv: #ffffff;
+  --ink-inv-2: #c5d3cd;
+  --hairline: #e6e4dd;
+  --hairline-strong: #d0cdc3;
+  --track: #e9e6df;
+  --sign: #0f2922;
+  --sign-ink-2: #c5d3cd;
+  /* Jade: --accent fills and marks (a graphic), --accent-ink is the text. */
+  --accent: #059669;
+  --accent-ink: #047857;
+  --accent-soft: #e1f3ec;
+  --focus: #047857;
+  --info: #047857;
+  --info-soft: #e1f3ec;
+  --good: #047857;
+  --good-soft: #e1f3ec;
+  --warn: #a34707;
+  --warn-soft: #fcefd9;
+  --amber: #d97706;
+  --bad: #be123c;
+  --bad-soft: #fde8ec;
+  --coral: #e11d48;
+  /* Money: coral out, jade in, always with its sign (lib/moneyDirection.ts). */
+  --delta-up: var(--good);
+  --delta-down: var(--bad);
+  --color-up: var(--good);
+  --color-down: var(--bad);
+
+  /* Corners: 6px small, 12px large. A badge (one figure, one word) may be round. */
+  --r-5: 6px;
+  --r-xs: 6px;
+  --r-7: 6px;
+  --r-sm: 6px;
+  --r-9: 10px;
+  --r-10: 10px;
+  --r-md: 10px;
+  --r-13: 12px;
+  --r-lg: 12px;
+  --r-xl: 12px;
+  --r-18: 12px;
+  --r-20: 12px;
+  --r-22: 12px;
+  --r-24: 12px;
+  --r-26: 12px;
+  --r-28: 12px;
+  --r-29: 12px;
+  --r-30: 12px;
+  --r-32: 12px;
+  --r-40: 12px;
+  --r-pill: 6px;
+  /* Documents are paper: square. */
+  --r-doc: 0px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 12px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
+  --radius-card: 12px;
+
+  /* A card sits on the page with its hairline; the one thing that is lifted
+     (the hero's pay slip, a sheet) casts --e-lift. */
+  --e1: 0 0 0 1px var(--hairline);
+  --e2: 0 0 0 1px var(--hairline);
+  --e-lift: 0 0 0 1px var(--hairline), 0 12px 32px rgba(15, 41, 34, 0.08);
+  --e3: 0 2px 4px rgba(15, 41, 34, 0.05), 0 24px 56px rgba(15, 41, 34, 0.12);
+  --glass-shadow: 0 0 0 1px var(--hairline);
+  --backdrop: rgba(15, 41, 34, 0.45);
+
+  /* Tailwind's colours in the older pages and the sims. */
+  --color-bg: #f8f7f4;
+  --color-ink: #0f2922;
+  --color-ink-soft: #33433d;
+  --color-ink-faint: #5a6862;
+  --color-hairline: #d0cdc3;
+  --color-positive: #047857;
+  --color-negative: #be123c;
+
+  /* The older names outside a shell, and the landing's tints. */
+  --ink-muted: #5a6862;
+  --chip-off: #f2f0ea;
+  --doc-border: #e6e4dd;
+  --good-ink: #047857;
+  --tint-blue: #e1f3ec;
+  --tint-amber: #fcefd9;
+  --track-2: #e9e6df;
+}
+/* 人生 in the same palette: forest for the one main action, jade for a pick. */
+[data-v2] .life {
+  --life-bg: #f8f7f4;
+  --life-bg-2: #efede6;
+  --life-go: #0f2922;
+  --life-go-edge: #047857;
+  --life-go-soft: #e1f3ec;
+  --life-plain-edge: #d0cdc3;
+  --life-warn: #a34707;
+  --life-warn-edge: #853a06;
+  --life-sky: #e4ece6;
+  --life-shadow-card: 0 0 0 1px var(--hairline);
+  --life-shadow-lift: 0 0 0 1px var(--hairline), 0 12px 32px rgba(15, 41, 34, 0.08);
+  --life-shadow-float: 0 1px 2px rgba(15, 41, 34, 0.06), 0 16px 40px rgba(15, 41, 34, 0.14);
+  --life-scrim: rgba(15, 41, 34, 0.45);
+  --money-savings: #0f766e;
+  --money-invested: #059669;
+  --money-debt: #be123c;
+}
+/* Every figure lines up down a column. */
+[data-v2] body {
+  font-variant-numeric: tabular-nums;
 }
 /* The game shell and the Part E shell point --radius-card at --r-lg again; with
    the flag on that is already 8px, so nothing more is needed there. */

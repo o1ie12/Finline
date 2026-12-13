@@ -125,3 +125,12 @@ All behind `NEXT_PUBLIC_TABS_V2`.
 - **The ask.** `lib/guestPlays.ts` counts a guest's finished games on the device (`fs_guest_plays`); `components/onboarding/KeepProgress.tsx` (留住你的進度, one field) shows after the second, and in the guest life's last card. Sign-up takes a nickname only; `grade` is stored as `""`. A guest is not offered the tour; it comes after sign-up.
 - **Codes.** `lib/codeLength.ts` (client-safe) and `lib/accessCode.ts`: new codes are 8 characters with a letter and a digit, 6-character codes keep working, a class room code stays 6. Wrong codes go through `codeLoginShut` / `countWrongCode` in `lib/rateLimit.ts`: the address's limit, plus `LOGIN_FAILS_SITE` (300 an hour, the whole site, counters from migration-29). A code session also carries the signed `fs_uid` (`uidCookieFor` in `lib/session.ts`) so a site-wide stop does not sign it out.
 - Report, open questions and screenshots: `docs/archive/redesign/rebuild-phase-2-report.md`, `docs/archive/redesign/rebuild-phase-2/`. Tests: `tests/rebuildTabs.test.ts`.
+
+## The 2026-12-13 look, batch 1 (behind `NEXT_PUBLIC_TABS_V2`)
+
+- **Palette.** The `[data-v2]` block of `app/tokens.css` now holds a warm stone paper, forest ink, jade (`--accent` fills, `--accent-ink` text), amber (`--amber`, `--warn`), coral (`--coral`, `--bad`), corners 6/10/12px, `--e-lift` for the one lifted thing, `--r-badge`. `[data-v2] .life` re-points 人生. Each token is declared once in the block (`tests/rebuildBrand.test.ts`).
+- **Money** with the flag on: out is coral, in is jade, always with the sign. This and the palette are `docs/brand.md` section 9, a proposal until Oliver signs.
+- **`components/site/BrandMark.tsx`** is the mark, in `TabBar` and `PublicHeader`.
+- Component styles for the look are `:global([data-v2])` blocks at the end of the module they change (`ui.module.css`, `lifePreview.module.css`, `payslip.module.css`, `landing.module.css`, `sample.module.css`). `PlatformPanel` is flat forest with the flag on.
+- `scripts/check-contrast.mjs` has a `v2` set for this palette.
+- Report and screenshots: `docs/archive/redesign/look-2026-12-13-report.md`, `docs/archive/redesign/look-2026-12-13/`.

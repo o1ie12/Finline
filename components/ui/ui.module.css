@@ -1126,3 +1126,38 @@
   font: 400 0.75rem/1.125rem var(--font-ui);
   color: var(--ink-3);
 }
+
+/* ---------- 2026-12-13 look (NEXT_PUBLIC_TABS_V2): the current tab ----------
+   Desktop: a jade tint, forest text and a jade bar on the row's edge, not a
+   filled block. Phone: the forest pill stays, its icon is jade. */
+@media (min-width: 1024px) {
+  :global([data-v2]) .tabbar {
+    border-radius: var(--r-lg);
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+  :global([data-v2]) .tab[aria-current="page"],
+  :global([data-v2]) .tab[aria-current="page"]:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  :global([data-v2]) .tab[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: var(--r-2);
+    background: var(--accent);
+  }
+  :global([data-v2]) .tab[aria-current="page"] svg {
+    color: var(--accent-ink);
+  }
+  :global([data-v2]) .tabGuest .tab[aria-current="page"]::after {
+    display: none;
+  }
+}
+:global([data-v2]) .tabBrand {
+  gap: 10px;
+}

@@ -93,6 +93,27 @@ for (const [set, t] of [["light", light], ["more light", moreLight]]) {
   check(set, "ink-3 on track (disabled label)", t["ink-3"], t.track, 4.5, true);
 }
 
+// --- the rebuild's palette (the [data-v2] block): the same pairs, plus its own ---
+{
+  const t = { ...light, ...block("[data-v2],\n[data-v2] .game-shell,\n[data-v2] .fl-shell {") };
+  const L = { ...block(".life {"), ...block("[data-v2] .life {") };
+  for (const bg of ["surface", "paper", "surface-2"]) for (const k of ["ink", "ink-2", "ink-3"]) check("v2", `${k} on ${bg}`, t[k], t[bg], 4.5);
+  check("v2", "white on ink (primary button)", t["ink-inv"], t.ink, 4.5);
+  for (const k of ["good", "warn", "bad", "info", "accent-ink"]) for (const bg of ["surface", "paper"]) check("v2", `${k} on ${bg}`, t[k], t[bg], 4.5);
+  check("v2", "accent on surface (graphic)", t.accent, t.surface, 3);
+  check("v2", "accent-ink on accent-soft (net pay, active tab)", t["accent-ink"], t["accent-soft"], 4.5);
+  check("v2", "ink on accent-soft", t.ink, t["accent-soft"], 4.5);
+  check("v2", "bad on bad-soft", t.bad, t["bad-soft"], 4.5);
+  check("v2", "warn on warn-soft", t.warn, t["warn-soft"], 4.5);
+  check("v2", "focus ring on paper", t.focus, t.paper, 3);
+  check("v2", "sign English line on ink", t["ink-inv-2"], t.ink, 4.5);
+  check("v2", "life: white on go", L["life-go-ink"], L["life-go"], 4.5);
+  check("v2", "life: white on go-edge", L["life-go-ink"], L["life-go-edge"], 4.5);
+  check("v2", "life: go-edge on go-soft", L["life-go-edge"], L["life-go-soft"], 4.5);
+  check("v2", "life: white on warn button", L["life-warn-ink"], L["life-warn"], 4.5);
+  for (const k of ["ink", "ink-2", "ink-3"]) check("v2", `life: ${k} on life-bg-2`, t[k], L["life-bg-2"], 4.5);
+}
+
 // --- 人生 (the .life block in app/tokens.css): the game's own colors -----------
 {
   const L = block(".life {");
