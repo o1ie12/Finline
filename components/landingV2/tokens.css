@@ -1,0 +1,62 @@
+/*
+ * Landing v2's tokens (spec 4.6). Every landing color comes from these; the
+ * theme pass replaces the values, not the components. The 12 line colors come
+ * from lib/lines.ts through lineVars().
+ */
+.landingV2 {
+  --lv-ink: #14171a;
+  --lv-page: #f2f3f4;
+  --lv-amber: #f8b61c;
+  --lv-paper: #fffdf6;
+  --lv-soft: #3d4650;
+  --lv-mute: #5c6670;
+  --lv-line: rgba(20, 23, 26, 0.14);
+  --lv-dark-panel: #1d2126;
+  --lv-dark-panel-2: #262b30;
+  --lv-dark-cell: #30363c;
+  --lv-stamp: #c8102e;
+  --lv-pad: clamp(20px, 4.4vw, 72px);
+  /* Derived and secondary values, still only here. */
+  --lv-white: #ffffff;
+  --lv-on-dark: #c9d3db;
+  --lv-on-dark-mute: #a9b3bb;
+  --lv-on-dark-faint: #8a949c;
+  --lv-track: #e4e7ea;
+  --lv-track-dark: #d5d9dd;
+  --lv-avatar: #3a4148;
+  --lv-amber-soft: rgba(248, 182, 28, 0.25);
+  --lv-amber-ring: rgba(248, 182, 28, 0.6);
+  --lv-amber-ring-0: rgba(248, 182, 28, 0);
+  --lv-stamp-soft: rgba(200, 16, 46, 0.1);
+  --lv-heat-1: #6b5a33;
+  --lv-heat-2: #c4922a;
+  --lv-card-edge: #b98510;
+  --lv-chip-a: #e2c46c;
+  --lv-chip-b: #b8913a;
+  --lv-shadow: rgba(20, 23, 26, 0.5);
+  --lv-shadow-strong: rgba(20, 23, 26, 0.6);
+  --lv-hand: rgba(20, 23, 26, 0.88);
+  --lv-hand-light: rgba(242, 243, 244, 0.92);
+  --lv-tc: "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
+  --lv-num: var(--font-lv-num), "Geist", "Noto Sans TC", sans-serif;
+}
+
+/* Lenis (its own stylesheet's rules, here so the page needs no extra import). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Landing v2 brings its own header and footer: the site's step aside on this page only. */
+body:has(.landingV2) [data-site-chrome] {
+  display: none;
+}

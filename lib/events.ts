@@ -39,6 +39,18 @@ export const EVENTS = {
   practice_locked_tap: { line },
   home_set: { home: oneOf("life", "courses") },
   session_ping: { area: oneOf("life", "practice", "courses") },
+  // Landing v2 (2026-12): the motion landing. No nickname, ever.
+  landing_v2_view: { small: bool },
+  hero_walk_progress: { pct: oneOf("25", "50", "75", "100") },
+  offer_answer: { answer: oneOf("take", "no", "skip"), step: count(4) },
+  playtest_enter: { via: oneOf("scroll", "button") },
+  playtest_played: { n: count(5) },
+  playtest_exit: { via: oneOf("done", "skip", "esc", "up"), lastChapter: count(5) },
+  ring_spun: {},
+  ring_skip: {},
+  card_nick_typed: {},
+  signin_click: { method: oneOf("google", "code") },
+  guest_start_click: { from: oneOf("hero", "card") },
 } satisfies Record<string, Record<string, Check>>;
 
 export type EventName = keyof typeof EVENTS;

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ANON_COOKIE, ANON_MAX_AGE, VARIANT_COOKIE, VARIANT_MAX_AGE, cookieOptions, pickVariant, readAnon, readVariant } from "@/lib/anon";
-import { LANDING_SPLIT } from "@/lib/flags";
+import { LANDING_SPLIT, LANDING_V2 } from "@/lib/flags";
 
 /**
  * User-flow spec, Phase A2 (Next 16's proxy, the old middleware). Only sets
@@ -16,7 +16,7 @@ export function proxy(req: NextRequest) {
   const production = process.env.NODE_ENV === "production";
   const set: { name: string; value: string; maxAge: number }[] = [];
   if (!readAnon(req.cookies.get(ANON_COOKIE)?.value)) set.push({ name: ANON_COOKIE, value: crypto.randomUUID(), maxAge: ANON_MAX_AGE });
-  if (LANDING_SPLIT && req.nextUrl.pathname === "/" && !req.cookies.has("fs_signed_in")) {
+  if (LANDING_SPLIT && !LANDING_V2 && req.nextUrl.pathname === "/" && !req.cookies.has("fs_signed_in")) {
     const wanted = readVariant(req.nextUrl.searchParams.get("v"));
     const have = readVariant(req.cookies.get(VARIANT_COOKIE)?.value);
     const v = wanted ?? have ?? pickVariant(crypto.getRandomValues(new Uint8Array(1))[0]);

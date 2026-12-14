@@ -30,9 +30,17 @@ const PART_E = [
   "app/life-kit",
   // 組隊 (Phase 3).
   "components/groups",
+  // Landing v2 (2026-12-13).
+  "components/landingV2",
 ];
 // Art may use raw hex (E2.1): the character, the scenes, the train.
-const ART = ["components/art", "components/transition/Train.tsx", "components/life/LifeRoom.tsx"];
+const ART = [
+  "components/art",
+  "components/transition/Train.tsx",
+  "components/life/LifeRoom.tsx",
+  // Landing v2's drawn documents (the hero walk's atlas).
+  "components/landingV2/sections/heroWalk/atlas.ts",
+];
 const ROOT = new URL("..", import.meta.url).pathname;
 // An art file inside a checked folder (the 人生 room) keeps its colors; the other rules still apply to it.
 const isArt = (rel) => ART.some((a) => rel === a || rel.startsWith(a + "/"));
@@ -67,7 +75,10 @@ for (const dir of PART_E) {
       // value and is the one documented exception.
       if (rel.endsWith(".tsx") && !isArt(rel) && HEX.test(code)) problems.push(`${rel}:${i + 1} raw hex`);
       if (EMOJI.test(code)) problems.push(`${rel}:${i + 1} emoji`);
-      for (const w of RETIRED) if (code.includes(w)) problems.push(`${rel}:${i + 1} retired word 「${w}」`);
+      // A line marked /* speech */ quotes a character (a scammer's message, a
+      // student's words): the retired words are product copy rules, not theirs.
+      const speech = line.includes("/* speech */");
+      if (!speech) for (const w of RETIRED) if (code.includes(w)) problems.push(`${rel}:${i + 1} retired word 「${w}」`);
     });
   }
 }
