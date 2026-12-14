@@ -42,7 +42,6 @@ export function HeroWalk() {
     let progress = 0;
     let alive = true;
     const logged = new Set<number>();
-    const ageBars = q(`.${s.agebar} b`) as HTMLElement[];
     const capT = q(`.${s.mcapT}`)[0] as HTMLElement;
     const capS = q(`.${s.mcapS}`)[0] as HTMLElement;
     const cap = q(`.${s.mcap}`)[0] as HTMLElement;
@@ -54,7 +53,6 @@ export function HeroWalk() {
       }
       const m = MOMENTS[i];
       gsap.to(q(`.${s.tkCol}`), { yPercent: -(m.age - 16) * (100 / AGES.length), duration: 0.7, ease: "expo.out" });
-      ageBars.forEach((b) => b.classList.toggle(s.on, Number(b.dataset.age) === m.age));
       gsap.to(cap, {
         autoAlpha: 0,
         y: -10,
@@ -93,8 +91,8 @@ export function HeroWalk() {
       });
       tl.to(q(`.${s.cue}`), { autoAlpha: 0, duration: 0.01 }, 0.008)
         .to(q(`.${s.hhead}`), { autoAlpha: 0, y: -40, duration: 0.016, ease: "power2.in" }, 0.014)
-        .fromTo(q(`.${s.ticker}, .${s.agebar}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.012 }, 0.032)
-        .to(q(`.${s.ticker}, .${s.agebar}, .${s.mcap}`), { autoAlpha: 0, duration: 0.012 }, 0.975)
+        .fromTo(q(`.${s.ticker}`), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.012 }, 0.032)
+        .to(q(`.${s.ticker}, .${s.mcap}`), { autoAlpha: 0, duration: 0.012 }, 0.975)
         .to(canvas, { autoAlpha: 0, duration: 0.015 }, 0.98)
         .to({}, { duration: 0.001 }, 0.999);
       // On load, not on scroll: the headline rises out of its mask.
@@ -173,13 +171,6 @@ export function HeroWalk() {
         <div className={s.mcap} aria-live="polite">
           <b className={s.mcapT} />
           <small className={s.mcapS} />
-        </div>
-        <div className={s.agebar} aria-hidden="true">
-          {AGES.map((a) => (
-            <b key={a} data-age={a}>
-              {a}
-            </b>
-          ))}
         </div>
         <div className={s.cue} aria-hidden="true">
           <span>往下滑，從 16 歲開始走</span>

@@ -27,11 +27,11 @@ export const stopZ = (i: number, d: number) => objectZ(i) + d;
 
 /**
  * The camera's z for hero progress p (0..1) with n objects: an intro from
- * stop0 + 7 to stop0, then one plateau per segment, holding at each object.
+ * stop0 + intro to stop0, then one plateau per segment, holding at each object.
  */
-export function cameraZ(p: number, n: number, d: number): number {
+export function cameraZ(p: number, n: number, d: number, intro = 7): number {
   const stops = Array.from({ length: n }, (_, i) => stopZ(i, d));
-  const zStart = stops[0] + 7;
+  const zStart = stops[0] + intro;
   const u = clamp01(p) * n;
   if (u < 1) return zStart + (stops[0] - zStart) * plateau(Math.min(1, u * 1.4));
   if (u >= n) return stops[n - 1];

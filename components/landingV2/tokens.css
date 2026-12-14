@@ -38,7 +38,7 @@
   --lv-hand: rgba(20, 23, 26, 0.88);
   --lv-hand-light: rgba(242, 243, 244, 0.92);
   --lv-tc: "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
-  --lv-num: var(--font-lv-num), "Barlow Condensed", "Noto Sans TC", sans-serif;
+  --lv-num: var(--font-lv-num), "Geist", "Noto Sans TC", sans-serif;
 }
 
 /* Lenis (its own stylesheet's rules, here so the page needs no extra import). */

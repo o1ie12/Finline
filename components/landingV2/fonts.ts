@@ -1,10 +1,13 @@
-import { Barlow_Condensed } from "next/font/google";
+import { Geist } from "next/font/google";
 
-/** The landing's number face (spec 3): Barlow Condensed 500 to 800. */
-export const landingNum = Barlow_Condensed({
+/**
+ * The landing's number face: Geist, tabular and calm. It replaced Barlow
+ * Condensed in the second pass (the squeezed poster numerals read as a
+ * template, not as a bank statement).
+ */
+export const landingNum = Geist({
   variable: "--font-lv-num",
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
   display: "swap",
 });
 

@@ -5,8 +5,6 @@ import { useEffect } from "react";
 import FontLink from "@/components/FontLink";
 import { logLandingEvent } from "@/lib/landingEvents";
 import { MotionProvider, useMotion } from "./motion/MotionProvider";
-import { ProgressBar } from "./motion/ProgressBar";
-import { Cursor } from "./motion/Cursor";
 import { HeroWalk } from "./sections/HeroWalk";
 import { TaxedFigure } from "./sections/TaxedFigure";
 import { ClimbingOffer } from "./sections/ClimbingOffer";
@@ -26,7 +24,6 @@ function Header() {
   return (
     <header className={s.top}>
       <a className={s.mark} href="#hero" onClick={(e) => (e.preventDefault(), motion.goTo("hero"))}>
-        <i aria-hidden="true" />
         錢途
       </a>
       <a className={s.topBtn} href="#card" onClick={(e) => (e.preventDefault(), motion.goTo("card"))}>
@@ -62,8 +59,6 @@ export function LandingV2({ googleOn, voices, fontClass }: { googleOn: boolean; 
     <div className={`landingV2 ${fontClass} ${s.root}`}>
       <FontLink href={NOTO_VARIABLE_HREF} />
       <MotionProvider>
-        <ProgressBar />
-        <Cursor />
         <Header />
         <HeroWalk />
         <TaxedFigure />
