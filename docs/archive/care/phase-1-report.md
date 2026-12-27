@@ -6,7 +6,7 @@ Branch `care/copy`, 27 December 2026. Spec: `docs/care-pilot.md` section 3.
 
 - `lib/audience.ts`: `Audience = "default" | "care"`, `line(text, audience)`, and `careLine(default, care)`. `careLine` sits where a default line is written, returns the default string and records the care version, so every table, type and reader is unchanged; `line(str, "care")` finds the care version. `{ default, care }` objects work too, for new copy.
 - `docs/care-copy-audit.md`: 71 rows (67 parent-word hits plus the home and allowance lines that assume a family), class a/b/c, care text, reason.
-- 68 care lines in 28 files, next to their defaults: section A (what the session shows) and section B (courses and later life). Class (c) lines are registered as `null`.
+- 63 care lines in 26 files, next to their defaults (a few audit rows share one line): section A (what the session shows) and section B (courses and later life). Class (c) lines are registered as `null`.
 - `tests/careCopy.test.ts`: the default copy against a snapshot taken before any care line existed (the copy tables, and every audited source line read as the default audience sees it); no care line names the situation or assumes parents; one care version per default line.
 
 ## The stop point
