@@ -30,6 +30,7 @@ const PART_E = [
   "app/life-kit",
   // 組隊 (Phase 3).
   "components/groups",
+  "components/care",
 ];
 // Art may use raw hex (E2.1): the character, the scenes, the train.
 const ART = ["components/art", "components/transition/Train.tsx", "components/life/LifeRoom.tsx"];

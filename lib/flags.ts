@@ -49,3 +49,10 @@ export const MY_HOME = LIFE_MAIN ? "我的人生" : "我的學習";
  * only for the club test week.
  */
 export const LANDING_SPLIT = process.env.NEXT_PUBLIC_LANDING_SPLIT === "1";
+
+/**
+ * The care pilot (docs/care-pilot.md, 2027-01): /s, /session/* and the care
+ * lines. Off (default): those routes are not found and no screen changes.
+ * On in Preview and in Production for the pilot; default users see no change.
+ */
+export const CARE_PILOT = process.env.NEXT_PUBLIC_CARE_PILOT === "1";

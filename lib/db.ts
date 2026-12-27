@@ -135,6 +135,10 @@ interface DevData {
   group_reports?: GroupReportRow[];
   /** migration-36: the anonymous product event log. */
   product_events: ProductEvent[];
+  /** migration-38: the care pilot's sessions (docs/care-pilot.md 4). */
+  care_sessions?: CareSessionRow[];
+  care_players?: CarePlayerRow[];
+  care_help_taps?: CareHelpRow[];
 }
 
 /** migration-32: one member's report of a friend group's name. */
@@ -2832,4 +2836,196 @@ export async function setStudentHome(studentId: string, home: StudentHome): Prom
   if (lacksMigration37(error)) return "unavailable";
   if (error) throw new Error(`setStudentHome failed: ${error.message}`);
   return data && data.length ? "ok" : "not_found";
+}
+
+// ---------------------------------------------------------------------------
+// Care pilot sessions (migration-38, docs/care-pilot.md section 4)
+// ---------------------------------------------------------------------------
+/** A session the 社工 opens. No label, no name of the home: only what is here (4.1). */
+export interface CareSessionRow {
+  id: string;
+  code: string;
+  host_student_id: string;
+  audience: "default" | "care";
+  playlist: string;
+  status: "open" | "ended";
+  created_at: string;
+  last_active_at: string;
+  ended_at: string | null;
+}
+
+/** A player: a nickname, two rounds of answer indexes, the step reached, times (4.4). Nothing else. */
+export interface CarePlayerRow {
+  id: string;
+  session_id: string;
+  nickname: string;
+  pre: number[] | null;
+  post: number[] | null;
+  step: string;
+  joined_at: string;
+  updated_at: string;
+  finished_at: string | null;
+}
+
+/** One tap on 這是什麼意思？: the session and the step, no player (4.5). */
+export interface CareHelpRow {
+  session_id: string;
+  step: string;
+  at: string;
+}
+
+/** Before migration-38 the tables are missing: the session pages say so instead of failing. */
+export class CareUnavailableError extends Error {
+  constructor() {
+    super("care sessions need migration-38");
+  }
+}
+function lacksMigration38(error: { code?: string } | null): boolean {
+  return !!error && ["42P01", "PGRST205", "42703", "PGRST204"].includes(error.code ?? "");
+}
+function careFail(error: { code?: string; message: string } | null, label: string): never {
+  if (lacksMigration38(error)) throw new CareUnavailableError();
+  throw new Error(`${label} failed: ${error?.message}`);
+}
+function careDev(data: DevData) {
+  data.care_sessions = data.care_sessions ?? [];
+  data.care_players = data.care_players ?? [];
+  data.care_help_taps = data.care_help_taps ?? [];
+  return { sessions: data.care_sessions, players: data.care_players, taps: data.care_help_taps };
+}
+function careBackend(): "supabase" | "dev" {
+  const b = backend();
+  if (b === "none") throw new BackendNotConfiguredError();
+  return b;
+}
+
+/** A new session; null when the code was taken (the caller draws another). */
+export async function insertCareSession(row: Pick<CareSessionRow, "code" | "host_student_id" | "audience" | "playlist">): Promise<CareSessionRow | null> {
+  const now = new Date().toISOString();
+  if (careBackend() === "dev") {
+    return devMutate((data) => {
+      const { sessions } = careDev(data);
+      if (sessions.some((x) => x.code === row.code)) return null;
+      const made: CareSessionRow = { id: randomUUID(), ...row, status: "open", created_at: now, last_active_at: now, ended_at: null };
+      sessions.push(made);
+      return made;
+    });
+  }
+  const { data, error } = await supabase().from("care_sessions").insert(row).select().single();
+  if (error?.code === "23505") return null;
+  if (error) careFail(error, "insertCareSession");
+  return data as CareSessionRow;
+}
+
+export async function getCareSessionByCode(code: string): Promise<CareSessionRow | null> {
+  if (careBackend() === "dev") return careDev(await devRead()).sessions.find((x) => x.code === code) ?? null;
+  const { data, error } = await supabase().from("care_sessions").select("*").eq("code", code).maybeSingle();
+  if (error) careFail(error, "getCareSessionByCode");
+  return (data as CareSessionRow | null) ?? null;
+}
+
+export async function getCareSession(id: string): Promise<CareSessionRow | null> {
+  if (careBackend() === "dev") return careDev(await devRead()).sessions.find((x) => x.id === id) ?? null;
+  const { data, error } = await supabase().from("care_sessions").select("*").eq("id", id).maybeSingle();
+  if (error) careFail(error, "getCareSession");
+  return (data as CareSessionRow | null) ?? null;
+}
+
+export async function listCareSessionsForHost(hostId: string): Promise<CareSessionRow[]> {
+  if (careBackend() === "dev") return careDev(await devRead()).sessions.filter((x) => x.host_student_id === hostId);
+  const { data, error } = await supabase().from("care_sessions").select("*").eq("host_student_id", hostId).order("created_at", { ascending: false }).limit(20);
+  if (error) careFail(error, "listCareSessionsForHost");
+  return (data as CareSessionRow[]) ?? [];
+}
+
+/** Ends a session for its host: no new joins. False when it is not theirs. */
+export async function endCareSession(id: string, hostId: string): Promise<boolean> {
+  const now = new Date().toISOString();
+  if (careBackend() === "dev") {
+    return devMutate((data) => {
+      const s = careDev(data).sessions.find((x) => x.id === id && x.host_student_id === hostId);
+      if (!s) return false;
+      s.status = "ended";
+      s.ended_at = now;
+      return true;
+    });
+  }
+  const { data, error } = await supabase().from("care_sessions").update({ status: "ended", ended_at: now }).eq("id", id).eq("host_student_id", hostId).select("id");
+  if (error) careFail(error, "endCareSession");
+  return !!data?.length;
+}
+
+export async function touchCareSession(id: string): Promise<void> {
+  const now = new Date().toISOString();
+  if (careBackend() === "dev") {
+    await devMutate((data) => {
+      const s = careDev(data).sessions.find((x) => x.id === id);
+      if (s) s.last_active_at = now;
+    });
+    return;
+  }
+  const { error } = await supabase().from("care_sessions").update({ last_active_at: now }).eq("id", id);
+  if (error) careFail(error, "touchCareSession");
+}
+
+export async function listCarePlayers(sessionId: string): Promise<CarePlayerRow[]> {
+  if (careBackend() === "dev") return careDev(await devRead()).players.filter((x) => x.session_id === sessionId);
+  const { data, error } = await supabase().from("care_players").select("*").eq("session_id", sessionId);
+  if (error) careFail(error, "listCarePlayers");
+  return (data as CarePlayerRow[]) ?? [];
+}
+
+export async function insertCarePlayer(sessionId: string, nickname: string): Promise<CarePlayerRow> {
+  const now = new Date().toISOString();
+  if (careBackend() === "dev") {
+    return devMutate((data) => {
+      const row: CarePlayerRow = { id: randomUUID(), session_id: sessionId, nickname, pre: null, post: null, step: "pre", joined_at: now, updated_at: now, finished_at: null };
+      careDev(data).players.push(row);
+      return row;
+    });
+  }
+  const { data, error } = await supabase().from("care_players").insert({ session_id: sessionId, nickname }).select().single();
+  if (error) careFail(error, "insertCarePlayer");
+  return data as CarePlayerRow;
+}
+
+export async function getCarePlayer(id: string): Promise<CarePlayerRow | null> {
+  if (careBackend() === "dev") return careDev(await devRead()).players.find((x) => x.id === id) ?? null;
+  const { data, error } = await supabase().from("care_players").select("*").eq("id", id).maybeSingle();
+  if (error) careFail(error, "getCarePlayer");
+  return (data as CarePlayerRow | null) ?? null;
+}
+
+export async function updateCarePlayer(id: string, patch: Partial<Pick<CarePlayerRow, "step" | "pre" | "post" | "finished_at">>): Promise<CarePlayerRow | null> {
+  const now = new Date().toISOString();
+  if (careBackend() === "dev") {
+    return devMutate((data) => {
+      const p = careDev(data).players.find((x) => x.id === id);
+      if (!p) return null;
+      Object.assign(p, patch, { updated_at: now });
+      return p;
+    });
+  }
+  const { data, error } = await supabase().from("care_players").update({ ...patch, updated_at: now }).eq("id", id).select().maybeSingle();
+  if (error) careFail(error, "updateCarePlayer");
+  return (data as CarePlayerRow | null) ?? null;
+}
+
+export async function insertCareHelpTap(sessionId: string, step: string): Promise<void> {
+  const at = new Date().toISOString();
+  if (careBackend() === "dev") {
+    await devMutate((data) => {
+      careDev(data).taps.push({ session_id: sessionId, step, at });
+    });
+    return;
+  }
+  const { error } = await supabase().from("care_help_taps").insert({ session_id: sessionId, step });
+  if (error) careFail(error, "insertCareHelpTap");
+}
+
+export async function listCareHelpSteps(sessionId: string): Promise<string[]> {
+  if (careBackend() === "dev") return careDev(await devRead()).taps.filter((x) => x.session_id === sessionId).map((x) => x.step);
+  const { data, error } = await supabase().from("care_help_taps").select("step").eq("session_id", sessionId);
+  if (error) careFail(error, "listCareHelpSteps");
+  return ((data as { step: string }[]) ?? []).map((x) => x.step);
 }

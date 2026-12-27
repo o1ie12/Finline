@@ -1,0 +1,385 @@
+/*
+ * The care session's screens (docs/care-pilot.md 4.5): easy, not cute.
+ * Reading text 18px, nothing under 15px, buttons 56px tall and full width,
+ * the next action always at the bottom within thumb reach. Tokens only.
+ */
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.top {
+  padding: 16px 20px 0;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hairline);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--ink);
+  border-radius: 3px;
+  transition: width 200ms ease-out;
+}
+
+.body {
+  flex: 1;
+  padding: 24px 20px 16px;
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kicker {
+  font-size: 15px;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.title {
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 600;
+  margin: 0;
+}
+
+.text {
+  margin: 0;
+}
+
+.muted {
+  color: var(--ink-2);
+  font-size: 15px;
+  margin: 0;
+}
+
+.bottom {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  max-width: 560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--paper);
+}
+
+.primary,
+.choice,
+.secondary {
+  min-height: 56px;
+  width: 100%;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  padding: 12px 16px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.primary {
+  background: var(--ink);
+  color: var(--ink-inv);
+  border: 0;
+}
+
+.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+}
+
+.choice {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline-strong);
+  text-align: left;
+  line-height: 1.45;
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primary:focus-visible,
+.choice:focus-visible,
+.secondary:focus-visible,
+.help:focus-visible,
+.input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.help {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.helpText {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--ink-3);
+  background: var(--surface-2);
+  font-size: 16px;
+}
+
+.label {
+  font-size: 15px;
+  color: var(--ink-2);
+  display: block;
+  margin-bottom: 6px;
+}
+
+.input {
+  width: 100%;
+  min-height: 56px;
+  font-size: 22px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.code {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  color: var(--bad);
+  font-size: 16px;
+  margin: 0;
+}
+
+/* A message, drawn as the phone shows it. */
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sender {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.bubble {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 14px 16px;
+  border-radius: 4px 18px 18px 18px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.outcome {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border-radius: 8px;
+}
+
+/* The lease, drawn as a document. */
+.doc {
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.docTitle {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  margin: 0 0 12px;
+}
+
+.clause {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 10px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.55;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-top-color: var(--hairline);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.clause[aria-pressed="true"] {
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+}
+
+.clauseNo {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.big {
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.slipWrap {
+  font-size: 16px;
+}
+
+/* The 社工's screens. */
+.wide {
+  max-width: 880px;
+}
+
+.codeBig {
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+}
+
+.table td.num,
+.table th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  border-top: 2px solid var(--ink);
+  padding-top: 8px;
+}
+
+.statNum {
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.legend {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+@media print {
+  .screen {
+    min-height: 0;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  .noPrint {
+    display: none;
+  }
+  .body {
+    padding: 0;
+    gap: 10px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

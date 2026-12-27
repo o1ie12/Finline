@@ -64,3 +64,13 @@
 - **Tour offer**: `story.tourOffered`, `STATE_VERSION` 5, the `tourOffer` story action (guest-safe).
 - **練習**: `lib/practiceShelf.ts` decides met lines; `lineMeetsAt()` in `lib/lifeGame/chapters.ts`. The page never creates a save.
 - Report and screenshots: `docs/archive/redesign/user-flow/`. Tests: `tests/userFlow.test.ts`, `tests/events.test.ts`, `tests/funnel.test.ts`.
+
+## Care pilot (2026-12-27, branches `care/copy` and `care/session`)
+
+- **Spec:** `docs/care-pilot.md`. Audit: `docs/care-copy-audit.md`. Reports: `docs/archive/care/`.
+- **Care lines:** `careLine(default, care)` (`lib/audience.ts`) sits where the default line is written and returns it unchanged. `line(text, "care")` reads the care version. Only a care session reads care lines. `tests/careCopy.test.ts` holds the default copy to a snapshot.
+- **Session:** behind `NEXT_PUBLIC_CARE_PILOT=1` (`lib/flags.ts` `CARE_PILOT`).
+  - Pages are in `app/(care)/` (`/s`, `/session/host`, `/session/[code]/view`, `/session/guide`): no header, noindex.
+  - API routes are `/api/care/*`, logic is in `lib/care/`, screens are in `components/care/`.
+- **Storage:** migration-38 (`care_sessions`, `care_players`, `care_help_taps`) is written and not yet applied. Without it, the pages say sessions are unavailable.
+- **Tests:** `tests/careSession.test.ts`; `tests/e2e/care-e.mjs` at 375px.

@@ -62,6 +62,9 @@ there was not checked. `schema.sql` includes it.
 - Run `select delete_old_product_events();` in the SQL editor once a month
   (after migration-36). It deletes product events older than 120 days, as
   `/privacy` promises, and returns how many it deleted.
+- After migration-38 (care pilot), also run `select delete_old_care_sessions();`.
+  It deletes care sessions older than 120 days with their players and help
+  taps (docs/care-pilot.md 4.4).
 
 ## Adding a migration
 
