@@ -10,6 +10,7 @@
 
 import { minimumWage, type PayDate } from "@/lib/payroll/brackets";
 import type { PhoneAppId } from "./story";
+import { careLine } from "@/lib/audience";
 
 /** The prologue runs from September of 高二 (age 16y3m) to June of 高三, graduation at 18. */
 export const PROLOGUE_START_AGE_MONTHS = 16 * 12 + 3;
@@ -85,7 +86,7 @@ export const PROLOGUE_CARDS: PrologueCard[] = [
     month: 0,
     app: "bill",
     title: "手機要換方案了",
-    body: "爸媽說：月租從這個月起你自己付。399 的夠用，599 的流量多一倍。",
+    body: careLine("爸媽說：月租從這個月起你自己付。399 的夠用，599 的流量多一倍。", "生輔老師說：手機月租從這個月起你自己付。399 的夠用，599 的流量多一倍。"),
     big: true,
     options: [
       { id: "basic", label: "399 就好", cash: 0, monthly: { key: "phone", amount: 399 }, safety: 1, result: "每個月 399，流量省著用也夠。" },
@@ -98,7 +99,7 @@ export const PROLOGUE_CARDS: PrologueCard[] = [
     app: "chat",
     from: "學姊",
     title: "飲料店週末缺人",
-    body: "時薪{時薪}，一週大概 10 小時，要你爸媽簽同意書。要不要來？",
+    body: careLine("時薪{時薪}，一週大概 10 小時，要你爸媽簽同意書。要不要來？", "時薪{時薪}，一週大概 10 小時，要法定代理人簽同意書。要不要來？"),
     big: true,
     options: [
       { id: "take", label: "去打工", cash: 0, safety: 1, takesJob: true, result: "下個月開始有薪水。第一張薪資單會告訴你錢去了哪裡。" },
@@ -190,7 +191,7 @@ export const PROLOGUE_CARDS: PrologueCard[] = [
     month: 8,
     app: "school",
     title: "畢業旅行訂金 3,000",
-    body: "六月底前要交。家裡出一半，另一半自己出。",
+    body: careLine("六月底前要交。家裡出一半，另一半自己出。", "六月底前要交，你自己要出 1,500。"),
     options: [
       { id: "pay", label: "用存款付 1,500", cash: 0, bank: -1_500, safety: 1, result: "訂金交了。" },
       { id: "cash", label: "用零用錢付 1,500", cash: -1_500, safety: 0, result: "訂金交了，這個月比較緊。" },
@@ -207,7 +208,7 @@ export const PROLOGUE_CARDS: PrologueCard[] = [
     big: true,
     options: [
       { id: "pay", label: "繳保證金", cash: -2_000, safety: -2, result: "繳了之後，對方說名額滿了，保證金不退。" },
-      { id: "ask", label: "問家人", cash: 0, safety: 2, refusedScam: true, result: "家人說正常的工作不會要你先付錢。你沒有繳。" },
+      { id: "ask", label: careLine("問家人", "問生輔老師"), cash: 0, safety: 2, refusedScam: true, result: careLine("家人說正常的工作不會要你先付錢。你沒有繳。", "生輔老師說正常的工作不會要你先付錢。你沒有繳。") },
       { id: "ignore", label: "滑掉", cash: 0, safety: 1, refusedScam: true, result: "你滑掉了。" },
     ],
   },

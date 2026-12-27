@@ -13,6 +13,7 @@ import {
 } from "@/components/lesson";
 import { MicroCheck } from "@/components/MicroCheck";
 import { CPI_ANNUAL, TIME_DEPOSIT_1Y, pct } from "@/lib/rates";
+import { careLine } from "@/lib/audience";
 
 const C = lineAccentForModule(3).color;
 /** 雇主提繳 6% on NT$36,000, on the 月提繳工資 bracket (lib/payroll), never typed. */
@@ -30,7 +31,7 @@ export default function Module3() {
         </P>
         <P>
           存錢也不只是「省吃儉用」——它其實是在幫未來的自己買<Term>選擇權</Term>
-          。沒有存款的人，遇到手機摔壞、朋友婚禮、突然想轉學考，只能刷卡或跟家人借；有存款的人，這些都只是「決定要不要花」的問題，而不是「有沒有錢可以花」的問題。
+          。沒有存款的人，遇到手機摔壞、朋友婚禮、突然想轉學考，{careLine("只能刷卡或跟家人借", "只能刷卡或跟人借")}；有存款的人，這些都只是「決定要不要花」的問題，而不是「有沒有錢可以花」的問題。
         </P>
       </Section>
 

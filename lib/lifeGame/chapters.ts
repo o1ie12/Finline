@@ -8,6 +8,7 @@
  */
 
 import type { LineSlug } from "@/lib/lines";
+import { careLine } from "@/lib/audience";
 
 export type Skill = "earn" | "manage" | "borrow" | "protect" | "grow";
 
@@ -216,7 +217,7 @@ export const CHAPTERS: ChapterDef[] = [
   {
     slug: "caiwujuece",
     skill: "manage",
-    parts: [part("caiwujuece", 1, 41, { stage: "adult", turn: 36 }, "有人勸你買預售屋", "工作幾年後，家人說該買房了。")],
+    parts: [part("caiwujuece", 1, 41, { stage: "adult", turn: 36 }, "有人勸你買預售屋", careLine("工作幾年後，家人說該買房了。", "工作幾年後，身邊的人都說該買房了。"))],
   },
 ];
 

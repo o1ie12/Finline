@@ -9,6 +9,7 @@ import {
   Scenario,
 } from "@/components/lesson";
 import { MicroCheck } from "@/components/MicroCheck";
+import { careLine } from "@/lib/audience";
 
 const C = lineAccentForModule(6).color;
 
@@ -88,7 +89,7 @@ export default function Module6() {
         <InfoBoard>
           <p>
             銀行提供的<Term>約定轉帳</Term>
-            多數免手續費，適合未成年人在家長協助下設定，讓「先存錢」這件事自動化、不用每個月自己記得手動轉。
+            多數免手續費，{careLine("適合未成年人在家長協助下設定", "適合未成年人在法定代理人協助下設定")}，讓「先存錢」這件事自動化、不用每個月自己記得手動轉。
           </p>
         </InfoBoard>
       </Section>

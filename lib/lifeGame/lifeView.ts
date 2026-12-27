@@ -39,6 +39,7 @@ import {
 import type { LifeState } from "./types";
 import { turnView } from "./view";
 import { guestCanAct } from "./guest";
+import { careLine } from "@/lib/audience";
 
 /** Where a guest saves their life: sign-up, then back to /life, which carries it over. */
 export const GUEST_SIGNUP_HREF = "/signup?next=/life";
@@ -218,7 +219,7 @@ function cardView(c: PrologueCard, p: NonNullable<Story["prologue"]>): CardView 
 }
 
 function placeFor(state: LifeState, story: Story): string {
-  if (story.stage === "prologue") return "家裡，你的房間";
+  if (story.stage === "prologue") return careLine("家裡，你的房間", "你的房間");
   if (story.stage === "bridge") {
     if (story.bridge?.path === "university") return story.chapters["zuwu:1"] ? "學校附近的雅房" : "學校宿舍";
     return "家裡";
@@ -407,7 +408,7 @@ export function lifeView(state: LifeState, ctx: GameContext, story: Story, opts:
             : { kind: "summary", label: p.month + 1 >= PROLOGUE_MONTHS ? "畢業" : "結算這個月" };
     }
     if (p.phase === "payday" && story.onboarded) {
-      phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? "週末飲料店的薪水和家裡給的零用錢。" : "家裡給的零用錢。", when: "今天", href: monthHref });
+      phone.push({ id: "pay", app: "bank", from: null, title: p.hasJob ? "薪水和零用錢" : "零用錢", body: p.hasJob ? careLine("週末飲料店的薪水和家裡給的零用錢。", "週末飲料店的薪水和這個月的零用錢。") : careLine("家裡給的零用錢。", "這個月的零用錢。"), when: "今天", href: monthHref });
     }
     if (card) phone.push({ id: `card:${card.id}`, app: card.app, from: card.from ?? null, title: card.title, body: cardBody(card), when: "剛剛", href: monthHref });
     prologue = {

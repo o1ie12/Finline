@@ -10,6 +10,7 @@ import { clamp, nt, parseAmount } from "./playModel";
 import { Actions, ErrorLine, Notice, guard } from "./ui";
 import { PAYSLIP_COMPANY } from "./PaydayStep";
 import s from "./play.module.css";
+import { careLine } from "@/lib/audience";
 
 /**
  * Step 2 先存錢 (02 §4 step 2): saving comes before bills on purpose.
@@ -70,7 +71,7 @@ export function SaveFirstStep({
         </details>
       ) : null}
       {state.turn === 0 ? (
-        <p className="g-caption">錢包裡已經有 {nt(STARTING_CASH)}：爸媽給你的第一筆生活費（示意）。</p>
+        <p className="g-caption">錢包裡已經有 {nt(STARTING_CASH)}：{careLine("爸媽給你的第一筆生活費", "你畢業時手上的生活費")}（示意）。</p>
       ) : null}
 
       <div className={s.saveControls}>

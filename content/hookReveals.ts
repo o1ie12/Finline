@@ -1,3 +1,4 @@
+import { careLine } from "@/lib/audience";
 /**
  * 10 HOOK-1: for each station's 想一想, one line per option on what that
  * first choice usually means or costs (at most 60 characters). Shown on the
@@ -83,7 +84,7 @@ export const HOOK_REVEALS: Record<string, Record<string, string>> = {
   "zhapian.case4.v1": {
     follow: "照「客服」說的做，正是這類詐騙想要的。",
     hang_up: "掛掉、自己找官方客服，是最安全的做法。",
-    family: "先問家人能讓自己冷靜，再打 165 或官方電話確認更好。",
+    family: careLine("先問家人能讓自己冷靜，再打 165 或官方電話確認更好。", "先問信任的大人能讓自己冷靜，再打 165 或官方電話確認更好。"),
   },
   "zhapian.case6.v1": {
     help: "急著幫忙最容易上當，帳號被盜的朋友訊息常這樣開始。",
@@ -108,7 +109,7 @@ export const HOOK_REVEALS: Record<string, Record<string, string>> = {
   "xuedai.m14.v1": {
     yes: "先看學費很實際，學費會影響要不要借學貸、借多少。",
     later: "先選校系很常見，但錢的事早點想，之後比較不會手忙腳亂。",
-    parents: "爸媽會處理也好，但知道學費多少，對自己的選擇有幫助。",
+    parents: careLine("爸媽會處理也好，但知道學費多少，對自己的選擇有幫助。", null),
   },
   "xuedai.m16.v1": {
     dorm: "宿舍通常最省，但名額有限，要早點申請。",
@@ -141,7 +142,7 @@ export const HOOK_REVEALS: Record<string, Record<string, string>> = {
     unknown: "扣繳憑單記錄你的收入和已經被扣的稅，報稅時用得到。",
   },
   "baoshui.m22.v1": {
-    parents: "很多學生跟爸媽一起報稅，但打工的收入也跟你有關。",
+    parents: careLine("很多學生跟爸媽一起報稅，但打工的收入也跟你有關。", "很多學生還不用自己報稅，但打工的收入也跟你有關。"),
     mine: "對，有收入就跟報稅有關，有時還能退稅。",
     never: "沒想過很正常，第一次領薪水時就會碰到。",
   },
@@ -182,7 +183,7 @@ export const HOOK_REVEALS: Record<string, Record<string, string>> = {
   },
   "baoxian.fourrisks.v1": {
     know: "知道自己有哪些保險很好，可以檢查有沒有缺口。",
-    parents: "很多人的保險是爸媽幫忙買的，找時間一起看看保了什麼。",
+    parents: careLine("很多人的保險是爸媽幫忙買的，找時間一起看看保了什麼。", "很多人的保險是別人幫忙買的，找時間問問保了什麼。"),
     none: "你可能已經有健保，只是沒注意到；學校可能也有團保。",
   },
   "baoxian.m30.v1": {

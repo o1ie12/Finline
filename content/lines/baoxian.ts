@@ -8,6 +8,7 @@
 import { PERSONA } from "../personas";
 import { scooterInsurance } from "../tasks/scooterInsurance";
 import type { BiasReveal, LineContent, StationLesson } from "@/lib/tasks/types";
+import { careLine } from "@/lib/audience";
 
 const revealFear: BiasReveal = {
   bias: "因為害怕而買",
@@ -102,7 +103,7 @@ const taskA: StationLesson = {
           },
           {
             id: "fire",
-            label: "家裡失火",
+            label: careLine("家裡失火", "住的地方失火"),
             box: "transfer",
             explain: "很少發生，但損失很大。交給保險。",
           },
@@ -169,7 +170,7 @@ const taskB: StationLesson = {
     question: "你知道自己現在有哪些保險嗎？",
     options: [
       { id: "know", label: "知道" },
-      { id: "parents", label: "爸媽有幫我買，但不清楚" },
+      { id: "parents", label: careLine("爸媽有幫我買，但不清楚", "有人幫我買，但不清楚") },
       { id: "none", label: "好像沒有" },
     ],
   },
@@ -282,14 +283,14 @@ const taskB: StationLesson = {
       {
         id: "s3",
         type: "choice",
-        prompt: "媽媽幫你買了一張保單，保費由媽媽繳，保障的是你。你是這張保單的？",
+        prompt: careLine("媽媽幫你買了一張保單，保費由媽媽繳，保障的是你。你是這張保單的？", "有人幫你買了一張保單，保費由他繳，保障的是你。你是這張保單的？"),
         options: [
           { id: "a", label: "要保人" },
           { id: "b", label: "被保險人" },
           { id: "c", label: "受益人" },
         ],
         correct: "b",
-        explanation: "保障的對象是你，所以你是被保險人。簽約、繳保費的媽媽是要保人；受益人是被指定領保險金的人。",
+        explanation: careLine("保障的對象是你，所以你是被保險人。簽約、繳保費的媽媽是要保人；受益人是被指定領保險金的人。", "保障的對象是你，所以你是被保險人。簽約、繳保費的那個人是要保人；受益人是被指定領保險金的人。"),
       },
     ],
     passScore: 0.6,

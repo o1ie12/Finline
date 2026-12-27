@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { line, lineOf, resolveAudience, type AudienceText } from "@/lib/audience";
+import { CARE_BANNED, CARE_LINE_CONFLICTS, PARENT_WORDS, careLines, line, lineOf, resolveAudience, type AudienceText } from "@/lib/audience";
 import { PROLOGUE_CARDS } from "@/lib/lifeGame/prologueCards";
 import { FRAUD_CARDS } from "@/lib/sims/fraud";
 import { EVENT_TEXT } from "@/lib/lifeGame/eventText";
@@ -75,10 +75,26 @@ test("default audience: the copy tables read exactly as before the care pilot", 
   assert.deepEqual(JSON.parse(JSON.stringify(tables())), snap.tables);
 });
 
+const CARE_CALL = /\$?\{?careLine\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*(?:"((?:[^"\\]|\\.)*)"|null)\s*\)\}?/g;
+/** Source with every careLine("default", care) call read as its default text, the way the default audience sees it. */
+const asDefault = (src: string) => src.replace(CARE_CALL, "$1");
+
+/** Every careLine pair written in the source. */
+function sourcePairs(): { file: string; def: string; care: string | null }[] {
+  const out: { file: string; def: string; care: string | null }[] = [];
+  for (const d of SCAN_DIRS)
+    for (const f of walk(path.join(ROOT, d))) {
+      const rel = path.relative(ROOT, f);
+      if (rel === "lib/audience.ts") continue;
+      for (const m of fs.readFileSync(f, "utf8").matchAll(CARE_CALL)) out.push({ file: rel, def: m[1], care: m[2] ?? null });
+    }
+  return out;
+}
+
 test("default audience: every audited source line still carries its default words", () => {
   const missing: string[] = [];
   for (const row of snap.lines) {
-    const src = fs.readFileSync(path.join(ROOT, row.file), "utf8");
+    const src = asDefault(fs.readFileSync(path.join(ROOT, row.file), "utf8"));
     for (const w of row.words) if (!src.includes(w)) missing.push(`${row.file}: ${w}`);
   }
   assert.deepEqual(missing, []);
@@ -93,4 +109,24 @@ test("line() picks the audience's text; null removes a line in care", () => {
   assert.equal(line(gone, "care"), null);
   assert.equal(lineOf(gone, "care"), "只在一般版");
   assert.deepEqual(resolveAudience({ a: [t, "x"], b: { c: gone } }, "care"), { a: [t.care, "x"], b: { c: null } });
+});
+
+test("care lines: no care text names the situation or assumes parents", () => {
+  const pairs = sourcePairs();
+  assert.ok(pairs.length >= 60, `expected the audit's care lines, found ${pairs.length}`);
+  const bad = pairs.filter((p) => p.care && [...CARE_BANNED, ...PARENT_WORDS].some((w) => p.care!.includes(w)));
+  assert.deepEqual(bad, []);
+});
+
+test("care lines: one care text per default line, and the registry agrees with the source", () => {
+  assert.deepEqual(CARE_LINE_CONFLICTS, []);
+  const seen = new Map<string, string | null>();
+  for (const p of sourcePairs()) {
+    if (seen.has(p.def)) assert.equal(seen.get(p.def), p.care, `two care versions for ${p.def}`);
+    seen.set(p.def, p.care);
+  }
+  // Tables this test imports registered their pairs on import.
+  for (const [def, care] of careLines()) assert.equal(seen.get(def), care);
+  assert.equal(line("家人", "care"), "室友");
+  assert.equal(line("爸媽說：月租從這個月起你自己付。399 的夠用，599 的流量多一倍。", "care"), "生輔老師說：手機月租從這個月起你自己付。399 的夠用，599 的流量多一倍。");
 });

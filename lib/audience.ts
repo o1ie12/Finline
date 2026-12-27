@@ -22,9 +22,37 @@ export function isAudienceText(x: unknown): x is AudienceText {
   return typeof x === "object" && x !== null && "default" in x && "care" in x && typeof (x as AudienceText).default === "string";
 }
 
+/**
+ * Care versions of lines that stay plain strings in their tables (so every
+ * reader and the default copy are untouched): `careLine(default, care)` sits
+ * where the default line is written, returns the default string, and records
+ * the pair here. `line(str, "care")` then finds the care version.
+ * docs/care-copy-audit.md lists every pair; tests/careCopy.test.ts holds
+ * them to it.
+ */
+const CARE_LINES = new Map<string, string | null>();
+/** Pairs registered twice with different care text; a test keeps this empty. */
+export const CARE_LINE_CONFLICTS: string[] = [];
+
+export function careLine(def: string, care: string | null): string {
+  const had = CARE_LINES.get(def);
+  if (had !== undefined && had !== care) CARE_LINE_CONFLICTS.push(def);
+  CARE_LINES.set(def, care);
+  return def;
+}
+
+/** Every registered pair, for tests and the audit check. */
+export function careLines(): ReadonlyMap<string, string | null> {
+  return CARE_LINES;
+}
+
 /** The text for this audience; null when the line is removed in care. */
 export function line(text: Copy, audience: Audience = "default"): string | null {
-  if (typeof text === "string") return text;
+  if (typeof text === "string") {
+    if (audience !== "care") return text;
+    const care = CARE_LINES.get(text);
+    return care === undefined ? text : care;
+  }
   return audience === "care" ? text.care : text.default;
 }
 

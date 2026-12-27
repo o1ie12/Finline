@@ -11,6 +11,7 @@ import {
   Scenario,
 } from "@/components/lesson";
 import { MicroCheck } from "@/components/MicroCheck";
+import { careLine } from "@/lib/audience";
 
 // Use the AA-safe amber ink for in-article accents (the vivid line color
 // lives in the page's top strip).
@@ -176,7 +177,7 @@ export default function Module4() {
           ，你可以做哪些事，讓自己在 JCIC 上留下良好紀錄、提高借到錢的機會？
         </p>
         <p>
-          另外，回家可以問問家人：我們家有沒有保險？是純保障型、還是儲蓄型？
+          {careLine("另外，回家可以問問家人：我們家有沒有保險？是純保障型、還是儲蓄型？", "另外，可以找時間問問：自己有沒有保險？是純保障型、還是儲蓄型？")}
         </p>
       </Scenario>
     </>

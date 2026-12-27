@@ -7,6 +7,7 @@
  */
 
 import { badgeById } from "@/lib/ledger/rules";
+import { careLine } from "@/lib/audience";
 
 interface DecisionLike {
   key: string;
@@ -23,7 +24,7 @@ const SCAM_MOMENTS: Record<string, string> = {
 /** Card keys whose refusing choice gives scamRefused (the refusing options' labels). */
 const REFUSALS: Record<string, readonly string[]> = {
   sneakers: ["先查這個帳號", "不理它"],
-  dailyPayJob: ["問家人", "滑掉"],
+  dailyPayJob: [careLine("問家人", "問生輔老師"), "滑掉"],
   pointsFriend: ["打電話問本人"],
 };
 

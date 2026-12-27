@@ -8,6 +8,7 @@ import {
   MistakeNote,
   Scenario,
 } from "@/components/lesson";
+import { careLine } from "@/lib/audience";
 
 const C = lineAccentForModule(11).color;
 
@@ -49,7 +50,7 @@ export default function Module11() {
       <Section title="另一種壓力：電話那頭是「警察」或「檢察官」">
         <P>
           <Term>假檢警</Term>
-          （假冒公務員）是另一種經典手法：對方自稱警察、檢察官或法院人員，說你的帳戶涉及洗錢或刑案，要你「配合調查」、不准告訴家人，再要你把錢轉到「監管帳戶」或交出存摺、提款卡。它靠的不是貪心，是<Term>恐懼和急迫</Term>
+          （假冒公務員）是另一種經典手法：對方自稱警察、檢察官或法院人員，說你的帳戶涉及洗錢或刑案，要你「配合調查」、{careLine("不准告訴家人", "不准告訴任何人")}，再要你把錢轉到「監管帳戶」或交出存摺、提款卡。它靠的不是貪心，是<Term>恐懼和急迫</Term>
           ——讓你沒時間想。
         </P>
         <Callout label="怎麼應對" color={C}>

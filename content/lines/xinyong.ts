@@ -19,6 +19,7 @@ import { PERSONA } from "../personas";
 import { borrowQuestions } from "../tasks/borrowQuestions";
 import { debtPayoff } from "../tasks/debtPayoff";
 import type { CreditReportData, LineContent } from "@/lib/tasks/types";
+import { careLine } from "@/lib/audience";
 
 const lineHook = {
   question: "卡費只繳最低應繳，算是有好好繳嗎？",
@@ -356,7 +357,7 @@ const verdicts: {
   },
   {
     answer: 1,
-    explain: "申請人自己沒有收入，還款來源不明。後來：改由有收入的家人申請。",
+    explain: careLine("申請人自己沒有收入，還款來源不明。後來：改由有收入的家人申請。", "申請人自己沒有收入，還款來源不明。後來：等自己有穩定收入再申請。"),
     highlight: ["income", "job"],
   },
   {

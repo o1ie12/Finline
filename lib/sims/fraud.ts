@@ -1,3 +1,4 @@
+import { careLine } from "@/lib/audience";
 /**
  * 165 判讀中心 (詐騙線 terminal) — a timed real/fake message classifier, not
  * a financial-math simulation like the other lines. Cards mix realistic
@@ -54,7 +55,7 @@ export const FRAUD_CARDS: FraudCard[] = [
   {
     id: "c21",
     sender: "LINE 視訊・自稱「地檢署檢察官」",
-    text: "你的帳戶涉及洗錢案，這是你的拘票。偵查不公開，不能告訴家人，請把存款轉到法院的監管帳戶，查清楚就退還",
+    text: careLine("你的帳戶涉及洗錢案，這是你的拘票。偵查不公開，不能告訴家人，請把存款轉到法院的監管帳戶，查清楚就退還", "你的帳戶涉及洗錢案，這是你的拘票。偵查不公開，不能告訴任何人，請把存款轉到法院的監管帳戶，查清楚就退還"),
     isScam: true,
     explain: "假檢警：檢察官、警察不會用 LINE 辦案，也沒有「監管帳戶」這種東西。「不能告訴家人」是為了讓你沒機會求證。",
     consequence: "照著做的話：「監管帳戶」就是詐騙集團的帳戶，轉進去的存款不會退還；有些人還被要求交出存摺和提款卡。",
@@ -77,10 +78,10 @@ export const FRAUD_CARDS: FraudCard[] = [
   },
   {
     id: "c7",
-    sender: "家人",
-    text: "晚餐想吃什麼，我下班順路買",
+    sender: careLine("家人", "室友"),
+    text: careLine("晚餐想吃什麼，我下班順路買", "晚餐想吃什麼，我回來順路買"),
     isScam: false,
-    explain: "日常家人對話，沒有任何可疑之處。",
+    explain: careLine("日常家人對話，沒有任何可疑之處。", "日常室友對話，沒有任何可疑之處。"),
   },
   {
     id: "c8",

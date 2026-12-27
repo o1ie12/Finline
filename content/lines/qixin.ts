@@ -14,6 +14,7 @@ import { PERSONA } from "../personas";
 import { budgetGap } from "../tasks/budgetGap";
 import { scooterCost } from "../tasks/scooterCost";
 import type { LineContent } from "@/lib/tasks/types";
+import { careLine } from "@/lib/audience";
 
 const lineHook = {
   question: "早餐每天多加一杯 NT$60 的飲料，一個月是多少？",
@@ -251,13 +252,13 @@ export const content: LineContent = {
             options: [
               { id: "a", label: "用緊急預備金" },
               { id: "b", label: "刷卡，下個月再說" },
-              { id: "c", label: "跟家人借" },
+              { id: "c", label: careLine("跟家人借", "跟朋友借") },
             ],
             correct: "a",
             reasons: [
               { id: "r1", label: "緊急預備金就是為這種事存的，用完再慢慢補回來。" },
               { id: "r2", label: "先刷卡修好，下個月再繳，不用動到存的錢。" },
-              { id: "r3", label: "先跟家人借，他們應該會幫忙，之後再慢慢還。" },
+              { id: "r3", label: careLine("先跟家人借，他們應該會幫忙，之後再慢慢還。", "先跟朋友借，他們應該會幫忙，之後再慢慢還。") },
             ],
             correctReason: "r1",
             explanation: "緊急預備金就是為這種事存的。用完再慢慢補回來。",

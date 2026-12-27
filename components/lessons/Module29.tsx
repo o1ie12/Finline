@@ -7,6 +7,7 @@ import {
   MistakeNote,
   Scenario,
 } from "@/components/lesson";
+import { careLine } from "@/lib/audience";
 
 const C = lineAccentForModule(29).color;
 
@@ -33,7 +34,7 @@ export default function Module29() {
       </Section>
 
       <Scenario color={C}>
-        <p>如果家人住院需要用到健保不給付的自費藥物或病房，你會怎麼提前知道這筆費用大概多少？</p>
+        <p>{careLine("如果家人住院需要用到健保不給付的自費藥物或病房，你會怎麼提前知道這筆費用大概多少？", "如果你住院需要用到健保不給付的自費藥物或病房，你會怎麼提前知道這筆費用大概多少？")}</p>
       </Scenario>
     </>
   );

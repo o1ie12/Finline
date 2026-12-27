@@ -9,6 +9,7 @@ import type { TurnView } from "@/lib/lifeGame/view";
 import { nt } from "./playModel";
 import { Actions, ErrorLine, Notice, PlayIcon, SecondaryButton, focusStepHeading, guard } from "./ui";
 import s from "./play.module.css";
+import { careLine } from "@/lib/audience";
 
 /** Fictional employer for the payslip (00 rule 6; the document carries 名稱皆為虛構). */
 export const PAYSLIP_COMPANY = "青禾企業股份有限公司";
@@ -97,7 +98,7 @@ export function PaydayStep({
 
       {state.turn === 0 ? (
         // The starting cash is explained where it first appears (05 A8.7).
-        <p className="g-caption">錢包裡已經有 {nt(STARTING_CASH)}：爸媽給你的第一筆生活費（示意）。</p>
+        <p className="g-caption">錢包裡已經有 {nt(STARTING_CASH)}：{careLine("爸媽給你的第一筆生活費", "你畢業時手上的生活費")}（示意）。</p>
       ) : null}
       {state.sideBusiness?.active ? (
         <p className="g-caption">副業這個月的盈虧，會在收下時一起算進來。</p>

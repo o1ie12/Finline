@@ -6,6 +6,7 @@
  */
 import { PERSONA } from "../personas";
 import type { StationLesson } from "@/lib/tasks/types";
+import { careLine } from "@/lib/audience";
 
 const INCOME = 34_000;
 const SPEND = 31_800;
@@ -76,7 +77,7 @@ export const budgetGap: StationLesson = {
           rows: [
             { item: "機車保養", amount: EXTRAS[0] },
             { item: "手機換新", amount: EXTRAS[1] },
-            { item: "家人生日禮物", amount: EXTRAS[2] },
+            { item: careLine("家人生日禮物", "朋友生日禮物"), amount: EXTRAS[2] },
             { item: "看牙醫", amount: EXTRAS[3] },
             { item: "朋友婚禮紅包", amount: EXTRAS[4] },
             { item: "證照考試報名", amount: EXTRAS[5] },

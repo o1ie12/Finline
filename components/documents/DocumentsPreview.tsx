@@ -11,6 +11,7 @@ import { netPay } from "@/lib/lifeGame/payroll";
 import type { Material, NewsCardData, PriceChartData } from "@/lib/tasks/types";
 import { materialTitle, renderMaterial, type CellState } from "./index";
 import p from "./preview.module.css";
+import { careLine } from "@/lib/audience";
 
 const INCOME = netPay(32000, "2026/08");
 
@@ -120,7 +121,7 @@ function samples(chart: PriceChartData, news: NewsCardData): Sample[] {
           messages: [
             { time: "10:02", from: "them", text: "這裡是地檢署，你的帳戶涉及洗錢案。" },
             { time: "10:02", from: "me", text: "什麼？我沒有做這種事。" },
-            { time: "10:03", from: "them", text: "這是偵查不公開，不能告訴家人。" },
+            { time: "10:03", from: "them", text: careLine("這是偵查不公開，不能告訴家人。", "這是偵查不公開，不能告訴任何人。") },
             { time: "10:04", from: "them", text: "請把存款轉到監管帳戶，查完就退給你。網址 case-check.example 可以查案號。" },
           ],
         },

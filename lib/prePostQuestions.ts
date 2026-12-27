@@ -1,5 +1,6 @@
 import type { QuizQuestion } from "@/lib/modules";
 import type { LineSlug } from "@/lib/lines";
+import { careLine } from "@/lib/audience";
 
 /**
  * 前後測 (pre/post test) question banks — the same questions shown before
@@ -139,7 +140,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
         "全部先放著不動，等真的想買什麼的時候再拿出來用",
         "一拿到就先分成「可以花的」和「先存起來的」兩份",
         "趁有錢一次把想買的都買完，之後就比較不會一直想",
-        "全部存起來一毛都不花，想買東西時再跟家人另外拿",
+        careLine("全部存起來一毛都不花，想買東西時再跟家人另外拿", "全部存起來一毛都不花，想買東西時再另外想辦法"),
       ],
       answer: 1,
       explain: "即時滿足會讓我們高估「現在就爽」。先幫未來的自己留一份，剩下的再安心花，通常能留下更多，也不會少了當下的快樂。",
@@ -270,7 +271,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-cunqian-7",
       q: "記帳的主要目的是什麼？",
-      options: ["把每一筆消費細節都記下來留著備查", "讓爸媽或朋友看到自己有在管錢", "花錢前就知道自己還剩多少可以花", "每個月結算時能交出一份完整的報表"],
+      options: ["把每一筆消費細節都記下來留著備查", careLine("讓爸媽或朋友看到自己有在管錢", "讓老師或朋友看到自己有在管錢"), "花錢前就知道自己還剩多少可以花", "每個月結算時能交出一份完整的報表"],
       answer: 2,
       explain: "記帳的重點是花錢「之前」就知道自己還剩多少，而不是事後的細節記錄。",
     },
@@ -466,7 +467,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-zhapian-4",
       q: "「解除分期」詐騙通常要求受害者做什麼？",
-      options: ["到附近警局報案備查", "掛號寄信到銀行申請", "先打電話跟家人確認", "到 ATM 或網銀操作一連串步驟"],
+      options: ["到附近警局報案備查", "掛號寄信到銀行申請", careLine("先打電話跟家人確認", "先打電話跟信任的大人確認"), "到 ATM 或網銀操作一連串步驟"],
       answer: 3,
       explain: "假客服會引導受害者到 ATM 或網銀操作，實際目的是把錢轉走。",
     },
@@ -501,7 +502,7 @@ export const PRE_POST_QUESTIONS: Record<LineSlug, QuizQuestion[]> = {
     {
       id: "pp-zhapian-9",
       q: "詐騙集團知道你的個人資料，最可能的原因是？",
-      options: ["個資可能透過多種管道外流，不代表被特別鎖定", "只有被特別鎖定的人，個資才會被查到", "多半是家人或朋友不小心說出去的", "個資有法律保護，不可能被外流"],
+      options: ["個資可能透過多種管道外流，不代表被特別鎖定", "只有被特別鎖定的人，個資才會被查到", careLine("多半是家人或朋友不小心說出去的", "多半是朋友或認識的人不小心說出去的"), "個資有法律保護，不可能被外流"],
       answer: 0,
       explain: "個資外流管道很多，對方知道部分個資不代表你是被特別鎖定的目標。",
     },

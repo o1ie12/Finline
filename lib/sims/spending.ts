@@ -1,3 +1,4 @@
+import { careLine } from "@/lib/audience";
 /**
  * 消費模擬 — allocate one month's income across real categories, then find
  * out whether the allocation survives contact with something unplanned.
@@ -30,7 +31,7 @@ export const SPEND_CATEGORIES: SpendCategory[] = [
     label: "住的地方",
     kind: "need",
     minimum: 8000,
-    hint: "跟家人住、租雅房或套房，差距很大，但總得有個地方住。",
+    hint: careLine("跟家人住、租雅房或套房，差距很大，但總得有個地方住。", "住宿舍、租雅房或套房，差距很大，但總得有個地方住。"),
   },
   {
     id: "food",

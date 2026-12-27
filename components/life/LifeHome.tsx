@@ -34,6 +34,7 @@ import { TapButton, TapLink } from "./ui/TapButton";
 import { ArrowCounterClockwiseIcon, ArrowRightIcon, CaretDownIcon, CheckIcon, MedalIcon } from "./ui/icons";
 import d from "./dash.module.css";
 import s from "./home.module.css";
+import { careLine } from "@/lib/audience";
 
 type Moment = null | "payday" | "card" | "summary" | "bridgePath" | "bridgeYear" | "whatIf" | "recap" | "signup" | "offer";
 
@@ -726,7 +727,7 @@ export function LifeHome({
           open={moment === "payday"}
           kicker={p.hasJob ? "發薪日" : "這個月"}
           title={p.hasJob ? "薪資單" : "零用錢進來了"}
-          lead={p.hasJob ? `${employer}的薪水加上零用錢 ${formatMoney(p.preview.allowance)}（零用錢是示意）。` : `家裡給的零用錢 ${formatMoney(p.preview.allowance)}（示意）。`}
+          lead={p.hasJob ? `${employer}的薪水加上零用錢 ${formatMoney(p.preview.allowance)}（零用錢是示意）。` : `${careLine("家裡給的零用錢", "這個月的零用錢")} ${formatMoney(p.preview.allowance)}（示意）。`}
           onDismiss={() => setMoment(null)}
           actions={
             <div className={s.choices}>

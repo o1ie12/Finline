@@ -10,6 +10,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { NumberTicker, formatMoney } from "./ui/NumberTicker";
 import s from "./payslip.module.css";
+import { careLine } from "@/lib/audience";
 
 export interface PayslipView {
   gross: number;
@@ -32,7 +33,7 @@ export function Payslip({ slip, employer }: { slip: PayslipView; employer?: stri
   const reduce = useReducedMotion();
   const lines: { label: string; value: number; note?: string }[] = [
     { label: "勞保（自付）", value: -slip.labor },
-    { label: "健保（自付）", value: -slip.health, note: slip.health === 0 ? "依附家長投保" : undefined },
+    { label: "健保（自付）", value: -slip.health, note: slip.health === 0 ? careLine("依附家長投保", "這份工作不另外扣健保") : undefined },
     {
       label: `勞退自提 ${Math.round(slip.pensionRate * 100)}%`,
       value: -slip.pensionSelf,

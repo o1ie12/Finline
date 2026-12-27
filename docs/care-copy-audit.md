@@ -2,7 +2,9 @@
 
 Branch `care/copy` off `main` at `fef8543`, 27 December 2026. Spec: `docs/care-pilot.md` section 3.
 
-**Status: waiting for review.** Nothing below is built yet. Ryan reads every care line out loud, marks each row OK or gives a new line, and Oliver confirms. Then the approved lines go in as `{ default, care }` next to the default text (`lib/audience.ts`).
+**Status: built, waiting for the read-aloud.** Oliver asked on 27 December to build without waiting, so every care line below is in the code as `careLine(default, care)` where the default line is written (`lib/audience.ts`). Nothing shows them outside a care session, and care sessions are off until `NEXT_PUBLIC_CARE_PILOT=1`. Ryan still reads every care line out loud before that flag goes on in production; a changed line is a one-string edit next to its default.
+
+Class (c) lines are registered with `null` (left out in care). Rows 19, 20, 30, 31, 37, 40, 47, 49, 50, 65 and 70 are class (a) and have no care version. Row 66 (`family_help`) is not built: leaving an event out needs a change to the life engine's event draw, and a care session never reaches age 22.
 
 ## How the search was done
 

@@ -30,13 +30,14 @@ import type {
   StationLesson,
   Takeaway,
 } from "@/lib/tasks/types";
+import { careLine } from "@/lib/audience";
 
 const lineHook: Hook = {
   question: "接到電話說你涉及洗錢，要你保密配合，你會怎麼做？",
   options: [
     { id: "comply", label: "照他說的做" },
     { id: "verify", label: "掛掉，打 165 查證" },
-    { id: "family", label: "先問家人" },
+    { id: "family", label: careLine("先問家人", "先問信任的大人") },
   ],
 };
 
@@ -233,7 +234,7 @@ const case2 = caseLesson({
       {
         time: "10:14",
         from: "them",
-        text: "我們知道你可能是被利用。這是偵查不公開，你不能告訴任何人，家人也不行。",
+        text: careLine("我們知道你可能是被利用。這是偵查不公開，你不能告訴任何人，家人也不行。", "我們知道你可能是被利用。這是偵查不公開，你不能告訴任何人，老師也不行。"),
       },
       { time: "10:15", from: "me", text: "那我要怎麼做？" },
       {
@@ -246,7 +247,7 @@ const case2 = caseLesson({
   },
   targets: {
     "msg:2": "用公家機關的名義，再拿拘票嚇你。真的檢察署不會在電話裡這樣施壓。",
-    "msg:4": "要你保密，連家人都不能說。不讓你問別人，就是怕你發現。",
+    "msg:4": careLine("要你保密，連家人都不能說。不讓你問別人，就是怕你發現。", "要你保密，連身邊的人都不能說。不讓你問別人，就是怕你發現。"),
     "msg:6": "沒有任何檢警單位會要你把錢轉到「監管帳戶」。",
   },
   findExplanation: "三個警訊：用公家機關名義施壓、要你保密、要你轉帳到監管帳戶。",
@@ -319,7 +320,7 @@ const case4 = caseLesson({
     options: [
       { id: "follow", label: "照他說的處理" },
       { id: "hang_up", label: "掛掉，自己找官方客服" },
-      { id: "family", label: "先問家人" },
+      { id: "family", label: careLine("先問家人", "先問信任的大人") },
     ],
   },
   message: "自稱客服的人說你網購被誤設分期。看完通話內容，幫我找出破綻。",

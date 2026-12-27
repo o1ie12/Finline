@@ -7,6 +7,7 @@
  */
 
 import type { Hook, LessonCard } from "@/lib/tasks/types";
+import { careLine } from "@/lib/audience";
 
 export interface WrappedStationCopy {
   hook: Hook;
@@ -107,7 +108,7 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
       options: [
         { id: "yes", label: "會，很在意" },
         { id: "later", label: "先看校系，錢之後再說" },
-        { id: "parents", label: "爸媽會處理" },
+        { id: "parents", label: careLine("爸媽會處理", null) },
       ],
     },
     lessonCards: [
@@ -284,9 +285,9 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
   // 扶養站：扶養與家庭申報
   22: {
     hook: {
-      question: "你覺得報稅只是爸媽的事，還是也跟你有關？",
+      question: careLine("你覺得報稅只是爸媽的事，還是也跟你有關？", "你覺得報稅只是大人的事，還是也跟你有關？"),
       options: [
-        { id: "parents", label: "爸媽的事" },
+        { id: "parents", label: careLine("爸媽的事", "大人的事") },
         { id: "mine", label: "跟我也有關" },
         { id: "never", label: "沒想過" },
       ],
@@ -294,16 +295,16 @@ export const WRAPPED_STATIONS: Record<number, WrappedStationCopy> = {
     lessonCards: [
       {
         kind: "text",
-        title: "還在念書，通常列在爸媽那裡",
+        title: careLine("還在念書，通常列在爸媽那裡", "還在念書，通常列在扶養你的人那裡"),
         body: "未滿一定年齡或還在就學的子女，通常會列為父母的受扶養親屬，跟著一起申報，不是自己單獨報稅。",
       },
       {
         kind: "text",
-        title: "家人先講好，誰報哪些",
-        body: "各自申報又沒溝通，同一個人可能被重複列報，或該報的漏掉。每年報稅前，家人先說好由誰申報哪些項目。",
+        title: careLine("家人先講好，誰報哪些", null),
+        body: careLine("各自申報又沒溝通，同一個人可能被重複列報，或該報的漏掉。每年報稅前，家人先說好由誰申報哪些項目。", null),
       },
     ],
-    doLine: "搞懂家裡怎麼報稅，答三題",
+    doLine: careLine("搞懂家裡怎麼報稅，答三題", "搞懂報稅怎麼報，答三題"),
   },
 
   // 補充保費站：二代健保補充保費
