@@ -72,5 +72,6 @@
 - **Session:** behind `NEXT_PUBLIC_CARE_PILOT=1` (`lib/flags.ts` `CARE_PILOT`).
   - Pages are in `app/(care)/` (`/s`, `/session/host`, `/session/[code]/view`, `/session/guide`): no header, noindex.
   - API routes are `/api/care/*`, logic is in `lib/care/`, screens are in `components/care/`.
+- **Hosting:** only Google emails listed in `CARE_HOSTS` (server env, `lib/care/hosts.ts`); unset means nobody can host.
 - **Storage:** migration-38 (`care_sessions`, `care_players`, `care_help_taps`) is written and not yet applied. Without it, the pages say sessions are unavailable.
 - **Tests:** `tests/careSession.test.ts`; `tests/e2e/care-e.mjs` at 375px.

@@ -5,11 +5,13 @@
  * with the same nickname; the 社工 view hides averages under five.
  * Screenshots go to docs/archive/care/phase-2/ when SHOTS=1.
  *
- *   USE_DEV_STORE=1 SUPABASE_URL= SUPABASE_SERVICE_ROLE_KEY= NEXT_PUBLIC_CARE_PILOT=1 npx next dev -p 3210
+ *   USE_DEV_STORE=1 SUPABASE_URL= SUPABASE_SERVICE_ROLE_KEY= NEXT_PUBLIC_CARE_PILOT=1 CARE_HOSTS=walk@example.test npx next dev -p 3210
  *   BASE_URL=http://localhost:3210 node tests/e2e/care-e.mjs
  */
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3210";
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(BASE)) throw new Error("local dev server only");
@@ -41,6 +43,17 @@ const access = (await res.json()).access_code;
 const hostCtx = await browser.newContext({ viewport: { width: 375, height: 812 } });
 await hostCtx.addCookies(["fs_access_code", "fs_signed_in"].map((n, i) => ({ name: n, value: i ? "1" : access, domain: "localhost", path: "/" })));
 const host = await hostCtx.newPage();
+// Not on CARE_HOSTS yet: the page says so and offers no form.
+await host.goto(BASE + "/session/host");
+await host.getByText("這個帳號不能開場次").waitFor();
+// The dev store is the server's file in this folder: give the account the
+// listed Google email, as a host who signed in with Google would have.
+const STORE = path.join(process.cwd(), ".devstore.json");
+const store = JSON.parse(fs.readFileSync(STORE, "utf8"));
+const me = store.students.filter((s) => s.name === "場次走查").at(-1);
+assert.ok(me, "the host account in the dev store");
+me.google_email = "walk@example.test";
+fs.writeFileSync(STORE, JSON.stringify(store));
 await host.goto(BASE + "/session/host");
 const robots = await host.locator('meta[name="robots"]').getAttribute("content");
 assert.match(robots, /noindex/);

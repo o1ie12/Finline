@@ -13,6 +13,7 @@ import { CARE_BANNED, PARENT_WORDS } from "@/lib/audience";
 import { ASK, BETWEEN, COPY, HELP, endScore } from "@/lib/care/copy";
 import { firstMonth, monthSummary } from "@/lib/care/firstMonth";
 import { GUIDE, GUIDE_MINUTES } from "@/lib/care/guide";
+import { canHostCare, careHostList } from "@/lib/care/hosts";
 import { careSlip } from "@/lib/care/payslip";
 import {
   CHECK_COUNT,
@@ -208,4 +209,23 @@ test("care session: storage on the dev store", () => {
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("hosting: only a Google email on CARE_HOSTS opens a session, and an empty list lets nobody", () => {
+  const list = " Host@Example.test, other@example.test\nthird@example.test ,not-an-email";
+  assert.deepEqual([...careHostList(list)].sort(), ["host@example.test", "other@example.test", "third@example.test"]);
+  assert.equal(canHostCare({ google_email: "host@example.test" }, list), true);
+  assert.equal(canHostCare({ google_email: "HOST@example.test " }, list), true);
+  assert.equal(canHostCare({ google_email: "stranger@example.test" }, list), false);
+  assert.equal(canHostCare({ google_email: null }, list), false, "a code-only account has no email");
+  assert.equal(canHostCare(null, list), false);
+  for (const empty of [undefined, "", "  ", ","]) assert.equal(canHostCare({ google_email: "host@example.test" }, empty), false);
+  assert.equal(canHostCare({ google_email: "not-an-email" }, list), false);
+});
+
+test("hosting: the host route and page both check CARE_HOSTS", () => {
+  const route = fs.readFileSync("app/api/care/host/route.ts", "utf8");
+  assert.match(route, /if \(!canHostCare\(host\)\) return NextResponse\.json\(\{ error: "not_host"/);
+  assert.ok(route.indexOf("canHostCare(host)") < route.indexOf("openSession("), "checked before a session opens");
+  assert.match(fs.readFileSync("app/(care)/session/host/page.tsx", "utf8"), /canHostCare\(student\)/);
 });
