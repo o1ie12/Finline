@@ -11,7 +11,6 @@ import type { ClassRoomStatus } from "@/lib/types";
 
 /** A student on the class screen: a nickname and whether they have handed in. No score. */
 interface Joined {
-  id: string;
   display_name: string;
   submitted: boolean;
 }
@@ -333,8 +332,8 @@ export function QuizHost({ initialLine }: { initialLine: LineSlug | null }) {
           {participants.length === 0 && (
             <p className="text-sm text-ink-faint">還沒有人加入。</p>
           )}
-          {participants.map((p) => (
-            <div key={p.id} className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-4 py-3">
+          {participants.map((p, i) => (
+            <div key={i} className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-4 py-3">
               <span className="font-medium">{p.display_name}</span>
               <span className="text-sm text-ink-faint">{p.submitted ? "已交卷" : status === "active" ? "作答中…" : "已加入"}</span>
             </div>

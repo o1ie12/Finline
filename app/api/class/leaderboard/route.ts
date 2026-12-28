@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { roomResults } from "@/lib/classRooms";
 import { getClassParticipants, getClassRoom, isNotConfigured } from "@/lib/db";
 import { isLineSlug } from "@/lib/lines";
+import { isRoomId } from "../life/_lib/guard";
 import { getPrePostQuestions } from "@/lib/prePostQuestions";
 
 export const runtime = "nodejs";
@@ -10,10 +11,13 @@ export const runtime = "nodejs";
 // (in the order they joined, by the nickname they typed), each question's
 // percent correct and the room's median. No student's score leaves the
 // server here, and nothing is ranked: each student sees only their own.
+// No participant id either: the room id is on every student's screen, and a
+// participant id is what /api/class/submit checks, so handing them out let
+// anyone in the room hand in for a classmate (security review F2).
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const roomId = url.searchParams.get("room_id");
-  if (!roomId) return NextResponse.json({ error: "invalid_room" }, { status: 400 });
+  if (!isRoomId(roomId)) return NextResponse.json({ error: "invalid_room" }, { status: 400 });
 
   try {
     const [participants, room] = await Promise.all([getClassParticipants(roomId), getClassRoom(roomId).catch(() => null)]);
@@ -22,7 +26,7 @@ export async function GET(req: Request) {
     return NextResponse.json({
       participants: [...participants]
         .sort((a, b) => a.joined_at.localeCompare(b.joined_at))
-        .map((p) => ({ id: p.id, display_name: p.display_name, submitted: Boolean(p.submitted_at) })),
+        .map((p) => ({ display_name: p.display_name, submitted: Boolean(p.submitted_at) })),
       results: { ...results, questions: questions.map((q) => q.q) },
     });
   } catch (e) {

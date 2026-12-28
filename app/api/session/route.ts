@@ -13,7 +13,7 @@ import {
 import { normalizeAccessCode } from "@/lib/accessCode";
 import { homeFor } from "@/lib/modeModel";
 import { HOME_COOKIE } from "@/lib/home";
-import { LOGIN_FAILS_PER_IP, TOO_MANY_TRIES, clientAddress, hit, isLimited, retryAfterSeconds } from "@/lib/rateLimit";
+import { LOGIN_FAILS_PER_IP, TOO_MANY_TRIES, clientAddress, currentAddress, hit, isLimited, retryAfterSeconds } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -29,8 +29,11 @@ export async function GET() {
     // A code cookie that matches no one (an old or made-up code) is cleared
     // here, so it is not counted as a wrong code on every page after this.
     // A real code refused only because its address is over the limit keeps
-    // its cookie.
+    // its cookie. Over the limit, the code is not looked up at all: clearing
+    // or keeping the cookie would tell a guesser whether the code is real,
+    // with no limit on how often they ask (security review F1).
     const cookieCode = student ? null : await readAccessCode();
+    if (cookieCode && (await isLimited(LOGIN_FAILS_PER_IP, await currentAddress()))) return res;
     if (cookieCode && !(await getStudentByCode(cookieCode))) {
       res.cookies.set(ACCESS_COOKIE, "", { ...accessCookieOptions(), maxAge: 0 });
       res.cookies.set(HAS_SESSION_COOKIE, "", { ...hasSessionCookieOptions(), maxAge: 0 });
