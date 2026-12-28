@@ -34,6 +34,28 @@ const player = process.env.NEXT_PUBLIC_PLAYER ?? "1";
  */
 const lifeMain = process.env.NEXT_PUBLIC_LIFE_MAIN ?? "1";
 
+/**
+ * The content policy the site should meet, sent Report-Only for now. Inline
+ * scripts: the App Router writes its payload inline on every page (a nonce
+ * would make every page dynamic). wasm-unsafe-eval: the Rive runtime under
+ * /life. fonts.googleapis.com and fonts.gstatic.com: Noto Sans TC
+ * (components/FontLink.tsx). data: and blob: images: badges and the
+ * completion card. Development adds unsafe-eval for React's tooling.
+ */
+const REPORT_ONLY_CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_FLOW_V2: flowV2,
@@ -48,6 +70,22 @@ const nextConfig: NextConfig = {
   // always gets a new name.
   async headers() {
     return [
+      // Pass B security headers (docs/archive/passes/security-review.md).
+      // Enforced: no sniffing, no framing, no plugins, a short referrer.
+      // The full policy (scripts, styles, fonts, images) is Report-Only:
+      // browsers log what it would block and block nothing, until it has
+      // been read on every page and switched to enforcing.
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'" },
+          { key: "Content-Security-Policy-Report-Only", value: REPORT_ONLY_CSP },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
       {
         source: "/life/:file(rive\\.[0-9a-f]+\\.wasm|rive_fallback\\.[0-9a-f]+\\.wasm|people\\.[0-9a-f]+\\.riv)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

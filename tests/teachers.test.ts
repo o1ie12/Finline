@@ -297,7 +297,9 @@ test("classroom-e: a quiz counts correct answers only: no speed, no ranked list,
   assert.ok(!/Date\.now\(\)|startedAt/.test(play), "the student page measures no time");
   assert.match(play, /答對 \{result\.score\} \/ \{result\.total\} 題/);
   // The class screen gets nicknames and who has handed in, in join order: no score, no time, no rank.
-  assert.match(board, /\.sort\(\(a, b\) => a\.joined_at\.localeCompare\(b\.joined_at\)\)\s*\.map\(\(p\) => \(\{ id: p\.id, display_name: p\.display_name, submitted: Boolean\(p\.submitted_at\) \}\)\)/);
+  // No participant id: it is what /api/class/submit checks (security review F2).
+  assert.match(board, /\.sort\(\(a, b\) => a\.joined_at\.localeCompare\(b\.joined_at\)\)\s*\.map\(\(p\) => \(\{ display_name: p\.display_name, submitted: Boolean\(p\.submitted_at\) \}\)\)/);
+  assert.ok(!/id: p\.id/.test(board), "the class screen gets no participant id");
   assert.ok(!/score: p\.score|total_ms/.test(board));
   assert.ok(!/p\.score|i \+ 1\}<\/span>/.test(host), "the host screen shows no student's score or place");
   assert.match(host, /全班結果/);

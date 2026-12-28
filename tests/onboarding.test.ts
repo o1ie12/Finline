@@ -22,7 +22,12 @@ import {
   type SmartTickId,
 } from "@/lib/onboarding";
 
-const LEFT = 15_452;
+/**
+ * What a NT$32,000 starter keeps after the essentials, from the payroll code
+ * for the day the test runs: the deductions follow that year's tables, so the
+ * figure moves on 1 January and is never typed here.
+ */
+const LEFT = netPay(32_000) - starterEssentials();
 const GOOD: GoalDraft = { name: "一台新筆電", amount: 30_000, months: 12, reason: "important" };
 
 function tick(goal: GoalDraft, id: SmartTickId, left = LEFT) {
@@ -44,7 +49,7 @@ test("starter essentials come from the bill constants and sum to 04 §5's NT$15,
 
 test("starterMonthlyLeft uses NT$32,000 until 職涯線 sets monthlyIncome", () => {
   assert.equal(starterMonthlyLeft({}), netPay(32_000) - 15_199);
-  assert.equal(starterMonthlyLeft({}), LEFT);
+  assert.ok(LEFT > 0 && LEFT < 32_000 - 15_199, `a starter keeps something, less than gross minus essentials (${LEFT})`);
   assert.equal(starterMonthlyLeft({ monthlyIncome: 40_000 }), netPay(40_000) - 15_199);
 });
 
@@ -103,14 +108,16 @@ test("有期限: 1 to 60 whole months", () => {
 });
 
 test("做得到: amount ÷ months at the limit is reachable, one dollar over is not", () => {
-  // 12 × 15,452 = 185,424: exactly the monthly money left.
-  assert.equal(tick({ ...GOOD, amount: 185_424, months: 12 }, "achievable").met, true);
-  const over = tick({ ...GOOD, amount: 185_425, months: 12 }, "achievable");
+  // 12 × LEFT is exactly the monthly money left, for a year.
+  const limit = 12 * LEFT;
+  assert.equal(tick({ ...GOOD, amount: limit, months: 12 }, "achievable").met, true);
+  const over = tick({ ...GOOD, amount: limit + 1, months: 12 }, "achievable");
   assert.equal(over.met, false);
   // The hint names the rounded-up monthly amount, plainly.
-  assert.equal(over.hint, "每個月要存 NT$15,500，超過你目前能存的。試試拉長時間或降低金額。");
+  const asked = monthlySaving(limit + 1, 12).toLocaleString("en-US");
+  assert.equal(over.hint, `每個月要存 NT$${asked}，超過你目前能存的。試試拉長時間或降低金額。`);
   // Stretching the time makes it reachable again.
-  assert.equal(tick({ ...GOOD, amount: 185_425, months: 13 }, "achievable").met, true);
+  assert.equal(tick({ ...GOOD, amount: limit + 1, months: 13 }, "achievable").met, true);
 });
 
 test("做得到 needs both the amount and the months, and uses the student's own budget", () => {

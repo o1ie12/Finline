@@ -17,7 +17,7 @@ The printable page is `/session/guide` (on when `NEXT_PUBLIC_CARE_PILOT=1`). Bot
 
 ## 帶的人要做什麼
 
-1. 用自己的帳號登入，打開 /session/host，選「自立準備」，按開始場次。
+1. 用登記過的帳號登入，打開 /session/host，選「自立準備」，按開始場次。
 2. 把畫面上的網址和 6 個字的代碼念給大家，或寫在白板上。
 3. 打開場次畫面，看每一步到了幾個人。畫面每 10 秒更新。
 4. 大家都做完之後，按「結束場次」。

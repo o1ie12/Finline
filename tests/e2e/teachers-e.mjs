@@ -210,7 +210,7 @@ const periodsOnIndex = {};
   }
   const board = await (await get(`/api/class/leaderboard?room_id=${room.room_id}`)).json();
   check(board.results?.submitted === 2 && board.results.percent[0] === 100 && board.results.percent[1] === 50 && board.results.percent[9] === 0 && board.results.median === 3, `classroom-e: results by question and the median (${JSON.stringify(board.results?.percent)} median ${board.results?.median})`);
-  check(board.participants.length === 2 && board.participants.every((p) => !("answers" in p) && !("score" in p) && !("total_ms" in p) && p.submitted === true) && board.participants[0].display_name === "學生1" && !/netWorth|net_worth|淨資產/.test(JSON.stringify(board)), "classroom-e: the class screen gets nicknames in join order and who handed in; no score, no time, nothing about money");
+  check(board.participants.length === 2 && board.participants.every((p) => !("id" in p) && !("answers" in p) && !("score" in p) && !("total_ms" in p) && p.submitted === true) && board.participants[0].display_name === "學生1" && !/netWorth|net_worth|淨資產/.test(JSON.stringify(board)), "classroom-e: the class screen gets nicknames in join order and who handed in; no score, no time, nothing about money");
   globalThis.teacher = teacher;
 }
 
